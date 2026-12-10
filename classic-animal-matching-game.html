@@ -467,21 +467,25 @@
   <main id="view-game" class="hidden flex-1 w-full max-w-5xl mx-auto px-2 sm:px-5 py-2 sm:py-3 flex-col justify-between gap-2.5 h-[calc(100dvh-58px)] overflow-hidden">
 
     <!-- Center: Game Board Frame -->
-    <section class="game-panel glass-panel flex-1 min-h-0 flex flex-col rounded-3xl overflow-hidden">
-      <div id="board-viewport" class="board-stage flex-1 min-h-0 relative flex items-center justify-center overflow-auto p-2.5 sm:p-4">
-        <div id="board-container" class="relative transition-all duration-200 flex items-center justify-center">
+    <section class="game-panel glass-panel flex-1 min-h-0 flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden">
+      <div id="board-viewport" class="board-stage flex-1 min-h-0 relative flex overflow-auto p-1.5 sm:p-2">
+        <div id="board-container" class="relative transition-all duration-200 flex items-center justify-center m-auto shrink-0">
           <div id="game-grid" class="grid relative select-none"></div>
           <svg id="path-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible"></svg>
           <div id="fx-layer" class="absolute inset-0 w-full h-full pointer-events-none z-30 overflow-visible"></div>
         </div>
       </div>
 
-      <div id="zoom-controls" class="hidden py-1.5 px-4 bg-slate-100/80 dark:bg-slate-900/80 border-t border-slate-200/70 dark:border-slate-800 items-center justify-center gap-2.5 text-xs">
-        <span class="text-slate-500 dark:text-slate-400 font-bold">Thu phóng:</span>
-        <button onclick="adjustZoom(-0.15)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"><i class="fa-solid fa-minus"></i></button>
+      <div id="board-dense-warning" class="hidden px-3 py-1 bg-amber-500/15 border-t border-amber-400/30 text-[11px] font-semibold text-amber-700 dark:text-amber-300 text-center">
+        ⚠️ Bàn cờ nhiều ô — hãy dùng nút Zoom (− / +) bên dưới để phóng to hoặc thu nhỏ.
+      </div>
+
+      <div id="zoom-controls" class="flex py-1.5 px-3 bg-slate-100/80 dark:bg-slate-900/80 border-t border-slate-200/70 dark:border-slate-800 items-center justify-center gap-2 text-xs">
+        <span class="text-slate-500 dark:text-slate-400 font-bold">Zoom:</span>
+        <button onclick="adjustZoom(-0.15)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold cursor-pointer"><i class="fa-solid fa-minus"></i></button>
         <span id="zoom-level-text" class="font-mono font-bold w-12 text-center">100%</span>
-        <button onclick="adjustZoom(0.15)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"><i class="fa-solid fa-plus"></i></button>
-        <button onclick="resetZoom()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-700 dark:text-amber-300 font-bold">100%</button>
+        <button onclick="adjustZoom(0.15)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold cursor-pointer"><i class="fa-solid fa-plus"></i></button>
+        <button onclick="resetZoom()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-700 dark:text-amber-300 font-bold cursor-pointer">100%</button>
       </div>
     </section>
 
@@ -1336,34 +1340,34 @@
      */
     function calculateResponsiveTileSize() {
       const viewport = document.getElementById('board-viewport');
-      const availW = Math.max(280, viewport.clientWidth - 24);
-      const availH = Math.max(320, viewport.clientHeight - 24);
+      const availW = Math.max(260, viewport.clientWidth - 16);
+      const availH = Math.max(260, viewport.clientHeight - 16);
 
-      const totalCols = gameState.cols + 2; // tính cả viền đường nối
-      const totalRows = gameState.rows + 2;
+      const effCols = gameState.cols + 0.9;
+      const effRows = gameState.rows + 0.9;
+      const maxTileW = Math.floor(availW / effCols);
+      const maxTileH = Math.floor(availH / effRows);
+      const ideal = Math.min(maxTileW, maxTileH, 64);
 
-      const maxTileW = Math.floor(availW / totalCols);
-      const maxTileH = Math.floor(availH / totalRows);
-      let ideal = Math.min(maxTileW, maxTileH, 54);
-
-      // Đảm bảo ô không quá bé đến mức không bấm được trên level cực cao
-      const minReadable = 30;
-      const zoomControls = document.getElementById('zoom-controls');
-
+      const minReadable = 24;
+      const warnEl = document.getElementById('board-dense-warning');
       if (ideal < minReadable) {
         gameState.tileSize = minReadable;
-        zoomControls.classList.remove('hidden');
-        zoomControls.classList.add('flex');
       } else {
         gameState.tileSize = ideal;
-        zoomControls.classList.add('hidden');
-        zoomControls.classList.remove('flex');
+      }
+      if (warnEl) {
+        const isDense = ideal < 28 || gameState.totalTiles >= 140;
+        warnEl.classList.toggle('hidden', !isDense);
+        if (isDense) {
+          warnEl.textContent = `⚠️ Bàn cờ nhiều ô (${gameState.rows}×${gameState.cols}) — dùng nút Zoom (− / +) để phóng to hoặc thu nhỏ.`;
+        }
       }
       updateZoomDisplay();
     }
 
     function adjustZoom(delta) {
-      gameState.zoomScale = Math.min(1.6, Math.max(0.55, +(gameState.zoomScale + delta).toFixed(2)));
+      gameState.zoomScale = Math.min(2.0, Math.max(0.6, +(gameState.zoomScale + delta).toFixed(2)));
       updateZoomDisplay();
       renderBoard();
     }
@@ -1384,13 +1388,15 @@
     function renderBoard(animateShift = false) {
       const grid = document.getElementById('game-grid');
       const size = Math.round(gameState.tileSize * gameState.zoomScale);
-      const gap = size >= 38 ? 3 : 2;
+      const hasBorderObj = (gameState.portals && gameState.portals.length > 0) || (gameState.level >= 15 && gameState.level % 5 === 0);
+      const borderPx = hasBorderObj ? Math.max(18, Math.round(size * 0.55)) : Math.max(10, Math.round(size * 0.32));
+      const gap = size >= 36 ? 3 : 2;
 
       const totalCols = gameState.cols + 2;
       const totalRows = gameState.rows + 2;
 
-      grid.style.gridTemplateColumns = `repeat(${totalCols}, ${size}px)`;
-      grid.style.gridTemplateRows = `repeat(${totalRows}, ${size}px)`;
+      grid.style.gridTemplateColumns = `${borderPx}px repeat(${gameState.cols}, ${size}px) ${borderPx}px`;
+      grid.style.gridTemplateRows = `${borderPx}px repeat(${gameState.rows}, ${size}px) ${borderPx}px`;
       grid.style.gap = `${gap}px`;
 
       grid.innerHTML = '';
@@ -1400,11 +1406,13 @@
         for (let c = 0; c < totalCols; c++) {
           const val = gameState.board[r][c];
           const isIce = gameState.iceGrid[r]?.[c];
+          const cellW = (c === 0 || c === totalCols - 1) ? borderPx : size;
+          const cellH = (r === 0 || r === totalRows - 1) ? borderPx : size;
           const cell = document.createElement('div');
           cell.dataset.r = r;
           cell.dataset.c = c;
-          cell.style.width = `${size}px`;
-          cell.style.height = `${size}px`;
+          cell.style.width = `${cellW}px`;
+          cell.style.height = `${cellH}px`;
 
           if (val === 0) {
             cell.className = 'rounded-lg pointer-events-none';
