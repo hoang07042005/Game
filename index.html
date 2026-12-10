@@ -12,21 +12,17 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    .chart-container {
-      position: relative;
-      width: 100%;
-      max-width: 650px;
-      margin-left: auto;
-      margin-right: auto;
-      height: 290px;
-      max-height: 360px;
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    @media (min-width: 768px) {
-      .chart-container {
-        height: 330px;
-      }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
-    body {
+    html, body {
+      overflow-x: hidden;
       background-color: #faf8f5;
       color: #1e293b;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -35,6 +31,20 @@
     html.dark body {
       background-color: #0b1120;
       color: #f1f5f9;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 260px;
+      max-height: 350px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 320px;
+      }
     }
     .nav-tab.active {
       background-color: #0284c7;
@@ -48,83 +58,83 @@
   </style>
 </head>
 <body class="antialiased selection:bg-sky-200 selection:text-sky-900 dark:selection:bg-sky-800 dark:selection:text-sky-100">
-  <!-- Chosen Palette: Warm Stone & Sky Slate with Adaptive Dark Mode (Nền sáng #faf8f5 trung tính ấm dịu mắt & nền tối #0b1120 sâu dịu, thẻ #ffffff / #111827, nhấn xanh dương #0284c7, hổ phách #d97706 và đỏ san hô #dc2626) -->
-  <!-- Application Structure Plan: Ứng dụng duy trì 2 chế độ quyền truy cập (Người Chơi mặc định và Quản Trị khi đăng nhập TK: admin / PASS: Admin!@#123), bộ chuyển đổi Chế độ Sáng / Tối toàn cục, Logo thương hiệu Canvas và bổ sung phân khu CI/CD GitHub Pages tự động hóa xuất bản trong chế độ Quản trị. -->
+  <!-- Chosen Palette: Warm Stone & Monochrome Slate Gray with Emerald Hint & Crimson Alert (Nền sáng #faf8f5 trung tính ấm & nền tối #0b1120, mũi tên đồng nhất màu xám thanh mảnh, gợi ý xanh lá #10b981, báo lỗi đỏ #ef4444 và vàng thưởng #f59e0b) -->
+  <!-- Application Structure Plan: Ứng dụng ẩn toàn bộ thanh cuộn (scrollbar) và nâng cấp bộ sinh bàn cờ mật độ siêu cao (96%–100%) với cơ chế kéo dài đuôi mũi tên (Tail Extension) + mọc đường gấp khúc đa chiều lấp kín mọi cụm trống ở trung tâm và biên bàn cờ. -->
   <!-- Visualization & Content Choices:
        1. Logo thương hiệu Canvas -> Mục tiêu: Nhận diện trò chơi trực quan -> HTML5 Canvas (không dùng SVG).
-       2. Bàn cờ Canvas tương tác trực tiếp -> Mục tiêu: Trải nghiệm chơi game rút mũi tên nét mảnh, gấp khúc ngẫu nhiên -> HTML5 Canvas + Vanilla JS.
-       3. Hộp thoại Đăng nhập Quản trị & Các phân khu phân tích (Admin Only) -> Chart.js (Canvas, không SVG) + Bộ kiểm tra thông số + Quy trình GitHub Actions CI/CD tương tác. -->
+       2. Bàn cờ Canvas mật độ siêu cao (96%–100% ô lưới) với mũi tên dài gấp khúc và kéo dài đuôi tự động vào ô trống -> Mục tiêu: Triệt tiêu các khoảng trống ở giữa và góc bàn cờ, loại bỏ mũi tên ngắn đơn điệu -> HTML5 Canvas + Thuật toán mọc & giãn đuôi gấp khúc có kiểm chứng lời giải.
+       3. Biểu đồ & Bộ kiểm tra thông số quản trị (Admin Only) -> Chart.js (Canvas, không SVG) + Bộ điều chỉnh cấp/màn linh hoạt. -->
   <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
   <header class="sticky top-0 z-30 bg-[#faf8f5]/95 dark:bg-slate-950/90 backdrop-blur border-b border-stone-200 dark:border-slate-800 transition-colors">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <a href="#sec-playground" class="group flex items-center gap-3 focus:outline-none">
-        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 dark:from-sky-400 dark:via-blue-500 dark:to-indigo-600 p-0.5 shadow-md shadow-sky-600/20 dark:shadow-sky-500/20 group-hover:scale-105 transition-transform">
-          <div class="w-full h-full rounded-[14px] bg-slate-900/90 dark:bg-slate-950/95 flex items-center justify-center overflow-hidden">
-            <canvas id="brandLogoCanvas" width="88" height="88" class="w-10 h-10"></canvas>
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <a href="#sec-playground" class="group flex items-center gap-2.5 min-w-0 focus:outline-none">
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-slate-500 via-slate-700 to-slate-900 dark:from-slate-400 dark:via-slate-600 dark:to-slate-800 p-0.5 shadow-md shadow-slate-600/20 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-[14px] bg-slate-900/95 flex items-center justify-center overflow-hidden">
+            <canvas id="brandLogoCanvas" width="88" height="88" class="w-9 h-9 sm:w-10 sm:h-10"></canvas>
           </div>
         </div>
-        <div class="flex flex-col">
+        <div class="flex flex-col min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-rose-700 dark:from-white dark:via-sky-300 dark:to-rose-400 bg-clip-text text-transparent">
+            <span class="text-sm sm:text-lg font-black tracking-tight truncate bg-gradient-to-r from-slate-900 via-slate-700 to-emerald-700 dark:from-white dark:via-slate-300 dark:to-emerald-400 bg-clip-text text-transparent">
               RÚT MŨI TÊN
             </span>
-            <span class="px-1.5 py-0.5 rounded-md bg-rose-600/10 dark:bg-rose-500/20 border border-rose-500/30 text-[10px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
-              PUZZLE
+            <span class="hidden xs:inline-block px-1.5 py-0.5 rounded-md bg-slate-600/10 dark:bg-slate-500/20 border border-slate-500/30 text-[10px] font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 shrink-0">
+              FULL ZIGZAG
             </span>
           </div>
-          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>100 Cấp × 20 Màn Thử Thách</span>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="truncate">100 Cấp × 20 Màn • Kín Khung & Gấp Khúc Dài</span>
           </div>
         </div>
       </a>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <nav id="adminNav" class="hidden flex-wrap gap-1.5" aria-label="Điều hướng phân khu">
-          <button data-target="sec-playground" class="nav-tab active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">1. Chơi Game</button>
-          <button data-target="sec-difficulty" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">2. Biểu Đồ Độ Khó</button>
-          <button data-target="sec-overview" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">3. Thông Số Nâng Cấp</button>
-          <button data-target="sec-architecture" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">4. Thuật Toán</button>
-          <button data-target="sec-cicd" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">5. CI/CD GitHub</button>
-        </nav>
-
-        <button id="themeToggleBtn" type="button" aria-label="Chuyển đổi chế độ sáng tối" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-amber-300 text-xs sm:text-sm font-semibold transition shadow-sm">
-          🌙 Chế độ tối
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="themeToggleBtn" type="button" title="Chuyển đổi chế độ sáng tối" aria-label="Chuyển đổi chế độ sáng tối" class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-amber-300 text-base transition shadow-sm">
+          🌙
         </button>
 
-        <button id="openLoginModalBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-          🔒 Đăng nhập Admin
+        <button id="openLoginModalBtn" type="button" title="Đăng nhập Admin" aria-label="Đăng nhập Admin" class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-base transition shadow-sm">
+          👤
         </button>
-        <button id="logoutAdminBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-          🚪 Đăng xuất (admin)
+        <button id="logoutAdminBtn" type="button" title="Đăng xuất Admin" aria-label="Đăng xuất Admin" class="hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-base font-bold transition shadow-sm">
+          ↪
         </button>
       </div>
     </div>
+
+    <nav id="adminNav" class="hidden max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto gap-1.5" aria-label="Điều hướng phân khu">
+      <button data-target="sec-playground" class="nav-tab active shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">1. Chơi Game</button>
+      <button data-target="sec-difficulty" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">2. Biểu Đồ Độ Khó</button>
+      <button data-target="sec-overview" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">3. Thông Số Nâng Cấp</button>
+      <button data-target="sec-architecture" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">4. Thuật Toán</button>
+      <button data-target="sec-cicd" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">5. CI/CD GitHub</button>
+    </nav>
   </header>
 
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-700 max-w-sm w-full p-6 shadow-2xl space-y-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-700 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-extrabold text-slate-900 dark:text-slate-100">Đăng Nhập Quản Trị</h2>
         <button id="closeLoginModalBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-bold text-lg px-2">✕</button>
       </div>
-      <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-        Đăng nhập bằng tài khoản quản trị để mở khóa thanh chọn nhanh cấp độ, biểu đồ phân tích độ khó, thông số thuật toán và cấu hình CI/CD GitHub.
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        Đăng nhập bằng tài khoản quản trị để mở khóa thanh chọn nhanh cấp độ, biểu đồ tăng trưởng +10 mũi tên/màn, thông số thuật toán và cấu hình CI/CD GitHub.
       </p>
-      <form id="adminLoginForm" class="space-y-3">
+      <form id="adminLoginForm" class="space-y-3.5">
         <div>
           <label for="loginUser" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tài khoản (TK)</label>
-          <input id="loginUser" type="text" autocomplete="username" placeholder="Nhập tài khoản..." class="w-full px-3 py-2 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
+          <input id="loginUser" type="text" autocomplete="username" placeholder="Nhập tài khoản..." class="w-full px-3.5 py-2.5 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
         </div>
         <div>
           <label for="loginPass" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mật khẩu (PASS)</label>
-          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." class="w-full px-3 py-2 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
         </div>
         <div id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-lg px-3 py-2">
           Sai tài khoản hoặc mật khẩu! Vui lòng kiểm tra lại.
         </div>
-        <div class="flex gap-2 pt-1">
+        <div class="flex gap-2.5 pt-1">
           <button type="button" id="cancelLoginBtn" class="flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition">Hủy</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">Đăng nhập</button>
         </div>
@@ -132,59 +142,79 @@
     </div>
   </div>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-10">
+  <main class="max-w-5xl mx-auto px-2.5 sm:px-6 py-3 sm:py-6 space-y-6 sm:space-y-8">
 
-    <section id="sec-playground" class="scroll-mt-20 space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 max-w-2xl mx-auto transition-colors">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <section id="sec-playground" class="scroll-mt-20">
+      <div id="playgroundCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-3 sm:p-6 shadow-sm space-y-3 sm:space-y-4 w-full max-w-3xl mx-auto transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-stone-100 dark:border-slate-800">
           <div>
-            <h2 id="gameHeaderTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">Cấp 1 - Màn 1</h2>
+            <h2 id="gameHeaderTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">Cấp 1 - Màn 1</h2>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Chạm vào mũi tên có đường thoát trống để rút ra. Qua mỗi màn thưởng <strong>+10 xu</strong>.
+              Rút sai tối đa <strong>3 lần</strong>. Qua màn thưởng <strong>+10 vàng</strong> (Gợi ý: <strong>100 vàng</strong>).
             </p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="simCoinBadge" class="px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-extrabold">🪙 20 xu</span>
-            <span id="simErrBadge" class="px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold">Lỗi: 0</span>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+            <span id="simCoinBadge" class="flex items-center justify-center px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-extrabold">🪙 100 vàng</span>
+            <span id="simErrBadge" class="flex items-center justify-center px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold">❤️ 3/3 (Sai: 0/3)</span>
           </div>
         </div>
 
-        <div id="adminStageSelector" class="hidden flex-wrap items-center justify-between gap-2 bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 rounded-xl p-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Cấp (1–100):</label>
-            <input id="simTierInput" type="number" min="1" max="100" value="1" class="w-16 px-2 py-1 text-xs font-bold border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center" />
-            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Màn (1–20):</label>
-            <input id="simStageInput" type="number" min="1" max="20" value="1" class="w-16 px-2 py-1 text-xs font-bold border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center" />
-            <button id="simGoBtn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-xs font-bold transition">Vào màn</button>
+        <div id="adminStageSelector" class="hidden flex-col gap-2.5 bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 rounded-xl p-3">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <label for="simTierInput" class="text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">Cấp (1–100):</label>
+              <input id="simTierInput" type="number" min="1" max="100" value="1" class="w-full sm:w-16 px-2 py-1.5 text-xs font-bold border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="simStageInput" class="text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">Màn (1–20):</label>
+              <input id="simStageInput" type="number" min="1" max="20" value="1" class="w-full sm:w-16 px-2 py-1.5 text-xs font-bold border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center" />
+            </div>
+            <button id="simGoBtn" class="col-span-2 sm:col-span-1 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-xs font-bold transition">Vào màn</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-slate-500 dark:text-slate-400">Mốc thử:</span>
-            <button data-preset="1,1" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M1</button>
-            <button data-preset="1,10" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M10</button>
-            <button data-preset="1,20" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M20</button>
-            <button data-preset="30,15" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C30-M15</button>
-            <button data-preset="100,20" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:border-rose-500 font-bold">C100-M20</button>
+            <span class="text-slate-500 dark:text-slate-400 font-semibold">Mốc thử:</span>
+            <button data-preset="1,1" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M1 (30)</button>
+            <button data-preset="1,5" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M5 (70)</button>
+            <button data-preset="1,10" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M10 (120)</button>
+            <button data-preset="2,1" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C2-M1 (40)</button>
+            <button data-preset="5,20" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:border-rose-500 font-bold">C5-M20 (260)</button>
           </div>
         </div>
 
-        <div class="flex flex-col items-center">
-          <div class="w-full max-w-[480px] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 mb-2 px-1">
-            <span id="simSpecText" class="font-semibold text-slate-800 dark:text-slate-200">Lưới 6×6</span>
-            <div class="flex items-center gap-1.5">
-              <span id="simTotalArrowsBadge" class="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold">0 mũi tên</span>
-              <span id="simFillBadge" class="hidden px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Lấp kín: 0%</span>
+        <div class="flex flex-col items-center w-full space-y-2.5">
+          <div class="w-full max-w-[540px] flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-600 dark:text-slate-400 px-0.5">
+            <span id="simSpecText" class="font-bold text-slate-800 dark:text-slate-200">Lưới 13×13</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="simTotalArrowsBadge" class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">30 mũi tên</span>
+              <span id="simLengthRangeBadge" class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold">Dài 3–13 ô</span>
+              <span id="simFillBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Lấp kín: 98%</span>
             </div>
-            <span id="simRemainText" class="font-bold text-slate-800 dark:text-slate-200">Còn lại: 0</span>
+            <span id="simRemainText" class="font-extrabold text-slate-800 dark:text-slate-200">Còn lại: 30</span>
           </div>
 
-          <div id="simBoardBox" class="relative w-full max-w-[480px] aspect-square bg-slate-100 dark:bg-slate-950 rounded-2xl border border-stone-300 dark:border-slate-700 p-2.5 flex items-center justify-center shadow-inner transition-colors">
+          <div id="simBoardBox" class="relative w-full max-w-[540px] aspect-square bg-stone-50 dark:bg-slate-950 rounded-2xl border border-stone-300 dark:border-slate-700 p-1.5 sm:p-2.5 flex items-center justify-center shadow-inner transition-colors overflow-hidden">
             <canvas id="simCanvas" class="sim-canvas rounded-xl"></canvas>
-            <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg"></div>
+            <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
+
+            <div id="gameOverOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center space-y-4">
+              <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">
+                💔
+              </div>
+              <div class="space-y-1">
+                <h3 class="text-xl font-black text-white tracking-tight">Kết Thúc Lượt Chơi!</h3>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-xs leading-relaxed">
+                  Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Cấp 1 - Màn 1</span>.
+                </p>
+              </div>
+              <button id="gameOverRetryBtn" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold transition shadow-lg shadow-rose-600/30">
+                ↻ Chơi lại màn này
+              </button>
+            </div>
           </div>
 
-          <div class="w-full max-w-[480px] grid grid-cols-3 gap-2 mt-3">
-            <button id="simHintBtn" class="py-2.5 px-3 rounded-xl bg-amber-100 dark:bg-amber-950/70 hover:bg-amber-200 dark:hover:bg-amber-900/70 border border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-extrabold transition">
-              💡 Gợi ý (10 xu)
+          <div class="w-full max-w-[540px] grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5">
+            <button id="simHintBtn" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 hover:bg-emerald-200 dark:hover:bg-emerald-900/70 border border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm font-extrabold transition">
+              💡 Gợi ý (100 vàng)
             </button>
             <button id="simUndoBtn" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold transition disabled:opacity-40">
               ↩ Hoàn tác
@@ -197,38 +227,38 @@
       </div>
     </section>
 
-    <div id="adminSectionsWrapper" class="hidden space-y-10">
+    <div id="adminSectionsWrapper" class="hidden space-y-6 sm:space-y-8">
 
-      <section id="sec-difficulty" class="scroll-mt-20 space-y-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 transition-colors">
+      <section id="sec-difficulty" class="scroll-mt-20">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5 transition-colors">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Biểu Đồ Tăng Số Lượng Mũi Tên & Mật Độ Lấp Kín Lưới</h2>
-            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Nhờ kết hợp thân mũi tên <strong>gấp khúc ngẫu nhiên</strong> (tỷ lệ bẻ góc lên tới 75%–96%) cùng thuật toán lấp đầy khe hở, bàn cờ đạt độ phủ từ <strong>86% đến 98%</strong> diện tích ô lưới ngay từ những màn đầu tiên, hạn chế tối đa các ô trống rời rạc.
+            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+10 Mỗi Màn & Mỗi Cấp)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Màn khởi đầu có tối thiểu <strong>30 mũi tên</strong>. Sau mỗi màn trong cấp cộng thêm <strong>+10 mũi tên</strong>, và khi lên 1 cấp mới mốc khởi điểm của cấp cũng tăng thêm <strong>+10 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 font-mono text-xs">30 + (Cấp - 1) × 10 + (Màn - 1) × 10</code>.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-7 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-4 space-y-3">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+            <div class="lg:col-span-7 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">So sánh đường cong tăng trưởng</span>
                 <div class="flex gap-1.5">
                   <button id="chartStageBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white">Qua 20 Màn (Cấp 1)</button>
-                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Qua 100 Cấp</button>
+                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Qua Các Cấp</button>
                 </div>
               </div>
               <div class="chart-container">
                 <canvas id="difficultyChart"></canvas>
               </div>
               <p id="chartCaption" class="text-xs text-slate-500 dark:text-slate-400 text-center">
-                Trong Cấp 1, số lượng mũi tên tăng liên tục qua từng màn từ 8 mũi tên (Màn 1) lên tới 26 mũi tên (Màn 20), giữ mật độ lấp lưới trên 86%.
+                Trong Cấp 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).
               </p>
             </div>
 
-            <div class="lg:col-span-5 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-4 space-y-4">
+            <div class="lg:col-span-5 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Bộ Kiểm Tra Thông Số Màn</h3>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">Dense-Bend v3</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">Full-Zigzag v7</span>
               </div>
 
               <div class="space-y-3">
@@ -252,25 +282,25 @@
               <div class="grid grid-cols-2 gap-2.5 pt-1">
                 <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">Kích thước lưới</div>
-                  <div id="outGridSize" class="text-base font-extrabold text-slate-900 dark:text-slate-100">6 × 6</div>
+                  <div id="outGridSize" class="text-base font-extrabold text-slate-900 dark:text-slate-100">13 × 13</div>
                 </div>
                 <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Mục tiêu số mũi tên</div>
-                  <div id="outTargetArrows" class="text-base font-extrabold text-sky-700 dark:text-sky-400">8 mũi tên</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Số mũi tên yêu cầu</div>
+                  <div id="outTargetArrows" class="text-base font-extrabold text-sky-700 dark:text-sky-400">≥ 30 mũi tên</div>
                 </div>
                 <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">Tỷ lệ gấp khúc</div>
-                  <div id="outBendProb" class="text-base font-extrabold text-amber-600 dark:text-amber-400">75%</div>
+                  <div id="outBendProb" class="text-base font-extrabold text-amber-600 dark:text-amber-400">86%</div>
                 </div>
                 <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Mục tiêu lấp lưới</div>
-                  <div id="outTargetFill" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">86%</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Độ dài & Phủ đầy</div>
+                  <div id="outTargetFill" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">3 – 13 ô (98%)</div>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700 flex items-center justify-between">
-                <span class="text-xs text-slate-600 dark:text-slate-400">Chiều dài mỗi mũi tên:</span>
-                <span id="outArrowLen" class="text-sm font-bold text-slate-800 dark:text-slate-200">2 – 6 ô</span>
+              <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-600 dark:text-slate-400">Độ dày nét & Màu sắc:</span>
+                <span id="outArrowLen" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 text-right">Siêu mảnh 9% • Xám đồng nhất</span>
               </div>
 
               <button id="loadToSimBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
@@ -281,81 +311,81 @@
         </div>
       </section>
 
-      <section id="sec-overview" class="scroll-mt-20 space-y-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm transition-colors">
-          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Nâng Cấp Hiển Thị Nét Mảnh & Bố Cục Không Trống Chỗ</h2>
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            Phiên bản v3 tập trung vào độ sắc nét trực quan và thuật toán lấp kín ô lưới để mỗi màn chơi giống như một mê cung mạch điện đan xen chằng chịt.
+      <section id="sec-overview" class="scroll-mt-20">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm transition-colors">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Nâng Cấp Mũi Tên Dài Gấp Khúc & Giãn Đuôi Lấp Đầy Form</h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Phiên bản v7 bổ sung pha <strong>Giãn Đuôi Mũi Tên (Tail Extension)</strong>: bất kỳ mũi tên nào đang đứng cạnh cụm ô trống ở trung tâm hay góc bàn cờ sẽ tự động uốn cong và kéo dài đuôi vào lấp kín các ô trống đó, nâng độ phủ lên 96%–100%.
           </p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
-              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Độ mảnh nét vẽ</div>
-              <div class="text-2xl font-extrabold text-sky-700 dark:text-sky-400 mt-1">16% ô lưới</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Giảm một nửa độ dày, đầu nhọn thanh thoát</div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mt-4">
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Chiều dài uốn lượn</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-slate-200 mt-1">3 – 14 ô</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Kéo dài đuôi gấp khúc vào khoảng trống</div>
             </div>
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
-              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tỷ lệ gấp khúc</div>
-              <div class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">75% → 96%</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Bẻ góc vuông liên tục ôm sát các mũi tên</div>
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Lấp đầy khung</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-sky-700 dark:text-sky-400 mt-1">96% – 100%</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Xóa sạch vùng trống ở trung tâm bàn cờ</div>
             </div>
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
-              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Độ phủ bàn cờ</div>
-              <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">86% → 98%</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Lấp đầy hầu hết các khe hở trên lưới</div>
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Giới hạn rút sai</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">Tối đa 3 lần</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Báo đỏ khi vướng, sai 3 lần kết thúc lượt</div>
             </div>
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
-              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tăng mũi tên/màn</div>
-              <div class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">8 → 72+</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Màn sau luôn nhiều mũi tên hơn màn trước</div>
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Thưởng & Gợi ý</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">+10 vàng/màn</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Đổi 100 vàng tô sáng xanh lá đường rút</div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="sec-architecture" class="scroll-mt-20 space-y-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 transition-colors">
+      <section id="sec-architecture" class="scroll-mt-20">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Thuật Toán Gấp Khúc Ngẫu Nhiên & Lấp Kín Khe Hở</h2>
-            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Để các mũi tên uốn lượn tự nhiên mà không tự cắt đuôi hay tạo ra các hốc trống 1–2 ô bị kẹt vĩnh viễn, bộ sinh màn chơi áp dụng 3 quy tắc phối hợp:
+            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Cơ Chế Giãn Đuôi Gấp Khúc Lấp Kín Khoảng Trống (v7)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Thay vì để các cụm ô trống ở giữa bàn cờ (nơi tia phóng của mũi tên mới dễ vướng mũi tên cũ), thuật toán v7 giải quyết triệt để qua 3 bước:
             </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-sky-700 dark:text-sky-400">1. QUY TẮC WARNSDORFF Ô ÍT LỐI THOÁT</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Chui vào ngõ cụt trước khi thoát ra</div>
+              <div class="text-xs font-extrabold text-slate-700 dark:text-slate-300">1. KHỞI TẠO TỪ TRUNG TÂM RA BIÊN</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Ưu tiên đặt đầu mũi tên vùng giữa</div>
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Khi kéo dài thân mũi tên, thuật toán ưu tiên rẽ vào những ô trống có ít hàng xóm trống nhất. Nhờ vậy các ngóc ngách sát biên hoặc kẹt giữa 2 mũi tên khác được lấp kín ngay lập tức.
+                Các mũi tên đầu tiên được ưu tiên phóng từ khu vực trung tâm ra ngoài khi đường phóng còn thoáng, sau đó mới lấp dần ra vòng ngoài.
               </p>
             </div>
 
             <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-amber-700 dark:text-amber-400">2. BẺ GÓC VUÔNG NGẪU NHIÊN (ZIGZAG)</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Tăng trọng số đổi hướng liên tục</div>
+              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">2. GIÃN ĐUÔI GẤP KHÚC (TAIL EXTENSION)</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Uốn đuôi vào mọi ô trống liền kề</div>
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Thay vì đi thẳng thành các thanh ngang dọc đơn điệu, mũi tên có 75%–96% xác suất đổi hướng 90° sau mỗi bước đi, tạo hình chữ L, Z, U đan cài phức tạp.
+                Vì kéo dài đuôi không làm thay đổi tia phóng của đầu mũi tên (chỉ cần không đè lên tia phóng của chính nó), các mũi tên xung quanh sẽ bò ngoằn ngoèo vào lấp kín vùng trống mà vẫn giữ 100% tính giải được!
               </p>
             </div>
 
             <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">3. QUÉT TOÀN BỘ Ô TRỐNG CÒN SÓT</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Vét cạn mọi cụm 2+ ô trống liên thông</div>
+              <div class="text-xs font-extrabold text-rose-700 dark:text-rose-400">3. LOẠI BỎ MŨI TÊN NGẮN 2 Ô</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Độ dài tối thiểu 3–14 ô gấp khúc</div>
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Sau khi đặt các mũi tên chính, hệ thống quét toàn bộ lưới; bất kỳ cụm ô trống nào có đường thoát hợp lệ đều được điền thêm mũi tên gấp khúc ngắn để đạt độ phủ tối đa.
+                Tất cả mũi tên đều dài tối thiểu 3 ô và uốn chữ L/Z/U/S ôm sát nhau, tạo hiệu ứng mê cung dày đặc và thẩm mỹ cao.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="sec-cicd" class="scroll-mt-20 space-y-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 transition-colors">
+      <section id="sec-cicd" class="scroll-mt-20">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">Tự Động Hóa CI/CD Lên GitHub Pages</h2>
-              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 Dự án đã tích hợp tệp workflow <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-sky-700 dark:text-sky-400 font-mono text-xs">.github/workflows/deploy-pages.yml</code> giúp tự động kiểm tra và cập nhật link web công khai mỗi khi bạn đẩy code lên nhánh <code class="font-mono text-xs">main</code>.
               </p>
             </div>
@@ -364,42 +394,16 @@
             </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-sky-700 dark:text-sky-400">BƯỚC 1: ĐẨY MÃ NGUỒN LÊN GITHUB</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Push index.html & thư mục .github</div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Đảm bảo tệp <strong>index.html</strong> và tệp <strong>.github/workflows/deploy-pages.yml</strong> nằm đúng vị trí trong repository GitHub của bạn.
-              </p>
-            </div>
-
-            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-amber-700 dark:text-amber-400">BƯỚC 2: CHỌN NGUỒN GITHUB ACTIONS</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Settings → Pages → GitHub Actions</div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Tại tab <strong>Settings → Pages</strong> trên GitHub, ở mục <strong>Build and deployment → Source</strong>, chọn <strong>GitHub Actions</strong> để pipeline CI/CD tự động chạy.
-              </p>
-            </div>
-
-            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">BƯỚC 3: TRUY CẬP LINK MỌI LÚC</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Tự động cập nhật sau mỗi lần Push</div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Mở link dạng <code class="text-sky-700 dark:text-sky-400 font-mono">https://&lt;user&gt;.github.io/&lt;repo&gt;/</code> bằng 4G hoặc Wi-Fi bất kỳ mà không cần bật máy tính.
-              </p>
-            </div>
-          </div>
-
-          <div class="bg-slate-900 dark:bg-slate-950 rounded-xl border border-slate-700 p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
+          <div class="bg-slate-900 dark:bg-slate-950 rounded-xl border border-slate-700 p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-300">Lệnh Git đẩy dự án lên GitHub nhanh:</span>
-              <button id="copyGitCmdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+              <button id="copyGitCmdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shrink-0">
                 📋 Sao chép lệnh
               </button>
             </div>
             <pre id="gitCmdBlock" class="text-xs text-emerald-300 font-mono overflow-x-auto leading-relaxed">git init
 git add index.html .github/workflows/deploy-pages.yml
-git commit -m "Deploy Game Rut Mui Ten len GitHub Pages"
+git commit -m "Tail extension zigzag fill 96-100%"
 git branch -M main
 git remote add origin https://github.com/&lt;ten-tai-khoan&gt;/&lt;ten-repo&gt;.git
 git push -u origin main</pre>
@@ -428,7 +432,7 @@ git push -u origin main</pre>
         for (const gx of dots) {
           for (const gy of dots) {
             ctx.beginPath();
-            ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+            ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -436,54 +440,54 @@ git push -u origin main</pre>
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        ctx.strokeStyle = "#fb7185";
-        ctx.lineWidth = 6.5;
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(22, 66);
         ctx.lineTo(22, 44);
         ctx.lineTo(44, 44);
         ctx.stroke();
 
-        ctx.fillStyle = "#fb7185";
+        ctx.fillStyle = "#94a3b8";
         ctx.beginPath();
-        ctx.arc(22, 66, 4.2, 0, Math.PI * 2);
+        ctx.arc(22, 66, 2.6, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.moveTo(54, 44);
-        ctx.lineTo(41, 35);
-        ctx.lineTo(44, 44);
-        ctx.lineTo(41, 53);
+        ctx.moveTo(52, 44);
+        ctx.lineTo(41, 38);
+        ctx.lineTo(43.5, 44);
+        ctx.lineTo(41, 50);
         ctx.closePath();
         ctx.fill();
 
-        ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
-        ctx.shadowBlur = 10;
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 7;
+        ctx.shadowColor = "rgba(16, 185, 129, 0.65)";
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(44, 66);
         ctx.lineTo(66, 66);
-        ctx.lineTo(66, 26);
+        ctx.lineTo(66, 24);
         ctx.stroke();
 
-        ctx.fillStyle = "#38bdf8";
+        ctx.fillStyle = "#10b981";
         ctx.beginPath();
-        ctx.arc(44, 66, 4.5, 0, Math.PI * 2);
+        ctx.arc(44, 66, 2.8, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.moveTo(66, 13);
-        ctx.lineTo(55, 29);
-        ctx.lineTo(66, 25);
-        ctx.lineTo(77, 29);
+        ctx.moveTo(66, 14);
+        ctx.lineTo(58, 27);
+        ctx.lineTo(66, 23.5);
+        ctx.lineTo(74, 27);
         ctx.closePath();
         ctx.fill();
 
         ctx.shadowBlur = 0;
         ctx.fillStyle = "#fbbf24";
         ctx.beginPath();
-        ctx.arc(25, 23, 3.5, 0, Math.PI * 2);
+        ctx.arc(25, 23, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
       drawBrandLogo();
@@ -496,10 +500,14 @@ git push -u origin main</pre>
         isDarkMode = dark;
         if (dark) {
           document.documentElement.classList.add("dark");
-          themeToggleBtn.textContent = "☀️ Chế độ sáng";
+          themeToggleBtn.textContent = "☀️";
+          themeToggleBtn.title = "Chuyển sang chế độ sáng";
+          themeToggleBtn.setAttribute("aria-label", "Chuyển sang chế độ sáng");
         } else {
           document.documentElement.classList.remove("dark");
-          themeToggleBtn.textContent = "🌙 Chế độ tối";
+          themeToggleBtn.textContent = "🌙";
+          themeToggleBtn.title = "Chuyển sang chế độ tối";
+          themeToggleBtn.setAttribute("aria-label", "Chuyển sang chế độ tối");
         }
         try {
           localStorage.setItem("arrow_game_theme", dark ? "dark" : "light");
@@ -529,7 +537,7 @@ git push -u origin main</pre>
       const adminStageSelector = document.getElementById("adminStageSelector");
       const adminSectionsWrapper = document.getElementById("adminSectionsWrapper");
       const simFillBadge = document.getElementById("simFillBadge");
-      const playgroundCard = document.querySelector("#sec-playground > div");
+      const playgroundCard = document.getElementById("playgroundCard");
 
       function applyAuthUIState(loggedIn) {
         isAdminLoggedIn = loggedIn;
@@ -542,7 +550,7 @@ git push -u origin main</pre>
           adminStageSelector.classList.add("flex");
           adminSectionsWrapper.classList.remove("hidden");
           simFillBadge.classList.remove("hidden");
-          playgroundCard.classList.remove("max-w-2xl", "mx-auto");
+          playgroundCard.classList.remove("max-w-3xl");
           initOrUpdateAdminChart();
         } else {
           openLoginModalBtn.classList.remove("hidden");
@@ -553,7 +561,7 @@ git push -u origin main</pre>
           adminStageSelector.classList.remove("flex");
           adminSectionsWrapper.classList.add("hidden");
           simFillBadge.classList.add("hidden");
-          playgroundCard.classList.add("max-w-2xl", "mx-auto");
+          playgroundCard.classList.add("max-w-3xl");
         }
         resizeSimCanvas();
       }
@@ -583,7 +591,7 @@ git push -u origin main</pre>
         if (u === ADMIN_USER && p === ADMIN_PASS) {
           closeLoginModal();
           applyAuthUIState(true);
-          showSimToast("Đăng nhập Admin thành công! Đã mở khóa toàn bộ thông tin.", "gold");
+          showSimToast("Đăng nhập Admin thành công!", "gold");
         } else {
           loginErrorMsg.classList.remove("hidden");
         }
@@ -619,26 +627,23 @@ git push -u origin main</pre>
       });
 
       function getDifficultyParams(tier, stage) {
-        const tNorm = (tier - 1) / 99;
-        const sNorm = (stage - 1) / 19;
-
-        const size = Math.max(6, Math.min(16, Math.round(6 + tNorm * 7.5 + sNorm * 2.5)));
-        const targetFill = Math.min(0.98, 0.86 + tNorm * 0.06 + sNorm * 0.06);
-        const minLen = 2;
-        const maxLen = Math.max(5, Math.round(6 + tNorm * 4 + sNorm * 2));
-        const bendProb = Math.min(0.96, 0.75 + tNorm * 0.13 + sNorm * 0.08);
-        const targetArrows = Math.round(7 + stage * 0.95 + (tier - 1) * 0.48);
+        const targetArrows = 30 + (tier - 1) * 10 + (stage - 1) * 10;
+        const size = Math.max(12, Math.min(36, Math.round(Math.sqrt(targetArrows * 4.5))));
+        const targetFill = 0.98;
+        const minLen = 3;
+        const maxLen = Math.min(14, Math.max(9, Math.round(size * 0.65)));
+        const bendProb = Math.min(0.95, 0.85 + ((tier - 1) * 0.01 + (stage - 1) * 0.004));
 
         return { size, minLen, maxLen, bendProb, targetFill, targetArrows };
       }
 
       const stageLabels = Array.from({ length: 20 }, (_, i) => `Màn ${i + 1}`);
       const stageArrowsTier1 = Array.from({ length: 20 }, (_, i) => getDifficultyParams(1, i + 1).targetArrows);
-      const stageFillTier1 = Array.from({ length: 20 }, (_, i) => Math.round(getDifficultyParams(1, i + 1).targetFill * 100));
+      const stageGridTier1 = Array.from({ length: 20 }, (_, i) => getDifficultyParams(1, i + 1).size);
 
-      const tierLabels = ["Cấp 1", "Cấp 15", "Cấp 30", "Cấp 50", "Cấp 75", "Cấp 100"];
-      const tierMinArrows = [1, 15, 30, 50, 75, 100].map((t) => getDifficultyParams(t, 1).targetArrows);
-      const tierMaxArrows = [1, 15, 30, 50, 75, 100].map((t) => getDifficultyParams(t, 20).targetArrows);
+      const tierLabels = ["Cấp 1", "Cấp 2", "Cấp 3", "Cấp 5", "Cấp 10", "Cấp 20"];
+      const tierMinArrows = [1, 2, 3, 5, 10, 20].map((t) => getDifficultyParams(t, 1).targetArrows);
+      const tierMaxArrows = [1, 2, 3, 5, 10, 20].map((t) => getDifficultyParams(t, 20).targetArrows);
 
       function wrapLabel(str) {
         if (typeof str !== "string" || str.length <= 16) return str;
@@ -667,8 +672,10 @@ git push -u origin main</pre>
         diffChart.options.scales.y.ticks.color = textCol;
         diffChart.options.scales.y.title.color = textCol;
         diffChart.options.scales.y.grid.color = gridCol;
-        diffChart.options.scales.y1.ticks.color = textCol;
-        diffChart.options.scales.y1.title.color = textCol;
+        if (diffChart.options.scales.y1) {
+          diffChart.options.scales.y1.ticks.color = textCol;
+          diffChart.options.scales.y1.title.color = textCol;
+        }
         diffChart.update();
       }
 
@@ -687,20 +694,20 @@ git push -u origin main</pre>
             labels: stageLabels.map(wrapLabel),
             datasets: [
               {
-                label: "Số mũi tên mục tiêu (Cấp 1)",
+                label: "Số mũi tên (+10/màn)",
                 data: stageArrowsTier1,
-                backgroundColor: "rgba(2, 132, 199, 0.8)",
-                borderColor: "#0284c7",
+                backgroundColor: "rgba(100, 116, 139, 0.85)",
+                borderColor: "#475569",
                 borderWidth: 1,
                 borderRadius: 5,
                 yAxisID: "y"
               },
               {
-                label: "Mục tiêu lấp lưới (%)",
-                data: stageFillTier1,
+                label: "Cạnh bàn cờ (ô)",
+                data: stageGridTier1,
                 type: "line",
-                borderColor: "#059669",
-                backgroundColor: "#059669",
+                borderColor: "#10b981",
+                backgroundColor: "#10b981",
                 borderWidth: 2.5,
                 pointRadius: 3.5,
                 tension: 0.25,
@@ -720,12 +727,12 @@ git push -u origin main</pre>
               x: { ticks: { color: textCol }, grid: { color: gridCol } },
               y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: "Số lượng mũi tên", font: { size: 11 }, color: textCol } },
               y1: {
-                min: 50,
-                max: 100,
+                min: 10,
+                max: 38,
                 position: "right",
                 ticks: { color: textCol },
                 grid: { drawOnChartArea: false },
-                title: { display: true, text: "Tỷ lệ lấp lưới (%)", font: { size: 11 }, color: textCol }
+                title: { display: true, text: "Cạnh lưới (W)", font: { size: 11 }, color: textCol }
               }
             }
           }
@@ -743,20 +750,20 @@ git push -u origin main</pre>
         diffChart.data.labels = stageLabels.map(wrapLabel);
         diffChart.data.datasets = [
           {
-            label: "Số mũi tên mục tiêu (Cấp 1)",
+            label: "Số mũi tên (+10/màn)",
             data: stageArrowsTier1,
-            backgroundColor: "rgba(2, 132, 199, 0.8)",
-            borderColor: "#0284c7",
+            backgroundColor: "rgba(100, 116, 139, 0.85)",
+            borderColor: "#475569",
             borderWidth: 1,
             borderRadius: 5,
             yAxisID: "y"
           },
           {
-            label: "Mục tiêu lấp lưới (%)",
-            data: stageFillTier1,
+            label: "Cạnh bàn cờ (ô)",
+            data: stageGridTier1,
             type: "line",
-            borderColor: "#059669",
-            backgroundColor: "#059669",
+            borderColor: "#10b981",
+            backgroundColor: "#10b981",
             borderWidth: 2.5,
             pointRadius: 3.5,
             tension: 0.25,
@@ -765,7 +772,7 @@ git push -u origin main</pre>
         ];
         diffChart.options.scales.y1.display = true;
         diffChart.update();
-        chartCaption.textContent = "Trong Cấp 1, số lượng mũi tên tăng liên tục qua từng màn từ 8 mũi tên (Màn 1) lên tới 26 mũi tên (Màn 20), giữ mật độ lấp lưới trên 86%.";
+        chartCaption.textContent = "Trong Cấp 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).";
       });
 
       chartTierBtn.addEventListener("click", () => {
@@ -775,23 +782,23 @@ git push -u origin main</pre>
         diffChart.data.labels = tierLabels.map(wrapLabel);
         diffChart.data.datasets = [
           {
-            label: "Màn 1 của Cấp (mũi tên)",
+            label: "Màn 1 của Cấp (+10 mỗi cấp)",
             data: tierMinArrows,
-            backgroundColor: "rgba(14, 165, 233, 0.75)",
+            backgroundColor: "rgba(100, 116, 139, 0.85)",
             borderRadius: 6,
             yAxisID: "y"
           },
           {
             label: "Màn 20 của Cấp (mũi tên)",
             data: tierMaxArrows,
-            backgroundColor: "rgba(225, 29, 72, 0.82)",
+            backgroundColor: "rgba(16, 185, 129, 0.85)",
             borderRadius: 6,
             yAxisID: "y"
           }
         ];
         diffChart.options.scales.y1.display = false;
         diffChart.update();
-        chartCaption.textContent = "Ở mỗi cấp độ, Màn 20 luôn có số lượng mũi tên cao hơn đáng kể so với Màn 1, đạt tới hơn 70 mũi tên gấp khúc đan xen ở Cấp 100.";
+        chartCaption.textContent = "Mỗi khi lên 1 cấp mới, số mũi tên khởi điểm của cấp lại cộng thêm +10 và mỗi màn trong cấp tiếp tục cộng +10 mũi tên.";
       });
 
       const calcTierSlider = document.getElementById("calcTierSlider");
@@ -804,10 +811,10 @@ git push -u origin main</pre>
         document.getElementById("calcTierVal").textContent = `Cấp ${t}`;
         document.getElementById("calcStageVal").textContent = `Màn ${s}`;
         document.getElementById("outGridSize").textContent = `${p.size} × ${p.size}`;
-        document.getElementById("outTargetArrows").textContent = `~${p.targetArrows} mũi tên`;
+        document.getElementById("outTargetArrows").textContent = `≥ ${p.targetArrows} mũi tên`;
         document.getElementById("outBendProb").textContent = `${Math.round(p.bendProb * 100)}%`;
-        document.getElementById("outTargetFill").textContent = `${Math.round(p.targetFill * 100)}%`;
-        document.getElementById("outArrowLen").textContent = `${p.minLen} – ${p.maxLen} ô`;
+        document.getElementById("outTargetFill").textContent = `${p.minLen} – ${p.maxLen} ô (98%)`;
+        document.getElementById("outArrowLen").textContent = `Siêu mảnh 9% • Xám đồng nhất`;
       }
 
       calcTierSlider.addEventListener("input", updateCalcDisplay);
@@ -815,8 +822,6 @@ git push -u origin main</pre>
       updateCalcDisplay();
 
       const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-      const PALETTE_DARK = ["#38bdf8", "#34d399", "#fbbf24", "#a78bfa", "#fb7185", "#2dd4bf", "#fb923c", "#60a5fa", "#e879f9", "#a3e635"];
-      const PALETTE_LIGHT = ["#0284c7", "#059669", "#d97706", "#7c3aed", "#e11d48", "#0d9488", "#ea580c", "#2563eb", "#c026d3", "#65a30d"];
 
       function mulberry32(seed) {
         let a = seed >>> 0;
@@ -862,7 +867,43 @@ git push -u origin main</pre>
         return cnt;
       }
 
-      function growZigzagArrow(hx, hy, di, W, grid, rayHeat, currentlyFreeRays, minLen, maxLen, bendProb, rng) {
+      function countBendsOnIdxPath(pathIdx, W) {
+        if (pathIdx.length < 3) return 0;
+        let bends = 0;
+        let pdx = (pathIdx[1] % W) - (pathIdx[0] % W);
+        let pdy = Math.floor(pathIdx[1] / W) - Math.floor(pathIdx[0] / W);
+        for (let i = 2; i < pathIdx.length; i++) {
+          const dx = (pathIdx[i] % W) - (pathIdx[i - 1] % W);
+          const dy = Math.floor(pathIdx[i] / W) - Math.floor(pathIdx[i - 1] / W);
+          if (dx !== pdx || dy !== pdy) bends++;
+          pdx = dx;
+          pdy = dy;
+        }
+        return bends;
+      }
+
+      function sampleLongZigzagLength(rng, minLen, maxLen, arrowsCount, targetArrows) {
+        if (arrowsCount >= targetArrows) {
+          const r = rng();
+          if (r < 0.25) return 3;
+          if (r < 0.60) return 4;
+          if (r < 0.85) return Math.min(maxLen, 5 + Math.floor(rng() * 3));
+          return Math.min(maxLen, 7 + Math.floor(rng() * Math.max(1, maxLen - 6)));
+        }
+        const roll = rng();
+        if (roll < 0.18) {
+          return Math.min(maxLen, minLen + Math.floor(rng() * 2));
+        } else if (roll < 0.58) {
+          const lo = Math.min(maxLen, minLen + 2);
+          const hi = Math.min(maxLen, Math.max(lo, Math.floor((minLen + maxLen) * 0.72)));
+          return lo + Math.floor(rng() * (hi - lo + 1));
+        } else {
+          const lo = Math.min(maxLen, Math.max(minLen + 4, Math.floor(maxLen * 0.68)));
+          return lo + Math.floor(rng() * (maxLen - lo + 1));
+        }
+      }
+
+      function growZigzagArrow(hx, hy, di, W, grid, rayHeat, currentlyFreeRays, minLen, maxLen, bendProb, desiredLen, rng) {
         const [dx, dy] = DIRS[di];
         const nx = hx - dx;
         const ny = hy - dy;
@@ -876,7 +917,6 @@ git push -u origin main</pre>
           if (grid[rc[r]] !== -1) return null;
         }
         const rcSet = new Set(rc);
-        const desiredLen = minLen + Math.floor(rng() * (maxLen - minLen + 1));
         const path = [hIdx, nIdx];
         const visited = new Set([hIdx, nIdx]);
         let curX = nx;
@@ -884,6 +924,7 @@ git push -u origin main</pre>
         let prevDx = -dx;
         let prevDy = -dy;
         let bends = 0;
+        let straightRun = 1;
 
         while (path.length < desiredLen) {
           const nbrs = [];
@@ -896,16 +937,20 @@ git push -u origin main</pre>
             if (grid[tIdx] !== -1 || visited.has(tIdx) || rcSet.has(tIdx)) continue;
 
             const isTurn = (ndx !== prevDx || ndy !== prevDy);
-            let score = isTurn ? bendProb * 6.5 : (1.0 - bendProb) * 2.0;
+            let score = isTurn
+              ? (bendProb * 8.2 + straightRun * 4.2)
+              : ((1.0 - bendProb) * 2.2 - straightRun * 2.6);
 
             const freeDeg = countFreeNeighbors(tx, ty, W, grid, visited, rcSet);
-            score += (3 - freeDeg) * 3.4;
+            score += (3 - freeDeg) * 3.8;
 
-            score += rayHeat[tIdx] * 1.8;
+            if (tx === 0 || tx === W - 1 || ty === 0 || ty === W - 1) score += 2.4;
+
+            score += rayHeat[tIdx] * 1.6;
             for (let f = 0; f < currentlyFreeRays.length; f++) {
-              if (currentlyFreeRays[f].has(tIdx)) score += 9.0;
+              if (currentlyFreeRays[f].has(tIdx)) score += 7.5;
             }
-            score += rng() * 2.6;
+            score += rng() * 3.5;
             nbrs.push({ score, tx, ty, tIdx, ndx, ndy, isTurn });
           }
           if (nbrs.length === 0) break;
@@ -913,7 +958,12 @@ git push -u origin main</pre>
           const pick = nbrs[0];
           path.push(pick.tIdx);
           visited.add(pick.tIdx);
-          if (pick.isTurn) bends++;
+          if (pick.isTurn) {
+            bends++;
+            straightRun = 1;
+          } else {
+            straightRun++;
+          }
           curX = pick.tx;
           curY = pick.ty;
           prevDx = pick.ndx;
@@ -921,7 +971,58 @@ git push -u origin main</pre>
         }
 
         if (path.length < minLen) return null;
+        if (path.length >= 4 && bends === 0) return null;
         return { path, rc, rcSet, di, bends };
+      }
+
+      function extendTailsIntoEmptySpaces(W, grid, arrows, rng) {
+        let totalExtended = 0;
+        for (let iter = 0; iter < 12; iter++) {
+          let extendedThisIter = 0;
+          const order = shuffleInPlace(rng, Array.from({ length: arrows.length }, (_, i) => i));
+          for (const aid of order) {
+            const arrow = arrows[aid];
+            if (arrow.pathIdx.length >= 16) continue;
+            const tailIdx = arrow.pathIdx[0];
+            const tx = tailIdx % W;
+            const ty = Math.floor(tailIdx / W);
+
+            let prevDx = 0;
+            let prevDy = 0;
+            if (arrow.pathIdx.length >= 2) {
+              const nextIdx = arrow.pathIdx[1];
+              prevDx = tx - (nextIdx % W);
+              prevDy = ty - Math.floor(nextIdx / W);
+            }
+
+            const candidates = [];
+            for (let d = 0; d < 4; d++) {
+              const [ndx, ndy] = DIRS[d];
+              const nx = tx + ndx;
+              const ny = ty + ndy;
+              if (nx < 0 || nx >= W || ny < 0 || ny >= W) continue;
+              const nIdx = ny * W + nx;
+              if (grid[nIdx] !== -1 || arrow.raySet.has(nIdx)) continue;
+
+              const isTurn = (ndx !== prevDx || ndy !== prevDy);
+              const freeDeg = countFreeNeighbors(nx, ny, W, grid, new Set(), arrow.raySet);
+              let score = (isTurn ? 9.5 : 1.5) + (3 - freeDeg) * 4.5 + rng() * 3.0;
+              candidates.push({ score, nIdx, nx, ny });
+            }
+
+            if (candidates.length > 0) {
+              candidates.sort((a, b) => b.score - a.score);
+              const best = candidates[0];
+              grid[best.nIdx] = aid;
+              arrow.pathIdx.unshift(best.nIdx);
+              arrow.pts.unshift({ x: best.nx, y: best.ny });
+              extendedThisIter++;
+              totalExtended++;
+            }
+          }
+          if (extendedThisIter === 0) break;
+        }
+        return totalExtended;
       }
 
       function buildOnce(W, minLen, maxLen, bendProb, targetFill, targetArrows, rng) {
@@ -932,14 +1033,15 @@ git push -u origin main</pre>
         const arrows = [];
         let currentlyFreeRays = [];
         let occupied = 0;
-        let totalBends = 0;
+        const lengthCounts = new Map();
+        const mid = (W - 1) * 0.5;
 
         const commitArrow = (built) => {
           const aid = arrows.length;
           const tailToHead = built.path.slice().reverse();
           for (let i = 0; i < tailToHead.length; i++) grid[tailToHead[i]] = aid;
           occupied += tailToHead.length;
-          totalBends += built.bends;
+          lengthCounts.set(tailToHead.length, (lengthCounts.get(tailToHead.length) || 0) + 1);
           for (let i = 0; i < built.rc.length; i++) rayHeat[built.rc[i]]++;
           arrows.push({
             id: aid,
@@ -947,8 +1049,7 @@ git push -u origin main</pre>
             pts: tailToHead.map((idx) => ({ x: idx % W, y: Math.floor(idx / W) })),
             dir: built.di,
             ray: built.rc,
-            raySet: built.rcSet,
-            colorIdx: aid % PALETTE_DARK.length
+            raySet: built.rcSet
           });
           currentlyFreeRays = [];
           for (let i = 0; i < arrows.length; i++) {
@@ -961,26 +1062,38 @@ git push -u origin main</pre>
         };
 
         let attempts = 0;
-        const maxAttempts = totalCells * 10;
+        const maxAttempts = totalCells * 24;
         while ((occupied < targetCells || arrows.length < targetArrows) && attempts < maxAttempts) {
           attempts++;
-          const needMoreCount = arrows.length < targetArrows && occupied >= targetCells * 0.72;
-          const curMaxLen = needMoreCount ? 4 : maxLen;
+          const remainingCells = totalCells - occupied;
+          const remainingArrowsNeeded = Math.max(0, targetArrows - arrows.length);
+          let desiredLen = sampleLongZigzagLength(rng, minLen, maxLen, arrows.length, targetArrows);
+          if (remainingArrowsNeeded > 0) {
+            const maxSafeAvg = Math.max(3, Math.floor((remainingCells * 0.96) / remainingArrowsNeeded));
+            desiredLen = Math.min(desiredLen, Math.max(3, maxSafeAvg + (rng() < 0.45 ? 2 : 0)));
+          }
 
           let bestCand = null;
           let bestCandScore = -1e9;
-          for (let s = 0; s < 36; s++) {
+          const sampleCount = Math.min(72, Math.max(36, W * 4));
+          for (let s = 0; s < sampleCount; s++) {
             const hx = Math.floor(rng() * W);
             const hy = Math.floor(rng() * W);
             if (grid[hy * W + hx] !== -1) continue;
             const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
             for (let k = 0; k < 4; k++) {
-              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, minLen, curMaxLen, bendProb, rng);
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, minLen, maxLen, bendProb, desiredLen, rng);
               if (!built) continue;
-              let hScore = built.bends * 3.5 + built.path.length * 1.2 + rng() * 1.5;
+              const lenFreq = lengthCounts.get(built.path.length) || 0;
+              const lengthCloseness = -Math.abs(built.path.length - desiredLen) * 1.8;
+              const diversityBonus = -lenFreq * 0.7;
+              const distFromCenter = Math.hypot(hx - mid, hy - mid);
+              const centerEarlyBonus = arrows.length < targetArrows * 0.55 ? (W - distFromCenter) * 1.1 : 0;
+
+              let hScore = built.bends * 5.0 + built.path.length * 1.5 + lengthCloseness + diversityBonus + centerEarlyBonus + rng() * 2.8;
               for (let f = 0; f < currentlyFreeRays.length; f++) {
                 for (let p = 0; p < built.path.length; p++) {
-                  if (currentlyFreeRays[f].has(built.path[p])) hScore += 6.0;
+                  if (currentlyFreeRays[f].has(built.path[p])) hScore += 6.5;
                 }
               }
               if (hScore > bestCandScore) {
@@ -993,20 +1106,26 @@ git push -u origin main</pre>
           if (bestCand) commitArrow(bestCand);
         }
 
-        for (let pass = 0; pass < 3; pass++) {
+        for (let pass = 0; pass < 6; pass++) {
           const emptyIndices = [];
           for (let i = 0; i < totalCells; i++) {
             if (grid[i] === -1) emptyIndices.push(i);
           }
-          shuffleInPlace(rng, emptyIndices);
+          if (emptyIndices.length === 0) break;
+          emptyIndices.sort((a, b) => {
+            const fa = countFreeNeighbors(a % W, Math.floor(a / W), W, grid, new Set(), new Set());
+            const fb = countFreeNeighbors(b % W, Math.floor(b / W), W, grid, new Set(), new Set());
+            return fa - fb + (rng() - 0.5) * 0.6;
+          });
           let placedInPass = 0;
           for (const idx of emptyIndices) {
             if (grid[idx] !== -1) continue;
             const hx = idx % W;
             const hy = Math.floor(idx / W);
             const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
+            const fillDesired = 3 + Math.floor(rng() * 6);
             for (let k = 0; k < 4; k++) {
-              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 2, 5, Math.min(0.98, bendProb + 0.1), rng);
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 3, 10, 0.94, fillDesired, rng);
               if (built) {
                 commitArrow(built);
                 placedInPass++;
@@ -1017,7 +1136,54 @@ git push -u origin main</pre>
           if (placedInPass === 0) break;
         }
 
-        return { arrows, fill: occupied / totalCells, totalBends };
+        const extendedCells = extendTailsIntoEmptySpaces(W, grid, arrows, rng);
+        occupied += extendedCells;
+
+        for (let pass = 0; pass < 3; pass++) {
+          const emptyIndices = [];
+          for (let i = 0; i < totalCells; i++) {
+            if (grid[i] === -1) emptyIndices.push(i);
+          }
+          if (emptyIndices.length === 0) break;
+          let placed = 0;
+          for (const idx of emptyIndices) {
+            if (grid[idx] !== -1) continue;
+            const hx = idx % W;
+            const hy = Math.floor(idx / W);
+            const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
+            for (let k = 0; k < 4; k++) {
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 3, 7, 0.94, 4, rng);
+              if (built) {
+                commitArrow(built);
+                placed++;
+                break;
+              }
+            }
+          }
+          if (placed === 0) break;
+          occupied += extendTailsIntoEmptySpaces(W, grid, arrows, rng);
+        }
+
+        let minObserved = Infinity;
+        let maxObserved = 0;
+        let totalBends = 0;
+        const finalLenSet = new Set();
+        for (const a of arrows) {
+          if (a.pts.length < minObserved) minObserved = a.pts.length;
+          if (a.pts.length > maxObserved) maxObserved = a.pts.length;
+          finalLenSet.add(a.pts.length);
+          totalBends += countBendsOnIdxPath(a.pathIdx, W);
+        }
+        if (arrows.length === 0) { minObserved = 3; maxObserved = 3; }
+
+        return {
+          arrows,
+          fill: occupied / totalCells,
+          totalBends,
+          uniqueLengths: finalLenSet.size,
+          minObserved,
+          maxObserved
+        };
       }
 
       function solveWaves(W, arrows) {
@@ -1047,32 +1213,39 @@ git push -u origin main</pre>
         return { ok: true, waves, firstFree };
       }
 
-      const prevStageArrowCount = new Map();
-
       function generateLevel(tier, stage) {
         const params = getDifficultyParams(tier, stage);
-        const W = params.size;
-        const prevCount = stage > 1 ? (prevStageArrowCount.get(`${tier}-${stage - 1}`) || 0) : 0;
-        const minRequiredArrows = Math.max(params.targetArrows, prevCount > 0 ? prevCount + 1 : 7);
+        const minRequiredArrows = params.targetArrows;
 
         let best = null;
         let bestScore = -1e9;
-        for (let k = 0; k < 12; k++) {
-          const seed = (20268888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k, 83492791)) >>> 0;
-          const rng = mulberry32(seed);
-          const { arrows, fill, totalBends } = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng);
-          const res = solveWaves(W, arrows);
-          if (!res.ok) continue;
+        for (let gridOffset = 0; gridOffset <= 1; gridOffset++) {
+          const W = params.size + gridOffset;
+          for (let k = 0; k < 12; k++) {
+            const seed = (20278888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k + gridOffset * 23, 83492791)) >>> 0;
+            const rng = mulberry32(seed);
+            const built = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng);
+            const res = solveWaves(W, built.arrows);
+            if (!res.ok) continue;
 
-          const countBonus = arrows.length * 6.0 - Math.max(0, minRequiredArrows - arrows.length) * 16.0;
-          const score = countBonus + fill * 85.0 + totalBends * 2.8 + res.waves * 12.0 - (res.firstFree / Math.max(1, arrows.length)) * 25.0;
-          if (score > bestScore) {
-            bestScore = score;
-            best = { W, arrows, waves: res.waves, fillPct: Math.round(fill * 100) };
+            const meetsTarget = built.arrows.length >= minRequiredArrows;
+            const countScore = meetsTarget ? (built.arrows.length * 10.0) : (built.arrows.length * 4.0 - (minRequiredArrows - built.arrows.length) * 50.0);
+            const fillScore = built.fill * 320.0;
+            const bendAndLenScore = built.totalBends * 5.2 + (built.maxObserved - built.minObserved) * 16.0 + built.uniqueLengths * 15.0;
+            const score = countScore + fillScore + bendAndLenScore + res.waves * 10.0 - gridOffset * 45.0;
+            if (score > bestScore) {
+              bestScore = score;
+              best = {
+                W,
+                arrows: built.arrows,
+                waves: res.waves,
+                fillPct: Math.round(built.fill * 100),
+                minLenObs: built.minObserved,
+                maxLenObs: built.maxObserved
+              };
+            }
           }
-        }
-        if (best) {
-          prevStageArrowCount.set(`${tier}-${stage}`, best.arrows.length);
+          if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 95) break;
         }
         return best;
       }
@@ -1081,8 +1254,11 @@ git push -u origin main</pre>
       const simCtx = simCanvas.getContext("2d");
       const simBoardBox = document.getElementById("simBoardBox");
       const simToast = document.getElementById("simToast");
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
 
-      let simCoins = 20;
+      const MAX_ERRORS = 3;
+      const HINT_COST = 100;
+      let simCoins = 100;
       let simTier = 1;
       let simStage = 1;
       let simLevel = null;
@@ -1094,39 +1270,45 @@ git push -u origin main</pre>
       let simRedUntil = new Map();
       let simHint = null;
       let simErrCount = 0;
+      let isGameOver = false;
       let simViewSize = 320;
       let simCellPx = 40;
-      let simPadPx = 20;
+      let simPadPx = 12;
       let simToastTimer = null;
 
-      function getArrowColor(arrow) {
-        return isDarkMode ? PALETTE_DARK[arrow.colorIdx] : PALETTE_LIGHT[arrow.colorIdx];
+      function getBaseGrayColor() {
+        return isDarkMode ? "#94a3b8" : "#64748b";
       }
 
       function showSimToast(msg, type) {
         simToast.textContent = msg;
-        simToast.className = "pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg opacity-100 " +
+        simToast.className = "pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10 opacity-100 " +
           (type === "error" ? "bg-rose-900/95 border border-rose-500 text-rose-100" :
            type === "gold" ? "bg-amber-900/95 border border-amber-400 text-amber-100" :
-           "bg-sky-900/95 border border-sky-400 text-sky-100");
+           type === "green" ? "bg-emerald-900/95 border border-emerald-400 text-emerald-100" :
+           "bg-slate-900/95 border border-slate-500 text-slate-100");
         clearTimeout(simToastTimer);
-        simToastTimer = setTimeout(() => { simToast.style.opacity = "0"; }, 2200);
+        simToastTimer = setTimeout(() => { simToast.style.opacity = "0"; }, 2400);
       }
 
       function updateSimUI() {
+        const livesLeft = Math.max(0, MAX_ERRORS - simErrCount);
         document.getElementById("gameHeaderTitle").textContent = `Cấp ${simTier} - Màn ${simStage}`;
-        document.getElementById("simCoinBadge").textContent = `🪙 ${simCoins} xu`;
-        document.getElementById("simErrBadge").textContent = `Lỗi: ${simErrCount}`;
+        document.getElementById("simCoinBadge").textContent = `🪙 ${simCoins} vàng`;
+        document.getElementById("simErrBadge").textContent = `❤️ ${livesLeft}/${MAX_ERRORS} (Sai: ${simErrCount}/${MAX_ERRORS})`;
         document.getElementById("simSpecText").textContent = `Lưới ${simLevel.W}×${simLevel.W}`;
         document.getElementById("simTotalArrowsBadge").textContent = `${simLevel.arrows.length} mũi tên`;
+        document.getElementById("simLengthRangeBadge").textContent = `Dài ${simLevel.minLenObs}–${simLevel.maxLenObs} ô`;
         document.getElementById("simFillBadge").textContent = `Lấp kín: ${simLevel.fillPct}%`;
         document.getElementById("simRemainText").textContent = `Còn lại: ${simRem.size}`;
-        document.getElementById("simUndoBtn").disabled = simUndo.length === 0;
+        document.getElementById("simUndoBtn").disabled = simUndo.length === 0 || isGameOver;
+        document.getElementById("simHintBtn").disabled = isGameOver || simRem.size === 0;
       }
 
       function resizeSimCanvas() {
         const rect = simBoardBox.getBoundingClientRect();
-        const side = Math.max(200, Math.floor(rect.width - 20));
+        const padBox = window.innerWidth < 640 ? 10 : 18;
+        const side = Math.max(220, Math.floor(rect.width - padBox));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         simViewSize = side;
         simCanvas.style.width = `${side}px`;
@@ -1134,8 +1316,8 @@ git push -u origin main</pre>
         simCanvas.width = Math.round(side * dpr);
         simCanvas.height = Math.round(side * dpr);
         simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const W = simLevel ? simLevel.W : 6;
-        simPadPx = Math.max(12, Math.round(side * 0.05));
+        const W = simLevel ? simLevel.W : 13;
+        simPadPx = Math.max(6, Math.round(side * 0.018));
         simCellPx = (side - simPadPx * 2) / W;
       }
 
@@ -1159,6 +1341,8 @@ git push -u origin main</pre>
         simRedUntil.clear();
         simHint = null;
         simErrCount = 0;
+        isGameOver = false;
+        gameOverOverlay.classList.add("hidden");
         resizeSimCanvas();
         updateSimUI();
       }
@@ -1175,7 +1359,7 @@ git push -u origin main</pre>
       }
 
       simCanvas.addEventListener("pointerdown", (ev) => {
-        if (!simLevel || simRem.size === 0) return;
+        if (!simLevel || simRem.size === 0 || isGameOver) return;
         const rect = simCanvas.getBoundingClientRect();
         const gx = (ev.clientX - rect.left - simPadPx) / simCellPx - 0.5;
         const gy = (ev.clientY - rect.top - simPadPx) / simCellPx - 0.5;
@@ -1194,10 +1378,10 @@ git push -u origin main</pre>
           simRem.delete(aid);
           for (const idx of arrow.pathIdx) simOwner[idx] = -1;
           simUndo.push(aid);
-          simHint = null;
+          if (simHint && simHint.aid === aid) simHint = null;
           simRedUntil.delete(aid);
           simErrors.delete(aid);
-          simExiting.push({ arrow, startTime: now, duration: 300, totalSlide: arrow.pts.length + W + 2 });
+          simExiting.push({ arrow, startTime: now, duration: 280, totalSlide: arrow.pts.length + W + 2 });
           updateSimUI();
 
           if (simRem.size === 0) {
@@ -1206,22 +1390,34 @@ git push -u origin main</pre>
             let nt = simTier;
             let ns = simStage + 1;
             if (ns > 20) { nt = nt < 100 ? nt + 1 : 100; ns = 1; }
-            showSimToast(`Qua màn! +10 xu • Sang Cấp ${nt} - Màn ${ns}...`, "gold");
+            showSimToast(`Qua màn! Thưởng +10 vàng • Sang Cấp ${nt} - Màn ${ns}...`, "gold");
             setTimeout(() => {
               startSimStage(nt, ns);
             }, 950);
           }
         } else {
           simErrCount++;
-          simRedUntil.set(aid, now + 850);
+          simRedUntil.set(aid, now + 1200);
           simErrors.set(aid, {
             startTime: now,
             duration: 460,
-            maxLunge: Math.max(0.38, st.dist - 0.55),
+            maxLunge: Math.max(0.35, st.dist - 0.55),
             blockerCell: st.blockerCell
           });
-          showSimToast("Vướng mũi tên khác! Mũi tên vừa rút đã báo đỏ.", "error");
           updateSimUI();
+
+          if (simErrCount >= MAX_ERRORS) {
+            isGameOver = true;
+            updateSimUI();
+            document.getElementById("gameOverStageLabel").textContent = `Cấp ${simTier} - Màn ${simStage}`;
+            showSimToast("Bạn đã sai đủ 3/3 lượt! Kết thúc lượt chơi.", "error");
+            setTimeout(() => {
+              if (isGameOver) gameOverOverlay.classList.remove("hidden");
+            }, 480);
+          } else {
+            const left = MAX_ERRORS - simErrCount;
+            showSimToast(`Trùng đường rút! Báo đỏ • Còn ${left} cơ hội rút sai.`, "error");
+          }
         }
       });
 
@@ -1257,8 +1453,8 @@ git push -u origin main</pre>
       function drawSimArrow(arrow, slideOffset, color, alpha, isRed, isHint) {
         const poly = buildPoly(arrow, slideOffset);
         if (poly.length < 2) return;
-        const strokeW = Math.max(2.2, simCellPx * 0.16);
-        const headLen = Math.max(5.5, simCellPx * 0.25);
+        const strokeW = Math.max(1.4, simCellPx * 0.09);
+        const headLen = Math.max(4.0, simCellPx * 0.19);
         simCtx.save();
         simCtx.globalAlpha = alpha;
         simCtx.lineCap = "round";
@@ -1277,8 +1473,13 @@ git push -u origin main</pre>
         const tip = cPts[cPts.length - 1];
         const shaftEnd = { x: tip.x - Math.cos(angle) * headLen * 0.45, y: tip.y - Math.sin(angle) * headLen * 0.45 };
 
-        if (isRed) { simCtx.shadowColor = "rgba(239, 68, 68, 0.95)"; simCtx.shadowBlur = 14; }
-        else if (isHint) { simCtx.shadowColor = isDarkMode ? "rgba(251, 191, 36, 0.95)" : "rgba(217, 119, 6, 0.85)"; simCtx.shadowBlur = 14; }
+        if (isRed) {
+          simCtx.shadowColor = "rgba(239, 68, 68, 0.95)";
+          simCtx.shadowBlur = 12;
+        } else if (isHint) {
+          simCtx.shadowColor = "rgba(16, 185, 129, 0.95)";
+          simCtx.shadowBlur = 14;
+        }
 
         simCtx.beginPath();
         simCtx.arc(cPts[0].x, cPts[0].y, strokeW * 0.72, 0, Math.PI * 2);
@@ -1290,7 +1491,7 @@ git push -u origin main</pre>
         for (let i = 1; i < cPts.length - 1; i++) simCtx.lineTo(cPts[i].x, cPts[i].y);
         simCtx.lineTo(shaftEnd.x, shaftEnd.y);
         simCtx.strokeStyle = color;
-        simCtx.lineWidth = isRed || isHint ? strokeW * 1.35 : strokeW;
+        simCtx.lineWidth = isRed || isHint ? strokeW * 1.65 : strokeW;
         simCtx.stroke();
 
         simCtx.shadowBlur = 0;
@@ -1312,8 +1513,8 @@ git push -u origin main</pre>
         if (!simLevel) return;
         simCtx.clearRect(0, 0, simViewSize, simViewSize);
         const W = simLevel.W;
-        simCtx.fillStyle = isDarkMode ? "rgba(148, 163, 184, 0.22)" : "rgba(100, 116, 139, 0.32)";
-        const dotR = Math.max(1.2, simCellPx * 0.05);
+        simCtx.fillStyle = isDarkMode ? "rgba(148, 163, 184, 0.16)" : "rgba(100, 116, 139, 0.22)";
+        const dotR = Math.max(0.9, simCellPx * 0.032);
         for (let y = 0; y < W; y++) {
           for (let x = 0; x < W; x++) {
             const p = gridToSim(x, y);
@@ -1332,8 +1533,8 @@ git push -u origin main</pre>
             const edge = gridToSim(ha.pts[ha.pts.length - 1].x + dx * (W + 0.2), ha.pts[ha.pts.length - 1].y + dy * (W + 0.2));
             simCtx.save();
             simCtx.setLineDash([4, 4]);
-            simCtx.strokeStyle = isDarkMode ? "rgba(251, 191, 36, 0.9)" : "rgba(217, 119, 6, 0.9)";
-            simCtx.lineWidth = Math.max(1.5, simCellPx * 0.06);
+            simCtx.strokeStyle = isDarkMode ? "rgba(52, 211, 153, 0.95)" : "rgba(5, 150, 105, 0.95)";
+            simCtx.lineWidth = Math.max(1.4, simCellPx * 0.065);
             simCtx.beginPath();
             simCtx.moveTo(head.x, head.y);
             simCtx.lineTo(edge.x, edge.y);
@@ -1341,6 +1542,8 @@ git push -u origin main</pre>
             simCtx.restore();
           }
         }
+
+        const baseGray = getBaseGrayColor();
 
         for (const aid of simRem) {
           const arrow = simLevel.arrows[aid];
@@ -1356,7 +1559,7 @@ git push -u origin main</pre>
           }
           const isRed = (simRedUntil.get(aid) || 0) > now;
           const isHint = simHint !== null && simHint.aid === aid;
-          const col = isRed ? "#ef4444" : isHint ? (isDarkMode ? "#fde047" : "#d97706") : getArrowColor(arrow);
+          const col = isRed ? "#ef4444" : isHint ? (isDarkMode ? "#34d399" : "#10b981") : baseGray;
           drawSimArrow(arrow, slide, col, 1, isRed, isHint);
         }
 
@@ -1367,9 +1570,9 @@ git push -u origin main</pre>
             simCtx.save();
             simCtx.globalAlpha = 1 - t;
             simCtx.strokeStyle = "#ef4444";
-            simCtx.lineWidth = 2.5;
+            simCtx.lineWidth = 2;
             simCtx.beginPath();
-            simCtx.arc(bp.x, bp.y, simCellPx * (0.25 + t * 0.28), 0, Math.PI * 2);
+            simCtx.arc(bp.x, bp.y, simCellPx * (0.22 + t * 0.25), 0, Math.PI * 2);
             simCtx.stroke();
             simCtx.restore();
           }
@@ -1379,14 +1582,14 @@ git push -u origin main</pre>
           const ex = simExiting[i];
           const t = (now - ex.startTime) / ex.duration;
           if (t >= 1) { simExiting.splice(i, 1); continue; }
-          drawSimArrow(ex.arrow, ex.totalSlide * t * t, getArrowColor(ex.arrow), Math.max(0, 1 - Math.max(0, (t - 0.5) / 0.5)), false, false);
+          drawSimArrow(ex.arrow, ex.totalSlide * t * t, baseGray, Math.max(0, 1 - Math.max(0, (t - 0.5) / 0.5)), false, false);
         }
       }
 
       document.getElementById("simHintBtn").addEventListener("click", () => {
-        if (simRem.size === 0) return;
-        if (simCoins < 10) {
-          showSimToast("Cần 10 xu để mua gợi ý! Hãy qua màn để nhận +10 xu.", "error");
+        if (simRem.size === 0 || isGameOver) return;
+        if (simCoins < HINT_COST) {
+          showSimToast(`Cần ${HINT_COST} vàng để đổi gợi ý! Qua mỗi màn được thưởng +10 vàng.`, "error");
           return;
         }
         const freeNow = [];
@@ -1409,14 +1612,14 @@ git push -u origin main</pre>
           if (score > bestScore) { bestScore = score; bestAid = cand.id; }
         }
 
-        simCoins -= 10;
-        simHint = { aid: bestAid, expiresAt: performance.now() + 5000 };
+        simCoins -= HINT_COST;
+        simHint = { aid: bestAid, expiresAt: performance.now() + 7000 };
         updateSimUI();
-        showSimToast("Đã dùng 10 xu: Rút mũi tên phát sáng vàng!", "gold");
+        showSimToast(`Đã đổi ${HINT_COST} vàng: Đường có thể rút đã hiển thị màu xanh!`, "green");
       });
 
       document.getElementById("simUndoBtn").addEventListener("click", () => {
-        if (simUndo.length === 0) return;
+        if (simUndo.length === 0 || isGameOver) return;
         const aid = simUndo.pop();
         const arrow = simLevel.arrows[aid];
         simRem.add(aid);
@@ -1429,6 +1632,11 @@ git push -u origin main</pre>
       document.getElementById("simResetBtn").addEventListener("click", () => {
         startSimStage(simTier, simStage);
         showSimToast("Đã đặt lại màn chơi!", "info");
+      });
+
+      document.getElementById("gameOverRetryBtn").addEventListener("click", () => {
+        startSimStage(simTier, simStage);
+        showSimToast("Bắt đầu lượt chơi mới (3 cơ hội rút sai)!", "info");
       });
 
       document.getElementById("simGoBtn").addEventListener("click", () => {
@@ -1452,7 +1660,7 @@ git push -u origin main</pre>
         const s = parseInt(calcStageSlider.value, 10);
         startSimStage(t, s);
         document.getElementById("sec-playground").scrollIntoView({ behavior: "smooth" });
-        showSimToast(`Đã nạp Cấp ${t} - Màn ${s} (Lấp kín ${simLevel.fillPct}%)!`, "info");
+        showSimToast(`Đã nạp Cấp ${t} - Màn ${s} (${simLevel.arrows.length} mũi tên)!`, "info");
       });
 
       let savedTheme = "light";
