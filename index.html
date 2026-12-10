@@ -213,12 +213,15 @@
         </div>
 
         <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Chọn Khung Cảnh Level (Level 1 → Level 100)</span>
-            <div class="flex items-center gap-1.5">
-              <button id="prevLevelPageBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">◀ Trước</button>
-              <span id="levelRangeLabel" class="text-xs font-extrabold text-slate-700 dark:text-slate-300 px-1.5">Level 1 – 10</span>
-              <button id="nextLevelPageBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">Sau ▶</button>
+          <div class="rounded-2xl border border-stone-200 dark:border-slate-700 bg-stone-50/80 dark:bg-slate-800/60 p-2.5 sm:p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 w-1/2">
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Chọn khung cảnh</span>
+              <span class="block text-sm font-black text-slate-900 dark:text-slate-100">Hành trình Level 1 → 100</span>
+            </div>
+            <div class="grid grid-cols-[auto_1fr_auto] items-center gap-2 w-1/2 min-w-0">
+              <button id="prevLevelPageBtn" type="button" aria-label="Xem 10 Level trước" class="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-sky-950 border border-stone-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-black shadow-sm transition disabled:opacity-35 disabled:cursor-not-allowed">‹</button>
+              <span id="levelRangeLabel" class="h-9 flex items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-950/70 border border-sky-200 dark:border-sky-800 text-xs font-black text-sky-800 dark:text-sky-200">Level 1 – 10</span>
+              <button id="nextLevelPageBtn" type="button" aria-label="Xem 10 Level tiếp theo" class="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-sky-950 border border-stone-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-black shadow-sm transition disabled:opacity-35 disabled:cursor-not-allowed">›</button>
             </div>
           </div>
 
@@ -298,7 +301,7 @@
             <canvas id="simCanvas" class="sim-canvas rounded-xl"></canvas>
             <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
 
-            <div id="victoryOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/88 backdrop-blur-xs flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-4">
+            <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-4">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
                 🎉 Hoàn Thành Xuất Sắc!
               </div>
@@ -675,42 +678,48 @@ git push -u origin main</pre>
           region: "VÙNG ĐẤT KHỞI NGUYÊN",
           names: ["Rừng Xanh Tĩnh Lặng", "Suối Nguồn Ngọc Bích", "Thung Lũng Gió Nhẹ", "Đồi Cỏ Mùa Xuân", "Cầu Gỗ Cổ Xưa"],
           desc: "Khung cảnh thiên nhiên trong lành với những luồng mũi tên đan xen hài hòa. Khởi đầu hành trình chinh phục các ngôi sao!",
-          gradient: "from-emerald-700 via-teal-700 to-cyan-800"
+          gradient: "from-emerald-700 via-teal-700 to-cyan-800",
+          board: { base: "#052e16", mid: "#065f46", deep: "#164e63", glow: "rgba(74, 222, 128, 0.30)", detail: "rgba(209, 250, 229, 0.18)", border: "rgba(74, 222, 128, 0.55)" }
         },
         {
           emoji: "🏜️",
           region: "SA MẠC HOÀNG KIM",
           names: ["Cồn Cát Nắng Cháy", "Ốc Đảo Bí Ẩn", "Kim Tự Tháp Cổ", "Hẻm Núi Đá Đỏ", "Bão Cát Hoàng Hôn"],
           desc: "Những dải cát vàng trải dài vô tận ẩn giấu mê cung mũi tên gấp khúc đầy thử thách.",
-          gradient: "from-amber-600 via-orange-700 to-red-800"
+          gradient: "from-amber-600 via-orange-700 to-red-800",
+          board: { base: "#78350f", mid: "#b45309", deep: "#7c2d12", glow: "rgba(253, 224, 71, 0.30)", detail: "rgba(254, 243, 199, 0.20)", border: "rgba(251, 191, 36, 0.58)" }
         },
         {
           emoji: "🌊",
           region: "ĐẠI DƯƠNG SÂU THẲM",
           names: ["Vịnh San Hô", "Rãnh Biển Xanh Thẳm", "Đảo Sương Mù", "Thành Phố Ngầm", "Xoáy Nước Hải Vương"],
           desc: "Khung cảnh đại dương huyền bí nơi các luồng hải lưu mũi tên uốn lượn tầng tầng lớp lớp.",
-          gradient: "from-sky-700 via-blue-800 to-indigo-900"
+          gradient: "from-sky-700 via-blue-800 to-indigo-900",
+          board: { base: "#0c4a6e", mid: "#075985", deep: "#172554", glow: "rgba(103, 232, 249, 0.28)", detail: "rgba(186, 230, 253, 0.20)", border: "rgba(56, 189, 248, 0.58)" }
         },
         {
           emoji: "❄️",
           region: "ĐỈNH NÚI BĂNG GIÁ",
           names: ["Sườn Tuyết Trắng", "Hang Động Pha Lê", "Sông Băng Vĩnh Cửu", "Pháo Đài Bão Tuyết", "Đỉnh Trời Cực Quang"],
           desc: "Vùng đất băng giá tinh khiết đòi hỏi sự quan sát sắc bén và chính xác trong từng lượt rút.",
-          gradient: "from-cyan-700 via-slate-700 to-blue-900"
+          gradient: "from-cyan-700 via-slate-700 to-blue-900",
+          board: { base: "#164e63", mid: "#334155", deep: "#1e3a8a", glow: "rgba(224, 242, 254, 0.32)", detail: "rgba(240, 249, 255, 0.26)", border: "rgba(186, 230, 253, 0.62)" }
         },
         {
           emoji: "🌋",
           region: "VƯƠNG QUỐC DUNG NHAM",
           names: ["Khe Nứt Lửa Đỏ", "Lò Rèn Hắc Diện", "Hồ Dung Nham Sôi", "Đỉnh Núi Lửa Thức Giấc", "Ngai Vàng Tro Tàn"],
           desc: "Sức nóng rực lửa thử thách bản lĩnh của những bậc thầy giải đố thực thụ.",
-          gradient: "from-rose-700 via-red-800 to-stone-900"
+          gradient: "from-rose-700 via-red-800 to-stone-900",
+          board: { base: "#450a0a", mid: "#991b1b", deep: "#292524", glow: "rgba(251, 146, 60, 0.34)", detail: "rgba(254, 202, 202, 0.18)", border: "rgba(251, 113, 133, 0.58)" }
         },
         {
           emoji: "🌌",
           region: "VŨ TRỤ VÔ TẬN",
           names: ["Tinh Vân Ánh Sao", "Vành Đai Thiên Thạch", "Trạm Không Gian", "Hố Đen Thời Gian", "Đỉnh Cao Ngân Hà"],
           desc: "Khung cảnh kỳ vĩ ngoài không gian với mật độ mũi tên dày đặc bậc nhất vũ trụ.",
-          gradient: "from-violet-800 via-purple-900 to-slate-950"
+          gradient: "from-violet-800 via-purple-900 to-slate-950",
+          board: { base: "#2e1065", mid: "#4c1d95", deep: "#020617", glow: "rgba(196, 181, 253, 0.30)", detail: "rgba(221, 214, 254, 0.22)", border: "rgba(167, 139, 250, 0.60)" }
         }
       ];
 
@@ -725,7 +734,9 @@ git push -u origin main</pre>
           title: `Level ${level}: ${subName}`,
           shortTitle: subName,
           desc: theme.desc,
-          gradient: theme.gradient
+          gradient: theme.gradient,
+          themeIndex: themeIdx,
+          board: theme.board
         };
       }
 
@@ -902,6 +913,84 @@ git push -u origin main</pre>
         ctx.lineTo(0, h);
         ctx.closePath();
         ctx.fill();
+      }
+
+      function applySimLevelBackground(level) {
+        const meta = getLevelSceneMeta(level);
+        const board = document.getElementById("simBoardBox");
+        const glowX = 18 + ((level * 29) % 64);
+        const glowY = 16 + ((level * 17) % 58);
+        board.style.backgroundImage = `radial-gradient(circle at ${glowX}% ${glowY}%, ${meta.board.glow} 0%, transparent 48%), linear-gradient(145deg, ${meta.board.base}, ${meta.board.mid} 56%, ${meta.board.deep})`;
+        board.style.borderColor = meta.board.border;
+      }
+
+      function drawSimLevelDecor(level) {
+        const meta = getLevelSceneMeta(level);
+        const w = simViewSize;
+        const h = simViewSize;
+        const seed = level * 97;
+
+        simCtx.save();
+        simCtx.strokeStyle = meta.board.detail;
+        simCtx.fillStyle = meta.board.detail;
+        simCtx.lineWidth = Math.max(1, w * 0.003);
+
+        if (meta.themeIndex === 0) {
+          for (let i = 0; i < 12; i++) {
+            const x = ((seed + i * 83) % 92 + 4) * w / 100;
+            const y = ((seed + i * 47) % 86 + 7) * h / 100;
+            simCtx.beginPath();
+            simCtx.ellipse(x, y, w * 0.025, w * 0.012, (seed + i) * 0.42, 0, Math.PI * 2);
+            simCtx.fill();
+          }
+        } else if (meta.themeIndex === 1) {
+          for (let i = 0; i < 5; i++) {
+            const y = (0.16 + i * 0.19) * h;
+            simCtx.beginPath();
+            simCtx.moveTo(0, y);
+            simCtx.quadraticCurveTo(w * 0.3, y - w * 0.06, w * 0.55, y);
+            simCtx.quadraticCurveTo(w * 0.8, y + w * 0.06, w, y - w * 0.02);
+            simCtx.stroke();
+          }
+        } else if (meta.themeIndex === 2) {
+          for (let i = 0; i < 15; i++) {
+            const x = ((seed + i * 59) % 90 + 5) * w / 100;
+            const y = ((seed + i * 31) % 90 + 5) * h / 100;
+            simCtx.beginPath();
+            simCtx.arc(x, y, w * (0.007 + (i % 3) * 0.005), 0, Math.PI * 2);
+            simCtx.stroke();
+          }
+        } else if (meta.themeIndex === 3) {
+          for (let i = 0; i < 13; i++) {
+            const x = ((seed + i * 71) % 88 + 6) * w / 100;
+            const y = ((seed + i * 37) % 88 + 6) * h / 100;
+            const r = w * (0.009 + (i % 3) * 0.004);
+            simCtx.beginPath();
+            simCtx.moveTo(x - r, y); simCtx.lineTo(x + r, y);
+            simCtx.moveTo(x, y - r); simCtx.lineTo(x, y + r);
+            simCtx.stroke();
+          }
+        } else if (meta.themeIndex === 4) {
+          for (let i = 0; i < 6; i++) {
+            const x = ((seed + i * 67) % 80 + 10) * w / 100;
+            simCtx.beginPath();
+            simCtx.moveTo(x, h * 1.02);
+            simCtx.lineTo(x + w * 0.035, h * 0.7);
+            simCtx.lineTo(x - w * 0.018, h * 0.42);
+            simCtx.lineTo(x + w * 0.055, h * 0.12);
+            simCtx.stroke();
+          }
+        } else {
+          for (let i = 0; i < 20; i++) {
+            const x = ((seed + i * 53) % 92 + 4) * w / 100;
+            const y = ((seed + i * 29) % 92 + 4) * h / 100;
+            const r = w * (0.003 + (i % 4) * 0.0025);
+            simCtx.beginPath();
+            simCtx.arc(x, y, r, 0, Math.PI * 2);
+            simCtx.fill();
+          }
+        }
+        simCtx.restore();
       }
 
       function renderHomeView() {
@@ -1905,6 +1994,7 @@ git push -u origin main</pre>
         simStage = Math.max(1, Math.min(20, stage));
         document.getElementById("simTierInput").value = simTier;
         document.getElementById("simStageInput").value = simStage;
+        applySimLevelBackground(simTier);
         simLevel = generateLevel(simTier, simStage);
         simOwner = new Int32Array(simLevel.W * simLevel.W).fill(-1);
         simRem.clear();
@@ -2137,6 +2227,7 @@ git push -u origin main</pre>
         requestAnimationFrame(renderSim);
         if (!simLevel || currentView !== "game") return;
         simCtx.clearRect(0, 0, simViewSize, simViewSize);
+        drawSimLevelDecor(simTier);
         const W = simLevel.W;
         simCtx.fillStyle = isDarkMode ? "rgba(148, 163, 184, 0.16)" : "rgba(100, 116, 139, 0.22)";
         const dotR = Math.max(0.9, simCellPx * 0.032);
