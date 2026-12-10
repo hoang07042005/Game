@@ -463,11 +463,11 @@
     </section>
   </main>
 
-  <!-- ==================== VIEW 2: GAMEPLAY ARENA (Tight-Fit Board + Bottom 3D Game Dock) ==================== -->
-  <main id="view-game" class="hidden flex-1 w-full max-w-5xl mx-auto px-2 sm:px-5 py-2 sm:py-3 flex-col justify-center items-center gap-2.5 min-h-[calc(100dvh-58px)] overflow-hidden">
+  <!-- ==================== VIEW 2: GAMEPLAY ARENA (Vertically Centered Board + Bottom 3D Game Dock) ==================== -->
+  <main id="view-game" class="hidden flex-1 w-full max-w-5xl mx-auto px-2 sm:px-5 py-2 sm:py-3 flex-col justify-between items-center gap-2.5 min-h-[calc(100dvh-58px)] overflow-hidden">
 
-    <!-- Center: Game Board Frame (Hugs Board Size) -->
-    <section class="game-panel glass-panel w-fit max-w-full mx-auto flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden">
+    <!-- Center: Game Board Frame (Hugs Board Size & Centered Top-Bottom) -->
+    <section class="game-panel glass-panel my-auto w-fit max-w-full mx-auto flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden">
       <div id="board-viewport" class="board-stage max-h-[calc(100dvh-185px)] relative flex overflow-auto p-1.5 sm:p-2">
         <div id="board-container" class="relative transition-all duration-200 flex items-center justify-center m-auto shrink-0">
           <div id="game-grid" class="grid relative select-none"></div>
@@ -1263,6 +1263,7 @@
 
       const cfg = getLevelConfig(level);
       const { mask, count } = buildBoardMask(cfg.rows, cfg.cols, cfg.level);
+      gameState.mask = mask;
       gameState.level = cfg.level;
       gameState.rows = cfg.rows;
       gameState.cols = cfg.cols;
@@ -1841,67 +1842,35 @@
       const mode = gameState.gravity.id;
       if (mode === 'static') return false;
 
-      const R = gameState.rows;
-      const C = gameState.cols;
-      const b = gameState.board;
+      const R = gameState.rows, C = gameState.cols;
+      const b = gameState.board, ice = gameState.iceGrid, mask = gameState.mask;
       let moved = false;
 
-      if (mode === 'up') {
-        // Lồi lên trên: các ô phía dưới đẩy lên trên lấp chỗ trống
+      const compactSlots = (slots, alignEnd) => {
+        const active = mask ? slots.filter(p => mask[p.r][p.c]) : slots;
+        const items = active.filter(p => b[p.r][p.c] > 0).map(p => ({ v: b[p.r][p.c], ice: !!ice[p.r]?.[p.c] }));
+        const offset = alignEnd ? active.length - items.length : 0;
+        active.forEach((p, idx) => {
+          const itemIdx = idx - offset;
+          const nextV = (itemIdx >= 0 && itemIdx < items.length) ? items[itemIdx].v : 0;
+          const nextIce = (itemIdx >= 0 && itemIdx < items.length) ? items[itemIdx].ice : false;
+          if (b[p.r][p.c] !== nextV) moved = true;
+          b[p.r][p.c] = nextV;
+          if (ice[p.r]) ice[p.r][p.c] = nextIce;
+        });
+      };
+
+      if (mode === 'up' || mode === 'down') {
         for (let c = 1; c <= C; c++) {
-          const colVals = [];
-          for (let r = 1; r <= R; r++) {
-            if (b[r][c] !== 0) colVals.push(b[r][c]);
-          }
-          for (let r = 1; r <= R; r++) {
-            const nextVal = r <= colVals.length ? colVals[r - 1] : 0;
-            if (b[r][c] !== nextVal) moved = true;
-            b[r][c] = nextVal;
-          }
+          const slots = Array.from({ length: R }, (_, i) => ({ r: i + 1, c }));
+          compactSlots(slots, mode === 'down');
         }
-      } else if (mode === 'down') {
-        // Thụt xuống dưới: các ô phía trên rơi xuống đáy
-        for (let c = 1; c <= C; c++) {
-          const colVals = [];
-          for (let r = 1; r <= R; r++) {
-            if (b[r][c] !== 0) colVals.push(b[r][c]);
-          }
-          const emptyCount = R - colVals.length;
-          for (let r = 1; r <= R; r++) {
-            const nextVal = r <= emptyCount ? 0 : colVals[r - emptyCount - 1];
-            if (b[r][c] !== nextVal) moved = true;
-            b[r][c] = nextVal;
-          }
-        }
-      } else if (mode === 'left') {
-        // Dồn sang trái
+      } else if (mode === 'left' || mode === 'right') {
         for (let r = 1; r <= R; r++) {
-          const rowVals = [];
-          for (let c = 1; c <= C; c++) {
-            if (b[r][c] !== 0) rowVals.push(b[r][c]);
-          }
-          for (let c = 1; c <= C; c++) {
-            const nextVal = c <= rowVals.length ? rowVals[c - 1] : 0;
-            if (b[r][c] !== nextVal) moved = true;
-            b[r][c] = nextVal;
-          }
-        }
-      } else if (mode === 'right') {
-        // Dồn sang phải
-        for (let r = 1; r <= R; r++) {
-          const rowVals = [];
-          for (let c = 1; c <= C; c++) {
-            if (b[r][c] !== 0) rowVals.push(b[r][c]);
-          }
-          const emptyCount = C - rowVals.length;
-          for (let c = 1; c <= C; c++) {
-            const nextVal = c <= emptyCount ? 0 : rowVals[c - emptyCount - 1];
-            if (b[r][c] !== nextVal) moved = true;
-            b[r][c] = nextVal;
-          }
+          const slots = Array.from({ length: C }, (_, i) => ({ r, c: i + 1 }));
+          compactSlots(slots, mode === 'right');
         }
       }
-
       return moved;
     }
 
