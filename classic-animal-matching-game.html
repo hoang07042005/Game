@@ -463,12 +463,12 @@
     </section>
   </main>
 
-  <!-- ==================== VIEW 2: GAMEPLAY ARENA (Centered Board + Bottom 3D Game Dock) ==================== -->
-  <main id="view-game" class="hidden flex-1 w-full max-w-5xl mx-auto px-2 sm:px-5 py-2 sm:py-3 flex-col justify-between gap-2.5 h-[calc(100dvh-58px)] overflow-hidden">
+  <!-- ==================== VIEW 2: GAMEPLAY ARENA (Tight-Fit Board + Bottom 3D Game Dock) ==================== -->
+  <main id="view-game" class="hidden flex-1 w-full max-w-5xl mx-auto px-2 sm:px-5 py-2 sm:py-3 flex-col justify-center items-center gap-2.5 min-h-[calc(100dvh-58px)] overflow-hidden">
 
-    <!-- Center: Game Board Frame -->
-    <section class="game-panel glass-panel flex-1 min-h-0 flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden">
-      <div id="board-viewport" class="board-stage flex-1 min-h-0 relative flex overflow-auto p-1.5 sm:p-2">
+    <!-- Center: Game Board Frame (Hugs Board Size) -->
+    <section class="game-panel glass-panel w-fit max-w-full mx-auto flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden">
+      <div id="board-viewport" class="board-stage max-h-[calc(100dvh-185px)] relative flex overflow-auto p-1.5 sm:p-2">
         <div id="board-container" class="relative transition-all duration-200 flex items-center justify-center m-auto shrink-0">
           <div id="game-grid" class="grid relative select-none"></div>
           <svg id="path-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible"></svg>
@@ -490,7 +490,7 @@
     </section>
 
     <!-- Bottom 3D Game Action Dock -->
-    <footer class="game-panel glass-panel shrink-0 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <footer class="game-panel glass-panel w-full shrink-0 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
         <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">🐾 <strong id="hud-remaining" class="font-game font-black text-amber-600 dark:text-amber-400">40</strong></span>
       </div>
@@ -1219,16 +1219,55 @@
      * 6. KHỞI TẠO & HIỂN THỊ BÀN CỜ CHƠI
      * ============================================================================
      */
+    function buildBoardMask(rows, cols, level) {
+      const shapes = ['rect', 'corners', 'diamond', 'cross', 'ring', 'hourglass', 'twin', 'heart'];
+      const shape = level === 1 ? 'rect' : shapes[(level - 1) % shapes.length];
+      const mask = Array.from({ length: rows + 2 }, () => Array(cols + 2).fill(0));
+      const midR = (rows + 1) / 2, midC = (cols + 1) / 2;
+      const coords = [];
+
+      for (let r = 1; r <= rows; r++) {
+        for (let c = 1; c <= cols; c++) {
+          const dr = Math.abs(r - midR), dc = Math.abs(c - midC);
+          const nr = (r - midR) / Math.max(1, midR - 0.5);
+          const nc = (c - midC) / Math.max(1, midC - 0.5);
+          let on = true;
+          if (shape === 'corners') on = !( (r === 1 || r === rows) && (c === 1 || c === cols) );
+          else if (shape === 'diamond') on = (dr / Math.max(1, midR - 0.3) + dc / Math.max(1, midC - 0.3)) <= 1.18;
+          else if (shape === 'cross') on = dr <= Math.max(1.2, rows * 0.24) || dc <= Math.max(1.2, cols * 0.24);
+          else if (shape === 'ring') on = dr > Math.max(0.8, rows * 0.16) || dc > Math.max(0.8, cols * 0.16);
+          else if (shape === 'hourglass') on = dc <= dr + Math.max(0.9, cols * 0.14);
+          else if (shape === 'twin') on = Math.abs(c - midC) >= 0.7;
+          else if (shape === 'heart') {
+            const x = nc * 1.1, y = -nr * 1.1 + 0.18;
+            const a = x * x + y * y - 0.75;
+            on = (a * a * a - x * x * y * y * y) <= 0.12;
+          }
+          if (on) { mask[r][c] = 1; coords.push({ r, c }); }
+        }
+      }
+      if (coords.length < 12) {
+        for (let r = 1; r <= rows; r++) for (let c = 1; c <= cols; c++) mask[r][c] = 1;
+        return { mask, count: rows * cols };
+      }
+      if (coords.length % 2 !== 0) {
+        const drop = coords.pop();
+        mask[drop.r][drop.c] = 0;
+      }
+      return { mask, count: coords.length };
+    }
+
     function startLevel(level) {
       stopTimer();
       closeAllModals();
 
       const cfg = getLevelConfig(level);
+      const { mask, count } = buildBoardMask(cfg.rows, cfg.cols, cfg.level);
       gameState.level = cfg.level;
       gameState.rows = cfg.rows;
       gameState.cols = cfg.cols;
-      gameState.totalTiles = cfg.totalTiles;
-      gameState.remainingTiles = cfg.totalTiles;
+      gameState.totalTiles = count;
+      gameState.remainingTiles = count;
       gameState.totalTime = cfg.totalTime;
       gameState.timeLeft = cfg.totalTime;
       gameState.mistakes = 0;
@@ -1245,7 +1284,7 @@
       document.getElementById('hud-combo-badge').classList.add('hidden');
       document.getElementById('view-game').classList.remove('low-time-pulse');
 
-      const pairsCount = cfg.totalTiles / 2;
+      const pairsCount = count / 2;
       const pool = [];
       for (let i = 0; i < pairsCount; i++) {
         const creatureId = (i % cfg.speciesCount) + 1;
@@ -1255,14 +1294,18 @@
 
       const board = Array.from({ length: cfg.rows + 2 }, () => Array(cfg.cols + 2).fill(0));
       const iceGrid = Array.from({ length: cfg.rows + 2 }, () => Array(cfg.cols + 2).fill(false));
+      const activeCells = [];
       let idx = 0;
       for (let r = 1; r <= cfg.rows; r++) {
         for (let c = 1; c <= cfg.cols; c++) {
-          board[r][c] = pool[idx++];
+          if (mask[r][c]) {
+            board[r][c] = pool[idx++];
+            activeCells.push({ r, c });
+          }
         }
       }
 
-      // Đặt cổng Portal (LV >= 20, chia hết cho 6) vào viền hoặc góc trong nếu đủ chỗ
+      // Đặt cổng Portal (LV >= 20, chia hết cho 6)
       gameState.portals = [];
       if (cfg.level >= 20 && cfg.level % 6 === 0 && cfg.rows >= 4 && cfg.cols >= 4) {
         const p1 = { r: 0, c: Math.ceil(cfg.cols / 2) };
@@ -1272,15 +1315,11 @@
         gameState.portals = [p1, p2];
       }
 
-      // Đặt ô băng (LV >= 8) lên một số ô thú
-      if (cfg.level >= 8) {
-        const iceCount = Math.min(Math.floor(cfg.totalTiles * 0.12), 14);
-        let placed = 0;
-        while (placed < iceCount) {
-          const rr = 1 + Math.floor(Math.random() * cfg.rows);
-          const cc = 1 + Math.floor(Math.random() * cfg.cols);
-          if (!iceGrid[rr][cc]) { iceGrid[rr][cc] = true; placed++; }
-        }
+      // Đặt ô băng (LV >= 8) lên các ô thú đang có
+      if (cfg.level >= 8 && activeCells.length > 0) {
+        const iceCount = Math.min(Math.floor(count * 0.12), 14, activeCells.length);
+        shuffleArray(activeCells);
+        for (let i = 0; i < iceCount; i++) iceGrid[activeCells[i].r][activeCells[i].c] = true;
       }
 
       // Đặt ô đá cố định ở hàng viền trong hoặc thay thế 0? Đặt vào viền giữa (không làm mất cặp thú!)
@@ -1339,9 +1378,9 @@
      * Tính toán kích thước ô cờ tối ưu để hiển thị đẹp trên cả điện thoại và PC
      */
     function calculateResponsiveTileSize() {
-      const viewport = document.getElementById('board-viewport');
-      const availW = Math.max(260, viewport.clientWidth - 16);
-      const availH = Math.max(260, viewport.clientHeight - 16);
+      const arena = document.getElementById('view-game');
+      const availW = Math.max(260, (arena ? arena.clientWidth : window.innerWidth) - 32);
+      const availH = Math.max(260, (window.innerHeight || 680) - 205);
 
       const effCols = gameState.cols + 0.9;
       const effRows = gameState.rows + 0.9;
