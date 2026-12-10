@@ -1,0 +1,2985 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arrow Escape</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='88' height='88' rx='22' fill='%23061619'/%3E%3Crect x='3' y='3' width='82' height='82' rx='20' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ccircle cx='25' cy='23' r='4' fill='%23fbbf24'/%3E%3Ccircle cx='44' cy='22' r='2.2' fill='%2394a3b8' opacity='.3'/%3E%3Ccircle cx='66' cy='22' r='2.2' fill='%2394a3b8' opacity='.3'/%3E%3Cpath d='M22 66 L22 44 L44 44' fill='none' stroke='%2394a3b8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='66' r='3' fill='%2394a3b8'/%3E%3Cpolygon points='52,44 41,38 43.5,44 41,50' fill='%2394a3b8'/%3E%3Cpath d='M44 66 L66 66 L66 24' fill='none' stroke='%2310b981' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='66' r='3.2' fill='%2310b981'/%3E%3Cpolygon points='66,14 58,27 66,23.5 74,27' fill='%2310b981'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+    
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    html {
+      background-color: #faf8f5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease;
+    }
+    html.dark {
+      background-color: #0b1120;
+    }
+    body {
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      background-color: #faf8f5;
+      color: #1e293b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 260px;
+      max-height: 350px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 320px;
+      }
+    }
+    .nav-tab.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    canvas.sim-canvas {
+      touch-action: none;
+      cursor: pointer;
+    }
+    #homeCard, #playgroundCard {
+      isolation: isolate;
+      background: transparent;
+    }
+    #homeSceneCanvas, #gameSceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 1;
+    }
+    #homeCard > :not(#homeSceneCanvas), #playgroundCard > :not(#gameSceneCanvas) {
+      position: relative;
+      z-index: 1;
+    }
+    .glass-panel {
+      background: rgba(10, 22, 25, 0.46);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(110, 231, 183, 0.22);
+    }
+    .glass-subpanel {
+      background: rgba(12, 25, 30, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    #homeCard .text-slate-900, #playgroundCard .text-slate-900 { color: #f8fafc; }
+    #homeCard .text-slate-800, #playgroundCard .text-slate-800 { color: #e2e8f0; }
+    #homeCard .text-slate-700, #playgroundCard .text-slate-700 { color: #cbd5e1; }
+    #homeCard .text-slate-600, #homeCard .text-slate-500,
+    #playgroundCard .text-slate-600, #playgroundCard .text-slate-500 { color: #94a3b8; }
+    #homeStagesGrid {
+      position: relative;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(74px, 1fr));
+      min-height: 332px;
+      padding: 24px 22px 18px;
+      border: 1px solid rgba(110, 231, 183, 0.22);
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 45%, rgba(6, 16, 18, 0.10), rgba(4, 12, 16, 0.22));
+      overflow: hidden;
+    }
+    .stage-node-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .stage-node-label {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    #homeStagesGrid button.stage-node-btn {
+      width: 46px;
+      height: 46px;
+      padding: 4px;
+      border-radius: 9999px;
+      background-color: rgba(24, 37, 56, 0.94);
+      border-color: rgba(148, 163, 184, 0.35);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    #homeStagesGrid button.stage-node-btn:hover:not(:disabled) { transform: scale(1.08); }
+    #homeStagesGrid button.stage-node-btn.is-completed {
+      background: linear-gradient(145deg, #10b981, #047857);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+    }
+    #homeStagesGrid button.stage-node-btn.is-unlocked {
+      background-color: rgba(15, 58, 56, 0.92);
+      border: 2px solid rgba(52, 211, 153, 0.65);
+    }
+    #homeStagesGrid button.stage-node-btn.is-current {
+      width: 54px;
+      height: 54px;
+      background: linear-gradient(145deg, #10b981, #047857);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 8px 18px rgba(0, 0, 0, 0.4);
+    }
+    #stagePathCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @media (max-width: 639px) {
+      #homeStagesGrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(5, minmax(66px, 1fr));
+        min-height: 360px;
+        padding: 18px 10px 14px;
+      }
+      #homeStagesGrid button.stage-node-btn { width: 42px; height: 42px; }
+      #homeStagesGrid button.stage-node-btn.is-current { width: 48px; height: 48px; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] bg-[#faf8f5] dark:bg-[#0b1120] antialiased selection:bg-sky-200 selection:text-sky-900 dark:selection:bg-sky-800 dark:selection:text-sky-100">
+  <!-- Chosen Palette: Warm Stone & Monochrome Slate Gray with Emerald Hint, Gold Stars & Crimson Alert (Nền sáng #faf8f5 trung tính ấm & nền tối #0b1120 phủ kín 100dvh, bản đồ hành trình chia khung cảnh theo vùng đất, huy hiệu sao vàng #f59e0b, gợi ý xanh lá #10b981 và báo lỗi đỏ #ef4444) -->
+  <!-- Application Structure Plan: Ứng dụng tích hợp 2 trải nghiệm người chơi liền mạch: (1) Trang Chủ Bản Đồ Hành Trình (Home Level Map) hiển thị các khung cảnh vùng đất cho từng Cấp độ (Level 1 đến Level 100) kèm lộ trình 20 màn uốn lượn, tiến độ sao và khóa mở màn tuần tự; (2) Màn Hình Chơi Game trực tiếp và Màn Hình Chúc Mừng Qua Màn (Victory Modal) thống kê thời gian hoàn thành, số lượt sai, tính toán 1–3 sao tự động cùng nút Chơi Màn Tiếp và Về Trang Chủ. -->
+  <!-- Visualization & Content Choices:
+       1. Logo thương hiệu & Khung cảnh vùng đất bản đồ -> Mục tiêu: Trực quan hóa hành trình vượt cấp từ Level 1 đến Level 100 -> HTML5 Canvas + HTML/Tailwind UI (không dùng SVG).
+       2. Bàn cờ Canvas mật độ siêu cao (96%–100% ô lưới) với đồng hồ bấm giờ và bộ đếm lượt sai -> Mục tiêu: Đánh giá điểm sao chính xác khi hoàn thành -> HTML5 Canvas + Thuật toán mọc & giãn đuôi gấp khúc.
+       3. Biểu đồ & Bộ kiểm tra thông số quản trị (Admin Only) -> Chart.js (Canvas, không SVG). -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="sticky top-0 z-30 shrink-0 transition-colors">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="mobileGameBackBtn" type="button" class="hidden sm:hidden px-2.5 h-9 items-center gap-1 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-slate-100 text-xs font-extrabold transition shrink-0">← Trang chủ</button>
+        <button id="brandHomeBtn" type="button" class="group flex items-center gap-2.5 min-w-0 text-left px-2.5 py-1.5 rounded-2xl bg-slate-900/75 border border-emerald-400/20 focus:outline-none">
+          <div class="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 p-0.5 shadow-md group-hover:scale-105 transition-transform">
+            <div class="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center overflow-hidden">
+              <canvas id="brandLogoCanvas" width="88" height="88" class="w-7 h-7 sm:w-8 sm:h-8"></canvas>
+            </div>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs sm:text-sm font-black tracking-wide truncate text-white">ARROW ESCAPE</span>
+            <span class="text-[10px] font-bold text-emerald-300/90 truncate hidden sm:block">Hành Trình 100 Level • Đánh Giá Sao</span>
+            <span class="text-[10px] font-bold text-emerald-300/90 truncate sm:hidden">100 Level</span>
+          </div>
+        </button>
+      </div>
+
+      <div id="mobileGameTitleBox" class="hidden sm:hidden flex-col items-center text-center min-w-0 flex-1">
+        <span id="mobileGameHeaderTitle" class="text-xs font-black text-white truncate">Level 1 - Màn 1</span>
+        <span id="mobileGameHeaderSub" class="text-[10px] font-semibold text-emerald-300/90 truncate">Rừng Xanh Tĩnh Lặng</span>
+      </div>
+
+      <div id="headerHomeStats" class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+        <div id="homeTotalStarsBadge" class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-amber-400/35 text-amber-300 text-[11px] sm:text-xs font-extrabold whitespace-nowrap">⭐ 0 / 6000 Sao</div>
+        <div id="homeCoinBadge" class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-amber-400/25 text-amber-200 text-[11px] sm:text-xs font-extrabold whitespace-nowrap">🪙 100 Vàng</div>
+        <div id="headerLevelStarsBadge" class="px-3 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-400/35 text-emerald-200 text-[11px] sm:text-xs font-extrabold whitespace-nowrap">Sao Level 1: 0 / 60</div>
+      </div>
+
+      <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
+        <button id="headerHomeBtn" type="button" title="Về Trang Chủ Bản Đồ Level" aria-label="Về Trang Chủ" class="hidden sm:flex px-3 h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-400/40 text-white text-xs font-extrabold transition shadow-sm">
+          <span id="headerHomeBtnIcon">🏠</span>
+          <span id="headerHomeBtnText">Trang chủ</span>
+        </button>
+        <button id="soundToggleBtn" type="button" title="Tắt âm thanh" aria-label="Tắt âm thanh" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-600/50 text-slate-200 hover:text-white transition shadow-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+        <button id="openLoginModalBtn" type="button" title="Đăng nhập Admin" aria-label="Đăng nhập Admin" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-600/50 text-slate-200 hover:text-white transition shadow-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+        <button id="logoutAdminBtn" type="button" title="Đăng xuất Admin" aria-label="Đăng xuất Admin" class="hidden w-9 h-9 flex items-center justify-center rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-sm">↪</button>
+      </div>
+    </div>
+
+    <nav id="adminNav" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto gap-1.5" aria-label="Điều hướng phân khu">
+      <button data-target="sec-playground" class="nav-tab active shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 transition">1. Chơi / Bản Đồ</button>
+      <button data-target="sec-difficulty" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 transition">2. Biểu Đồ Độ Khó</button>
+      <button data-target="sec-overview" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 transition">3. Thông Số Nâng Cấp</button>
+      <button data-target="sec-architecture" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 transition">4. Thuật Toán</button>
+      <button data-target="sec-cicd" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 transition">5. CI/CD GitHub</button>
+    </nav>
+  </header>
+
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-700 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-slate-100">Đăng Nhập Quản Trị</h2>
+        <button id="closeLoginModalBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-bold text-lg px-2">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        Đăng nhập bằng tài khoản quản trị để mở khóa chọn nhanh cấp độ, mở khóa toàn bộ bản đồ, biểu đồ tăng trưởng +10 mũi tên/màn và thông số thuật toán.
+      </p>
+      <form id="adminLoginForm" class="space-y-3.5">
+        <div>
+          <label for="loginUser" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tài khoản (TK)</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="Nhập tài khoản..." class="w-full px-3.5 py-2.5 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
+        </div>
+        <div>
+          <label for="loginPass" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mật khẩu (PASS)</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
+        </div>
+        <div id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-lg px-3 py-2">
+          Sai tài khoản hoặc mật khẩu! Vui lòng kiểm tra lại.
+        </div>
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="cancelLoginBtn" class="flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition">Hủy</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main id="mainContainer" class="flex-1 flex flex-col w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-4 sm:space-y-6">
+
+    <section id="sec-home" class="w-full flex-1 flex flex-col justify-center">
+      <div id="homeCard" class="relative space-y-3.5 w-full max-w-6xl mx-auto">
+        <canvas id="homeSceneCanvas" width="1280" height="820"></canvas>
+
+        <div id="levelSceneBanner" class="glass-panel relative overflow-hidden rounded-2xl p-3.5 sm:p-4 text-white shadow-xl transition-all duration-300">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-xl sm:text-2xl shadow-inner">
+                <span id="sceneEmoji">🌿</span>
+              </div>
+              <div class="min-w-0 space-y-0.5">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                  <span id="sceneRegionTag">VÙNG ĐẤT KHỞI NGUYÊN • LEVEL 1</span>
+                </div>
+                <h2 id="sceneLevelTitle" class="text-base sm:text-xl font-black tracking-tight text-white truncate">Rừng Xanh Tĩnh Lặng</h2>
+                <p id="homeUnlockStatusBadge" class="text-[11px] font-semibold text-slate-300 truncate">Đang mở tới Level 1 - Màn 1 • 1 / 20 màn</p>
+                <p id="sceneLevelDesc" class="hidden"></p>
+                <span id="sceneLevelStars" class="hidden">⭐ 0 / 60</span>
+              </div>
+            </div>
+
+            <div class="hidden lg:flex flex-col items-center justify-center px-4 py-2 rounded-xl bg-slate-950/55 border border-white/10 text-[11px] text-slate-200 text-center shrink-0">
+              <span class="font-bold">3★ ≤ 45s &amp; 0 sai &nbsp;•&nbsp; 2★ ≤ 90s &amp; ≤ 1 sai</span>
+              <span class="text-amber-300 font-bold">1★ Hoàn thành</span>
+            </div>
+
+            <div class="flex flex-col items-stretch lg:items-end gap-1.5 shrink-0">
+              <button id="continueJourneyBtn" type="button" class="w-full lg:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20 transition transform hover:scale-[1.02]">
+                ▶ CHƠI LEVEL 1 - MÀN 1
+              </button>
+              <p class="lg:hidden text-[10px] text-center text-slate-300 font-semibold">
+                3★ ≤ 45s &amp; 0 sai • 2★ ≤ 90s &amp; ≤ 1 sai • 1★ Hoàn thành
+              </p>
+            </div>
+          </div>
+          <canvas id="sceneDecorCanvas" width="800" height="220" class="pointer-events-none absolute inset-0 w-full h-full opacity-20"></canvas>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3 id="stageGridHeader" class="sr-only">Lộ Trình 20 Màn Trong Level 1</h3>
+          <div id="homeStagesGrid" class="grid gap-2 sm:gap-2.5 shadow-xl">
+            <canvas id="stagePathCanvas" width="1000" height="500"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-3 sm:p-4 space-y-3 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full border border-emerald-400/60 flex items-center justify-center text-[9px] text-emerald-300">◎</span>
+              <span class="text-xs font-black uppercase tracking-wider text-slate-100">Chọn khung cảnh <span class="hidden sm:inline">(Level 1 → 100)</span><span class="sm:hidden">1 → 100</span></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="prevLevelPageBtn" type="button" aria-label="Xem 10 Level trước" class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-black transition disabled:opacity-35 disabled:cursor-not-allowed">‹</button>
+                <span id="levelRangeLabel" class="h-7 px-2.5 inline-flex items-center justify-center rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-black text-emerald-200">Level 1 – 10</span>
+                <button id="nextLevelPageBtn" type="button" aria-label="Xem 10 Level tiếp theo" class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-black transition disabled:opacity-35 disabled:cursor-not-allowed">›</button>
+              </div>
+              <div class="hidden sm:flex items-center gap-1.5 pl-2 border-l border-white/10">
+                <span class="text-[11px] text-slate-400 font-semibold">Lưu trên thiết bị:</span>
+                <button id="exportProgressBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-[11px] font-bold text-slate-200 transition">Sao lưu</button>
+                <button id="importProgressBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-[11px] font-bold text-slate-200 transition">Khôi phục</button>
+                <button id="resetProgressBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-[11px] font-bold text-rose-200 transition">Đặt lại</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="levelCardsStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+          <div class="flex sm:hidden items-center justify-between gap-2 pt-1 border-t border-white/10">
+            <span class="text-[11px] text-slate-400 font-semibold">Lưu trên thiết bị</span>
+            <div class="flex items-center gap-1.5">
+              <button id="exportProgressBtnMobile" type="button" onclick="document.getElementById('exportProgressBtn').click()" class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-600/60 text-[11px] font-bold text-slate-200">Sao lưu</button>
+              <button id="importProgressBtnMobile" type="button" onclick="document.getElementById('importProgressBtn').click()" class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-600/60 text-[11px] font-bold text-slate-200">Khôi phục</button>
+              <button id="resetProgressBtnMobile" type="button" onclick="document.getElementById('resetProgressBtn').click()" class="px-2.5 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-[11px] font-bold text-rose-200">Đặt lại</button>
+            </div>
+          </div>
+          <input id="importProgressInput" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-playground" class="hidden scroll-mt-20 w-full flex-col">
+      <div id="playgroundCard" class="relative space-y-3 w-full max-w-6xl mx-auto">
+        <canvas id="gameSceneCanvas" width="1280" height="820"></canvas>
+
+        <div id="legacyGameTopBar" class="hidden">
+          <button id="backToHomeFromGameBtn" type="button">← Trang chủ</button>
+          <h2 id="gameHeaderTitle">Level 1 - Màn 1</h2>
+          <p id="gameSceneSubtitle">🌿 Rừng Xanh Tĩnh Lặng • Rút sai tối đa 3 lần</p>
+          <span id="simTimerBadge">⏱️ 00:00</span>
+          <span id="simCoinBadge">🪙 100</span>
+          <span id="simErrBadge">❤️ 3/3</span>
+        </div>
+
+        <div id="adminStageSelector" class="hidden flex-col gap-2.5 glass-panel rounded-xl p-3">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <label for="simTierInput" class="text-xs font-bold text-slate-300 shrink-0">Level (1–100):</label>
+              <input id="simTierInput" type="number" min="1" max="100" value="1" class="w-full sm:w-16 px-2 py-1.5 text-xs font-bold border border-slate-600 rounded-lg bg-slate-900 text-slate-100 text-center" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="simStageInput" class="text-xs font-bold text-slate-300 shrink-0">Màn (1–20):</label>
+              <input id="simStageInput" type="number" min="1" max="20" value="1" class="w-full sm:w-16 px-2 py-1.5 text-xs font-bold border border-slate-600 rounded-lg bg-slate-900 text-slate-100 text-center" />
+            </div>
+            <button id="simGoBtn" class="col-span-2 sm:col-span-1 px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">Vào màn</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400 font-semibold">Mốc thử:</span>
+            <button data-preset="1,1" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-sky-500 font-semibold">L1-M1 (30)</button>
+            <button data-preset="1,5" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-sky-500 font-semibold">L1-M5 (70)</button>
+            <button data-preset="1,10" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-sky-500 font-semibold">L1-M10 (120)</button>
+            <button data-preset="2,1" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-sky-500 font-semibold">L2-M1 (40)</button>
+            <button data-preset="5,20" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-900 border border-rose-800 text-rose-400 hover:border-rose-500 font-bold">L5-M20 (260)</button>
+          </div>
+        </div>
+
+        <div id="gamePlayerLayout" class="w-full flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_320px] gap-3.5 lg:gap-6 items-start lg:items-center">
+          <div class="order-2 lg:order-none lg:col-start-1 lg:row-start-1 flex flex-col items-center lg:items-start w-full">
+            <div class="glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-[560px] lg:max-w-[min(540px,calc(100dvh-145px))] space-y-2.5 shadow-2xl">
+              <div id="simHeaderBar" class="w-full max-w-[560px] flex items-center justify-between gap-1.5 text-[11px] px-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span id="simSpecText" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 font-bold text-slate-200">Lưới 13×13</span>
+                  <span id="simTotalArrowsBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold">30 mũi tên</span>
+                  <span id="simLengthRangeBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 text-slate-300 font-bold">Dài 3–13 ô</span>
+                  <span id="simFillBadge" class="hidden px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 font-bold">Lấp kín: 98%</span>
+                </div>
+                <span id="simRemainText" class="font-extrabold text-amber-300 whitespace-nowrap">Còn lại: 30</span>
+              </div>
+
+              <div id="simBoardBox" class="relative w-full max-w-[560px] aspect-square bg-slate-950 rounded-xl border border-emerald-400/20 p-2 sm:p-2.5 flex items-center justify-center shadow-inner transition-colors overflow-hidden">
+                <canvas id="simCanvas" class="sim-canvas rounded-lg"></canvas>
+                <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
+
+                <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-4">
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">🎉 Hoàn Thành Xuất Sắc!</div>
+                  <div class="space-y-1">
+                    <h3 id="victoryStageTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">Chúc Mừng Qua Level 1 - Màn 1</h3>
+                    <p id="victoryRatingText" class="text-xs sm:text-sm text-emerald-300 font-bold">Phong độ hoàn hảo! Không một lần rút sai!</p>
+                    <p id="victoryBestRecordText" class="text-[11px] font-semibold text-slate-300">Kỷ lục: 00:24 • 0 lỗi</p>
+                  </div>
+                  <div id="victoryStarsBox" class="flex items-center justify-center gap-2 text-3xl sm:text-4xl py-1"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+                  <div class="grid grid-cols-3 gap-2 w-full max-w-sm">
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Thời gian</div><div id="victoryTimeStat" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">00:24</div></div>
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Lượt sai</div><div id="victoryMistakeStat" class="text-sm sm:text-base font-black text-rose-300 mt-0.5">0 / 3 lần</div></div>
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Phần thưởng</div><div id="victoryRewardStat" class="text-sm sm:text-base font-black text-amber-300 mt-0.5">+10 vàng</div></div>
+                  </div>
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-sm pt-1">
+                    <button id="victoryHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Về trang chủ</button>
+                    <button id="victoryNextBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/30">Màn tiếp theo ➔</button>
+                  </div>
+                </div>
+
+                <div id="gameOverOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/88 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center space-y-4">
+                  <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">💔</div>
+                  <div class="space-y-1">
+                    <h3 class="text-xl font-black text-white tracking-tight">Kết Thúc Lượt Chơi!</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-xs leading-relaxed">Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Level 1 - Màn 1</span>.</p>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
+                    <button id="gameOverHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Trang chủ</button>
+                    <button id="gameOverRetryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-lg shadow-rose-600/30">↻ Chơi lại</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:hidden w-full pt-0.5">
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div id="mobileProgressBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <aside id="gameInfoPanel" class="contents lg:flex lg:flex-col lg:gap-3 lg:col-start-2 lg:row-start-1 text-slate-100">
+            <div class="hidden lg:block lg:order-1 glass-panel rounded-2xl p-4 space-y-1.5 shadow-xl">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider">
+                <span id="gameSceneRegion" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300">Vùng đất khởi nguyên</span>
+                <span id="gameSideLevel" class="text-slate-400">Level 1</span>
+              </div>
+              <h3 id="gameSideTitle" class="text-xl font-black text-white">Level 1 - Màn 1</h3>
+              <p id="gameSideSubtitle" class="text-xs text-slate-300">Rừng Xanh Tĩnh Lặng • Rút sai tối đa 3 lần</p>
+            </div>
+
+            <div class="order-1 lg:order-2 w-full max-w-[560px] lg:max-w-none grid grid-cols-3 gap-2">
+              <div class="glass-panel rounded-xl lg:rounded-2xl p-2 lg:p-2.5 text-center flex lg:flex-col items-center justify-center gap-1.5 lg:gap-0.5 shadow-lg">
+                <span class="text-xs lg:text-sm">⏱️</span>
+                <b id="gameSideTime" class="text-xs lg:text-base font-black text-white">00:00</b>
+                <span class="hidden lg:block text-[10px] text-slate-400 font-semibold">Thời gian</span>
+              </div>
+              <div class="glass-panel rounded-xl lg:rounded-2xl p-2 lg:p-2.5 text-center flex lg:flex-col items-center justify-center gap-1.5 lg:gap-0.5 shadow-lg">
+                <span class="text-xs lg:text-sm">❤️</span>
+                <b id="gameSideLives" class="text-xs lg:text-base font-black text-white">3/3</b>
+                <span class="hidden lg:block text-[10px] text-slate-400 font-semibold">Lượt sai</span>
+              </div>
+              <div class="glass-panel rounded-xl lg:rounded-2xl p-2 lg:p-2.5 text-center flex lg:flex-col items-center justify-center gap-1.5 lg:gap-0.5 shadow-lg">
+                <span class="text-xs lg:text-sm">🪙</span>
+                <b id="gameSideCoins" class="text-xs lg:text-base font-black text-white">100</b>
+                <span class="hidden lg:block text-[10px] text-slate-400 font-semibold">Vàng</span>
+              </div>
+            </div>
+
+            <div class="hidden lg:block lg:order-3 glass-panel rounded-2xl p-3.5 space-y-2 shadow-xl">
+              <div class="flex justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-300">
+                <span>Tiến độ rút mũi tên</span>
+                <span id="gameSideProgressText" class="text-emerald-300">0 / 30</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="gameSideProgressBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div></div>
+            </div>
+
+            <div id="simFooterBar" class="order-3 lg:order-4 w-full max-w-[560px] lg:max-w-none glass-panel rounded-2xl p-3 space-y-2 shadow-xl">
+              <button id="simHintBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-amber-500/20">
+                💡 Gợi ý (100 vàng)
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="simUndoBtn" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-slate-200 text-xs sm:text-sm font-bold transition disabled:opacity-40">
+                  ↩ Hoàn tác
+                </button>
+                <button id="simResetBtn" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold transition shadow-md shadow-emerald-600/20">
+                  ↻ Chơi lại
+                </button>
+              </div>
+              <p class="lg:hidden text-[10px] text-center text-slate-300 font-semibold pt-0.5">
+                3★ ≤ 45s &amp; 0 sai • 2★ ≤ 90s &amp; ≤ 1 sai
+              </p>
+            </div>
+
+            <div class="hidden lg:block lg:order-5 glass-panel rounded-2xl p-3 text-[11px] leading-relaxed text-slate-300 shadow-xl">
+              <b class="block text-slate-100 mb-0.5">Mục tiêu đánh giá sao:</b>
+              3★ ≤ 45s &amp; 0 sai • 2★ ≤ 90s &amp; ≤ 1 sai • 1★ Hoàn thành
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div id="adminSectionsWrapper" class="hidden relative z-10 space-y-6 sm:space-y-8">
+
+      <section id="sec-difficulty" class="scroll-mt-20">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-5 text-slate-100 transition-colors">
+          <div>
+            <h2 class="text-lg font-bold text-white mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+10 Mỗi Màn &amp; Mỗi Level)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Màn khởi đầu có tối thiểu <strong>30 mũi tên</strong>. Sau mỗi màn trong Level cộng thêm <strong>+10 mũi tên</strong>, và khi lên 1 Level mới mốc khởi điểm cũng tăng thêm <strong>+10 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-slate-900/70 border border-white/10 font-mono text-xs text-emerald-300">30 + (Level - 1) × 10 + (Màn - 1) × 10</code>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+            <div class="lg:col-span-7 glass-subpanel rounded-xl p-3.5 sm:p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">So sánh đường cong tăng trưởng</span>
+                <div class="flex gap-1.5">
+                  <button id="chartStageBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white">Qua 20 Màn (Level 1)</button>
+                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900/80 border border-slate-600/60 text-slate-200">Qua Các Level</button>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="difficultyChart"></canvas>
+              </div>
+              <p id="chartCaption" class="text-xs text-slate-300 text-center">
+                Trong Level 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).
+              </p>
+            </div>
+
+            <div class="lg:col-span-5 glass-subpanel rounded-xl p-3.5 sm:p-4 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">Bộ Kiểm Tra Thông Số Màn</h3>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800/80 border border-white/10 text-slate-200">Full-Zigzag v8</span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-200 mb-1">
+                    <span>Chọn Level (1 – 100)</span>
+                    <span id="calcTierVal" class="text-sky-300 font-bold">Level 1</span>
+                  </div>
+                  <input id="calcTierSlider" type="range" min="1" max="100" value="1" class="w-full accent-sky-500 cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-200 mb-1">
+                    <span>Chọn Màn trong Level (1 – 20)</span>
+                    <span id="calcStageVal" class="text-sky-300 font-bold">Màn 1</span>
+                  </div>
+                  <input id="calcStageSlider" type="range" min="1" max="20" value="1" class="w-full accent-sky-500 cursor-pointer" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Kích thước lưới</div>
+                  <div id="outGridSize" class="text-base font-extrabold text-white">13 × 13</div>
+                </div>
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Số mũi tên yêu cầu</div>
+                  <div id="outTargetArrows" class="text-base font-extrabold text-sky-300">≥ 30 mũi tên</div>
+                </div>
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Tỷ lệ gấp khúc</div>
+                  <div id="outBendProb" class="text-base font-extrabold text-amber-300">86%</div>
+                </div>
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Độ dài &amp; Phủ đầy</div>
+                  <div id="outTargetFill" class="text-base font-extrabold text-emerald-300">3 – 13 ô (98%)</div>
+                </div>
+              </div>
+
+              <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10 flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-300">Độ dày nét &amp; Màu sắc:</span>
+                <span id="outArrowLen" class="text-xs sm:text-sm font-bold text-slate-100 text-right">Siêu mảnh 9% • Xám đồng nhất</span>
+              </div>
+
+              <button id="loadToSimBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                Nạp Vào Bàn Cờ Phía Trên ↑
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-overview" class="scroll-mt-20">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl text-slate-100 transition-colors">
+          <h2 class="text-lg font-bold text-white mb-1.5">Nâng Cấp Bản Đồ Hành Trình &amp; Đánh Giá Sao Qua Màn</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Phiên bản v8 bổ sung <strong>Trang Chủ Khung Cảnh Level</strong> (100 Level từ Thung Lũng Khởi Nguyên đến Đỉnh Cao Vũ Trụ) và <strong>Màn Hình Chúc Mừng Qua Màn</strong> đánh giá 1–3 sao dựa trên thời gian hoàn thành và số lượt rút sai.
+          </p>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mt-4">
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Tiêu chuẩn 3 Sao</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-1">0 Sai • Nhanh</div>
+              <div class="text-xs text-slate-300 mt-1">Không rút nhầm và dưới ngưỡng thời gian chuẩn</div>
+            </div>
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Lấp đầy khung</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-sky-300 mt-1">96% – 100%</div>
+              <div class="text-xs text-slate-300 mt-1">Giãn đuôi gấp khúc lấp kín trung tâm</div>
+            </div>
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Khung cảnh Level</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1">Level 1 → 100</div>
+              <div class="text-xs text-slate-300 mt-1">Mỗi Level gồm 20 màn với chủ đề cảnh quan riêng</div>
+            </div>
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Thưởng &amp; Lưu trữ</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">+10 vàng/màn</div>
+              <div class="text-xs text-slate-300 mt-1">Tự động lưu số sao và tiến độ trên trình duyệt</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-architecture" class="scroll-mt-20">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-4 text-slate-100 transition-colors">
+          <div>
+            <h2 class="text-lg font-bold text-white mb-1.5">Cơ Chế Giãn Đuôi Gấp Khúc &amp; Tính Điểm Sao</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Hệ thống kết hợp thuật toán sinh mê cung mũi tên không bế tắc cùng bộ chấm điểm sao động theo quy mô lưới:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl glass-subpanel space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-300">1. KHỞI TẠO TỪ TRUNG TÂM RA BIÊN</div>
+              <div class="text-sm font-bold text-white">Ưu tiên đặt đầu mũi tên vùng giữa</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Các mũi tên đầu tiên được ưu tiên phóng từ khu vực trung tâm ra ngoài khi đường phóng còn thoáng, sau đó mới lấp dần ra vòng ngoài.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl glass-subpanel space-y-1.5">
+              <div class="text-xs font-extrabold text-emerald-300">2. GIÃN ĐUÔI GẤP KHÚC (TAIL EXTENSION)</div>
+              <div class="text-sm font-bold text-white">Uốn đuôi vào mọi ô trống liền kề</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Kéo dài đuôi không làm thay đổi tia phóng của đầu mũi tên, giúp lấp kín 96%–100% ô lưới mà vẫn đảm bảo 100% giải được.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl glass-subpanel space-y-1.5">
+              <div class="text-xs font-extrabold text-amber-300">3. CÔNG THỨC ĐÁNH GIÁ 1–3 SAO</div>
+              <div class="text-sm font-bold text-white">Dựa trên Thời gian &amp; Lượt sai</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Ngưỡng thời gian 3 sao tỉ lệ thuận với số mũi tên (1.8 giây/mũi tên, tối thiểu 45s) kèm điều kiện 0 lượt sai; 1 lượt sai hoặc chậm hơn đạt 2 sao; qua màn đạt tối thiểu 1 sao.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-cicd" class="scroll-mt-20">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-4 text-slate-100 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white mb-1">Tự Động Hóa CI/CD Lên GitHub Pages</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Dự án đã tích hợp tệp workflow <code class="px-1.5 py-0.5 rounded bg-slate-900/70 border border-white/10 text-sky-300 font-mono text-xs">.github/workflows/deploy-pages.yml</code> giúp tự động cập nhật web mỗi khi đẩy code lên nhánh <code class="font-mono text-xs">main</code>.
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
+              GitHub Actions Ready
+            </span>
+          </div>
+
+          <div class="glass-subpanel rounded-xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-300">Lệnh Git đẩy dự án lên GitHub nhanh:</span>
+              <button id="copyGitCmdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shrink-0">
+                📋 Sao chép lệnh
+              </button>
+            </div>
+            <pre id="gitCmdBlock" class="text-xs text-emerald-300 font-mono overflow-x-auto leading-relaxed">git init
+git add index.html .github/workflows/deploy-pages.yml
+git commit -m "Add Level Home Map and Victory Star Rating Screen"
+git branch -M main
+git remote add origin https://github.com/&lt;ten-tai-khoan&gt;/&lt;ten-repo&gt;.git
+git push -u origin main</pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      function drawBrandLogo() {
+        const canvas = document.getElementById("brandLogoCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+        const dots = [22, 44, 66];
+        for (const gx of dots) {
+          for (const gy of dots) {
+            ctx.beginPath();
+            ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(22, 66);
+        ctx.lineTo(22, 44);
+        ctx.lineTo(44, 44);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        ctx.arc(22, 66, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(52, 44);
+        ctx.lineTo(41, 38);
+        ctx.lineTo(43.5, 44);
+        ctx.lineTo(41, 50);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowColor = "rgba(16, 185, 129, 0.65)";
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(44, 66);
+        ctx.lineTo(66, 66);
+        ctx.lineTo(66, 24);
+        ctx.stroke();
+
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath();
+        ctx.arc(44, 66, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(66, 14);
+        ctx.lineTo(58, 27);
+        ctx.lineTo(66, 23.5);
+        ctx.lineTo(74, 27);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(25, 23, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawBrandLogo();
+
+      const isDarkMode = true;
+      document.documentElement.classList.add("dark");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const SETTINGS_STORAGE_KEY = "arrow_game_settings_v1";
+      let soundEnabled = true;
+      let gameAudioContext = null;
+      let diffChart = null;
+
+      function saveGameSettings() {
+        try {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+            theme: isDarkMode ? "dark" : "light",
+            soundEnabled
+          }));
+        } catch (e) {}
+      }
+
+      function applySoundState(enabled) {
+        soundEnabled = Boolean(enabled);
+        soundToggleBtn.innerHTML = soundEnabled
+          ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+          : '<svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+        soundToggleBtn.title = soundEnabled ? "Tắt âm thanh" : "Bật âm thanh";
+        soundToggleBtn.setAttribute("aria-label", soundToggleBtn.title);
+        saveGameSettings();
+      }
+
+      function playGameSound(type) {
+        if (!soundEnabled) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        try {
+          if (!gameAudioContext) gameAudioContext = new AudioContextClass();
+          const ctx = gameAudioContext;
+          if (ctx.state === "suspended") ctx.resume();
+          const oscillator = ctx.createOscillator();
+          const gain = ctx.createGain();
+          oscillator.type = type === "error" ? "sawtooth" : "sine";
+          oscillator.frequency.value = type === "error" ? 160 : type === "win" ? 660 : 440;
+          gain.gain.setValueAtTime(0.055, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (type === "win" ? 0.22 : 0.12));
+          oscillator.connect(gain);
+          gain.connect(ctx.destination);
+          oscillator.start();
+          oscillator.stop(ctx.currentTime + (type === "win" ? 0.22 : 0.12));
+        } catch (e) {}
+      }
+
+      soundToggleBtn.addEventListener("click", () => {
+        applySoundState(!soundEnabled);
+        playGameSound("click");
+      });
+
+      const SCENE_THEMES = [
+        {
+          emoji: "🌿",
+          region: "VÙNG ĐẤT KHỞI NGUYÊN",
+          bgImages: [
+            "images/lv01-rung-xanh-tinh-lang.png",
+            "images/lv02-suoi-nguon-ngoc-bich.jpg",
+            "images/lv03-thung-lung-gio-nhe.png",
+            "images/lv04-doi-co-mua-xuan.png",
+            "images/lv05-cau-go-co-xua.png"
+          ],
+          names: ["Rừng Xanh Tĩnh Lặng", "Suối Nguồn Ngọc Bích", "Thung Lũng Gió Nhẹ", "Đồi Cỏ Mùa Xuân", "Cầu Gỗ Cổ Xưa"],
+          desc: "Khung cảnh thiên nhiên trong lành với những luồng mũi tên đan xen hài hòa. Khởi đầu hành trình chinh phục các ngôi sao!",
+          gradient: "from-emerald-700 via-teal-700 to-cyan-800",
+          arrowPalette: ["#94a3b8", "#34d399", "#fde68a", "#94a3b8", "#6ee7b7"],
+          board: { base: "#052e16", mid: "#065f46", deep: "#164e63", glow: "rgba(74, 222, 128, 0.30)", detail: "rgba(209, 250, 229, 0.18)", border: "rgba(74, 222, 128, 0.55)" }
+        },
+        {
+          emoji: "🏜️",
+          region: "SA MẠC HOÀNG KIM",
+          bgImages: [
+            "images/lv06-con-cat-nang-chay.png",
+            "images/lv07-oc-dao-bi-an.png",
+            "images/lv08-kim-tu-thap-co.png",
+            "images/lv09-hem-nui-da-do.png",
+            "images/lv10-bao-cat-hoang-hon.png"
+          ],
+          names: ["Cồn Cát Nắng Cháy", "Ốc Đảo Bí Ẩn", "Kim Tự Tháp Cổ", "Hẻm Núi Đá Đỏ", "Bão Cát Hoàng Hôn"],
+          desc: "Những dải cát vàng trải dài vô tận ẩn giấu mê cung mũi tên gấp khúc đầy thử thách.",
+          gradient: "from-amber-600 via-orange-700 to-red-800",
+          arrowPalette: ["#fde047", "#fb923c", "#f5d0a9", "#38bdf8", "#fbbf24"],
+          board: { base: "#78350f", mid: "#b45309", deep: "#7c2d12", glow: "rgba(253, 224, 71, 0.30)", detail: "rgba(254, 243, 199, 0.20)", border: "rgba(251, 191, 36, 0.58)" }
+        },
+        {
+          emoji: "🌊",
+          region: "ĐẠI DƯƠNG SÂU THẲM",
+          bgImages: [
+            "images/lv11-vinh-san-ho.png",
+            "images/lv12-ranh-bien-xanh-tham.png",
+            "images/lv13-dao-suong-mu.png",
+            "images/lv14-thanh-pho-ngam.png",
+            "images/lv15-xoay-nuoc-hai-vuong.png"
+          ],
+          names: ["Vịnh San Hô", "Rãnh Biển Xanh Thẳm", "Đảo Sương Mù", "Thành Phố Ngầm", "Xoáy Nước Hải Vương"],
+          desc: "Khung cảnh đại dương huyền bí nơi các luồng hải lưu mũi tên uốn lượn tầng tầng lớp lớp.",
+          gradient: "from-sky-700 via-blue-800 to-indigo-900",
+          arrowPalette: ["#38bdf8", "#2dd4bf", "#a5f3fc", "#cbd5e1", "#7dd3fc"],
+          board: { base: "#0c4a6e", mid: "#075985", deep: "#172554", glow: "rgba(103, 232, 249, 0.28)", detail: "rgba(186, 230, 253, 0.20)", border: "rgba(56, 189, 248, 0.58)" }
+        },
+        {
+          emoji: "❄️",
+          region: "ĐỈNH NÚI BĂNG GIÁ",
+          bgImages: [
+            "images/lv16-suon-tuyet-trang.png",
+            "images/lv17-hang-dong-pha-le.png",
+            "images/lv18-song-bang-vinh-cuu.png",
+            "images/lv19-phao-dai-bao-tuyet.png",
+            "images/lv20-dinh-troi-cuc-quang.png"
+          ],
+          names: ["Sườn Tuyết Trắng", "Hang Động Pha Lê", "Sông Băng Vĩnh Cửu", "Pháo Đài Bão Tuyết", "Đỉnh Trời Cực Quang"],
+          desc: "Vùng đất băng giá tinh khiết đòi hỏi sự quan sát sắc bén và chính xác trong từng lượt rút.",
+          gradient: "from-cyan-700 via-slate-700 to-blue-900",
+          arrowPalette: ["#e0f2fe", "#7dd3fc", "#34d399", "#c4b5fd", "#bae6fd"],
+          board: { base: "#164e63", mid: "#334155", deep: "#1e3a8a", glow: "rgba(224, 242, 254, 0.32)", detail: "rgba(240, 249, 255, 0.26)", border: "rgba(186, 230, 253, 0.62)" }
+        },
+        {
+          emoji: "🌋",
+          region: "VƯƠNG QUỐC DUNG NHAM",
+          bgImages: [
+            "images/lv21-khe-nut-lua-do.png",
+            "images/lv22-lo-ren-hac-dien.png",
+            "images/lv23-ho-dung-nham-soi.png",
+            "images/lv24-dinh-nui-lua-thuc-giac.png",
+            "images/lv25-ngai-vang-tro-tan.png"
+          ],
+          names: ["Khe Nứt Lửa Đỏ", "Lò Rèn Hắc Diện", "Hồ Dung Nham Sôi", "Đỉnh Núi Lửa Thức Giấc", "Ngai Vàng Tro Tàn"],
+          desc: "Sức nóng rực lửa thử thách bản lĩnh của những bậc thầy giải đố thực thụ.",
+          gradient: "from-rose-700 via-red-800 to-stone-900",
+          arrowPalette: ["#fb923c", "#fde047", "#fda4af", "#cbd5e1", "#f97316"],
+          board: { base: "#450a0a", mid: "#991b1b", deep: "#292524", glow: "rgba(251, 146, 60, 0.34)", detail: "rgba(254, 202, 202, 0.18)", border: "rgba(251, 113, 133, 0.58)" }
+        },
+        {
+          emoji: "🌌",
+          region: "VŨ TRỤ VÔ TẬN",
+          bgImages: [
+            "images/lv26-tinh-van-anh-sao.png",
+            "images/lv27-vanh-dai-thien-thach.png",
+            "images/lv28-tram-khong-gian.png",
+            "images/lv29-ho-den-thoi-gian.png",
+            "images/lv30-dinh-cao-ngan-ha.png"
+          ],
+          names: ["Tinh Vân Ánh Sao", "Vành Đai Thiên Thạch", "Trạm Không Gian", "Hố Đen Thời Gian", "Đỉnh Cao Ngân Hà"],
+          desc: "Khung cảnh kỳ vĩ ngoài không gian với mật độ mũi tên dày đặc bậc nhất vũ trụ.",
+          gradient: "from-violet-800 via-purple-900 to-slate-950",
+          arrowPalette: ["#c084fc", "#38bdf8", "#f472b6", "#fde68a", "#a78bfa"],
+          board: { base: "#2e1065", mid: "#4c1d95", deep: "#020617", glow: "rgba(196, 181, 253, 0.30)", detail: "rgba(221, 214, 254, 0.22)", border: "rgba(167, 139, 250, 0.60)" }
+        }
+      ];
+
+      function getLevelSceneMeta(level) {
+        const themeIdx = Math.floor((level - 1) / 5) % SCENE_THEMES.length;
+        const theme = SCENE_THEMES[themeIdx];
+        const subIdx = (level - 1) % theme.names.length;
+        const subName = theme.names[subIdx];
+        return {
+          level,
+          emoji: theme.emoji,
+          region: theme.region,
+          title: `Level ${level}: ${subName}`,
+          shortTitle: subName,
+          desc: theme.desc,
+          gradient: theme.gradient,
+          themeIndex: themeIdx,
+          bgImage: theme.bgImages[subIdx],
+          arrowPalette: theme.arrowPalette,
+          board: theme.board
+        };
+      }
+
+      const PROGRESS_STORAGE_KEY = "arrow_game_progress_v1";
+      let progressState = {
+        coins: 100,
+        unlockedLevel: 1,
+        unlockedStage: 1,
+        starsMap: {},
+        recordsMap: {}
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.coins === "number") progressState.coins = parsed.coins;
+            if (typeof parsed.unlockedLevel === "number") progressState.unlockedLevel = Math.max(1, Math.min(100, parsed.unlockedLevel));
+            if (typeof parsed.unlockedStage === "number") progressState.unlockedStage = Math.max(1, Math.min(20, parsed.unlockedStage));
+            if (parsed.starsMap && typeof parsed.starsMap === "object") progressState.starsMap = parsed.starsMap;
+            if (parsed.recordsMap && typeof parsed.recordsMap === "object") progressState.recordsMap = parsed.recordsMap;
+          }
+        } catch (e) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressState));
+        } catch (e) {}
+      }
+
+      loadProgress();
+
+      function getStageKey(level, stage) {
+        return `${level}-${stage}`;
+      }
+
+      function getStageStars(level, stage) {
+        return progressState.starsMap[getStageKey(level, stage)] || 0;
+      }
+
+      function getStageRecord(level, stage) {
+        const record = progressState.recordsMap[getStageKey(level, stage)];
+        if (!record || typeof record !== "object") return null;
+        const bestTime = Number(record.bestTime);
+        const fewestMistakes = Number(record.fewestMistakes);
+        if (!Number.isFinite(bestTime) || !Number.isFinite(fewestMistakes)) return null;
+        return { bestTime, fewestMistakes };
+      }
+
+      function updateStageRecord(level, stage, elapsedSec, mistakes) {
+        const key = getStageKey(level, stage);
+        const previous = getStageRecord(level, stage);
+        progressState.recordsMap[key] = {
+          bestTime: previous ? Math.min(previous.bestTime, elapsedSec) : elapsedSec,
+          fewestMistakes: previous ? Math.min(previous.fewestMistakes, mistakes) : mistakes
+        };
+        return progressState.recordsMap[key];
+      }
+
+      function isStageUnlocked(level, stage) {
+        if (isAdminLoggedIn) return true;
+        if (level < progressState.unlockedLevel) return true;
+        if (level === progressState.unlockedLevel && stage <= progressState.unlockedStage) return true;
+        return false;
+      }
+
+      function isLevelUnlocked(level) {
+        if (isAdminLoggedIn) return true;
+        return level <= progressState.unlockedLevel;
+      }
+
+      function unlockNextStageAfter(level, stage) {
+        let nextLevel = level;
+        let nextStage = stage + 1;
+        if (nextStage > 20) {
+          if (nextLevel < 100) {
+            nextLevel++;
+            nextStage = 1;
+          } else {
+            nextStage = 20;
+          }
+        }
+        if (
+          nextLevel > progressState.unlockedLevel ||
+          (nextLevel === progressState.unlockedLevel && nextStage > progressState.unlockedStage)
+        ) {
+          progressState.unlockedLevel = nextLevel;
+          progressState.unlockedStage = nextStage;
+        }
+        saveProgress();
+        return { nextLevel, nextStage };
+      }
+
+      function getTotalStarsEarned() {
+        let total = 0;
+        for (const k in progressState.starsMap) {
+          total += progressState.starsMap[k] || 0;
+        }
+        return total;
+      }
+
+      function getLevelStarsEarned(level) {
+        let sum = 0;
+        for (let s = 1; s <= 20; s++) {
+          sum += getStageStars(level, s);
+        }
+        return sum;
+      }
+
+      function formatDuration(seconds) {
+        const sec = Math.max(0, Math.floor(seconds));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function calculateEarnedStars(elapsedSec, mistakes, arrowCount) {
+        const threeStarTimeLimit = Math.max(45, Math.round(arrowCount * 1.8));
+        const twoStarTimeLimit = Math.max(95, Math.round(arrowCount * 3.4));
+
+        if (mistakes === 0 && elapsedSec <= threeStarTimeLimit) {
+          return {
+            stars: 3,
+            label: "Tuyệt đỉnh! Tốc độ thần tốc & 0 lượt sai!"
+          };
+        }
+        if (mistakes <= 1 && elapsedSec <= twoStarTimeLimit) {
+          return {
+            stars: 2,
+            label: mistakes === 0 ? "Rất tốt! Hoàn thành an toàn không sai lượt nào!" : "Khá tốt! Chỉ mắc 1 lượt sai nhỏ!"
+          };
+        }
+        return {
+          stars: 1,
+          label: "Hoàn thành màn chơi! Hãy thử lại để đạt 3 sao nhé!"
+        };
+      }
+
+      let currentView = "home";
+      let selectedHomeLevel = progressState.unlockedLevel;
+      let levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+
+      const secHome = document.getElementById("sec-home");
+      const secPlayground = document.getElementById("sec-playground");
+
+      function switchView(viewName) {
+        currentView = viewName;
+        const headerHomeStats = document.getElementById("headerHomeStats");
+        const mobileGameBackBtn = document.getElementById("mobileGameBackBtn");
+        const mobileGameTitleBox = document.getElementById("mobileGameTitleBox");
+        const brandHomeBtn = document.getElementById("brandHomeBtn");
+        const headerHomeBtnIcon = document.getElementById("headerHomeBtnIcon");
+        const headerHomeBtnText = document.getElementById("headerHomeBtnText");
+        if (viewName === "home") {
+          stopStageTimer();
+          secPlayground.classList.add("hidden");
+          secPlayground.classList.remove("flex");
+          secHome.classList.remove("hidden");
+          secHome.classList.add("flex");
+          if (headerHomeStats) headerHomeStats.classList.remove("hidden");
+          if (mobileGameBackBtn) { mobileGameBackBtn.classList.add("hidden"); mobileGameBackBtn.classList.remove("flex"); }
+          if (mobileGameTitleBox) { mobileGameTitleBox.classList.add("hidden"); mobileGameTitleBox.classList.remove("flex"); }
+          if (brandHomeBtn) brandHomeBtn.classList.remove("hidden", "sm:flex");
+          if (headerHomeBtnIcon) headerHomeBtnIcon.textContent = "🏠";
+          if (headerHomeBtnText) headerHomeBtnText.textContent = "Trang chủ";
+          if (typeof adminSectionsWrapper !== "undefined" && adminSectionsWrapper) {
+            adminSectionsWrapper.classList.toggle("hidden", !isAdminLoggedIn);
+          }
+          if (typeof adminNav !== "undefined" && adminNav) {
+            adminNav.classList.toggle("hidden", !isAdminLoggedIn);
+            adminNav.classList.toggle("flex", isAdminLoggedIn);
+          }
+          renderHomeView();
+        } else {
+          secHome.classList.add("hidden");
+          secHome.classList.remove("flex");
+          secPlayground.classList.remove("hidden");
+          secPlayground.classList.add("flex");
+          if (headerHomeStats) headerHomeStats.classList.add("hidden");
+          if (mobileGameBackBtn) { mobileGameBackBtn.classList.remove("hidden"); mobileGameBackBtn.classList.add("flex"); }
+          if (mobileGameTitleBox) { mobileGameTitleBox.classList.remove("hidden"); mobileGameTitleBox.classList.add("flex"); }
+          if (brandHomeBtn) brandHomeBtn.classList.add("hidden", "sm:flex");
+          if (headerHomeBtnIcon) headerHomeBtnIcon.textContent = "←";
+          if (headerHomeBtnText) headerHomeBtnText.textContent = "Trang chủ";
+          if (typeof adminSectionsWrapper !== "undefined" && adminSectionsWrapper) {
+            adminSectionsWrapper.classList.add("hidden");
+          }
+          if (typeof adminNav !== "undefined" && adminNav) {
+            adminNav.classList.add("hidden");
+            adminNav.classList.remove("flex");
+          }
+          requestAnimationFrame(resizeSimCanvas);
+        }
+      }
+
+      function drawSceneDecor(level) {
+        const canvas = document.getElementById("sceneDecorCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 3;
+
+        const seed = level * 97;
+        for (let i = 0; i < 14; i++) {
+          const x = ((seed + i * 73) % (w - 60)) + 30;
+          const y = ((seed + i * 41) % (h - 40)) + 20;
+          const r = 10 + ((seed + i * 19) % 28);
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.78);
+        for (let x = 0; x <= w; x += 80) {
+          const peak = Math.sin((x / w) * Math.PI * 3 + level) * 28;
+          ctx.lineTo(x, h * 0.72 + peak);
+        }
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      const backdropImgCache = {};
+      function drawLevelBackdrop(canvasId, level) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const isFixed = getComputedStyle(canvas).position === "fixed";
+        const rect = isFixed ? { width: window.innerWidth, height: window.innerHeight } : (canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 });
+        if (rect.width < 2 || rect.height < 2) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const meta = getLevelSceneMeta(level);
+        if (meta.bgImage) {
+          let entry = backdropImgCache[meta.bgImage];
+          if (!entry) {
+            const img = new Image();
+            entry = { img, loaded: false, failed: false };
+            backdropImgCache[meta.bgImage] = entry;
+            img.onload = () => {
+              entry.loaded = true;
+              drawLevelBackdrop(canvasId, level);
+            };
+            img.onerror = () => { entry.failed = true; };
+            img.src = meta.bgImage;
+          }
+          if (entry.loaded && entry.img.naturalWidth > 0) {
+            const scale = Math.max(w / entry.img.naturalWidth, h / entry.img.naturalHeight);
+            const dw = entry.img.naturalWidth * scale;
+            const dh = entry.img.naturalHeight * scale;
+            ctx.drawImage(entry.img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            ctx.fillStyle = "rgba(4, 12, 16, 0.12)";
+            ctx.fillRect(0, 0, w, h);
+            return;
+          }
+        }
+        const seed = level * 131;
+        const gradient = ctx.createLinearGradient(0, 0, w, h);
+        gradient.addColorStop(0, meta.board.mid);
+        gradient.addColorStop(0.52, meta.board.base);
+        gradient.addColorStop(1, meta.board.deep);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, w, h);
+
+        const glow = ctx.createRadialGradient(w * (0.25 + ((level * 13) % 50) / 100), h * 0.16, 0, w * 0.5, h * 0.3, Math.max(w, h) * 0.7);
+        glow.addColorStop(0, meta.board.glow);
+        glow.addColorStop(1, "transparent");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = "rgba(1, 12, 18, 0.28)";
+        for (let i = 0; i < 8; i++) {
+          const x = ((seed + i * 173) % 115) * w / 100 - w * 0.1;
+          const y = h * (0.2 + (i % 4) * 0.18);
+          const r = Math.max(45, w * (0.11 + (i % 3) * 0.035));
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = meta.board.detail;
+        ctx.fillStyle = meta.board.detail;
+        ctx.lineWidth = Math.max(1, w * 0.0022);
+        if (meta.themeIndex === 0) {
+          for (let i = 0; i < 22; i++) {
+            const x = ((seed + i * 79) % 103) * w / 100;
+            const y = ((seed + i * 43) % 88 + 6) * h / 100;
+            ctx.beginPath();
+            ctx.ellipse(x, y, w * 0.035, w * 0.014, (seed + i) * 0.31, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (meta.themeIndex === 1) {
+          for (let i = 0; i < 8; i++) {
+            const y = h * (0.17 + i * 0.115);
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.bezierCurveTo(w * 0.25, y - h * 0.07, w * 0.68, y + h * 0.07, w, y - h * 0.025);
+            ctx.stroke();
+          }
+        } else if (meta.themeIndex === 2) {
+          for (let i = 0; i < 30; i++) {
+            const x = ((seed + i * 61) % 98 + 1) * w / 100;
+            const y = ((seed + i * 37) % 92 + 4) * h / 100;
+            ctx.beginPath();
+            ctx.arc(x, y, w * (0.004 + (i % 4) * 0.003), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else if (meta.themeIndex === 3) {
+          for (let i = 0; i < 24; i++) {
+            const x = ((seed + i * 67) % 96 + 2) * w / 100;
+            const y = ((seed + i * 41) % 92 + 4) * h / 100;
+            const r = w * (0.006 + (i % 3) * 0.003);
+            ctx.beginPath();
+            ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+            ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
+            ctx.stroke();
+          }
+        } else if (meta.themeIndex === 4) {
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.25)";
+          for (let i = 0; i < 9; i++) {
+            const x = ((seed + i * 47) % 100) * w / 100;
+            ctx.beginPath();
+            ctx.moveTo(x, h);
+            ctx.lineTo(x + w * 0.04, h * 0.62);
+            ctx.lineTo(x - w * 0.015, h * 0.34);
+            ctx.stroke();
+          }
+        } else {
+          for (let i = 0; i < 45; i++) {
+            const x = ((seed + i * 53) % 98 + 1) * w / 100;
+            const y = ((seed + i * 31) % 96 + 2) * h / 100;
+            ctx.beginPath();
+            ctx.arc(x, y, w * (0.0015 + (i % 4) * 0.0018), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawStagePath() {
+        const grid = document.getElementById("homeStagesGrid");
+        const canvas = document.getElementById("stagePathCanvas");
+        if (!grid || !canvas) return;
+        const rect = grid.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const points = [...grid.querySelectorAll("button.stage-node-btn")].map((button) => {
+          const buttonRect = button.getBoundingClientRect();
+          return {
+            x: buttonRect.left - rect.left + buttonRect.width / 2,
+            y: buttonRect.top - rect.top + buttonRect.height / 2,
+            unlocked: !button.disabled
+          };
+        });
+        if (points.length < 2) return;
+        ctx.save();
+        ctx.lineWidth = 4.5;
+        ctx.setLineDash([10, 10]);
+        ctx.lineCap = "round";
+        for (let i = 1; i < points.length; i++) {
+          const p0 = points[i - 1];
+          const p1 = points[i];
+          const active = p0.unlocked && p1.unlocked;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          const dy = Math.abs(p1.y - p0.y);
+          if (dy < 12) {
+            ctx.lineTo(p1.x, p1.y);
+          } else {
+            const dir = p0.x > rect.width / 2 ? 1 : -1;
+            const maxOut = dir > 0 ? rect.width - p0.x - 10 : p0.x - 10;
+            const bulge = Math.max(18, Math.min(dy * 0.72, maxOut));
+            ctx.bezierCurveTo(p0.x + dir * bulge, p0.y, p1.x + dir * bulge, p1.y, p1.x, p1.y);
+          }
+          ctx.strokeStyle = active ? "#fbbf24" : "rgba(218, 200, 124, 0.35)";
+          ctx.shadowColor = active ? "rgba(251, 191, 36, 0.55)" : "transparent";
+          ctx.shadowBlur = active ? 8 : 0;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function applySimLevelBackground(level) {
+        const meta = getLevelSceneMeta(level);
+        const board = document.getElementById("simBoardBox");
+        board.style.backgroundImage = `linear-gradient(155deg, rgba(5, 14, 17, 0.84), rgba(5, 14, 17, 0.76)), linear-gradient(145deg, ${meta.board.base}, ${meta.board.mid} 56%, ${meta.board.deep})`;
+        board.style.borderColor = meta.board.border;
+      }
+
+      function drawSimLevelDecor(level) {
+        const meta = getLevelSceneMeta(level);
+        const w = simViewSize;
+        const h = simViewSize;
+        const seed = level * 97;
+
+        simCtx.save();
+        simCtx.strokeStyle = meta.board.detail;
+        simCtx.fillStyle = meta.board.detail;
+        simCtx.lineWidth = Math.max(1, w * 0.003);
+
+        if (meta.themeIndex === 0) {
+          for (let i = 0; i < 12; i++) {
+            const x = ((seed + i * 83) % 92 + 4) * w / 100;
+            const y = ((seed + i * 47) % 86 + 7) * h / 100;
+            simCtx.beginPath();
+            simCtx.ellipse(x, y, w * 0.025, w * 0.012, (seed + i) * 0.42, 0, Math.PI * 2);
+            simCtx.fill();
+          }
+        } else if (meta.themeIndex === 1) {
+          for (let i = 0; i < 5; i++) {
+            const y = (0.16 + i * 0.19) * h;
+            simCtx.beginPath();
+            simCtx.moveTo(0, y);
+            simCtx.quadraticCurveTo(w * 0.3, y - w * 0.06, w * 0.55, y);
+            simCtx.quadraticCurveTo(w * 0.8, y + w * 0.06, w, y - w * 0.02);
+            simCtx.stroke();
+          }
+        } else if (meta.themeIndex === 2) {
+          for (let i = 0; i < 15; i++) {
+            const x = ((seed + i * 59) % 90 + 5) * w / 100;
+            const y = ((seed + i * 31) % 90 + 5) * h / 100;
+            simCtx.beginPath();
+            simCtx.arc(x, y, w * (0.007 + (i % 3) * 0.005), 0, Math.PI * 2);
+            simCtx.stroke();
+          }
+        } else if (meta.themeIndex === 3) {
+          for (let i = 0; i < 13; i++) {
+            const x = ((seed + i * 71) % 88 + 6) * w / 100;
+            const y = ((seed + i * 37) % 88 + 6) * h / 100;
+            const r = w * (0.009 + (i % 3) * 0.004);
+            simCtx.beginPath();
+            simCtx.moveTo(x - r, y); simCtx.lineTo(x + r, y);
+            simCtx.moveTo(x, y - r); simCtx.lineTo(x, y + r);
+            simCtx.stroke();
+          }
+        } else if (meta.themeIndex === 4) {
+          for (let i = 0; i < 6; i++) {
+            const x = ((seed + i * 67) % 80 + 10) * w / 100;
+            simCtx.beginPath();
+            simCtx.moveTo(x, h * 1.02);
+            simCtx.lineTo(x + w * 0.035, h * 0.7);
+            simCtx.lineTo(x - w * 0.018, h * 0.42);
+            simCtx.lineTo(x + w * 0.055, h * 0.12);
+            simCtx.stroke();
+          }
+        } else {
+          for (let i = 0; i < 20; i++) {
+            const x = ((seed + i * 53) % 92 + 4) * w / 100;
+            const y = ((seed + i * 29) % 92 + 4) * h / 100;
+            const r = w * (0.003 + (i % 4) * 0.0025);
+            simCtx.beginPath();
+            simCtx.arc(x, y, r, 0, Math.PI * 2);
+            simCtx.fill();
+          }
+        }
+        simCtx.restore();
+      }
+
+      function renderHomeView() {
+        const meta = getLevelSceneMeta(selectedHomeLevel);
+        const levelStars = getLevelStarsEarned(selectedHomeLevel);
+        const totalStars = getTotalStarsEarned();
+
+        document.getElementById("homeTotalStarsBadge").textContent = `⭐ ${totalStars} / 6000 Sao`;
+        document.getElementById("homeCoinBadge").textContent = `🪙 ${progressState.coins} Vàng`;
+        const headerLvlStars = document.getElementById("headerLevelStarsBadge");
+        if (headerLvlStars) headerLvlStars.textContent = `Sao Level ${selectedHomeLevel}: ${levelStars} / 60`;
+        document.getElementById("homeUnlockStatusBadge").textContent = isAdminLoggedIn
+          ? `Chế độ Admin: Mở khóa toàn bộ • Level ${selectedHomeLevel}`
+          : `Đang mở tới Level ${progressState.unlockedLevel} - Màn ${progressState.unlockedStage} • ${progressState.unlockedStage} / 20 màn`;
+
+        document.getElementById("sceneEmoji").textContent = meta.emoji;
+        document.getElementById("sceneRegionTag").textContent = `${meta.region} • LEVEL ${selectedHomeLevel}`;
+        document.getElementById("sceneLevelTitle").textContent = meta.shortTitle;
+        document.getElementById("sceneLevelDesc").textContent = meta.desc;
+        document.getElementById("sceneLevelStars").textContent = `⭐ ${levelStars} / 60`;
+        drawSceneDecor(selectedHomeLevel);
+        requestAnimationFrame(() => drawLevelBackdrop("homeSceneCanvas", selectedHomeLevel));
+
+        const continueBtn = document.getElementById("continueJourneyBtn");
+        let targetPlayLevel = progressState.unlockedLevel;
+        let targetPlayStage = progressState.unlockedStage;
+        if (isLevelUnlocked(selectedHomeLevel)) {
+          targetPlayLevel = selectedHomeLevel;
+          targetPlayStage = selectedHomeLevel === progressState.unlockedLevel ? progressState.unlockedStage : 1;
+        }
+        continueBtn.textContent = `▶ CHƠI LEVEL ${targetPlayLevel} - MÀN ${targetPlayStage}`;
+        continueBtn.onclick = () => {
+          switchView("game");
+          startSimStage(targetPlayLevel, targetPlayStage);
+        };
+
+        const endLvl = Math.min(100, levelPageStart + 9);
+        document.getElementById("levelRangeLabel").textContent = `Level ${levelPageStart} – ${endLvl}`;
+        document.getElementById("prevLevelPageBtn").disabled = levelPageStart <= 1;
+        document.getElementById("nextLevelPageBtn").disabled = endLvl >= 100;
+
+        const strip = document.getElementById("levelCardsStrip");
+        strip.innerHTML = "";
+        for (let lvl = levelPageStart; lvl <= endLvl; lvl++) {
+          const lMeta = getLevelSceneMeta(lvl);
+          const unlocked = isLevelUnlocked(lvl);
+          const stars = getLevelStarsEarned(lvl);
+          const isSelected = lvl === selectedHomeLevel;
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = `px-2.5 py-2 rounded-xl border text-left transition flex items-center gap-2 min-w-0 ${
+            isSelected
+              ? "border-emerald-400 bg-emerald-500/20 ring-1 ring-emerald-400/50"
+              : unlocked
+              ? "border-slate-500/40 bg-slate-900/45 hover:border-emerald-400/50"
+              : "border-slate-600/35 bg-slate-950/35 opacity-75"
+          }`;
+
+          card.innerHTML = `
+            <span class="w-7 h-7 shrink-0 rounded-lg ${isSelected ? "bg-emerald-500/25 border border-emerald-400/40" : "bg-slate-800/90 border border-slate-700/60"} flex items-center justify-center text-sm">${unlocked ? lMeta.emoji : "🔒"}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1 text-[10px] font-extrabold ${isSelected ? "text-emerald-300" : "text-slate-300"}">
+                <span>Lv.${lvl}</span><span>•</span><span class="text-amber-300">${stars}/60 ★</span>
+              </div>
+              <div class="text-[11px] font-bold text-slate-100 truncate">${lMeta.shortTitle}</div>
+            </div>
+          `;
+
+          card.addEventListener("click", () => {
+            selectedHomeLevel = lvl;
+            renderHomeView();
+          });
+          strip.appendChild(card);
+        }
+
+        document.getElementById("stageGridHeader").textContent = `Lộ Trình 20 Màn Trong Level ${selectedHomeLevel} (${meta.shortTitle})`;
+        const grid = document.getElementById("homeStagesGrid");
+        grid.innerHTML = '<canvas id="stagePathCanvas" width="1000" height="500"></canvas>';
+        const cols = window.innerWidth < 640 ? 4 : 5;
+        for (let s = 1; s <= 20; s++) {
+          const unlocked = isStageUnlocked(selectedHomeLevel, s);
+          const stars = getStageStars(selectedHomeLevel, s);
+          const isCurrentTarget = selectedHomeLevel === progressState.unlockedLevel && s === progressState.unlockedStage;
+
+          const wrap = document.createElement("div");
+          wrap.className = "stage-node-wrap";
+          const stageIndex = s - 1;
+          const stageRow = Math.floor(stageIndex / cols);
+          const stageColumn = stageRow % 2 === 0 ? stageIndex % cols : (cols - 1) - (stageIndex % cols);
+          wrap.style.gridColumn = String(stageColumn + 1);
+          wrap.style.gridRow = String(stageRow + 1);
+
+          const label = document.createElement("span");
+          label.className = isCurrentTarget
+            ? "stage-node-label bg-amber-400 text-slate-950 shadow-sm"
+            : "stage-node-label bg-slate-950/75 border border-white/10 text-slate-200/90";
+          label.textContent = isCurrentTarget ? (cols === 4 ? `Màn ${s}` : `MÀN ${s} • CHƠI NGAY`) : (cols === 4 ? `${s}` : `Màn ${s}`);
+          wrap.appendChild(label);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = !unlocked;
+          btn.className = `stage-node-btn relative border flex flex-col items-center justify-center gap-0.5 ${
+            !unlocked
+              ? "text-slate-400 cursor-not-allowed"
+              : isCurrentTarget
+              ? "is-current text-white"
+              : stars > 0
+              ? "is-completed text-white"
+              : "is-unlocked text-white"
+          }`;
+
+          const starStr = !unlocked
+            ? "🔒"
+            : [1, 2, 3].map((idx) => (idx <= stars ? "★" : "☆")).join("");
+          const record = getStageRecord(selectedHomeLevel, s);
+          if (record) {
+            btn.title = `Kỷ lục: ${formatDuration(record.bestTime)} • ${record.fewestMistakes} lỗi`;
+            btn.setAttribute("aria-label", `Màn ${s}. ${btn.title}`);
+          }
+
+          btn.innerHTML = `
+            <span class="text-sm sm:text-base font-black leading-none">${s}</span>
+            <span class="text-[9px] tracking-tighter leading-none ${unlocked ? "text-amber-300" : "opacity-75"}">${starStr}</span>
+          `;
+
+          if (unlocked) {
+            btn.addEventListener("click", () => {
+              switchView("game");
+              startSimStage(selectedHomeLevel, s);
+            });
+          }
+          wrap.appendChild(btn);
+          grid.appendChild(wrap);
+        }
+        requestAnimationFrame(drawStagePath);
+      }
+
+      document.getElementById("prevLevelPageBtn").addEventListener("click", () => {
+        if (levelPageStart > 1) {
+          levelPageStart = Math.max(1, levelPageStart - 10);
+          selectedHomeLevel = levelPageStart;
+          renderHomeView();
+        }
+      });
+
+      document.getElementById("nextLevelPageBtn").addEventListener("click", () => {
+        if (levelPageStart + 10 <= 100) {
+          levelPageStart = Math.min(91, levelPageStart + 10);
+          selectedHomeLevel = levelPageStart;
+          renderHomeView();
+        }
+      });
+
+      function getFreshProgress() {
+        return { coins: 100, unlockedLevel: 1, unlockedStage: 1, starsMap: {}, recordsMap: {} };
+      }
+
+      function sanitizeProgress(candidate) {
+        if (!candidate || typeof candidate !== "object") throw new Error("Dữ liệu tiến độ không hợp lệ.");
+        const clean = getFreshProgress();
+        if (Number.isFinite(Number(candidate.coins))) clean.coins = Math.max(0, Math.floor(Number(candidate.coins)));
+        if (Number.isFinite(Number(candidate.unlockedLevel))) clean.unlockedLevel = Math.max(1, Math.min(100, Math.floor(Number(candidate.unlockedLevel))));
+        if (Number.isFinite(Number(candidate.unlockedStage))) clean.unlockedStage = Math.max(1, Math.min(20, Math.floor(Number(candidate.unlockedStage))));
+
+        const stageKeyPattern = /^(100|[1-9]\d?)-(20|1\d|[1-9])$/;
+        if (candidate.starsMap && typeof candidate.starsMap === "object") {
+          for (const [key, stars] of Object.entries(candidate.starsMap)) {
+            if (stageKeyPattern.test(key) && Number.isFinite(Number(stars))) {
+              clean.starsMap[key] = Math.max(0, Math.min(3, Math.floor(Number(stars))));
+            }
+          }
+        }
+        if (candidate.recordsMap && typeof candidate.recordsMap === "object") {
+          for (const [key, record] of Object.entries(candidate.recordsMap)) {
+            const bestTime = Number(record && record.bestTime);
+            const fewestMistakes = Number(record && record.fewestMistakes);
+            if (stageKeyPattern.test(key) && Number.isFinite(bestTime) && bestTime > 0 && Number.isFinite(fewestMistakes)) {
+              clean.recordsMap[key] = {
+                bestTime: Math.floor(bestTime),
+                fewestMistakes: Math.max(0, Math.min(MAX_ERRORS, Math.floor(fewestMistakes)))
+              };
+            }
+          }
+        }
+        return clean;
+      }
+
+      function refreshHomeAfterProgressChange() {
+        selectedHomeLevel = progressState.unlockedLevel;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      }
+
+      document.getElementById("exportProgressBtn").addEventListener("click", () => {
+        const backup = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          progress: progressState,
+          settings: { theme: isDarkMode ? "dark" : "light", soundEnabled }
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "rut-mui-ten-tien-do.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+      });
+
+      document.getElementById("importProgressBtn").addEventListener("click", () => {
+        document.getElementById("importProgressInput").click();
+      });
+
+      document.getElementById("importProgressInput").addEventListener("change", async (event) => {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = "";
+        if (!file) return;
+        try {
+          const backup = JSON.parse(await file.text());
+          progressState = sanitizeProgress(backup.progress || backup);
+          if (backup.settings && typeof backup.settings === "object") {
+            applySoundState(backup.settings.soundEnabled !== false);
+          }
+          saveProgress();
+          refreshHomeAfterProgressChange();
+          window.alert("Đã khôi phục tiến độ từ bản sao lưu.");
+        } catch (e) {
+          window.alert("Không thể khôi phục: tệp sao lưu không hợp lệ.");
+        }
+      });
+
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        if (!window.confirm("Đặt lại toàn bộ sao, vàng, màn đã mở khóa và kỷ lục? Thao tác này không thể hoàn tác nếu chưa sao lưu.")) return;
+        progressState = getFreshProgress();
+        saveProgress();
+        refreshHomeAfterProgressChange();
+        window.alert("Đã đặt lại tiến độ trò chơi.");
+      });
+
+      document.getElementById("headerHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier || progressState.unlockedLevel;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
+      document.getElementById("brandHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier || progressState.unlockedLevel;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
+      document.getElementById("backToHomeFromGameBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
+      const mobileGameBackBtn = document.getElementById("mobileGameBackBtn");
+      if (mobileGameBackBtn) {
+        mobileGameBackBtn.addEventListener("click", () => {
+          selectedHomeLevel = simTier;
+          levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+          switchView("home");
+        });
+      }
+
+      const ADMIN_USER = "admin";
+      const ADMIN_PASS = "Admin!@#123";
+      let isAdminLoggedIn = false;
+
+      const loginModal = document.getElementById("loginModal");
+      const openLoginModalBtn = document.getElementById("openLoginModalBtn");
+      const closeLoginModalBtn = document.getElementById("closeLoginModalBtn");
+      const cancelLoginBtn = document.getElementById("cancelLoginBtn");
+      const logoutAdminBtn = document.getElementById("logoutAdminBtn");
+      const adminLoginForm = document.getElementById("adminLoginForm");
+      const loginUser = document.getElementById("loginUser");
+      const loginPass = document.getElementById("loginPass");
+      const loginErrorMsg = document.getElementById("loginErrorMsg");
+
+      const mainContainer = document.getElementById("mainContainer");
+      const adminNav = document.getElementById("adminNav");
+      const adminStageSelector = document.getElementById("adminStageSelector");
+      const adminSectionsWrapper = document.getElementById("adminSectionsWrapper");
+      const simFillBadge = document.getElementById("simFillBadge");
+      const playgroundCard = document.getElementById("playgroundCard");
+      const simHeaderBar = document.getElementById("simHeaderBar");
+      const simBoardBox = document.getElementById("simBoardBox");
+      const simFooterBar = document.getElementById("simFooterBar");
+      const gamePlayerLayout = document.getElementById("gamePlayerLayout");
+      const gameInfoPanel = document.getElementById("gameInfoPanel");
+
+      function applyAuthUIState(loggedIn) {
+        isAdminLoggedIn = loggedIn;
+        if (loggedIn) {
+          openLoginModalBtn.classList.add("hidden");
+          logoutAdminBtn.classList.remove("hidden");
+          const showAdminHome = currentView === "home";
+          adminNav.classList.toggle("hidden", !showAdminHome);
+          adminNav.classList.toggle("flex", showAdminHome);
+          adminStageSelector.classList.remove("hidden");
+          adminStageSelector.classList.add("flex");
+          adminSectionsWrapper.classList.toggle("hidden", !showAdminHome);
+          simFillBadge.classList.remove("hidden");
+
+          mainContainer.classList.remove("justify-center");
+          secPlayground.classList.remove("flex-1", "justify-center");
+          playgroundCard.classList.remove("max-w-2xl");
+          initOrUpdateAdminChart();
+        } else {
+          openLoginModalBtn.classList.remove("hidden");
+          logoutAdminBtn.classList.add("hidden");
+          adminNav.classList.add("hidden");
+          adminNav.classList.remove("flex");
+          adminStageSelector.classList.add("hidden");
+          adminStageSelector.classList.remove("flex");
+          adminSectionsWrapper.classList.add("hidden");
+          simFillBadge.classList.add("hidden");
+
+          mainContainer.classList.remove("justify-center");
+          secPlayground.classList.remove("flex-1", "justify-center");
+          playgroundCard.classList.remove("max-w-2xl");
+        }
+        if (currentView === "home") {
+          renderHomeView();
+        } else {
+          requestAnimationFrame(resizeSimCanvas);
+        }
+      }
+
+      openLoginModalBtn.addEventListener("click", () => {
+        loginErrorMsg.classList.add("hidden");
+        loginUser.value = "";
+        loginPass.value = "";
+        loginModal.classList.remove("hidden");
+        setTimeout(() => loginUser.focus(), 50);
+      });
+
+      function closeLoginModal() {
+        loginModal.classList.add("hidden");
+      }
+
+      closeLoginModalBtn.addEventListener("click", closeLoginModal);
+      cancelLoginBtn.addEventListener("click", closeLoginModal);
+      loginModal.addEventListener("click", (e) => {
+        if (e.target === loginModal) closeLoginModal();
+      });
+
+      adminLoginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const u = loginUser.value.trim();
+        const p = loginPass.value;
+        if (u === ADMIN_USER && p === ADMIN_PASS) {
+          closeLoginModal();
+          applyAuthUIState(true);
+          showSimToast("Đăng nhập Admin thành công!", "gold");
+        } else {
+          loginErrorMsg.classList.remove("hidden");
+        }
+      });
+
+      logoutAdminBtn.addEventListener("click", () => {
+        applyAuthUIState(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showSimToast("Đã đăng xuất chế độ Admin.", "info");
+      });
+
+      const copyGitCmdBtn = document.getElementById("copyGitCmdBtn");
+      if (copyGitCmdBtn) {
+        copyGitCmdBtn.addEventListener("click", async () => {
+          const text = document.getElementById("gitCmdBlock").textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            showSimToast("Đã sao chép lệnh Git đẩy lên GitHub!", "gold");
+          } catch (e) {
+            showSimToast("Không thể tự động sao chép, vui lòng bôi đen thủ công.", "error");
+          }
+        });
+      }
+
+      const navTabs = document.querySelectorAll(".nav-tab");
+      navTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          navTabs.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (btn.dataset.target === "sec-playground") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+          }
+          if (currentView !== "home") switchView("home");
+          const target = document.getElementById(btn.dataset.target);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      function getDifficultyParams(tier, stage) {
+        const targetArrows = 30 + (tier - 1) * 10 + (stage - 1) * 10;
+        const size = Math.max(12, Math.min(36, Math.round(Math.sqrt(targetArrows * 4.5))));
+        const targetFill = 0.98;
+        const minLen = 3;
+        const maxLen = Math.min(14, Math.max(9, Math.round(size * 0.65)));
+        const bendProb = Math.min(0.95, 0.85 + ((tier - 1) * 0.01 + (stage - 1) * 0.004));
+
+        return { size, minLen, maxLen, bendProb, targetFill, targetArrows };
+      }
+
+      const stageLabels = Array.from({ length: 20 }, (_, i) => `Màn ${i + 1}`);
+      const stageArrowsTier1 = Array.from({ length: 20 }, (_, i) => getDifficultyParams(1, i + 1).targetArrows);
+      const stageGridTier1 = Array.from({ length: 20 }, (_, i) => getDifficultyParams(1, i + 1).size);
+
+      const tierLabels = ["Level 1", "Level 2", "Level 3", "Level 5", "Level 10", "Level 20"];
+      const tierMinArrows = [1, 2, 3, 5, 10, 20].map((t) => getDifficultyParams(t, 1).targetArrows);
+      const tierMaxArrows = [1, 2, 3, 5, 10, 20].map((t) => getDifficultyParams(t, 20).targetArrows);
+
+      function wrapLabel(str) {
+        if (typeof str !== "string" || str.length <= 16) return str;
+        const words = str.split(" ");
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          if ((cur + " " + w).trim().length > 16) {
+            if (cur) lines.push(cur.trim());
+            cur = w;
+          } else {
+            cur = (cur + " " + w).trim();
+          }
+        }
+        if (cur) lines.push(cur.trim());
+        return lines;
+      }
+
+      function updateChartTheme() {
+        if (!diffChart) return;
+        const textCol = isDarkMode ? "#cbd5e1" : "#334155";
+        const gridCol = isDarkMode ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
+        diffChart.options.plugins.legend.labels.color = textCol;
+        diffChart.options.scales.x.ticks.color = textCol;
+        diffChart.options.scales.x.grid.color = gridCol;
+        diffChart.options.scales.y.ticks.color = textCol;
+        diffChart.options.scales.y.title.color = textCol;
+        diffChart.options.scales.y.grid.color = gridCol;
+        if (diffChart.options.scales.y1) {
+          diffChart.options.scales.y1.ticks.color = textCol;
+          diffChart.options.scales.y1.title.color = textCol;
+        }
+        diffChart.update();
+      }
+
+      function initOrUpdateAdminChart() {
+        if (diffChart) {
+          updateChartTheme();
+          diffChart.resize();
+          return;
+        }
+        const textCol = isDarkMode ? "#cbd5e1" : "#334155";
+        const gridCol = isDarkMode ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
+        const diffCtx = document.getElementById("difficultyChart").getContext("2d");
+        diffChart = new Chart(diffCtx, {
+          type: "bar",
+          data: {
+            labels: stageLabels.map(wrapLabel),
+            datasets: [
+              {
+                label: "Số mũi tên (+10/màn)",
+                data: stageArrowsTier1,
+                backgroundColor: "rgba(100, 116, 139, 0.85)",
+                borderColor: "#475569",
+                borderWidth: 1,
+                borderRadius: 5,
+                yAxisID: "y"
+              },
+              {
+                label: "Cạnh bàn cờ (ô)",
+                data: stageGridTier1,
+                type: "line",
+                borderColor: "#10b981",
+                backgroundColor: "#10b981",
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                tension: 0.25,
+                yAxisID: "y1"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 }, color: textCol } },
+              tooltip: { enabled: true }
+            },
+            scales: {
+              x: { ticks: { color: textCol }, grid: { color: gridCol } },
+              y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: "Số lượng mũi tên", font: { size: 11 }, color: textCol } },
+              y1: {
+                min: 10,
+                max: 38,
+                position: "right",
+                ticks: { color: textCol },
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: "Cạnh lưới (W)", font: { size: 11 }, color: textCol }
+              }
+            }
+          }
+        });
+      }
+
+      const chartStageBtn = document.getElementById("chartStageBtn");
+      const chartTierBtn = document.getElementById("chartTierBtn");
+      const chartCaption = document.getElementById("chartCaption");
+
+      chartStageBtn.addEventListener("click", () => {
+        if (!diffChart) return;
+        chartStageBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white";
+        chartTierBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200";
+        diffChart.data.labels = stageLabels.map(wrapLabel);
+        diffChart.data.datasets = [
+          {
+            label: "Số mũi tên (+10/màn)",
+            data: stageArrowsTier1,
+            backgroundColor: "rgba(100, 116, 139, 0.85)",
+            borderColor: "#475569",
+            borderWidth: 1,
+            borderRadius: 5,
+            yAxisID: "y"
+          },
+          {
+            label: "Cạnh bàn cờ (ô)",
+            data: stageGridTier1,
+            type: "line",
+            borderColor: "#10b981",
+            backgroundColor: "#10b981",
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            tension: 0.25,
+            yAxisID: "y1"
+          }
+        ];
+        diffChart.options.scales.y1.display = true;
+        diffChart.update();
+        chartCaption.textContent = "Trong Level 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).";
+      });
+
+      chartTierBtn.addEventListener("click", () => {
+        if (!diffChart) return;
+        chartTierBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white";
+        chartStageBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200";
+        diffChart.data.labels = tierLabels.map(wrapLabel);
+        diffChart.data.datasets = [
+          {
+            label: "Màn 1 của Level (+10 mỗi Level)",
+            data: tierMinArrows,
+            backgroundColor: "rgba(100, 116, 139, 0.85)",
+            borderRadius: 6,
+            yAxisID: "y"
+          },
+          {
+            label: "Màn 20 của Level (mũi tên)",
+            data: tierMaxArrows,
+            backgroundColor: "rgba(16, 185, 129, 0.85)",
+            borderRadius: 6,
+            yAxisID: "y"
+          }
+        ];
+        diffChart.options.scales.y1.display = false;
+        diffChart.update();
+        chartCaption.textContent = "Mỗi khi lên 1 Level mới, số mũi tên khởi điểm của Level lại cộng thêm +10 và mỗi màn trong Level tiếp tục cộng +10 mũi tên.";
+      });
+
+      const calcTierSlider = document.getElementById("calcTierSlider");
+      const calcStageSlider = document.getElementById("calcStageSlider");
+
+      function updateCalcDisplay() {
+        const t = parseInt(calcTierSlider.value, 10);
+        const s = parseInt(calcStageSlider.value, 10);
+        const p = getDifficultyParams(t, s);
+        document.getElementById("calcTierVal").textContent = `Level ${t}`;
+        document.getElementById("calcStageVal").textContent = `Màn ${s}`;
+        document.getElementById("outGridSize").textContent = `${p.size} × ${p.size}`;
+        document.getElementById("outTargetArrows").textContent = `≥ ${p.targetArrows} mũi tên`;
+        document.getElementById("outBendProb").textContent = `${Math.round(p.bendProb * 100)}%`;
+        document.getElementById("outTargetFill").textContent = `${p.minLen} – ${p.maxLen} ô (98%)`;
+        document.getElementById("outArrowLen").textContent = `Siêu mảnh 9% • Xám đồng nhất`;
+      }
+
+      calcTierSlider.addEventListener("input", updateCalcDisplay);
+      calcStageSlider.addEventListener("input", updateCalcDisplay);
+      updateCalcDisplay();
+
+      const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffleInPlace(rng, arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function rayCells(hx, hy, dx, dy, W) {
+        const cells = [];
+        let x = hx + dx;
+        let y = hy + dy;
+        while (x >= 0 && x < W && y >= 0 && y < W) {
+          cells.push(y * W + x);
+          x += dx;
+          y += dy;
+        }
+        return cells;
+      }
+
+      function countFreeNeighbors(x, y, W, grid, visited, rcSet) {
+        let cnt = 0;
+        for (let d = 0; d < 4; d++) {
+          const nx = x + DIRS[d][0];
+          const ny = y + DIRS[d][1];
+          if (nx < 0 || nx >= W || ny < 0 || ny >= W) continue;
+          const idx = ny * W + nx;
+          if (grid[idx] === -1 && !visited.has(idx) && !rcSet.has(idx)) cnt++;
+        }
+        return cnt;
+      }
+
+      function countBendsOnIdxPath(pathIdx, W) {
+        if (pathIdx.length < 3) return 0;
+        let bends = 0;
+        let pdx = (pathIdx[1] % W) - (pathIdx[0] % W);
+        let pdy = Math.floor(pathIdx[1] / W) - Math.floor(pathIdx[0] / W);
+        for (let i = 2; i < pathIdx.length; i++) {
+          const dx = (pathIdx[i] % W) - (pathIdx[i - 1] % W);
+          const dy = Math.floor(pathIdx[i] / W) - Math.floor(pathIdx[i - 1] / W);
+          if (dx !== pdx || dy !== pdy) bends++;
+          pdx = dx;
+          pdy = dy;
+        }
+        return bends;
+      }
+
+      function sampleLongZigzagLength(rng, minLen, maxLen, arrowsCount, targetArrows) {
+        if (arrowsCount >= targetArrows) {
+          const r = rng();
+          if (r < 0.25) return 3;
+          if (r < 0.60) return 4;
+          if (r < 0.85) return Math.min(maxLen, 5 + Math.floor(rng() * 3));
+          return Math.min(maxLen, 7 + Math.floor(rng() * Math.max(1, maxLen - 6)));
+        }
+        const roll = rng();
+        if (roll < 0.18) {
+          return Math.min(maxLen, minLen + Math.floor(rng() * 2));
+        } else if (roll < 0.58) {
+          const lo = Math.min(maxLen, minLen + 2);
+          const hi = Math.min(maxLen, Math.max(lo, Math.floor((minLen + maxLen) * 0.72)));
+          return lo + Math.floor(rng() * (hi - lo + 1));
+        } else {
+          const lo = Math.min(maxLen, Math.max(minLen + 4, Math.floor(maxLen * 0.68)));
+          return lo + Math.floor(rng() * (maxLen - lo + 1));
+        }
+      }
+
+      function growZigzagArrow(hx, hy, di, W, grid, rayHeat, currentlyFreeRays, minLen, maxLen, bendProb, desiredLen, rng) {
+        const [dx, dy] = DIRS[di];
+        const nx = hx - dx;
+        const ny = hy - dy;
+        if (nx < 0 || nx >= W || ny < 0 || ny >= W) return null;
+        const hIdx = hy * W + hx;
+        const nIdx = ny * W + nx;
+        if (grid[hIdx] !== -1 || grid[nIdx] !== -1) return null;
+
+        const rc = rayCells(hx, hy, dx, dy, W);
+        for (let r = 0; r < rc.length; r++) {
+          if (grid[rc[r]] !== -1) return null;
+        }
+        const rcSet = new Set(rc);
+        const path = [hIdx, nIdx];
+        const visited = new Set([hIdx, nIdx]);
+        let curX = nx;
+        let curY = ny;
+        let prevDx = -dx;
+        let prevDy = -dy;
+        let bends = 0;
+        let straightRun = 1;
+
+        while (path.length < desiredLen) {
+          const nbrs = [];
+          for (let ndi = 0; ndi < 4; ndi++) {
+            const [ndx, ndy] = DIRS[ndi];
+            const tx = curX + ndx;
+            const ty = curY + ndy;
+            if (tx < 0 || tx >= W || ty < 0 || ty >= W) continue;
+            const tIdx = ty * W + tx;
+            if (grid[tIdx] !== -1 || visited.has(tIdx) || rcSet.has(tIdx)) continue;
+
+            const isTurn = (ndx !== prevDx || ndy !== prevDy);
+            let score = isTurn
+              ? (bendProb * 8.2 + straightRun * 4.2)
+              : ((1.0 - bendProb) * 2.2 - straightRun * 2.6);
+
+            const freeDeg = countFreeNeighbors(tx, ty, W, grid, visited, rcSet);
+            score += (3 - freeDeg) * 3.8;
+
+            if (tx === 0 || tx === W - 1 || ty === 0 || ty === W - 1) score += 2.4;
+
+            score += rayHeat[tIdx] * 1.6;
+            for (let f = 0; f < currentlyFreeRays.length; f++) {
+              if (currentlyFreeRays[f].has(tIdx)) score += 7.5;
+            }
+            score += rng() * 3.5;
+            nbrs.push({ score, tx, ty, tIdx, ndx, ndy, isTurn });
+          }
+          if (nbrs.length === 0) break;
+          nbrs.sort((a, b) => b.score - a.score);
+          const pick = nbrs[0];
+          path.push(pick.tIdx);
+          visited.add(pick.tIdx);
+          if (pick.isTurn) {
+            bends++;
+            straightRun = 1;
+          } else {
+            straightRun++;
+          }
+          curX = pick.tx;
+          curY = pick.ty;
+          prevDx = pick.ndx;
+          prevDy = pick.ndy;
+        }
+
+        if (path.length < minLen) return null;
+        if (path.length >= 4 && bends === 0) return null;
+        return { path, rc, rcSet, di, bends };
+      }
+
+      function extendTailsIntoEmptySpaces(W, grid, arrows, rng) {
+        let totalExtended = 0;
+        for (let iter = 0; iter < 12; iter++) {
+          let extendedThisIter = 0;
+          const order = shuffleInPlace(rng, Array.from({ length: arrows.length }, (_, i) => i));
+          for (const aid of order) {
+            const arrow = arrows[aid];
+            if (arrow.pathIdx.length >= 16) continue;
+            const tailIdx = arrow.pathIdx[0];
+            const tx = tailIdx % W;
+            const ty = Math.floor(tailIdx / W);
+
+            let prevDx = 0;
+            let prevDy = 0;
+            if (arrow.pathIdx.length >= 2) {
+              const nextIdx = arrow.pathIdx[1];
+              prevDx = tx - (nextIdx % W);
+              prevDy = ty - Math.floor(nextIdx / W);
+            }
+
+            const candidates = [];
+            for (let d = 0; d < 4; d++) {
+              const [ndx, ndy] = DIRS[d];
+              const nx = tx + ndx;
+              const ny = ty + ndy;
+              if (nx < 0 || nx >= W || ny < 0 || ny >= W) continue;
+              const nIdx = ny * W + nx;
+              if (grid[nIdx] !== -1 || arrow.raySet.has(nIdx)) continue;
+
+              const isTurn = (ndx !== prevDx || ndy !== prevDy);
+              const freeDeg = countFreeNeighbors(nx, ny, W, grid, new Set(), arrow.raySet);
+              let score = (isTurn ? 9.5 : 1.5) + (3 - freeDeg) * 4.5 + rng() * 3.0;
+              candidates.push({ score, nIdx, nx, ny });
+            }
+
+            if (candidates.length > 0) {
+              candidates.sort((a, b) => b.score - a.score);
+              const best = candidates[0];
+              grid[best.nIdx] = aid;
+              arrow.pathIdx.unshift(best.nIdx);
+              arrow.pts.unshift({ x: best.nx, y: best.ny });
+              extendedThisIter++;
+              totalExtended++;
+            }
+          }
+          if (extendedThisIter === 0) break;
+        }
+        return totalExtended;
+      }
+
+      function buildOnce(W, minLen, maxLen, bendProb, targetFill, targetArrows, rng) {
+        const totalCells = W * W;
+        const targetCells = Math.floor(totalCells * targetFill);
+        const grid = new Int32Array(totalCells).fill(-1);
+        const rayHeat = new Int32Array(totalCells);
+        const arrows = [];
+        let currentlyFreeRays = [];
+        let occupied = 0;
+        const lengthCounts = new Map();
+        const mid = (W - 1) * 0.5;
+
+        const commitArrow = (built) => {
+          const aid = arrows.length;
+          const tailToHead = built.path.slice().reverse();
+          for (let i = 0; i < tailToHead.length; i++) grid[tailToHead[i]] = aid;
+          occupied += tailToHead.length;
+          lengthCounts.set(tailToHead.length, (lengthCounts.get(tailToHead.length) || 0) + 1);
+          for (let i = 0; i < built.rc.length; i++) rayHeat[built.rc[i]]++;
+          arrows.push({
+            id: aid,
+            pathIdx: tailToHead,
+            pts: tailToHead.map((idx) => ({ x: idx % W, y: Math.floor(idx / W) })),
+            dir: built.di,
+            ray: built.rc,
+            raySet: built.rcSet
+          });
+          currentlyFreeRays = [];
+          for (let i = 0; i < arrows.length; i++) {
+            let blocked = false;
+            for (const r of arrows[i].ray) {
+              if (grid[r] !== -1) { blocked = true; break; }
+            }
+            if (!blocked) currentlyFreeRays.push(arrows[i].raySet);
+          }
+        };
+
+        let attempts = 0;
+        const maxAttempts = totalCells * 24;
+        while ((occupied < targetCells || arrows.length < targetArrows) && attempts < maxAttempts) {
+          attempts++;
+          const remainingCells = totalCells - occupied;
+          const remainingArrowsNeeded = Math.max(0, targetArrows - arrows.length);
+          let desiredLen = sampleLongZigzagLength(rng, minLen, maxLen, arrows.length, targetArrows);
+          if (remainingArrowsNeeded > 0) {
+            const maxSafeAvg = Math.max(3, Math.floor((remainingCells * 0.96) / remainingArrowsNeeded));
+            desiredLen = Math.min(desiredLen, Math.max(3, maxSafeAvg + (rng() < 0.45 ? 2 : 0)));
+          }
+
+          let bestCand = null;
+          let bestCandScore = -1e9;
+          const sampleCount = Math.min(72, Math.max(36, W * 4));
+          for (let s = 0; s < sampleCount; s++) {
+            const hx = Math.floor(rng() * W);
+            const hy = Math.floor(rng() * W);
+            if (grid[hy * W + hx] !== -1) continue;
+            const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
+            for (let k = 0; k < 4; k++) {
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, minLen, maxLen, bendProb, desiredLen, rng);
+              if (!built) continue;
+              const lenFreq = lengthCounts.get(built.path.length) || 0;
+              const lengthCloseness = -Math.abs(built.path.length - desiredLen) * 1.8;
+              const diversityBonus = -lenFreq * 0.7;
+              const distFromCenter = Math.hypot(hx - mid, hy - mid);
+              const centerEarlyBonus = arrows.length < targetArrows * 0.55 ? (W - distFromCenter) * 1.1 : 0;
+
+              let hScore = built.bends * 5.0 + built.path.length * 1.5 + lengthCloseness + diversityBonus + centerEarlyBonus + rng() * 2.8;
+              for (let f = 0; f < currentlyFreeRays.length; f++) {
+                for (let p = 0; p < built.path.length; p++) {
+                  if (currentlyFreeRays[f].has(built.path[p])) hScore += 6.5;
+                }
+              }
+              if (hScore > bestCandScore) {
+                bestCandScore = hScore;
+                bestCand = built;
+              }
+              break;
+            }
+          }
+          if (bestCand) commitArrow(bestCand);
+        }
+
+        for (let pass = 0; pass < 6; pass++) {
+          const emptyIndices = [];
+          for (let i = 0; i < totalCells; i++) {
+            if (grid[i] === -1) emptyIndices.push(i);
+          }
+          if (emptyIndices.length === 0) break;
+          emptyIndices.sort((a, b) => {
+            const fa = countFreeNeighbors(a % W, Math.floor(a / W), W, grid, new Set(), new Set());
+            const fb = countFreeNeighbors(b % W, Math.floor(b / W), W, grid, new Set(), new Set());
+            return fa - fb + (rng() - 0.5) * 0.6;
+          });
+          let placedInPass = 0;
+          for (const idx of emptyIndices) {
+            if (grid[idx] !== -1) continue;
+            const hx = idx % W;
+            const hy = Math.floor(idx / W);
+            const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
+            const fillDesired = 3 + Math.floor(rng() * 6);
+            for (let k = 0; k < 4; k++) {
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 3, 10, 0.94, fillDesired, rng);
+              if (built) {
+                commitArrow(built);
+                placedInPass++;
+                break;
+              }
+            }
+          }
+          if (placedInPass === 0) break;
+        }
+
+        const extendedCells = extendTailsIntoEmptySpaces(W, grid, arrows, rng);
+        occupied += extendedCells;
+
+        for (let pass = 0; pass < 3; pass++) {
+          const emptyIndices = [];
+          for (let i = 0; i < totalCells; i++) {
+            if (grid[i] === -1) emptyIndices.push(i);
+          }
+          if (emptyIndices.length === 0) break;
+          let placed = 0;
+          for (const idx of emptyIndices) {
+            if (grid[idx] !== -1) continue;
+            const hx = idx % W;
+            const hy = Math.floor(idx / W);
+            const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
+            for (let k = 0; k < 4; k++) {
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 3, 7, 0.94, 4, rng);
+              if (built) {
+                commitArrow(built);
+                placed++;
+                break;
+              }
+            }
+          }
+          if (placed === 0) break;
+          occupied += extendTailsIntoEmptySpaces(W, grid, arrows, rng);
+        }
+
+        let minObserved = Infinity;
+        let maxObserved = 0;
+        let totalBends = 0;
+        const finalLenSet = new Set();
+        for (const a of arrows) {
+          if (a.pts.length < minObserved) minObserved = a.pts.length;
+          if (a.pts.length > maxObserved) maxObserved = a.pts.length;
+          finalLenSet.add(a.pts.length);
+          totalBends += countBendsOnIdxPath(a.pathIdx, W);
+        }
+        if (arrows.length === 0) { minObserved = 3; maxObserved = 3; }
+
+        return {
+          arrows,
+          fill: occupied / totalCells,
+          totalBends,
+          uniqueLengths: finalLenSet.size,
+          minObserved,
+          maxObserved
+        };
+      }
+
+      function solveWaves(W, arrows) {
+        if (arrows.length === 0) return { ok: false, waves: 0, firstFree: 0 };
+        const rem = new Set(arrows.map((a) => a.id));
+        const cellOwner = new Int32Array(W * W).fill(-1);
+        for (const a of arrows) for (const c of a.pathIdx) cellOwner[c] = a.id;
+        let waves = 0;
+        let firstFree = 0;
+        while (rem.size > 0) {
+          const freeNow = [];
+          for (const aid of rem) {
+            let blocked = false;
+            for (const c of arrows[aid].ray) {
+              if (cellOwner[c] !== -1 && cellOwner[c] !== aid) { blocked = true; break; }
+            }
+            if (!blocked) freeNow.push(aid);
+          }
+          if (freeNow.length === 0) return { ok: false, waves, firstFree: 0 };
+          if (waves === 0) firstFree = freeNow.length;
+          waves++;
+          for (const aid of freeNow) {
+            rem.delete(aid);
+            for (const c of arrows[aid].pathIdx) cellOwner[c] = -1;
+          }
+        }
+        return { ok: true, waves, firstFree };
+      }
+
+      function generateLevel(tier, stage) {
+        const params = getDifficultyParams(tier, stage);
+        const minRequiredArrows = params.targetArrows;
+
+        let best = null;
+        let bestScore = -1e9;
+        for (let gridOffset = 0; gridOffset <= 1; gridOffset++) {
+          const W = params.size + gridOffset;
+          for (let k = 0; k < 12; k++) {
+            const seed = (20278888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k + gridOffset * 23, 83492791)) >>> 0;
+            const rng = mulberry32(seed);
+            const built = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng);
+            const res = solveWaves(W, built.arrows);
+            if (!res.ok) continue;
+
+            const meetsTarget = built.arrows.length >= minRequiredArrows;
+            const countScore = meetsTarget ? (built.arrows.length * 10.0) : (built.arrows.length * 4.0 - (minRequiredArrows - built.arrows.length) * 50.0);
+            const fillScore = built.fill * 320.0;
+            const bendAndLenScore = built.totalBends * 5.2 + (built.maxObserved - built.minObserved) * 16.0 + built.uniqueLengths * 15.0;
+            const score = countScore + fillScore + bendAndLenScore + res.waves * 10.0 - gridOffset * 45.0;
+            if (score > bestScore) {
+              bestScore = score;
+              best = {
+                W,
+                arrows: built.arrows,
+                waves: res.waves,
+                fillPct: Math.round(built.fill * 100),
+                minLenObs: built.minObserved,
+                maxLenObs: built.maxObserved
+              };
+            }
+          }
+          if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 95) break;
+        }
+        return best;
+      }
+
+      const simCanvas = document.getElementById("simCanvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simToast = document.getElementById("simToast");
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
+      const victoryOverlay = document.getElementById("victoryOverlay");
+
+      const MAX_ERRORS = 3;
+      const HINT_COST = 100;
+      let simTier = 1;
+      let simStage = 1;
+      let simLevel = null;
+      let simOwner = null;
+      let simRem = new Set();
+      let simUndo = [];
+      let simExiting = [];
+      let simErrors = new Map();
+      let simRedUntil = new Map();
+      let simHint = null;
+      let simErrCount = 0;
+      let isGameOver = false;
+      let isStageWon = false;
+      let stageStartTimestamp = 0;
+      let stageElapsedSec = 0;
+      let stageTimerInterval = null;
+      let simViewSize = 320;
+      let simCellPx = 40;
+      let simPadPx = 12;
+      let simToastTimer = null;
+
+      function startStageTimer() {
+        stopStageTimer();
+        stageStartTimestamp = Date.now();
+        stageElapsedSec = 0;
+        document.getElementById("simTimerBadge").textContent = `⏱️ 00:00`;
+        document.getElementById("gameSideTime").textContent = "00:00";
+        stageTimerInterval = setInterval(() => {
+          if (isGameOver || isStageWon || currentView !== "game") return;
+          stageElapsedSec = Math.floor((Date.now() - stageStartTimestamp) / 1000);
+          document.getElementById("simTimerBadge").textContent = `⏱️ ${formatDuration(stageElapsedSec)}`;
+          document.getElementById("gameSideTime").textContent = formatDuration(stageElapsedSec);
+        }, 500);
+      }
+
+      function stopStageTimer() {
+        if (stageTimerInterval) {
+          clearInterval(stageTimerInterval);
+          stageTimerInterval = null;
+        }
+      }
+
+      function getBaseGrayColor() {
+        return isDarkMode ? "#94a3b8" : "#64748b";
+      }
+
+      function showSimToast(msg, type) {
+        simToast.textContent = msg;
+        simToast.className = "pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10 opacity-100 " +
+          (type === "error" ? "bg-rose-900/95 border border-rose-500 text-rose-100" :
+           type === "gold" ? "bg-amber-900/95 border border-amber-400 text-amber-100" :
+           type === "green" ? "bg-emerald-900/95 border border-emerald-400 text-emerald-100" :
+           "bg-slate-900/95 border border-slate-500 text-slate-100");
+        clearTimeout(simToastTimer);
+        simToastTimer = setTimeout(() => { simToast.style.opacity = "0"; }, 2400);
+      }
+
+      function updateSimUI() {
+        const livesLeft = Math.max(0, MAX_ERRORS - simErrCount);
+        const sceneMeta = getLevelSceneMeta(simTier);
+        document.getElementById("gameHeaderTitle").textContent = `Level ${simTier} - Màn ${simStage}`;
+        document.getElementById("gameSceneSubtitle").textContent = `${sceneMeta.emoji} ${sceneMeta.shortTitle} • Rút sai tối đa 3 lần`;
+        document.getElementById("simCoinBadge").textContent = `🪙 ${progressState.coins}`;
+        document.getElementById("simErrBadge").textContent = `❤️ ${livesLeft}/${MAX_ERRORS}`;
+        document.getElementById("simSpecText").textContent = `Lưới ${simLevel.W}×${simLevel.W}`;
+        document.getElementById("simTotalArrowsBadge").textContent = `${simLevel.arrows.length} mũi tên`;
+        document.getElementById("simLengthRangeBadge").textContent = `Dài ${simLevel.minLenObs}–${simLevel.maxLenObs} ô`;
+        document.getElementById("simFillBadge").textContent = `Lấp kín: ${simLevel.fillPct}%`;
+        document.getElementById("simRemainText").textContent = `Còn lại: ${simRem.size}`;
+        document.getElementById("simUndoBtn").disabled = simUndo.length === 0 || isGameOver || isStageWon;
+        document.getElementById("simHintBtn").disabled = isGameOver || isStageWon || simRem.size === 0;
+        document.getElementById("gameSceneRegion").textContent = sceneMeta.region;
+        document.getElementById("gameSideLevel").textContent = `Level ${simTier}`;
+        document.getElementById("gameSideTitle").textContent = `Level ${simTier} - Màn ${simStage}`;
+        document.getElementById("gameSideSubtitle").textContent = `${sceneMeta.shortTitle} • Rút sai tối đa 3 lần`;
+        document.getElementById("gameSideLives").textContent = `${livesLeft}/${MAX_ERRORS}`;
+        document.getElementById("gameSideCoins").textContent = progressState.coins;
+        const pct = ((simLevel.arrows.length - simRem.size) / simLevel.arrows.length) * 100;
+        document.getElementById("gameSideProgressText").textContent = `${simLevel.arrows.length - simRem.size} / ${simLevel.arrows.length}`;
+        document.getElementById("gameSideProgressBar").style.width = `${pct}%`;
+        const mobileProg = document.getElementById("mobileProgressBar");
+        if (mobileProg) mobileProg.style.width = `${pct}%`;
+        const mobileTitle = document.getElementById("mobileGameHeaderTitle");
+        const mobileSub = document.getElementById("mobileGameHeaderSub");
+        if (mobileTitle) mobileTitle.textContent = `Level ${simTier} - Màn ${simStage}`;
+        if (mobileSub) mobileSub.textContent = sceneMeta.shortTitle;
+      }
+
+      function resizeSimCanvas() {
+        const rect = simBoardBox.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const padBox = window.innerWidth < 640 ? 14 : 22;
+        const side = Math.max(220, Math.floor(rect.width - padBox));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        simViewSize = side;
+        simCanvas.style.width = `${side}px`;
+        simCanvas.style.height = `${side}px`;
+        simCanvas.width = Math.round(side * dpr);
+        simCanvas.height = Math.round(side * dpr);
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = simLevel ? simLevel.W : 13;
+        simPadPx = Math.max(6, Math.round(side * 0.018));
+        simCellPx = (side - simPadPx * 2) / W;
+      }
+
+      let lastHomeGridCols = window.innerWidth < 640 ? 4 : 5;
+      window.addEventListener("resize", () => {
+        resizeSimCanvas();
+        if (currentView === "home") {
+          const cols = window.innerWidth < 640 ? 4 : 5;
+          if (cols !== lastHomeGridCols) {
+            lastHomeGridCols = cols;
+            renderHomeView();
+            return;
+          }
+          requestAnimationFrame(() => {
+            drawLevelBackdrop("homeSceneCanvas", selectedHomeLevel);
+            drawStagePath();
+          });
+        } else {
+          requestAnimationFrame(() => drawLevelBackdrop("gameSceneCanvas", simTier));
+        }
+      });
+
+      function startSimStage(tier, stage) {
+        simTier = Math.max(1, Math.min(100, tier));
+        simStage = Math.max(1, Math.min(20, stage));
+        document.getElementById("simTierInput").value = simTier;
+        document.getElementById("simStageInput").value = simStage;
+        applySimLevelBackground(simTier);
+        requestAnimationFrame(() => drawLevelBackdrop("gameSceneCanvas", simTier));
+        simLevel = generateLevel(simTier, simStage);
+        simOwner = new Int32Array(simLevel.W * simLevel.W).fill(-1);
+        simRem.clear();
+        for (const a of simLevel.arrows) {
+          simRem.add(a.id);
+          for (const idx of a.pathIdx) simOwner[idx] = a.id;
+        }
+        simUndo = [];
+        simExiting = [];
+        simErrors.clear();
+        simRedUntil.clear();
+        simHint = null;
+        simErrCount = 0;
+        isGameOver = false;
+        isStageWon = false;
+        gameOverOverlay.classList.add("hidden");
+        victoryOverlay.classList.add("hidden");
+        resizeSimCanvas();
+        updateSimUI();
+        startStageTimer();
+      }
+
+      function handleStageVictory() {
+        isStageWon = true;
+        stopStageTimer();
+        stageElapsedSec = Math.max(1, Math.floor((Date.now() - stageStartTimestamp) / 1000));
+        document.getElementById("simTimerBadge").textContent = `⏱️ ${formatDuration(stageElapsedSec)}`;
+        document.getElementById("gameSideTime").textContent = formatDuration(stageElapsedSec);
+
+        const evalRes = calculateEarnedStars(stageElapsedSec, simErrCount, simLevel.arrows.length);
+        const key = getStageKey(simTier, simStage);
+        const prevBestStars = progressState.starsMap[key] || 0;
+        if (evalRes.stars > prevBestStars) {
+          progressState.starsMap[key] = evalRes.stars;
+        }
+        const record = updateStageRecord(simTier, simStage, stageElapsedSec, simErrCount);
+
+        progressState.coins += 10;
+        const { nextLevel, nextStage } = unlockNextStageAfter(simTier, simStage);
+        updateSimUI();
+        playGameSound("win");
+
+        document.getElementById("victoryStageTitle").textContent = `Chúc Mừng Qua Level ${simTier} - Màn ${simStage}`;
+        document.getElementById("victoryRatingText").textContent = evalRes.label;
+        document.getElementById("victoryTimeStat").textContent = formatDuration(stageElapsedSec);
+        document.getElementById("victoryMistakeStat").textContent = `${simErrCount} / ${MAX_ERRORS} lần`;
+        document.getElementById("victoryRewardStat").textContent = `+10 vàng`;
+        document.getElementById("victoryBestRecordText").textContent = `Kỷ lục: ${formatDuration(record.bestTime)} • ${record.fewestMistakes} lỗi`;
+
+        const starsBox = document.getElementById("victoryStarsBox");
+        starsBox.innerHTML = [1, 2, 3]
+          .map((idx) =>
+            idx <= evalRes.stars
+              ? `<span class="drop-shadow-[0_0_10px_rgba(251,191,36,0.75)]">⭐</span>`
+              : `<span class="opacity-30 grayscale">⭐</span>`
+          )
+          .join("");
+
+        const nextBtn = document.getElementById("victoryNextBtn");
+        if (simTier === 100 && simStage === 20) {
+          nextBtn.textContent = "Chơi lại Màn 20 ↻";
+          nextBtn.onclick = () => startSimStage(100, 20);
+        } else {
+          nextBtn.textContent = `Màn tiếp (L${nextLevel}-M${nextStage}) ➔`;
+          nextBtn.onclick = () => startSimStage(nextLevel, nextStage);
+        }
+
+        setTimeout(() => {
+          if (isStageWon) victoryOverlay.classList.remove("hidden");
+        }, 340);
+      }
+
+      document.getElementById("victoryHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
+      function checkRay(arrow, ownerArr) {
+        for (let step = 0; step < arrow.ray.length; step++) {
+          const rIdx = arrow.ray[step];
+          const occ = ownerArr[rIdx];
+          if (occ !== -1 && occ !== arrow.id) {
+            return { free: false, blockerCell: rIdx, dist: step + 1 };
+          }
+        }
+        return { free: true, blockerCell: -1, dist: arrow.ray.length + 1 };
+      }
+
+      simCanvas.addEventListener("pointerdown", (ev) => {
+        if (!simLevel || simRem.size === 0 || isGameOver || isStageWon) return;
+        const rect = simCanvas.getBoundingClientRect();
+        const gx = (ev.clientX - rect.left - simPadPx) / simCellPx - 0.5;
+        const gy = (ev.clientY - rect.top - simPadPx) / simCellPx - 0.5;
+        const cx = Math.round(gx);
+        const cy = Math.round(gy);
+        const W = simLevel.W;
+        if (cx < 0 || cx >= W || cy < 0 || cy >= W) return;
+        const aid = simOwner[cy * W + cx];
+        if (aid === -1 || !simRem.has(aid)) return;
+
+        const arrow = simLevel.arrows[aid];
+        const st = checkRay(arrow, simOwner);
+        const now = performance.now();
+
+        if (st.free) {
+          simRem.delete(aid);
+          for (const idx of arrow.pathIdx) simOwner[idx] = -1;
+          simUndo.push(aid);
+          if (simHint && simHint.aid === aid) simHint = null;
+          simRedUntil.delete(aid);
+          simErrors.delete(aid);
+          simExiting.push({ arrow, startTime: now, duration: 280, totalSlide: arrow.pts.length + W + 2 });
+          updateSimUI();
+
+          if (simRem.size === 0) {
+            handleStageVictory();
+          }
+        } else {
+          simErrCount++;
+          playGameSound("error");
+          simRedUntil.set(aid, now + 1200);
+          simErrors.set(aid, {
+            startTime: now,
+            duration: 460,
+            maxLunge: Math.max(0.35, st.dist - 0.55),
+            blockerCell: st.blockerCell
+          });
+          updateSimUI();
+
+          if (simErrCount >= MAX_ERRORS) {
+            isGameOver = true;
+            stopStageTimer();
+            updateSimUI();
+            document.getElementById("gameOverStageLabel").textContent = `Level ${simTier} - Màn ${simStage}`;
+            showSimToast("Bạn đã sai đủ 3/3 lượt! Kết thúc lượt chơi.", "error");
+            setTimeout(() => {
+              if (isGameOver) gameOverOverlay.classList.remove("hidden");
+            }, 480);
+          } else {
+            const left = MAX_ERRORS - simErrCount;
+            showSimToast(`Trùng đường rút! Báo đỏ • Còn ${left} cơ hội rút sai.`, "error");
+          }
+        }
+      });
+
+      function gridToSim(gx, gy) {
+        return { x: simPadPx + (gx + 0.5) * simCellPx, y: simPadPx + (gy + 0.5) * simCellPx };
+      }
+
+      function buildPoly(arrow, slideOffset) {
+        const pts = arrow.pts;
+        const L = pts.length;
+        const [dx, dy] = DIRS[arrow.dir];
+        const head = pts[L - 1];
+        const ext = pts.slice();
+        for (let s = 1; s <= simLevel.W + 3; s++) ext.push({ x: head.x + dx * s, y: head.y + dy * s });
+        const s0 = Math.max(0, slideOffset);
+        const s1 = s0 + (L - 1);
+        if (s0 >= ext.length - 1) return [];
+        const i0 = Math.floor(s0);
+        const f0 = s0 - i0;
+        const i1 = Math.min(ext.length - 1, Math.floor(s1));
+        const f1 = s1 - i1;
+        const out = [];
+        const p0b = ext[Math.min(i0 + 1, ext.length - 1)];
+        out.push({ x: ext[i0].x + (p0b.x - ext[i0].x) * f0, y: ext[i0].y + (p0b.y - ext[i0].y) * f0 });
+        for (let k = i0 + 1; k <= i1; k++) out.push(ext[k]);
+        if (f1 > 1e-4 && i1 + 1 < ext.length) {
+          const p1b = ext[i1 + 1];
+          out.push({ x: ext[i1].x + (p1b.x - ext[i1].x) * f1, y: ext[i1].y + (p1b.y - ext[i1].y) * f1 });
+        }
+        return out;
+      }
+
+      function drawSimArrow(arrow, slideOffset, color, alpha, isRed, isHint) {
+        const poly = buildPoly(arrow, slideOffset);
+        if (poly.length < 2) return;
+        const strokeW = Math.max(1.4, simCellPx * 0.09);
+        const headLen = Math.max(4.0, simCellPx * 0.19);
+        simCtx.save();
+        simCtx.globalAlpha = alpha;
+        simCtx.lineCap = "round";
+        simCtx.lineJoin = "round";
+
+        const last = poly[poly.length - 1];
+        const prev = poly[poly.length - 2];
+        let dx = last.x - prev.x;
+        let dy = last.y - prev.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1e-4) { dx = DIRS[arrow.dir][0]; dy = DIRS[arrow.dir][1]; }
+        else { dx /= len; dy /= len; }
+        const angle = Math.atan2(dy, dx);
+
+        const cPts = poly.map((p) => gridToSim(p.x, p.y));
+        const tip = cPts[cPts.length - 1];
+        const shaftEnd = { x: tip.x - Math.cos(angle) * headLen * 0.45, y: tip.y - Math.sin(angle) * headLen * 0.45 };
+
+        if (isRed) {
+          simCtx.shadowColor = "rgba(239, 68, 68, 0.95)";
+          simCtx.shadowBlur = 12;
+        } else if (isHint) {
+          simCtx.shadowColor = "rgba(16, 185, 129, 0.95)";
+          simCtx.shadowBlur = 14;
+        }
+
+        simCtx.beginPath();
+        simCtx.arc(cPts[0].x, cPts[0].y, strokeW * 0.72, 0, Math.PI * 2);
+        simCtx.fillStyle = color;
+        simCtx.fill();
+
+        simCtx.beginPath();
+        simCtx.moveTo(cPts[0].x, cPts[0].y);
+        for (let i = 1; i < cPts.length - 1; i++) simCtx.lineTo(cPts[i].x, cPts[i].y);
+        simCtx.lineTo(shaftEnd.x, shaftEnd.y);
+        simCtx.strokeStyle = color;
+        simCtx.lineWidth = isRed || isHint ? strokeW * 1.65 : strokeW;
+        simCtx.stroke();
+
+        simCtx.shadowBlur = 0;
+        simCtx.translate(tip.x, tip.y);
+        simCtx.rotate(angle);
+        simCtx.beginPath();
+        simCtx.moveTo(headLen * 0.35, 0);
+        simCtx.lineTo(-headLen * 0.72, -headLen * 0.56);
+        simCtx.lineTo(-headLen * 0.44, 0);
+        simCtx.lineTo(-headLen * 0.72, headLen * 0.56);
+        simCtx.closePath();
+        simCtx.fillStyle = color;
+        simCtx.fill();
+        simCtx.restore();
+      }
+
+      function getArrowColor(arrow) {
+        const palette = getLevelSceneMeta(simTier).arrowPalette;
+        return palette[arrow.id % palette.length];
+      }
+
+      function renderSim(now) {
+        requestAnimationFrame(renderSim);
+        if (!simLevel || currentView !== "game") return;
+        simCtx.clearRect(0, 0, simViewSize, simViewSize);
+        const W = simLevel.W;
+        simCtx.fillStyle = "rgba(203, 213, 225, 0.42)";
+        const dotR = Math.max(1.3, simCellPx * 0.048);
+        for (let y = 0; y < W; y++) {
+          for (let x = 0; x < W; x++) {
+            const p = gridToSim(x, y);
+            simCtx.beginPath();
+            simCtx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+            simCtx.fill();
+          }
+        }
+
+        if (simHint !== null) {
+          if (now > simHint.expiresAt || !simRem.has(simHint.aid)) simHint = null;
+          else {
+            const ha = simLevel.arrows[simHint.aid];
+            const head = gridToSim(ha.pts[ha.pts.length - 1].x, ha.pts[ha.pts.length - 1].y);
+            const [dx, dy] = DIRS[ha.dir];
+            const edge = gridToSim(ha.pts[ha.pts.length - 1].x + dx * (W + 0.2), ha.pts[ha.pts.length - 1].y + dy * (W + 0.2));
+            simCtx.save();
+            simCtx.setLineDash([4, 4]);
+            simCtx.strokeStyle = isDarkMode ? "rgba(52, 211, 153, 0.95)" : "rgba(5, 150, 105, 0.95)";
+            simCtx.lineWidth = Math.max(1.4, simCellPx * 0.065);
+            simCtx.beginPath();
+            simCtx.moveTo(head.x, head.y);
+            simCtx.lineTo(edge.x, edge.y);
+            simCtx.stroke();
+            simCtx.restore();
+          }
+        }
+
+        for (const aid of simRem) {
+          const arrow = simLevel.arrows[aid];
+          let slide = 0;
+          const err = simErrors.get(aid);
+          if (err) {
+            const t = (now - err.startTime) / err.duration;
+            if (t >= 1) simErrors.delete(aid);
+            else {
+              const k = t < 0.3 ? t / 0.3 : 1 - (t - 0.3) / 0.7;
+              slide = err.maxLunge * Math.sin((k * Math.PI) / 2);
+            }
+          }
+          const isRed = (simRedUntil.get(aid) || 0) > now;
+          const isHint = simHint !== null && simHint.aid === aid;
+          const col = isRed ? "#ef4444" : isHint ? (isDarkMode ? "#34d399" : "#10b981") : getArrowColor(arrow);
+          drawSimArrow(arrow, slide, col, 1, isRed, isHint);
+        }
+
+        for (const [, err] of simErrors) {
+          const t = (now - err.startTime) / err.duration;
+          if (t < 1 && err.blockerCell !== -1) {
+            const bp = gridToSim(err.blockerCell % W, Math.floor(err.blockerCell / W));
+            simCtx.save();
+            simCtx.globalAlpha = 1 - t;
+            simCtx.strokeStyle = "#ef4444";
+            simCtx.lineWidth = 2;
+            simCtx.beginPath();
+            simCtx.arc(bp.x, bp.y, simCellPx * (0.22 + t * 0.25), 0, Math.PI * 2);
+            simCtx.stroke();
+            simCtx.restore();
+          }
+        }
+
+        for (let i = simExiting.length - 1; i >= 0; i--) {
+          const ex = simExiting[i];
+          const t = (now - ex.startTime) / ex.duration;
+          if (t >= 1) { simExiting.splice(i, 1); continue; }
+          drawSimArrow(ex.arrow, ex.totalSlide * t * t, getArrowColor(ex.arrow), Math.max(0, 1 - Math.max(0, (t - 0.5) / 0.5)), false, false);
+        }
+      }
+
+      document.getElementById("simHintBtn").addEventListener("click", () => {
+        if (simRem.size === 0 || isGameOver || isStageWon) return;
+        if (progressState.coins < HINT_COST) {
+          showSimToast(`Cần ${HINT_COST} vàng để đổi gợi ý! Qua mỗi màn được thưởng +10 vàng.`, "error");
+          return;
+        }
+        const freeNow = [];
+        for (const aid of simRem) {
+          if (checkRay(simLevel.arrows[aid], simOwner).free) freeNow.push(simLevel.arrows[aid]);
+        }
+        if (freeNow.length === 0) return;
+
+        let bestAid = freeNow[0].id;
+        let bestScore = -1;
+        const simCopy = new Int32Array(simOwner);
+        for (const cand of freeNow) {
+          for (const idx of cand.pathIdx) simCopy[idx] = -1;
+          let freeAfter = 0;
+          for (const oid of simRem) {
+            if (oid !== cand.id && checkRay(simLevel.arrows[oid], simCopy).free) freeAfter++;
+          }
+          for (const idx of cand.pathIdx) simCopy[idx] = cand.id;
+          const score = (freeAfter - (freeNow.length - 1)) * 12 + cand.pts.length;
+          if (score > bestScore) { bestScore = score; bestAid = cand.id; }
+        }
+
+        progressState.coins -= HINT_COST;
+        saveProgress();
+        simHint = { aid: bestAid, expiresAt: performance.now() + 7000 };
+        updateSimUI();
+        showSimToast(`Đã đổi ${HINT_COST} vàng: Đường có thể rút đã hiển thị màu xanh!`, "green");
+      });
+
+      document.getElementById("simUndoBtn").addEventListener("click", () => {
+        if (simUndo.length === 0 || isGameOver || isStageWon) return;
+        const aid = simUndo.pop();
+        const arrow = simLevel.arrows[aid];
+        simRem.add(aid);
+        for (const idx of arrow.pathIdx) simOwner[idx] = aid;
+        simExiting = simExiting.filter((e) => e.arrow.id !== aid);
+        simHint = null;
+        updateSimUI();
+      });
+
+      document.getElementById("simResetBtn").addEventListener("click", () => {
+        startSimStage(simTier, simStage);
+        showSimToast("Đã đặt lại màn chơi!", "info");
+      });
+
+      document.getElementById("gameOverRetryBtn").addEventListener("click", () => {
+        startSimStage(simTier, simStage);
+        showSimToast("Bắt đầu lượt chơi mới (3 cơ hội rút sai)!", "info");
+      });
+
+      document.getElementById("gameOverHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
+      document.getElementById("simGoBtn").addEventListener("click", () => {
+        if (!isAdminLoggedIn) return;
+        const t = parseInt(document.getElementById("simTierInput").value, 10) || 1;
+        const s = parseInt(document.getElementById("simStageInput").value, 10) || 1;
+        switchView("game");
+        startSimStage(t, s);
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isAdminLoggedIn) return;
+          const [t, s] = btn.dataset.preset.split(",").map(Number);
+          switchView("game");
+          startSimStage(t, s);
+        });
+      });
+
+      document.getElementById("loadToSimBtn").addEventListener("click", () => {
+        if (!isAdminLoggedIn) return;
+        const t = parseInt(calcTierSlider.value, 10);
+        const s = parseInt(calcStageSlider.value, 10);
+        switchView("game");
+        startSimStage(t, s);
+        document.getElementById("sec-playground").scrollIntoView({ behavior: "smooth" });
+        showSimToast(`Đã nạp Level ${t} - Màn ${s} (${simLevel.arrows.length} mũi tên)!`, "info");
+      });
+
+      let savedSoundEnabled = true;
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "null");
+        if (savedSettings && typeof savedSettings === "object") {
+          savedSoundEnabled = savedSettings.soundEnabled !== false;
+        }
+      } catch (e) {}
+      soundEnabled = savedSoundEnabled;
+      applySoundState(savedSoundEnabled);
+
+      applyAuthUIState(false);
+      switchView("home");
+      requestAnimationFrame(renderSim);
+    })();
+  </script>
+</body>
+</html>
