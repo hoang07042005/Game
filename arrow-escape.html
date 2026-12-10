@@ -296,6 +296,9 @@
             </div>
 
             <div class="flex flex-col items-stretch lg:items-end gap-1.5 shrink-0">
+              <button id="resumePausedBtn" type="button" class="hidden w-full lg:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-emerald-500/20 transition transform hover:scale-[1.02]">
+                ▶ TIẾP TỤC: LEVEL 1 - MÀN 1
+              </button>
               <button id="continueJourneyBtn" type="button" class="w-full lg:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20 transition transform hover:scale-[1.02]">
                 ▶ CHƠI LEVEL 1 - MÀN 1
               </button>
@@ -404,34 +407,53 @@
                 </div>
                 <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
 
-                <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-4">
-                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">🎉 Hoàn Thành Xuất Sắc!</div>
-                  <div class="space-y-1">
-                    <h3 id="victoryStageTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">Chúc Mừng Qua Level 1 - Màn 1</h3>
-                    <p id="victoryRatingText" class="text-xs sm:text-sm text-emerald-300 font-bold">Phong độ hoàn hảo! Không một lần rút sai!</p>
-                    <p id="victoryBestRecordText" class="text-[11px] font-semibold text-slate-300">Kỷ lục: 00:24 • 0 lỗi</p>
-                  </div>
-                  <div id="victoryStarsBox" class="flex items-center justify-center gap-2 text-3xl sm:text-4xl py-1"><span>⭐</span><span>⭐</span><span>⭐</span></div>
-                  <div class="grid grid-cols-3 gap-2 w-full max-w-sm">
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Thời gian</div><div id="victoryTimeStat" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">00:24</div></div>
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Lượt sai</div><div id="victoryMistakeStat" class="text-sm sm:text-base font-black text-rose-300 mt-0.5">0 / 3 lần</div></div>
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Phần thưởng</div><div id="victoryRewardStat" class="text-sm sm:text-base font-black text-amber-300 mt-0.5">+10 vàng</div></div>
-                  </div>
-                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-sm pt-1">
-                    <button id="victoryHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Về trang chủ</button>
-                    <button id="victoryNextBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/30">Màn tiếp theo ➔</button>
+                <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+                  <div class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">🎉 Hoàn Thành Xuất Sắc!</div>
+                    <div class="space-y-1">
+                      <h3 id="victoryStageTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">Chúc Mừng Qua Level 1 - Màn 1</h3>
+                      <p id="victoryRatingText" class="text-xs sm:text-sm text-emerald-300 font-bold">Phong độ hoàn hảo! Không một lần rút sai!</p>
+                      <p id="victoryBestRecordText" class="text-[11px] font-semibold text-slate-300">Kỷ lục: 00:24 • 0 lỗi</p>
+                    </div>
+                    <div id="victoryStarsBox" class="flex items-center justify-center gap-2 text-3xl sm:text-4xl py-1"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+                    <div class="grid grid-cols-3 gap-2 w-full">
+                      <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Thời gian</div><div id="victoryTimeStat" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">00:24</div></div>
+                      <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Lượt sai</div><div id="victoryMistakeStat" class="text-sm sm:text-base font-black text-rose-300 mt-0.5">0 / 3 lần</div></div>
+                      <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Phần thưởng</div><div id="victoryRewardStat" class="text-sm sm:text-base font-black text-amber-300 mt-0.5">+10 vàng</div></div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full pt-1">
+                      <button id="victoryHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Về trang chủ</button>
+                      <button id="victoryNextBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/30">Màn tiếp theo ➔</button>
+                    </div>
                   </div>
                 </div>
 
-                <div id="gameOverOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/88 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center space-y-4">
-                  <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">💔</div>
-                  <div class="space-y-1">
-                    <h3 class="text-xl font-black text-white tracking-tight">Kết Thúc Lượt Chơi!</h3>
-                    <p class="text-xs sm:text-sm text-slate-300 max-w-xs leading-relaxed">Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Level 1 - Màn 1</span>.</p>
+                <div id="gameOverOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+                  <div class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">💔</div>
+                    <div class="space-y-1">
+                      <h3 class="text-xl font-black text-white tracking-tight">Kết Thúc Lượt Chơi!</h3>
+                      <p class="text-xs sm:text-sm text-slate-300 max-w-xs mx-auto leading-relaxed">Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Level 1 - Màn 1</span>.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 w-full pt-1">
+                      <button id="gameOverHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Trang chủ</button>
+                      <button id="gameOverRetryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-lg shadow-rose-600/30">↻ Chơi lại</button>
+                    </div>
                   </div>
-                  <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
-                    <button id="gameOverHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Trang chủ</button>
-                    <button id="gameOverRetryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-lg shadow-rose-600/30">↻ Chơi lại</button>
+                </div>
+
+                <div id="pauseOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+                  <div class="w-full max-w-sm rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-2xl">⏸️</div>
+                    <div class="space-y-1">
+                      <h3 class="text-xl font-black text-white tracking-tight">Tạm Dừng</h3>
+                      <p id="pauseStageLabel" class="text-xs sm:text-sm text-emerald-300 font-bold">Level 1 - Màn 1</p>
+                      <p class="text-xs text-slate-400">Tiến trình màn chơi sẽ được lưu lại nếu bạn thoát ra ngoài.</p>
+                    </div>
+                    <div class="flex flex-col gap-2.5 w-full pt-1">
+                      <button id="pauseResumeBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/25">▶ Tiếp tục chơi</button>
+                      <button id="pauseExitBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-extrabold transition">🏠 Thoát ra ngoài (Lưu tạm)</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -501,6 +523,9 @@
                   ↻ Chơi lại
                 </button>
               </div>
+              <button id="simPauseBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-amber-300 text-xs sm:text-sm font-bold transition">
+                ⏸ Tạm dừng &amp; Thoát
+              </button>
               <p class="lg:hidden text-[10px] text-center text-slate-300 font-semibold pt-0.5">
                 3★ ≤ 45s &amp; 0 sai • 2★ ≤ 90s &amp; ≤ 1 sai
               </p>
@@ -1443,6 +1468,22 @@ git push -u origin main</pre>
         document.getElementById("sceneLevelStars").textContent = `⭐ ${levelStars} / 60`;
         drawSceneDecor(selectedHomeLevel);
         requestAnimationFrame(() => drawLevelBackdrop("homeSceneCanvas", selectedHomeLevel));
+
+        const resumeBtn = document.getElementById("resumePausedBtn");
+        if (resumeBtn) {
+          let paused = null;
+          try { paused = JSON.parse(localStorage.getItem("arrow_game_paused_v1") || "null"); } catch (e) {}
+          if (paused && paused.tier && paused.stage && Array.isArray(paused.rem) && paused.rem.length > 0) {
+            resumeBtn.textContent = `▶ TIẾP TỤC: LEVEL ${paused.tier} - MÀN ${paused.stage}`;
+            resumeBtn.classList.remove("hidden");
+            resumeBtn.onclick = () => {
+              switchView("game");
+              resumePausedStage(paused);
+            };
+          } else {
+            resumeBtn.classList.add("hidden");
+          }
+        }
 
         const continueBtn = document.getElementById("continueJourneyBtn");
         let targetPlayLevel = progressState.unlockedLevel;
@@ -2465,6 +2506,7 @@ git push -u origin main</pre>
       let simErrCount = 0;
       let isGameOver = false;
       let isStageWon = false;
+      let isPaused = false;
       let stageStartTimestamp = 0;
       let stageElapsedSec = 0;
       let stageTimerInterval = null;
@@ -2472,15 +2514,31 @@ git push -u origin main</pre>
       let simCellPx = 40;
       let simPadPx = 12;
       let simToastTimer = null;
+      const PAUSED_STAGE_KEY = "arrow_game_paused_v1";
+      const pauseOverlay = document.getElementById("pauseOverlay");
 
-      function startStageTimer() {
+      function savePausedStage() {
+        if (!simLevel || simRem.size === 0 || isGameOver || isStageWon) return;
+        try {
+          localStorage.setItem(PAUSED_STAGE_KEY, JSON.stringify({
+            tier: simTier, stage: simStage, rem: Array.from(simRem),
+            undo: simUndo.slice(), errCount: simErrCount, elapsedSec: stageElapsedSec
+          }));
+        } catch (e) {}
+      }
+
+      function clearPausedStage() {
+        try { localStorage.removeItem(PAUSED_STAGE_KEY); } catch (e) {}
+      }
+
+      function startStageTimer(initialSec = 0) {
         stopStageTimer();
-        stageStartTimestamp = Date.now();
-        stageElapsedSec = 0;
-        document.getElementById("simTimerBadge").textContent = `⏱️ 00:00`;
-        document.getElementById("gameSideTime").textContent = "00:00";
+        stageElapsedSec = Math.max(0, initialSec);
+        stageStartTimestamp = Date.now() - stageElapsedSec * 1000;
+        document.getElementById("simTimerBadge").textContent = `⏱️ ${formatDuration(stageElapsedSec)}`;
+        document.getElementById("gameSideTime").textContent = formatDuration(stageElapsedSec);
         stageTimerInterval = setInterval(() => {
-          if (isGameOver || isStageWon || currentView !== "game") return;
+          if (isPaused || isGameOver || isStageWon || currentView !== "game") return;
           stageElapsedSec = Math.floor((Date.now() - stageStartTimestamp) / 1000);
           document.getElementById("simTimerBadge").textContent = `⏱️ ${formatDuration(stageElapsedSec)}`;
           document.getElementById("gameSideTime").textContent = formatDuration(stageElapsedSec);
@@ -2619,18 +2677,60 @@ git push -u origin main</pre>
         simErrCount = 0;
         isGameOver = false;
         isStageWon = false;
+        isPaused = false;
+        clearPausedStage();
         gameOverOverlay.classList.add("hidden");
         victoryOverlay.classList.add("hidden");
+        if (pauseOverlay) pauseOverlay.classList.add("hidden");
         if (simBoardPanel) {
           simBoardPanel.classList.toggle("is-expanded-board", simLevel.W >= 15 || simTier >= 10);
         }
         setSimZoom(1);
         updateSimUI();
-        startStageTimer();
+        startStageTimer(0);
+      }
+
+      function resumePausedStage(paused) {
+        simTier = Math.max(1, Math.min(100, paused.tier));
+        simStage = Math.max(1, Math.min(20, paused.stage));
+        document.getElementById("simTierInput").value = simTier;
+        document.getElementById("simStageInput").value = simStage;
+        applySimLevelBackground(simTier);
+        requestAnimationFrame(() => drawLevelBackdrop("gameSceneCanvas", simTier));
+        simLevel = generateLevel(simTier, simStage);
+        simOwner = new Int32Array(simLevel.W * simLevel.W).fill(-1);
+        simRem.clear();
+        const remSet = new Set(paused.rem || []);
+        for (const a of simLevel.arrows) {
+          if (remSet.has(a.id)) {
+            simRem.add(a.id);
+            for (const idx of a.pathIdx) simOwner[idx] = a.id;
+          }
+        }
+        simUndo = Array.isArray(paused.undo) ? paused.undo.slice() : [];
+        simExiting = [];
+        simErrors.clear();
+        simRedUntil.clear();
+        simHint = null;
+        simErrCount = Math.min(MAX_ERRORS - 1, Math.max(0, paused.errCount || 0));
+        isGameOver = false;
+        isStageWon = false;
+        isPaused = false;
+        gameOverOverlay.classList.add("hidden");
+        victoryOverlay.classList.add("hidden");
+        if (pauseOverlay) pauseOverlay.classList.add("hidden");
+        if (simBoardPanel) {
+          simBoardPanel.classList.toggle("is-expanded-board", simLevel.W >= 15 || simTier >= 10);
+        }
+        setSimZoom(1);
+        updateSimUI();
+        startStageTimer(paused.elapsedSec || 0);
+        showSimToast(`Tiếp tục Level ${simTier} - Màn ${simStage}!`, "info");
       }
 
       function handleStageVictory() {
         isStageWon = true;
+        clearPausedStage();
         stopStageTimer();
         stageElapsedSec = Math.max(1, Math.floor((Date.now() - stageStartTimestamp) / 1000));
         document.getElementById("simTimerBadge").textContent = `⏱️ ${formatDuration(stageElapsedSec)}`;
@@ -2697,7 +2797,7 @@ git push -u origin main</pre>
       }
 
       simCanvas.addEventListener("pointerdown", (ev) => {
-        if (!simLevel || simRem.size === 0 || isGameOver || isStageWon) return;
+        if (!simLevel || simRem.size === 0 || isPaused || isGameOver || isStageWon) return;
         const rect = simCanvas.getBoundingClientRect();
         const gx = (ev.clientX - rect.left - simPadPx) / simCellPx - 0.5;
         const gy = (ev.clientY - rect.top - simPadPx) / simCellPx - 0.5;
@@ -2739,6 +2839,7 @@ git push -u origin main</pre>
 
           if (simErrCount >= MAX_ERRORS) {
             isGameOver = true;
+            clearPausedStage();
             stopStageTimer();
             updateSimUI();
             document.getElementById("gameOverStageLabel").textContent = `Level ${simTier} - Màn ${simStage}`;
@@ -2968,6 +3069,29 @@ git push -u origin main</pre>
       document.getElementById("simResetBtn").addEventListener("click", () => {
         startSimStage(simTier, simStage);
         showSimToast("Đã đặt lại màn chơi!", "info");
+      });
+
+      document.getElementById("simPauseBtn").addEventListener("click", () => {
+        if (isGameOver || isStageWon || simRem.size === 0) return;
+        isPaused = true;
+        document.getElementById("pauseStageLabel").textContent = `Level ${simTier} - Màn ${simStage}`;
+        pauseOverlay.classList.remove("hidden");
+      });
+
+      document.getElementById("pauseResumeBtn").addEventListener("click", () => {
+        isPaused = false;
+        stageStartTimestamp = Date.now() - stageElapsedSec * 1000;
+        pauseOverlay.classList.add("hidden");
+      });
+
+      document.getElementById("pauseExitBtn").addEventListener("click", () => {
+        savePausedStage();
+        isPaused = false;
+        stopStageTimer();
+        pauseOverlay.classList.add("hidden");
+        selectedHomeLevel = simTier;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
       });
 
       document.getElementById("simZoomOutBtn").addEventListener("click", () => setSimZoom(simZoom - 0.25));
