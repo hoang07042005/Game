@@ -69,17 +69,17 @@
   </style>
 </head>
 <body class="flex flex-col min-h-[100dvh] bg-[#faf8f5] dark:bg-[#0b1120] antialiased selection:bg-sky-200 selection:text-sky-900 dark:selection:bg-sky-800 dark:selection:text-sky-100">
-  <!-- Chosen Palette: Warm Stone & Monochrome Slate Gray with Emerald Hint & Crimson Alert (Nền sáng #faf8f5 trung tính ấm & nền tối #0b1120 phủ kín 100dvh cả html và body để triệt tiêu khoảng trắng đáy màn hình, mũi tên đồng nhất màu xám thanh mảnh, gợi ý xanh lá #10b981, báo lỗi đỏ #ef4444 và vàng thưởng #f59e0b) -->
-  <!-- Application Structure Plan: Ứng dụng sử dụng cấu trúc flex-col min-h-[100dvh] để khi ở chế độ người chơi thông thường (chưa đăng nhập Admin), khu vực chơi game tự động giãn đều và căn giữa không gian màn hình với kích thước bàn cờ lớn, tối ưu không gian hiển thị và không để lại khoảng trống vô ích. Khi đăng nhập Admin, các phân khu phân tích, biểu đồ độ khó và công cụ kiểm tra tự động mở rộng liền mạch bên dưới. -->
+  <!-- Chosen Palette: Warm Stone & Monochrome Slate Gray with Emerald Hint, Gold Stars & Crimson Alert (Nền sáng #faf8f5 trung tính ấm & nền tối #0b1120 phủ kín 100dvh, bản đồ hành trình chia khung cảnh theo vùng đất, huy hiệu sao vàng #f59e0b, gợi ý xanh lá #10b981 và báo lỗi đỏ #ef4444) -->
+  <!-- Application Structure Plan: Ứng dụng tích hợp 2 trải nghiệm người chơi liền mạch: (1) Trang Chủ Bản Đồ Hành Trình (Home Level Map) hiển thị các khung cảnh vùng đất cho từng Cấp độ (Level 1 đến Level 100) kèm lộ trình 20 màn uốn lượn, tiến độ sao và khóa mở màn tuần tự; (2) Màn Hình Chơi Game trực tiếp và Màn Hình Chúc Mừng Qua Màn (Victory Modal) thống kê thời gian hoàn thành, số lượt sai, tính toán 1–3 sao tự động cùng nút Chơi Màn Tiếp và Về Trang Chủ. -->
   <!-- Visualization & Content Choices:
-       1. Logo thương hiệu Canvas -> Mục tiêu: Nhận diện trò chơi trực quan -> HTML5 Canvas (không dùng SVG).
-       2. Bàn cờ Canvas mật độ siêu cao (96%–100% ô lưới) với mũi tên dài gấp khúc và kéo dài đuôi tự động vào ô trống -> Mục tiêu: Lấp kín bàn cờ, căn giữa tối ưu chiều cao viewport -> HTML5 Canvas + Thuật toán mọc & giãn đuôi gấp khúc có kiểm chứng lời giải.
-       3. Biểu đồ & Bộ kiểm tra thông số quản trị (Admin Only) -> Chart.js (Canvas, không SVG) + Bộ điều chỉnh cấp/màn linh hoạt. -->
+       1. Logo thương hiệu & Khung cảnh vùng đất bản đồ -> Mục tiêu: Trực quan hóa hành trình vượt cấp từ Level 1 đến Level 100 -> HTML5 Canvas + HTML/Tailwind UI (không dùng SVG).
+       2. Bàn cờ Canvas mật độ siêu cao (96%–100% ô lưới) với đồng hồ bấm giờ và bộ đếm lượt sai -> Mục tiêu: Đánh giá điểm sao chính xác khi hoàn thành -> HTML5 Canvas + Thuật toán mọc & giãn đuôi gấp khúc.
+       3. Biểu đồ & Bộ kiểm tra thông số quản trị (Admin Only) -> Chart.js (Canvas, không SVG). -->
   <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
   <header class="sticky top-0 z-30 shrink-0 bg-[#faf8f5]/95 dark:bg-slate-950/90 backdrop-blur border-b border-stone-200 dark:border-slate-800 transition-colors">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-      <a href="#sec-playground" class="group flex items-center gap-2.5 min-w-0 focus:outline-none">
+      <button id="brandHomeBtn" type="button" class="group flex items-center gap-2.5 min-w-0 text-left focus:outline-none">
         <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-slate-500 via-slate-700 to-slate-900 dark:from-slate-400 dark:via-slate-600 dark:to-slate-800 p-0.5 shadow-md shadow-slate-600/20 group-hover:scale-105 transition-transform">
           <div class="w-full h-full rounded-[14px] bg-slate-900/95 flex items-center justify-center overflow-hidden">
             <canvas id="brandLogoCanvas" width="88" height="88" class="w-9 h-9 sm:w-10 sm:h-10"></canvas>
@@ -96,12 +96,17 @@
           </div>
           <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
             <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <span class="truncate">100 Cấp × 20 Màn • Kín Khung & Gấp Khúc Dài</span>
+            <span class="truncate">Hành Trình 100 Level • Đánh Giá Sao</span>
           </div>
         </div>
-      </a>
+      </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="headerHomeBtn" type="button" title="Về Trang Chủ Bản Đồ Level" aria-label="Về Trang Chủ" class="px-2.5 sm:px-3 h-9 sm:h-10 flex items-center justify-center gap-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/80 hover:bg-amber-200 dark:hover:bg-amber-900/80 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-extrabold transition shadow-sm">
+          <span>🗺️</span>
+          <span class="hidden sm:inline">Trang chủ</span>
+        </button>
+
         <button id="themeToggleBtn" type="button" title="Chuyển đổi chế độ sáng tối" aria-label="Chuyển đổi chế độ sáng tối" class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-amber-300 text-base transition shadow-sm">
           🌙
         </button>
@@ -116,7 +121,7 @@
     </div>
 
     <nav id="adminNav" class="hidden max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto gap-1.5" aria-label="Điều hướng phân khu">
-      <button data-target="sec-playground" class="nav-tab active shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">1. Chơi Game</button>
+      <button data-target="sec-playground" class="nav-tab active shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">1. Chơi / Bản Đồ</button>
       <button data-target="sec-difficulty" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">2. Biểu Đồ Độ Khó</button>
       <button data-target="sec-overview" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">3. Thông Số Nâng Cấp</button>
       <button data-target="sec-architecture" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">4. Thuật Toán</button>
@@ -131,7 +136,7 @@
         <button id="closeLoginModalBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-bold text-lg px-2">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-        Đăng nhập bằng tài khoản quản trị để mở khóa thanh chọn nhanh cấp độ, biểu đồ tăng trưởng +10 mũi tên/màn, thông số thuật toán và cấu hình CI/CD GitHub.
+        Đăng nhập bằng tài khoản quản trị để mở khóa chọn nhanh cấp độ, mở khóa toàn bộ bản đồ, biểu đồ tăng trưởng +10 mũi tên/màn và thông số thuật toán.
       </p>
       <form id="adminLoginForm" class="space-y-3.5">
         <div>
@@ -155,25 +160,111 @@
 
   <main id="mainContainer" class="flex-1 flex flex-col justify-center w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6 sm:space-y-8">
 
-    <section id="sec-playground" class="scroll-mt-20 w-full flex-1 flex flex-col justify-center">
-      <div id="playgroundCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 w-full max-w-2xl mx-auto transition-colors">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-stone-100 dark:border-slate-800">
+    <section id="sec-home" class="w-full flex-1 flex flex-col justify-center">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5 w-full max-w-4xl mx-auto transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100 dark:border-slate-800">
           <div>
-            <h2 id="gameHeaderTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">Cấp 1 - Màn 1</h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">Trang Chủ Hành Trình</span>
+              <span id="homeUnlockStatusBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-[11px] font-bold">Đang mở tới Level 1 - Màn 1</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">Bản Đồ Chinh Phục 100 Level</h1>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Rút sai tối đa <strong>3 lần</strong>. Qua màn thưởng <strong>+10 vàng</strong> (Gợi ý: <strong>100 vàng</strong>).
+              Mỗi Level là một khung cảnh riêng gồm 20 màn thử thách. Hoàn thành nhanh và ít sai để đạt trọn <strong>3 sao vàng</strong>!
             </p>
           </div>
-          <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
-            <span id="simCoinBadge" class="flex items-center justify-center px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-extrabold">🪙 100 vàng</span>
-            <span id="simErrBadge" class="flex items-center justify-center px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold">❤️ 3/3 (Sai: 0/3)</span>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div id="homeTotalStarsBadge" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-extrabold">
+              ⭐ 0 / 6000 Sao
+            </div>
+            <div id="homeCoinBadge" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-extrabold">
+              🪙 100 vàng
+            </div>
+          </div>
+        </div>
+
+        <div id="levelSceneBanner" class="relative overflow-hidden rounded-2xl border border-stone-200 dark:border-slate-700 p-4 sm:p-5 text-white shadow-md transition-all duration-300">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs text-xs font-extrabold">
+                <span id="sceneEmoji">🌿</span>
+                <span id="sceneRegionTag">VÙNG ĐẤT 1 • THUNG LŨNG KHỞI NGUYÊN</span>
+              </div>
+              <h2 id="sceneLevelTitle" class="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">
+                Level 1: Rừng Xanh Tĩnh Lặng
+              </h2>
+              <p id="sceneLevelDesc" class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                Khung cảnh mở đầu với những luồng mũi tên đan xen nhẹ nhàng. Hoàn thành 20 màn để mở khóa cánh cổng sang Level 2!
+              </p>
+            </div>
+
+            <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+              <div class="px-3.5 py-2 rounded-xl bg-black/25 backdrop-blur-xs text-center sm:text-right">
+                <div class="text-[11px] uppercase tracking-wider text-white/80 font-bold">Sao của Level này</div>
+                <div id="sceneLevelStars" class="text-lg font-black text-amber-300">⭐ 0 / 60</div>
+              </div>
+              <button id="continueJourneyBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-amber-50 text-xs sm:text-sm font-black shadow-lg transition transform hover:scale-[1.02]">
+                ▶ Chơi tiếp Level 1 - Màn 1
+              </button>
+            </div>
+          </div>
+
+          <canvas id="sceneDecorCanvas" width="800" height="220" class="pointer-events-none absolute inset-0 w-full h-full opacity-35"></canvas>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Chọn Khung Cảnh Level (Level 1 → Level 100)</span>
+            <div class="flex items-center gap-1.5">
+              <button id="prevLevelPageBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">◀ Trước</button>
+              <span id="levelRangeLabel" class="text-xs font-extrabold text-slate-700 dark:text-slate-300 px-1.5">Level 1 – 10</span>
+              <button id="nextLevelPageBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">Sau ▶</button>
+            </div>
+          </div>
+
+          <div id="levelCardsStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="stageGridHeader" class="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+              Lộ Trình 20 Màn Trong Level 1
+            </h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+              ⭐⭐⭐ ≤ 45s &amp; 0 sai • ⭐⭐ ≤ 90s &amp; ≤ 1 sai • ⭐ Hoàn thành
+            </span>
+          </div>
+
+          <div id="homeStagesGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2 sm:gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-playground" class="hidden scroll-mt-20 w-full flex-1 flex-col justify-center">
+      <div id="playgroundCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 w-full max-w-2xl mx-auto transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-stone-100 dark:border-slate-800">
+          <div class="flex items-start gap-2.5">
+            <button id="backToHomeFromGameBtn" type="button" title="Về trang chủ bản đồ" class="mt-0.5 px-2.5 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition shrink-0">
+              ← Trang chủ
+            </button>
+            <div>
+              <h2 id="gameHeaderTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">Level 1 - Màn 1</h2>
+              <p id="gameSceneSubtitle" class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                🌿 Rừng Xanh Tĩnh Lặng • Rút sai tối đa 3 lần
+              </p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+            <span id="simTimerBadge" class="flex items-center justify-center px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-xs sm:text-sm font-extrabold">⏱️ 00:00</span>
+            <span id="simCoinBadge" class="flex items-center justify-center px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-extrabold">🪙 100</span>
+            <span id="simErrBadge" class="flex items-center justify-center px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold">❤️ 3/3</span>
           </div>
         </div>
 
         <div id="adminStageSelector" class="hidden flex-col gap-2.5 bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 rounded-xl p-3">
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             <div class="flex items-center gap-1.5">
-              <label for="simTierInput" class="text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">Cấp (1–100):</label>
+              <label for="simTierInput" class="text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">Level (1–100):</label>
               <input id="simTierInput" type="number" min="1" max="100" value="1" class="w-full sm:w-16 px-2 py-1.5 text-xs font-bold border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center" />
             </div>
             <div class="flex items-center gap-1.5">
@@ -184,11 +275,11 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <span class="text-slate-500 dark:text-slate-400 font-semibold">Mốc thử:</span>
-            <button data-preset="1,1" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M1 (30)</button>
-            <button data-preset="1,5" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M5 (70)</button>
-            <button data-preset="1,10" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M10 (120)</button>
-            <button data-preset="2,1" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C2-M1 (40)</button>
-            <button data-preset="5,20" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:border-rose-500 font-bold">C5-M20 (260)</button>
+            <button data-preset="1,1" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">L1-M1 (30)</button>
+            <button data-preset="1,5" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">L1-M5 (70)</button>
+            <button data-preset="1,10" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">L1-M10 (120)</button>
+            <button data-preset="2,1" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">L2-M1 (40)</button>
+            <button data-preset="5,20" class="preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:border-rose-500 font-bold">L5-M20 (260)</button>
           </div>
         </div>
 
@@ -207,19 +298,67 @@
             <canvas id="simCanvas" class="sim-canvas rounded-xl"></canvas>
             <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
 
-            <div id="gameOverOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center space-y-4">
+            <div id="victoryOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/88 backdrop-blur-xs flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-4">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                🎉 Hoàn Thành Xuất Sắc!
+              </div>
+
+              <div class="space-y-1">
+                <h3 id="victoryStageTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  Chúc Mừng Qua Level 1 - Màn 1
+                </h3>
+                <p id="victoryRatingText" class="text-xs sm:text-sm text-emerald-300 font-bold">
+                  Phong độ hoàn hảo! Không một lần rút sai!
+                </p>
+              </div>
+
+              <div id="victoryStarsBox" class="flex items-center justify-center gap-2 text-3xl sm:text-4xl py-1">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 w-full max-w-sm">
+                <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+                  <div class="text-[11px] text-slate-300">Thời gian</div>
+                  <div id="victoryTimeStat" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">00:24</div>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+                  <div class="text-[11px] text-slate-300">Lượt sai</div>
+                  <div id="victoryMistakeStat" class="text-sm sm:text-base font-black text-rose-300 mt-0.5">0 / 3 lần</div>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+                  <div class="text-[11px] text-slate-300">Phần thưởng</div>
+                  <div id="victoryRewardStat" class="text-sm sm:text-base font-black text-amber-300 mt-0.5">+10 vàng</div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-sm pt-1">
+                <button id="victoryHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">
+                  🗺️ Về trang chủ
+                </button>
+                <button id="victoryNextBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/30">
+                  Màn tiếp theo ➔
+                </button>
+              </div>
+            </div>
+
+            <div id="gameOverOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/88 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center space-y-4">
               <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">
                 💔
               </div>
               <div class="space-y-1">
                 <h3 class="text-xl font-black text-white tracking-tight">Kết Thúc Lượt Chơi!</h3>
                 <p class="text-xs sm:text-sm text-slate-300 max-w-xs leading-relaxed">
-                  Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Cấp 1 - Màn 1</span>.
+                  Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Level 1 - Màn 1</span>.
                 </p>
               </div>
-              <button id="gameOverRetryBtn" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold transition shadow-lg shadow-rose-600/30">
-                ↻ Chơi lại màn này
-              </button>
+              <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
+                <button id="gameOverHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">
+                  🗺️ Trang chủ
+                </button>
+                <button id="gameOverRetryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-lg shadow-rose-600/30">
+                  ↻ Chơi lại
+                </button>
+              </div>
             </div>
           </div>
 
@@ -243,9 +382,9 @@
       <section id="sec-difficulty" class="scroll-mt-20">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5 transition-colors">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+10 Mỗi Màn & Mỗi Cấp)</h2>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+10 Mỗi Màn &amp; Mỗi Level)</h2>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Màn khởi đầu có tối thiểu <strong>30 mũi tên</strong>. Sau mỗi màn trong cấp cộng thêm <strong>+10 mũi tên</strong>, và khi lên 1 cấp mới mốc khởi điểm của cấp cũng tăng thêm <strong>+10 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 font-mono text-xs">30 + (Cấp - 1) × 10 + (Màn - 1) × 10</code>.
+              Màn khởi đầu có tối thiểu <strong>30 mũi tên</strong>. Sau mỗi màn trong Level cộng thêm <strong>+10 mũi tên</strong>, và khi lên 1 Level mới mốc khởi điểm cũng tăng thêm <strong>+10 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 font-mono text-xs">30 + (Level - 1) × 10 + (Màn - 1) × 10</code>.
             </p>
           </div>
 
@@ -254,36 +393,36 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">So sánh đường cong tăng trưởng</span>
                 <div class="flex gap-1.5">
-                  <button id="chartStageBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white">Qua 20 Màn (Cấp 1)</button>
-                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Qua Các Cấp</button>
+                  <button id="chartStageBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white">Qua 20 Màn (Level 1)</button>
+                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Qua Các Level</button>
                 </div>
               </div>
               <div class="chart-container">
                 <canvas id="difficultyChart"></canvas>
               </div>
               <p id="chartCaption" class="text-xs text-slate-500 dark:text-slate-400 text-center">
-                Trong Cấp 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).
+                Trong Level 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).
               </p>
             </div>
 
             <div class="lg:col-span-5 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Bộ Kiểm Tra Thông Số Màn</h3>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">Full-Zigzag v7</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">Full-Zigzag v8</span>
               </div>
 
               <div class="space-y-3">
                 <div>
                   <div class="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    <span>Chọn Cấp độ (1 – 100)</span>
-                    <span id="calcTierVal" class="text-sky-700 dark:text-sky-400 font-bold">Cấp 1</span>
+                    <span>Chọn Level (1 – 100)</span>
+                    <span id="calcTierVal" class="text-sky-700 dark:text-sky-400 font-bold">Level 1</span>
                   </div>
                   <input id="calcTierSlider" type="range" min="1" max="100" value="1" class="w-full accent-sky-600 cursor-pointer" />
                 </div>
 
                 <div>
                   <div class="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    <span>Chọn Màn trong cấp (1 – 20)</span>
+                    <span>Chọn Màn trong Level (1 – 20)</span>
                     <span id="calcStageVal" class="text-sky-700 dark:text-sky-400 font-bold">Màn 1</span>
                   </div>
                   <input id="calcStageSlider" type="range" min="1" max="20" value="1" class="w-full accent-sky-600 cursor-pointer" />
@@ -304,13 +443,13 @@
                   <div id="outBendProb" class="text-base font-extrabold text-amber-600 dark:text-amber-400">86%</div>
                 </div>
                 <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Độ dài & Phủ đầy</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Độ dài &amp; Phủ đầy</div>
                   <div id="outTargetFill" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">3 – 13 ô (98%)</div>
                 </div>
               </div>
 
               <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700 flex items-center justify-between gap-2">
-                <span class="text-xs text-slate-600 dark:text-slate-400">Độ dày nét & Màu sắc:</span>
+                <span class="text-xs text-slate-600 dark:text-slate-400">Độ dày nét &amp; Màu sắc:</span>
                 <span id="outArrowLen" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 text-right">Siêu mảnh 9% • Xám đồng nhất</span>
               </div>
 
@@ -324,31 +463,31 @@
 
       <section id="sec-overview" class="scroll-mt-20">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm transition-colors">
-          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Nâng Cấp Mũi Tên Dài Gấp Khúc & Giãn Đuôi Lấp Đầy Form</h2>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Nâng Cấp Bản Đồ Hành Trình &amp; Đánh Giá Sao Qua Màn</h2>
           <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Phiên bản v7 bổ sung pha <strong>Giãn Đuôi Mũi Tên (Tail Extension)</strong>: bất kỳ mũi tên nào đang đứng cạnh cụm ô trống ở trung tâm hay góc bàn cờ sẽ tự động uốn cong và kéo dài đuôi vào lấp kín các ô trống đó, nâng độ phủ lên 96%–100%.
+            Phiên bản v8 bổ sung <strong>Trang Chủ Khung Cảnh Level</strong> (100 Level từ Thung Lũng Khởi Nguyên đến Đỉnh Cao Vũ Trụ) và <strong>Màn Hình Chúc Mừng Qua Màn</strong> đánh giá 1–3 sao dựa trên thời gian hoàn thành và số lượt rút sai.
           </p>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mt-4">
             <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Chiều dài uốn lượn</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-slate-200 mt-1">3 – 14 ô</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Kéo dài đuôi gấp khúc vào khoảng trống</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tiêu chuẩn 3 Sao</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-amber-500 mt-1">0 Sai • Nhanh</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Không rút nhầm và dưới ngưỡng thời gian chuẩn</div>
             </div>
             <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
               <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Lấp đầy khung</div>
               <div class="text-xl sm:text-2xl font-extrabold text-sky-700 dark:text-sky-400 mt-1">96% – 100%</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Xóa sạch vùng trống ở trung tâm bàn cờ</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Giãn đuôi gấp khúc lấp kín trung tâm</div>
             </div>
             <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Giới hạn rút sai</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">Tối đa 3 lần</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Báo đỏ khi vướng, sai 3 lần kết thúc lượt</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Khung cảnh Level</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Level 1 → 100</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Mỗi Level gồm 20 màn với chủ đề cảnh quan riêng</div>
             </div>
             <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Thưởng & Gợi ý</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">+10 vàng/màn</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Đổi 100 vàng tô sáng xanh lá đường rút</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Thưởng &amp; Lưu trữ</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">+10 vàng/màn</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Tự động lưu số sao và tiến độ trên trình duyệt</div>
             </div>
           </div>
         </div>
@@ -357,9 +496,9 @@
       <section id="sec-architecture" class="scroll-mt-20">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Cơ Chế Giãn Đuôi Gấp Khúc Lấp Kín Khoảng Trống (v7)</h2>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Cơ Chế Giãn Đuôi Gấp Khúc &amp; Tính Điểm Sao</h2>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Thay vì để các cụm ô trống ở giữa bàn cờ (nơi tia phóng của mũi tên mới dễ vướng mũi tên cũ), thuật toán v7 giải quyết triệt để qua 3 bước:
+              Hệ thống kết hợp thuật toán sinh mê cung mũi tên không bế tắc cùng bộ chấm điểm sao động theo quy mô lưới:
             </p>
           </div>
 
@@ -376,15 +515,15 @@
               <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">2. GIÃN ĐUÔI GẤP KHÚC (TAIL EXTENSION)</div>
               <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Uốn đuôi vào mọi ô trống liền kề</div>
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Vì kéo dài đuôi không làm thay đổi tia phóng của đầu mũi tên (chỉ cần không đè lên tia phóng của chính nó), các mũi tên xung quanh sẽ bò ngoằn ngoèo vào lấp kín vùng trống mà vẫn giữ 100% tính giải được!
+                Kéo dài đuôi không làm thay đổi tia phóng của đầu mũi tên, giúp lấp kín 96%–100% ô lưới mà vẫn đảm bảo 100% giải được.
               </p>
             </div>
 
             <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-rose-700 dark:text-rose-400">3. LOẠI BỎ MŨI TÊN NGẮN 2 Ô</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Độ dài tối thiểu 3–14 ô gấp khúc</div>
+              <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400">3. CÔNG THỨC ĐÁNH GIÁ 1–3 SAO</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Dựa trên Thời gian &amp; Lượt sai</div>
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Tất cả mũi tên đều dài tối thiểu 3 ô và uốn chữ L/Z/U/S ôm sát nhau, tạo hiệu ứng mê cung dày đặc và thẩm mỹ cao.
+                Ngưỡng thời gian 3 sao tỉ lệ thuận với số mũi tên (1.8 giây/mũi tên, tối thiểu 45s) kèm điều kiện 0 lượt sai; 1 lượt sai hoặc chậm hơn đạt 2 sao; qua màn đạt tối thiểu 1 sao.
               </p>
             </div>
           </div>
@@ -397,7 +536,7 @@
             <div>
               <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">Tự Động Hóa CI/CD Lên GitHub Pages</h2>
               <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Dự án đã tích hợp tệp workflow <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-sky-700 dark:text-sky-400 font-mono text-xs">.github/workflows/deploy-pages.yml</code> giúp tự động kiểm tra và cập nhật link web công khai mỗi khi bạn đẩy code lên nhánh <code class="font-mono text-xs">main</code>.
+                Dự án đã tích hợp tệp workflow <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-sky-700 dark:text-sky-400 font-mono text-xs">.github/workflows/deploy-pages.yml</code> giúp tự động cập nhật web mỗi khi đẩy code lên nhánh <code class="font-mono text-xs">main</code>.
               </p>
             </div>
             <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">
@@ -414,7 +553,7 @@
             </div>
             <pre id="gitCmdBlock" class="text-xs text-emerald-300 font-mono overflow-x-auto leading-relaxed">git init
 git add index.html .github/workflows/deploy-pages.yml
-git commit -m "Fix dark mode bottom gap and player layout"
+git commit -m "Add Level Home Map and Victory Star Rating Screen"
 git branch -M main
 git remote add origin https://github.com/&lt;ten-tai-khoan&gt;/&lt;ten-repo&gt;.git
 git push -u origin main</pre>
@@ -530,6 +669,388 @@ git push -u origin main</pre>
         applyTheme(!isDarkMode);
       });
 
+      const SCENE_THEMES = [
+        {
+          emoji: "🌿",
+          region: "VÙNG ĐẤT KHỞI NGUYÊN",
+          names: ["Rừng Xanh Tĩnh Lặng", "Suối Nguồn Ngọc Bích", "Thung Lũng Gió Nhẹ", "Đồi Cỏ Mùa Xuân", "Cầu Gỗ Cổ Xưa"],
+          desc: "Khung cảnh thiên nhiên trong lành với những luồng mũi tên đan xen hài hòa. Khởi đầu hành trình chinh phục các ngôi sao!",
+          gradient: "from-emerald-700 via-teal-700 to-cyan-800"
+        },
+        {
+          emoji: "🏜️",
+          region: "SA MẠC HOÀNG KIM",
+          names: ["Cồn Cát Nắng Cháy", "Ốc Đảo Bí Ẩn", "Kim Tự Tháp Cổ", "Hẻm Núi Đá Đỏ", "Bão Cát Hoàng Hôn"],
+          desc: "Những dải cát vàng trải dài vô tận ẩn giấu mê cung mũi tên gấp khúc đầy thử thách.",
+          gradient: "from-amber-600 via-orange-700 to-red-800"
+        },
+        {
+          emoji: "🌊",
+          region: "ĐẠI DƯƠNG SÂU THẲM",
+          names: ["Vịnh San Hô", "Rãnh Biển Xanh Thẳm", "Đảo Sương Mù", "Thành Phố Ngầm", "Xoáy Nước Hải Vương"],
+          desc: "Khung cảnh đại dương huyền bí nơi các luồng hải lưu mũi tên uốn lượn tầng tầng lớp lớp.",
+          gradient: "from-sky-700 via-blue-800 to-indigo-900"
+        },
+        {
+          emoji: "❄️",
+          region: "ĐỈNH NÚI BĂNG GIÁ",
+          names: ["Sườn Tuyết Trắng", "Hang Động Pha Lê", "Sông Băng Vĩnh Cửu", "Pháo Đài Bão Tuyết", "Đỉnh Trời Cực Quang"],
+          desc: "Vùng đất băng giá tinh khiết đòi hỏi sự quan sát sắc bén và chính xác trong từng lượt rút.",
+          gradient: "from-cyan-700 via-slate-700 to-blue-900"
+        },
+        {
+          emoji: "🌋",
+          region: "VƯƠNG QUỐC DUNG NHAM",
+          names: ["Khe Nứt Lửa Đỏ", "Lò Rèn Hắc Diện", "Hồ Dung Nham Sôi", "Đỉnh Núi Lửa Thức Giấc", "Ngai Vàng Tro Tàn"],
+          desc: "Sức nóng rực lửa thử thách bản lĩnh của những bậc thầy giải đố thực thụ.",
+          gradient: "from-rose-700 via-red-800 to-stone-900"
+        },
+        {
+          emoji: "🌌",
+          region: "VŨ TRỤ VÔ TẬN",
+          names: ["Tinh Vân Ánh Sao", "Vành Đai Thiên Thạch", "Trạm Không Gian", "Hố Đen Thời Gian", "Đỉnh Cao Ngân Hà"],
+          desc: "Khung cảnh kỳ vĩ ngoài không gian với mật độ mũi tên dày đặc bậc nhất vũ trụ.",
+          gradient: "from-violet-800 via-purple-900 to-slate-950"
+        }
+      ];
+
+      function getLevelSceneMeta(level) {
+        const themeIdx = Math.floor((level - 1) / 5) % SCENE_THEMES.length;
+        const theme = SCENE_THEMES[themeIdx];
+        const subName = theme.names[(level - 1) % theme.names.length];
+        return {
+          level,
+          emoji: theme.emoji,
+          region: theme.region,
+          title: `Level ${level}: ${subName}`,
+          shortTitle: subName,
+          desc: theme.desc,
+          gradient: theme.gradient
+        };
+      }
+
+      const PROGRESS_STORAGE_KEY = "arrow_game_progress_v1";
+      let progressState = {
+        coins: 100,
+        unlockedLevel: 1,
+        unlockedStage: 1,
+        starsMap: {}
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.coins === "number") progressState.coins = parsed.coins;
+            if (typeof parsed.unlockedLevel === "number") progressState.unlockedLevel = Math.max(1, Math.min(100, parsed.unlockedLevel));
+            if (typeof parsed.unlockedStage === "number") progressState.unlockedStage = Math.max(1, Math.min(20, parsed.unlockedStage));
+            if (parsed.starsMap && typeof parsed.starsMap === "object") progressState.starsMap = parsed.starsMap;
+          }
+        } catch (e) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressState));
+        } catch (e) {}
+      }
+
+      loadProgress();
+
+      function getStageKey(level, stage) {
+        return `${level}-${stage}`;
+      }
+
+      function getStageStars(level, stage) {
+        return progressState.starsMap[getStageKey(level, stage)] || 0;
+      }
+
+      function isStageUnlocked(level, stage) {
+        if (isAdminLoggedIn) return true;
+        if (level < progressState.unlockedLevel) return true;
+        if (level === progressState.unlockedLevel && stage <= progressState.unlockedStage) return true;
+        return false;
+      }
+
+      function isLevelUnlocked(level) {
+        if (isAdminLoggedIn) return true;
+        return level <= progressState.unlockedLevel;
+      }
+
+      function unlockNextStageAfter(level, stage) {
+        let nextLevel = level;
+        let nextStage = stage + 1;
+        if (nextStage > 20) {
+          if (nextLevel < 100) {
+            nextLevel++;
+            nextStage = 1;
+          } else {
+            nextStage = 20;
+          }
+        }
+        if (
+          nextLevel > progressState.unlockedLevel ||
+          (nextLevel === progressState.unlockedLevel && nextStage > progressState.unlockedStage)
+        ) {
+          progressState.unlockedLevel = nextLevel;
+          progressState.unlockedStage = nextStage;
+        }
+        saveProgress();
+        return { nextLevel, nextStage };
+      }
+
+      function getTotalStarsEarned() {
+        let total = 0;
+        for (const k in progressState.starsMap) {
+          total += progressState.starsMap[k] || 0;
+        }
+        return total;
+      }
+
+      function getLevelStarsEarned(level) {
+        let sum = 0;
+        for (let s = 1; s <= 20; s++) {
+          sum += getStageStars(level, s);
+        }
+        return sum;
+      }
+
+      function formatDuration(seconds) {
+        const sec = Math.max(0, Math.floor(seconds));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function calculateEarnedStars(elapsedSec, mistakes, arrowCount) {
+        const threeStarTimeLimit = Math.max(45, Math.round(arrowCount * 1.8));
+        const twoStarTimeLimit = Math.max(95, Math.round(arrowCount * 3.4));
+
+        if (mistakes === 0 && elapsedSec <= threeStarTimeLimit) {
+          return {
+            stars: 3,
+            label: "Tuyệt đỉnh! Tốc độ thần tốc & 0 lượt sai!"
+          };
+        }
+        if (mistakes <= 1 && elapsedSec <= twoStarTimeLimit) {
+          return {
+            stars: 2,
+            label: mistakes === 0 ? "Rất tốt! Hoàn thành an toàn không sai lượt nào!" : "Khá tốt! Chỉ mắc 1 lượt sai nhỏ!"
+          };
+        }
+        return {
+          stars: 1,
+          label: "Hoàn thành màn chơi! Hãy thử lại để đạt 3 sao nhé!"
+        };
+      }
+
+      let currentView = "home";
+      let selectedHomeLevel = progressState.unlockedLevel;
+      let levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+
+      const secHome = document.getElementById("sec-home");
+      const secPlayground = document.getElementById("sec-playground");
+
+      function switchView(viewName) {
+        currentView = viewName;
+        if (viewName === "home") {
+          stopStageTimer();
+          secPlayground.classList.add("hidden");
+          secPlayground.classList.remove("flex");
+          secHome.classList.remove("hidden");
+          secHome.classList.add("flex");
+          renderHomeView();
+        } else {
+          secHome.classList.add("hidden");
+          secHome.classList.remove("flex");
+          secPlayground.classList.remove("hidden");
+          secPlayground.classList.add("flex");
+          requestAnimationFrame(resizeSimCanvas);
+        }
+      }
+
+      function drawSceneDecor(level) {
+        const canvas = document.getElementById("sceneDecorCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 3;
+
+        const seed = level * 97;
+        for (let i = 0; i < 14; i++) {
+          const x = ((seed + i * 73) % (w - 60)) + 30;
+          const y = ((seed + i * 41) % (h - 40)) + 20;
+          const r = 10 + ((seed + i * 19) % 28);
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.78);
+        for (let x = 0; x <= w; x += 80) {
+          const peak = Math.sin((x / w) * Math.PI * 3 + level) * 28;
+          ctx.lineTo(x, h * 0.72 + peak);
+        }
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function renderHomeView() {
+        const meta = getLevelSceneMeta(selectedHomeLevel);
+        const levelStars = getLevelStarsEarned(selectedHomeLevel);
+        const totalStars = getTotalStarsEarned();
+
+        document.getElementById("homeTotalStarsBadge").textContent = `⭐ ${totalStars} / 6000 Sao`;
+        document.getElementById("homeCoinBadge").textContent = `🪙 ${progressState.coins} vàng`;
+        document.getElementById("homeUnlockStatusBadge").textContent = isAdminLoggedIn
+          ? "Chế độ Admin: Mở khóa toàn bộ"
+          : `Đang mở tới Level ${progressState.unlockedLevel} - Màn ${progressState.unlockedStage}`;
+
+        const banner = document.getElementById("levelSceneBanner");
+        banner.className = `relative overflow-hidden rounded-2xl border border-stone-200 dark:border-slate-700 p-4 sm:p-5 text-white shadow-md transition-all duration-300 bg-gradient-to-r ${meta.gradient}`;
+        document.getElementById("sceneEmoji").textContent = meta.emoji;
+        document.getElementById("sceneRegionTag").textContent = `${meta.region} • LEVEL ${selectedHomeLevel}`;
+        document.getElementById("sceneLevelTitle").textContent = meta.title;
+        document.getElementById("sceneLevelDesc").textContent = meta.desc;
+        document.getElementById("sceneLevelStars").textContent = `⭐ ${levelStars} / 60`;
+        drawSceneDecor(selectedHomeLevel);
+
+        const continueBtn = document.getElementById("continueJourneyBtn");
+        let targetPlayLevel = progressState.unlockedLevel;
+        let targetPlayStage = progressState.unlockedStage;
+        if (isLevelUnlocked(selectedHomeLevel)) {
+          targetPlayLevel = selectedHomeLevel;
+          targetPlayStage = selectedHomeLevel === progressState.unlockedLevel ? progressState.unlockedStage : 1;
+        }
+        continueBtn.textContent = `▶ Chơi Level ${targetPlayLevel} - Màn ${targetPlayStage}`;
+        continueBtn.onclick = () => {
+          switchView("game");
+          startSimStage(targetPlayLevel, targetPlayStage);
+        };
+
+        const endLvl = Math.min(100, levelPageStart + 9);
+        document.getElementById("levelRangeLabel").textContent = `Level ${levelPageStart} – ${endLvl}`;
+        document.getElementById("prevLevelPageBtn").disabled = levelPageStart <= 1;
+        document.getElementById("nextLevelPageBtn").disabled = endLvl >= 100;
+
+        const strip = document.getElementById("levelCardsStrip");
+        strip.innerHTML = "";
+        for (let lvl = levelPageStart; lvl <= endLvl; lvl++) {
+          const lMeta = getLevelSceneMeta(lvl);
+          const unlocked = isLevelUnlocked(lvl);
+          const stars = getLevelStarsEarned(lvl);
+          const isSelected = lvl === selectedHomeLevel;
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = `p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1.5 ${
+            isSelected
+              ? "border-sky-600 dark:border-sky-400 bg-sky-50 dark:bg-sky-950/70 ring-2 ring-sky-500/30"
+              : unlocked
+              ? "border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/70 hover:border-sky-400"
+              : "border-stone-200 dark:border-slate-800 bg-stone-100/70 dark:bg-slate-900/60 opacity-65"
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-base">${unlocked ? lMeta.emoji : "🔒"}</span>
+              <span class="text-[11px] font-extrabold ${isSelected ? "text-sky-700 dark:text-sky-300" : "text-slate-600 dark:text-slate-300"}">Level ${lvl}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">${lMeta.shortTitle}</div>
+            <div class="text-[11px] font-extrabold text-amber-600 dark:text-amber-400">⭐ ${stars}/60</div>
+          `;
+
+          card.addEventListener("click", () => {
+            selectedHomeLevel = lvl;
+            renderHomeView();
+          });
+          strip.appendChild(card);
+        }
+
+        document.getElementById("stageGridHeader").textContent = `Lộ Trình 20 Màn Trong Level ${selectedHomeLevel} (${meta.shortTitle})`;
+        const grid = document.getElementById("homeStagesGrid");
+        grid.innerHTML = "";
+        for (let s = 1; s <= 20; s++) {
+          const unlocked = isStageUnlocked(selectedHomeLevel, s);
+          const stars = getStageStars(selectedHomeLevel, s);
+          const isCurrentTarget = selectedHomeLevel === progressState.unlockedLevel && s === progressState.unlockedStage;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = !unlocked;
+          btn.className = `relative p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition ${
+            !unlocked
+              ? "border-stone-200 dark:border-slate-800 bg-stone-100 dark:bg-slate-900/50 text-slate-400 dark:text-slate-600 cursor-not-allowed"
+              : isCurrentTarget
+              ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/30 hover:scale-105"
+              : stars > 0
+              ? "border-amber-300 dark:border-amber-700/70 bg-amber-50/70 dark:bg-amber-950/30 text-slate-900 dark:text-slate-100 hover:border-amber-500 hover:scale-105"
+              : "border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:border-sky-500 hover:scale-105"
+          }`;
+
+          const starStr = !unlocked
+            ? "🔒"
+            : [1, 2, 3].map((idx) => (idx <= stars ? "⭐" : "☆")).join("");
+
+          btn.innerHTML = `
+            <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">Màn</span>
+            <span class="text-sm sm:text-base font-black leading-none">${s}</span>
+            <span class="text-[10px] tracking-tighter leading-none">${starStr}</span>
+          `;
+
+          if (unlocked) {
+            btn.addEventListener("click", () => {
+              switchView("game");
+              startSimStage(selectedHomeLevel, s);
+            });
+          }
+          grid.appendChild(btn);
+        }
+      }
+
+      document.getElementById("prevLevelPageBtn").addEventListener("click", () => {
+        if (levelPageStart > 1) {
+          levelPageStart = Math.max(1, levelPageStart - 10);
+          selectedHomeLevel = levelPageStart;
+          renderHomeView();
+        }
+      });
+
+      document.getElementById("nextLevelPageBtn").addEventListener("click", () => {
+        if (levelPageStart + 10 <= 100) {
+          levelPageStart = Math.min(91, levelPageStart + 10);
+          selectedHomeLevel = levelPageStart;
+          renderHomeView();
+        }
+      });
+
+      document.getElementById("headerHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier || progressState.unlockedLevel;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
+      document.getElementById("brandHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier || progressState.unlockedLevel;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
+      document.getElementById("backToHomeFromGameBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
       const ADMIN_USER = "admin";
       const ADMIN_PASS = "Admin!@#123";
       let isAdminLoggedIn = false;
@@ -545,7 +1066,6 @@ git push -u origin main</pre>
       const loginErrorMsg = document.getElementById("loginErrorMsg");
 
       const mainContainer = document.getElementById("mainContainer");
-      const secPlayground = document.getElementById("sec-playground");
       const adminNav = document.getElementById("adminNav");
       const adminStageSelector = document.getElementById("adminStageSelector");
       const adminSectionsWrapper = document.getElementById("adminSectionsWrapper");
@@ -568,7 +1088,7 @@ git push -u origin main</pre>
           simFillBadge.classList.remove("hidden");
 
           mainContainer.classList.remove("justify-center");
-          secPlayground.classList.remove("flex-1", "flex", "flex-col", "justify-center");
+          secPlayground.classList.remove("flex-1", "justify-center");
           playgroundCard.classList.remove("max-w-2xl");
           simHeaderBar.classList.replace("max-w-[560px]", "max-w-[520px]");
           simBoardBox.classList.replace("max-w-[560px]", "max-w-[520px]");
@@ -585,13 +1105,17 @@ git push -u origin main</pre>
           simFillBadge.classList.add("hidden");
 
           mainContainer.classList.add("justify-center");
-          secPlayground.classList.add("flex-1", "flex", "flex-col", "justify-center");
+          secPlayground.classList.add("flex-1", "justify-center");
           playgroundCard.classList.add("max-w-2xl");
           simHeaderBar.classList.replace("max-w-[520px]", "max-w-[560px]");
           simBoardBox.classList.replace("max-w-[520px]", "max-w-[560px]");
           simFooterBar.classList.replace("max-w-[520px]", "max-w-[560px]");
         }
-        requestAnimationFrame(resizeSimCanvas);
+        if (currentView === "home") {
+          renderHomeView();
+        } else {
+          requestAnimationFrame(resizeSimCanvas);
+        }
       }
 
       openLoginModalBtn.addEventListener("click", () => {
@@ -669,7 +1193,7 @@ git push -u origin main</pre>
       const stageArrowsTier1 = Array.from({ length: 20 }, (_, i) => getDifficultyParams(1, i + 1).targetArrows);
       const stageGridTier1 = Array.from({ length: 20 }, (_, i) => getDifficultyParams(1, i + 1).size);
 
-      const tierLabels = ["Cấp 1", "Cấp 2", "Cấp 3", "Cấp 5", "Cấp 10", "Cấp 20"];
+      const tierLabels = ["Level 1", "Level 2", "Level 3", "Level 5", "Level 10", "Level 20"];
       const tierMinArrows = [1, 2, 3, 5, 10, 20].map((t) => getDifficultyParams(t, 1).targetArrows);
       const tierMaxArrows = [1, 2, 3, 5, 10, 20].map((t) => getDifficultyParams(t, 20).targetArrows);
 
@@ -800,7 +1324,7 @@ git push -u origin main</pre>
         ];
         diffChart.options.scales.y1.display = true;
         diffChart.update();
-        chartCaption.textContent = "Trong Cấp 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).";
+        chartCaption.textContent = "Trong Level 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).";
       });
 
       chartTierBtn.addEventListener("click", () => {
@@ -810,14 +1334,14 @@ git push -u origin main</pre>
         diffChart.data.labels = tierLabels.map(wrapLabel);
         diffChart.data.datasets = [
           {
-            label: "Màn 1 của Cấp (+10 mỗi cấp)",
+            label: "Màn 1 của Level (+10 mỗi Level)",
             data: tierMinArrows,
             backgroundColor: "rgba(100, 116, 139, 0.85)",
             borderRadius: 6,
             yAxisID: "y"
           },
           {
-            label: "Màn 20 của Cấp (mũi tên)",
+            label: "Màn 20 của Level (mũi tên)",
             data: tierMaxArrows,
             backgroundColor: "rgba(16, 185, 129, 0.85)",
             borderRadius: 6,
@@ -826,7 +1350,7 @@ git push -u origin main</pre>
         ];
         diffChart.options.scales.y1.display = false;
         diffChart.update();
-        chartCaption.textContent = "Mỗi khi lên 1 cấp mới, số mũi tên khởi điểm của cấp lại cộng thêm +10 và mỗi màn trong cấp tiếp tục cộng +10 mũi tên.";
+        chartCaption.textContent = "Mỗi khi lên 1 Level mới, số mũi tên khởi điểm của Level lại cộng thêm +10 và mỗi màn trong Level tiếp tục cộng +10 mũi tên.";
       });
 
       const calcTierSlider = document.getElementById("calcTierSlider");
@@ -836,7 +1360,7 @@ git push -u origin main</pre>
         const t = parseInt(calcTierSlider.value, 10);
         const s = parseInt(calcStageSlider.value, 10);
         const p = getDifficultyParams(t, s);
-        document.getElementById("calcTierVal").textContent = `Cấp ${t}`;
+        document.getElementById("calcTierVal").textContent = `Level ${t}`;
         document.getElementById("calcStageVal").textContent = `Màn ${s}`;
         document.getElementById("outGridSize").textContent = `${p.size} × ${p.size}`;
         document.getElementById("outTargetArrows").textContent = `≥ ${p.targetArrows} mũi tên`;
@@ -1282,10 +1806,10 @@ git push -u origin main</pre>
       const simCtx = simCanvas.getContext("2d");
       const simToast = document.getElementById("simToast");
       const gameOverOverlay = document.getElementById("gameOverOverlay");
+      const victoryOverlay = document.getElementById("victoryOverlay");
 
       const MAX_ERRORS = 3;
       const HINT_COST = 100;
-      let simCoins = 100;
       let simTier = 1;
       let simStage = 1;
       let simLevel = null;
@@ -1298,10 +1822,33 @@ git push -u origin main</pre>
       let simHint = null;
       let simErrCount = 0;
       let isGameOver = false;
+      let isStageWon = false;
+      let stageStartTimestamp = 0;
+      let stageElapsedSec = 0;
+      let stageTimerInterval = null;
       let simViewSize = 320;
       let simCellPx = 40;
       let simPadPx = 12;
       let simToastTimer = null;
+
+      function startStageTimer() {
+        stopStageTimer();
+        stageStartTimestamp = Date.now();
+        stageElapsedSec = 0;
+        document.getElementById("simTimerBadge").textContent = `⏱️ 00:00`;
+        stageTimerInterval = setInterval(() => {
+          if (isGameOver || isStageWon || currentView !== "game") return;
+          stageElapsedSec = Math.floor((Date.now() - stageStartTimestamp) / 1000);
+          document.getElementById("simTimerBadge").textContent = `⏱️ ${formatDuration(stageElapsedSec)}`;
+        }, 500);
+      }
+
+      function stopStageTimer() {
+        if (stageTimerInterval) {
+          clearInterval(stageTimerInterval);
+          stageTimerInterval = null;
+        }
+      }
 
       function getBaseGrayColor() {
         return isDarkMode ? "#94a3b8" : "#64748b";
@@ -1320,20 +1867,23 @@ git push -u origin main</pre>
 
       function updateSimUI() {
         const livesLeft = Math.max(0, MAX_ERRORS - simErrCount);
-        document.getElementById("gameHeaderTitle").textContent = `Cấp ${simTier} - Màn ${simStage}`;
-        document.getElementById("simCoinBadge").textContent = `🪙 ${simCoins} vàng`;
-        document.getElementById("simErrBadge").textContent = `❤️ ${livesLeft}/${MAX_ERRORS} (Sai: ${simErrCount}/${MAX_ERRORS})`;
+        const sceneMeta = getLevelSceneMeta(simTier);
+        document.getElementById("gameHeaderTitle").textContent = `Level ${simTier} - Màn ${simStage}`;
+        document.getElementById("gameSceneSubtitle").textContent = `${sceneMeta.emoji} ${sceneMeta.shortTitle} • Rút sai tối đa 3 lần`;
+        document.getElementById("simCoinBadge").textContent = `🪙 ${progressState.coins}`;
+        document.getElementById("simErrBadge").textContent = `❤️ ${livesLeft}/${MAX_ERRORS}`;
         document.getElementById("simSpecText").textContent = `Lưới ${simLevel.W}×${simLevel.W}`;
         document.getElementById("simTotalArrowsBadge").textContent = `${simLevel.arrows.length} mũi tên`;
         document.getElementById("simLengthRangeBadge").textContent = `Dài ${simLevel.minLenObs}–${simLevel.maxLenObs} ô`;
         document.getElementById("simFillBadge").textContent = `Lấp kín: ${simLevel.fillPct}%`;
         document.getElementById("simRemainText").textContent = `Còn lại: ${simRem.size}`;
-        document.getElementById("simUndoBtn").disabled = simUndo.length === 0 || isGameOver;
-        document.getElementById("simHintBtn").disabled = isGameOver || simRem.size === 0;
+        document.getElementById("simUndoBtn").disabled = simUndo.length === 0 || isGameOver || isStageWon;
+        document.getElementById("simHintBtn").disabled = isGameOver || isStageWon || simRem.size === 0;
       }
 
       function resizeSimCanvas() {
         const rect = simBoardBox.getBoundingClientRect();
+        if (rect.width <= 0) return;
         const padBox = window.innerWidth < 640 ? 14 : 22;
         const side = Math.max(220, Math.floor(rect.width - padBox));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1369,10 +1919,65 @@ git push -u origin main</pre>
         simHint = null;
         simErrCount = 0;
         isGameOver = false;
+        isStageWon = false;
         gameOverOverlay.classList.add("hidden");
+        victoryOverlay.classList.add("hidden");
         resizeSimCanvas();
         updateSimUI();
+        startStageTimer();
       }
+
+      function handleStageVictory() {
+        isStageWon = true;
+        stopStageTimer();
+        stageElapsedSec = Math.max(1, Math.floor((Date.now() - stageStartTimestamp) / 1000));
+        document.getElementById("simTimerBadge").textContent = `⏱️ ${formatDuration(stageElapsedSec)}`;
+
+        const evalRes = calculateEarnedStars(stageElapsedSec, simErrCount, simLevel.arrows.length);
+        const key = getStageKey(simTier, simStage);
+        const prevBestStars = progressState.starsMap[key] || 0;
+        if (evalRes.stars > prevBestStars) {
+          progressState.starsMap[key] = evalRes.stars;
+        }
+
+        progressState.coins += 10;
+        const { nextLevel, nextStage } = unlockNextStageAfter(simTier, simStage);
+        updateSimUI();
+
+        document.getElementById("victoryStageTitle").textContent = `Chúc Mừng Qua Level ${simTier} - Màn ${simStage}`;
+        document.getElementById("victoryRatingText").textContent = evalRes.label;
+        document.getElementById("victoryTimeStat").textContent = formatDuration(stageElapsedSec);
+        document.getElementById("victoryMistakeStat").textContent = `${simErrCount} / ${MAX_ERRORS} lần`;
+        document.getElementById("victoryRewardStat").textContent = `+10 vàng`;
+
+        const starsBox = document.getElementById("victoryStarsBox");
+        starsBox.innerHTML = [1, 2, 3]
+          .map((idx) =>
+            idx <= evalRes.stars
+              ? `<span class="drop-shadow-[0_0_10px_rgba(251,191,36,0.75)]">⭐</span>`
+              : `<span class="opacity-30 grayscale">⭐</span>`
+          )
+          .join("");
+
+        const nextBtn = document.getElementById("victoryNextBtn");
+        if (simTier === 100 && simStage === 20) {
+          nextBtn.textContent = "Chơi lại Màn 20 ↻";
+          nextBtn.onclick = () => startSimStage(100, 20);
+        } else {
+          nextBtn.textContent = `Màn tiếp (L${nextLevel}-M${nextStage}) ➔`;
+          nextBtn.onclick = () => startSimStage(nextLevel, nextStage);
+        }
+
+        setTimeout(() => {
+          if (isStageWon) victoryOverlay.classList.remove("hidden");
+        }, 340);
+      }
+
+      document.getElementById("victoryHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
 
       function checkRay(arrow, ownerArr) {
         for (let step = 0; step < arrow.ray.length; step++) {
@@ -1386,7 +1991,7 @@ git push -u origin main</pre>
       }
 
       simCanvas.addEventListener("pointerdown", (ev) => {
-        if (!simLevel || simRem.size === 0 || isGameOver) return;
+        if (!simLevel || simRem.size === 0 || isGameOver || isStageWon) return;
         const rect = simCanvas.getBoundingClientRect();
         const gx = (ev.clientX - rect.left - simPadPx) / simCellPx - 0.5;
         const gy = (ev.clientY - rect.top - simPadPx) / simCellPx - 0.5;
@@ -1412,15 +2017,7 @@ git push -u origin main</pre>
           updateSimUI();
 
           if (simRem.size === 0) {
-            simCoins += 10;
-            updateSimUI();
-            let nt = simTier;
-            let ns = simStage + 1;
-            if (ns > 20) { nt = nt < 100 ? nt + 1 : 100; ns = 1; }
-            showSimToast(`Qua màn! Thưởng +10 vàng • Sang Cấp ${nt} - Màn ${ns}...`, "gold");
-            setTimeout(() => {
-              startSimStage(nt, ns);
-            }, 950);
+            handleStageVictory();
           }
         } else {
           simErrCount++;
@@ -1435,8 +2032,9 @@ git push -u origin main</pre>
 
           if (simErrCount >= MAX_ERRORS) {
             isGameOver = true;
+            stopStageTimer();
             updateSimUI();
-            document.getElementById("gameOverStageLabel").textContent = `Cấp ${simTier} - Màn ${simStage}`;
+            document.getElementById("gameOverStageLabel").textContent = `Level ${simTier} - Màn ${simStage}`;
             showSimToast("Bạn đã sai đủ 3/3 lượt! Kết thúc lượt chơi.", "error");
             setTimeout(() => {
               if (isGameOver) gameOverOverlay.classList.remove("hidden");
@@ -1537,7 +2135,7 @@ git push -u origin main</pre>
 
       function renderSim(now) {
         requestAnimationFrame(renderSim);
-        if (!simLevel) return;
+        if (!simLevel || currentView !== "game") return;
         simCtx.clearRect(0, 0, simViewSize, simViewSize);
         const W = simLevel.W;
         simCtx.fillStyle = isDarkMode ? "rgba(148, 163, 184, 0.16)" : "rgba(100, 116, 139, 0.22)";
@@ -1614,8 +2212,8 @@ git push -u origin main</pre>
       }
 
       document.getElementById("simHintBtn").addEventListener("click", () => {
-        if (simRem.size === 0 || isGameOver) return;
-        if (simCoins < HINT_COST) {
+        if (simRem.size === 0 || isGameOver || isStageWon) return;
+        if (progressState.coins < HINT_COST) {
           showSimToast(`Cần ${HINT_COST} vàng để đổi gợi ý! Qua mỗi màn được thưởng +10 vàng.`, "error");
           return;
         }
@@ -1639,14 +2237,15 @@ git push -u origin main</pre>
           if (score > bestScore) { bestScore = score; bestAid = cand.id; }
         }
 
-        simCoins -= HINT_COST;
+        progressState.coins -= HINT_COST;
+        saveProgress();
         simHint = { aid: bestAid, expiresAt: performance.now() + 7000 };
         updateSimUI();
         showSimToast(`Đã đổi ${HINT_COST} vàng: Đường có thể rút đã hiển thị màu xanh!`, "green");
       });
 
       document.getElementById("simUndoBtn").addEventListener("click", () => {
-        if (simUndo.length === 0 || isGameOver) return;
+        if (simUndo.length === 0 || isGameOver || isStageWon) return;
         const aid = simUndo.pop();
         const arrow = simLevel.arrows[aid];
         simRem.add(aid);
@@ -1666,10 +2265,17 @@ git push -u origin main</pre>
         showSimToast("Bắt đầu lượt chơi mới (3 cơ hội rút sai)!", "info");
       });
 
+      document.getElementById("gameOverHomeBtn").addEventListener("click", () => {
+        selectedHomeLevel = simTier;
+        levelPageStart = Math.floor((selectedHomeLevel - 1) / 10) * 10 + 1;
+        switchView("home");
+      });
+
       document.getElementById("simGoBtn").addEventListener("click", () => {
         if (!isAdminLoggedIn) return;
         const t = parseInt(document.getElementById("simTierInput").value, 10) || 1;
         const s = parseInt(document.getElementById("simStageInput").value, 10) || 1;
+        switchView("game");
         startSimStage(t, s);
       });
 
@@ -1677,6 +2283,7 @@ git push -u origin main</pre>
         btn.addEventListener("click", () => {
           if (!isAdminLoggedIn) return;
           const [t, s] = btn.dataset.preset.split(",").map(Number);
+          switchView("game");
           startSimStage(t, s);
         });
       });
@@ -1685,9 +2292,10 @@ git push -u origin main</pre>
         if (!isAdminLoggedIn) return;
         const t = parseInt(calcTierSlider.value, 10);
         const s = parseInt(calcStageSlider.value, 10);
+        switchView("game");
         startSimStage(t, s);
         document.getElementById("sec-playground").scrollIntoView({ behavior: "smooth" });
-        showSimToast(`Đã nạp Cấp ${t} - Màn ${s} (${simLevel.arrows.length} mũi tên)!`, "info");
+        showSimToast(`Đã nạp Level ${t} - Màn ${s} (${simLevel.arrows.length} mũi tên)!`, "info");
       });
 
       let savedTheme = "light";
@@ -1696,8 +2304,8 @@ git push -u origin main</pre>
       } catch (e) {}
       applyTheme(savedTheme === "dark");
 
-      startSimStage(1, 1);
       applyAuthUIState(false);
+      switchView("home");
       requestAnimationFrame(renderSim);
     })();
   </script>
