@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Rút Mũi Tên Web: 100 Cấp × 20 Màn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 290px;
+      max-height: 360px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 330px;
+      }
+    }
+    body {
+      background-color: #faf8f5;
+      color: #1e293b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    .nav-tab.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    canvas.sim-canvas {
+      touch-action: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-sky-900 dark:selection:bg-sky-800 dark:selection:text-sky-100">
+  <!-- Chosen Palette: Warm Stone & Sky Slate with Adaptive Dark Mode (Nền sáng #faf8f5 trung tính ấm dịu mắt & nền tối #0b1120 sâu dịu, thẻ #ffffff / #111827, nhấn xanh dương #0284c7, hổ phách #d97706 và đỏ san hô #dc2626) -->
+  <!-- Application Structure Plan: Ứng dụng duy trì 2 chế độ quyền truy cập (Người Chơi mặc định và Quản Trị khi đăng nhập TK: admin / PASS: Admin!@#123), bộ chuyển đổi Chế độ Sáng / Tối toàn cục, Logo thương hiệu Canvas và bổ sung phân khu CI/CD GitHub Pages tự động hóa xuất bản trong chế độ Quản trị. -->
+  <!-- Visualization & Content Choices:
+       1. Logo thương hiệu Canvas -> Mục tiêu: Nhận diện trò chơi trực quan -> HTML5 Canvas (không dùng SVG).
+       2. Bàn cờ Canvas tương tác trực tiếp -> Mục tiêu: Trải nghiệm chơi game rút mũi tên nét mảnh, gấp khúc ngẫu nhiên -> HTML5 Canvas + Vanilla JS.
+       3. Hộp thoại Đăng nhập Quản trị & Các phân khu phân tích (Admin Only) -> Chart.js (Canvas, không SVG) + Bộ kiểm tra thông số + Quy trình GitHub Actions CI/CD tương tác. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <header class="sticky top-0 z-30 bg-[#faf8f5]/95 dark:bg-slate-950/90 backdrop-blur border-b border-stone-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="#sec-playground" class="group flex items-center gap-3 focus:outline-none">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 dark:from-sky-400 dark:via-blue-500 dark:to-indigo-600 p-0.5 shadow-md shadow-sky-600/20 dark:shadow-sky-500/20 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-[14px] bg-slate-900/90 dark:bg-slate-950/95 flex items-center justify-center overflow-hidden">
+            <canvas id="brandLogoCanvas" width="88" height="88" class="w-10 h-10"></canvas>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-rose-700 dark:from-white dark:via-sky-300 dark:to-rose-400 bg-clip-text text-transparent">
+              RÚT MŨI TÊN
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md bg-rose-600/10 dark:bg-rose-500/20 border border-rose-500/30 text-[10px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+              PUZZLE
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>100 Cấp × 20 Màn Thử Thách</span>
+          </div>
+        </div>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <nav id="adminNav" class="hidden flex-wrap gap-1.5" aria-label="Điều hướng phân khu">
+          <button data-target="sec-playground" class="nav-tab active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">1. Chơi Game</button>
+          <button data-target="sec-difficulty" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">2. Biểu Đồ Độ Khó</button>
+          <button data-target="sec-overview" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">3. Thông Số Nâng Cấp</button>
+          <button data-target="sec-architecture" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">4. Thuật Toán</button>
+          <button data-target="sec-cicd" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">5. CI/CD GitHub</button>
+        </nav>
+
+        <button id="themeToggleBtn" type="button" aria-label="Chuyển đổi chế độ sáng tối" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-amber-300 text-xs sm:text-sm font-semibold transition shadow-sm">
+          🌙 Chế độ tối
+        </button>
+
+        <button id="openLoginModalBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+          🔒 Đăng nhập Admin
+        </button>
+        <button id="logoutAdminBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+          🚪 Đăng xuất (admin)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-700 max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-slate-100">Đăng Nhập Quản Trị</h2>
+        <button id="closeLoginModalBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-bold text-lg px-2">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        Đăng nhập bằng tài khoản quản trị để mở khóa thanh chọn nhanh cấp độ, biểu đồ phân tích độ khó, thông số thuật toán và cấu hình CI/CD GitHub.
+      </p>
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label for="loginUser" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tài khoản (TK)</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="Nhập tài khoản..." class="w-full px-3 py-2 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
+        </div>
+        <div>
+          <label for="loginPass" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mật khẩu (PASS)</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." class="w-full px-3 py-2 text-sm border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:border-sky-600" required />
+        </div>
+        <div id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-lg px-3 py-2">
+          Sai tài khoản hoặc mật khẩu! Vui lòng kiểm tra lại.
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancelLoginBtn" class="flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition">Hủy</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-10">
+
+    <section id="sec-playground" class="scroll-mt-20 space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 max-w-2xl mx-auto transition-colors">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="gameHeaderTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">Cấp 1 - Màn 1</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Chạm vào mũi tên có đường thoát trống để rút ra. Qua mỗi màn thưởng <strong>+10 xu</strong>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="simCoinBadge" class="px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-extrabold">🪙 20 xu</span>
+            <span id="simErrBadge" class="px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold">Lỗi: 0</span>
+          </div>
+        </div>
+
+        <div id="adminStageSelector" class="hidden flex-wrap items-center justify-between gap-2 bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 rounded-xl p-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Cấp (1–100):</label>
+            <input id="simTierInput" type="number" min="1" max="100" value="1" class="w-16 px-2 py-1 text-xs font-bold border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center" />
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Màn (1–20):</label>
+            <input id="simStageInput" type="number" min="1" max="20" value="1" class="w-16 px-2 py-1 text-xs font-bold border border-stone-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-center" />
+            <button id="simGoBtn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-sky-600 dark:hover:bg-sky-500 text-white text-xs font-bold transition">Vào màn</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-500 dark:text-slate-400">Mốc thử:</span>
+            <button data-preset="1,1" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M1</button>
+            <button data-preset="1,10" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M10</button>
+            <button data-preset="1,20" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C1-M20</button>
+            <button data-preset="30,15" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-semibold">C30-M15</button>
+            <button data-preset="100,20" class="preset-btn px-2 py-1 rounded bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:border-rose-500 font-bold">C100-M20</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div class="w-full max-w-[480px] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 mb-2 px-1">
+            <span id="simSpecText" class="font-semibold text-slate-800 dark:text-slate-200">Lưới 6×6</span>
+            <div class="flex items-center gap-1.5">
+              <span id="simTotalArrowsBadge" class="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold">0 mũi tên</span>
+              <span id="simFillBadge" class="hidden px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Lấp kín: 0%</span>
+            </div>
+            <span id="simRemainText" class="font-bold text-slate-800 dark:text-slate-200">Còn lại: 0</span>
+          </div>
+
+          <div id="simBoardBox" class="relative w-full max-w-[480px] aspect-square bg-slate-100 dark:bg-slate-950 rounded-2xl border border-stone-300 dark:border-slate-700 p-2.5 flex items-center justify-center shadow-inner transition-colors">
+            <canvas id="simCanvas" class="sim-canvas rounded-xl"></canvas>
+            <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg"></div>
+          </div>
+
+          <div class="w-full max-w-[480px] grid grid-cols-3 gap-2 mt-3">
+            <button id="simHintBtn" class="py-2.5 px-3 rounded-xl bg-amber-100 dark:bg-amber-950/70 hover:bg-amber-200 dark:hover:bg-amber-900/70 border border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-extrabold transition">
+              💡 Gợi ý (10 xu)
+            </button>
+            <button id="simUndoBtn" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold transition disabled:opacity-40">
+              ↩ Hoàn tác
+            </button>
+            <button id="simResetBtn" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold transition">
+              ↻ Chơi lại
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="adminSectionsWrapper" class="hidden space-y-10">
+
+      <section id="sec-difficulty" class="scroll-mt-20 space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 transition-colors">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Biểu Đồ Tăng Số Lượng Mũi Tên & Mật Độ Lấp Kín Lưới</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              Nhờ kết hợp thân mũi tên <strong>gấp khúc ngẫu nhiên</strong> (tỷ lệ bẻ góc lên tới 75%–96%) cùng thuật toán lấp đầy khe hở, bàn cờ đạt độ phủ từ <strong>86% đến 98%</strong> diện tích ô lưới ngay từ những màn đầu tiên, hạn chế tối đa các ô trống rời rạc.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">So sánh đường cong tăng trưởng</span>
+                <div class="flex gap-1.5">
+                  <button id="chartStageBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white">Qua 20 Màn (Cấp 1)</button>
+                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Qua 100 Cấp</button>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="difficultyChart"></canvas>
+              </div>
+              <p id="chartCaption" class="text-xs text-slate-500 dark:text-slate-400 text-center">
+                Trong Cấp 1, số lượng mũi tên tăng liên tục qua từng màn từ 8 mũi tên (Màn 1) lên tới 26 mũi tên (Màn 20), giữ mật độ lấp lưới trên 86%.
+              </p>
+            </div>
+
+            <div class="lg:col-span-5 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-4 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Bộ Kiểm Tra Thông Số Màn</h3>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">Dense-Bend v3</span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <span>Chọn Cấp độ (1 – 100)</span>
+                    <span id="calcTierVal" class="text-sky-700 dark:text-sky-400 font-bold">Cấp 1</span>
+                  </div>
+                  <input id="calcTierSlider" type="range" min="1" max="100" value="1" class="w-full accent-sky-600 cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <span>Chọn Màn trong cấp (1 – 20)</span>
+                    <span id="calcStageVal" class="text-sky-700 dark:text-sky-400 font-bold">Màn 1</span>
+                  </div>
+                  <input id="calcStageSlider" type="range" min="1" max="20" value="1" class="w-full accent-sky-600 cursor-pointer" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Kích thước lưới</div>
+                  <div id="outGridSize" class="text-base font-extrabold text-slate-900 dark:text-slate-100">6 × 6</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Mục tiêu số mũi tên</div>
+                  <div id="outTargetArrows" class="text-base font-extrabold text-sky-700 dark:text-sky-400">8 mũi tên</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Tỷ lệ gấp khúc</div>
+                  <div id="outBendProb" class="text-base font-extrabold text-amber-600 dark:text-amber-400">75%</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Mục tiêu lấp lưới</div>
+                  <div id="outTargetFill" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">86%</div>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700 flex items-center justify-between">
+                <span class="text-xs text-slate-600 dark:text-slate-400">Chiều dài mỗi mũi tên:</span>
+                <span id="outArrowLen" class="text-sm font-bold text-slate-800 dark:text-slate-200">2 – 6 ô</span>
+              </div>
+
+              <button id="loadToSimBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                Nạp Vào Bàn Cờ Phía Trên ↑
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-overview" class="scroll-mt-20 space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm transition-colors">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Nâng Cấp Hiển Thị Nét Mảnh & Bố Cục Không Trống Chỗ</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            Phiên bản v3 tập trung vào độ sắc nét trực quan và thuật toán lấp kín ô lưới để mỗi màn chơi giống như một mê cung mạch điện đan xen chằng chịt.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
+              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Độ mảnh nét vẽ</div>
+              <div class="text-2xl font-extrabold text-sky-700 dark:text-sky-400 mt-1">16% ô lưới</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Giảm một nửa độ dày, đầu nhọn thanh thoát</div>
+            </div>
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
+              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tỷ lệ gấp khúc</div>
+              <div class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">75% → 96%</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Bẻ góc vuông liên tục ôm sát các mũi tên</div>
+            </div>
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
+              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Độ phủ bàn cờ</div>
+              <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">86% → 98%</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Lấp đầy hầu hết các khe hở trên lưới</div>
+            </div>
+            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-4">
+              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tăng mũi tên/màn</div>
+              <div class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">8 → 72+</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Màn sau luôn nhiều mũi tên hơn màn trước</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-architecture" class="scroll-mt-20 space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 transition-colors">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Thuật Toán Gấp Khúc Ngẫu Nhiên & Lấp Kín Khe Hở</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              Để các mũi tên uốn lượn tự nhiên mà không tự cắt đuôi hay tạo ra các hốc trống 1–2 ô bị kẹt vĩnh viễn, bộ sinh màn chơi áp dụng 3 quy tắc phối hợp:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
+              <div class="text-xs font-extrabold text-sky-700 dark:text-sky-400">1. QUY TẮC WARNSDORFF Ô ÍT LỐI THOÁT</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Chui vào ngõ cụt trước khi thoát ra</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Khi kéo dài thân mũi tên, thuật toán ưu tiên rẽ vào những ô trống có ít hàng xóm trống nhất. Nhờ vậy các ngóc ngách sát biên hoặc kẹt giữa 2 mũi tên khác được lấp kín ngay lập tức.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
+              <div class="text-xs font-extrabold text-amber-700 dark:text-amber-400">2. BẺ GÓC VUÔNG NGẪU NHIÊN (ZIGZAG)</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Tăng trọng số đổi hướng liên tục</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Thay vì đi thẳng thành các thanh ngang dọc đơn điệu, mũi tên có 75%–96% xác suất đổi hướng 90° sau mỗi bước đi, tạo hình chữ L, Z, U đan cài phức tạp.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
+              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">3. QUÉT TOÀN BỘ Ô TRỐNG CÒN SÓT</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Vét cạn mọi cụm 2+ ô trống liên thông</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Sau khi đặt các mũi tên chính, hệ thống quét toàn bộ lưới; bất kỳ cụm ô trống nào có đường thoát hợp lệ đều được điền thêm mũi tên gấp khúc ngắn để đạt độ phủ tối đa.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-cicd" class="scroll-mt-20 space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">Tự Động Hóa CI/CD Lên GitHub Pages</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Dự án đã tích hợp tệp workflow <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-sky-700 dark:text-sky-400 font-mono text-xs">.github/workflows/deploy-pages.yml</code> giúp tự động kiểm tra và cập nhật link web công khai mỗi khi bạn đẩy code lên nhánh <code class="font-mono text-xs">main</code>.
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">
+              GitHub Actions Ready
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
+              <div class="text-xs font-extrabold text-sky-700 dark:text-sky-400">BƯỚC 1: ĐẨY MÃ NGUỒN LÊN GITHUB</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Push index.html & thư mục .github</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Đảm bảo tệp <strong>index.html</strong> và tệp <strong>.github/workflows/deploy-pages.yml</strong> nằm đúng vị trí trong repository GitHub của bạn.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
+              <div class="text-xs font-extrabold text-amber-700 dark:text-amber-400">BƯỚC 2: CHỌN NGUỒN GITHUB ACTIONS</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Settings → Pages → GitHub Actions</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Tại tab <strong>Settings → Pages</strong> trên GitHub, ở mục <strong>Build and deployment → Source</strong>, chọn <strong>GitHub Actions</strong> để pipeline CI/CD tự động chạy.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
+              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">BƯỚC 3: TRUY CẬP LINK MỌI LÚC</div>
+              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Tự động cập nhật sau mỗi lần Push</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Mở link dạng <code class="text-sky-700 dark:text-sky-400 font-mono">https://&lt;user&gt;.github.io/&lt;repo&gt;/</code> bằng 4G hoặc Wi-Fi bất kỳ mà không cần bật máy tính.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 dark:bg-slate-950 rounded-xl border border-slate-700 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-300">Lệnh Git đẩy dự án lên GitHub nhanh:</span>
+              <button id="copyGitCmdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+                📋 Sao chép lệnh
+              </button>
+            </div>
+            <pre id="gitCmdBlock" class="text-xs text-emerald-300 font-mono overflow-x-auto leading-relaxed">git init
+git add index.html .github/workflows/deploy-pages.yml
+git commit -m "Deploy Game Rut Mui Ten len GitHub Pages"
+git branch -M main
+git remote add origin https://github.com/&lt;ten-tai-khoan&gt;/&lt;ten-repo&gt;.git
+git push -u origin main</pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      function drawBrandLogo() {
+        const canvas = document.getElementById("brandLogoCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+        const dots = [22, 44, 66];
+        for (const gx of dots) {
+          for (const gy of dots) {
+            ctx.beginPath();
+            ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(22, 66);
+        ctx.lineTo(22, 44);
+        ctx.lineTo(44, 44);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(22, 66, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(54, 44);
+        ctx.lineTo(41, 35);
+        ctx.lineTo(44, 44);
+        ctx.lineTo(41, 53);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(44, 66);
+        ctx.lineTo(66, 66);
+        ctx.lineTo(66, 26);
+        ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(44, 66, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(66, 13);
+        ctx.lineTo(55, 29);
+        ctx.lineTo(66, 25);
+        ctx.lineTo(77, 29);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(25, 23, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawBrandLogo();
+
+      let isDarkMode = false;
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      let diffChart = null;
+
+      function applyTheme(dark) {
+        isDarkMode = dark;
+        if (dark) {
+          document.documentElement.classList.add("dark");
+          themeToggleBtn.textContent = "☀️ Chế độ sáng";
+        } else {
+          document.documentElement.classList.remove("dark");
+          themeToggleBtn.textContent = "🌙 Chế độ tối";
+        }
+        try {
+          localStorage.setItem("arrow_game_theme", dark ? "dark" : "light");
+        } catch (e) {}
+        updateChartTheme();
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        applyTheme(!isDarkMode);
+      });
+
+      const ADMIN_USER = "admin";
+      const ADMIN_PASS = "Admin!@#123";
+      let isAdminLoggedIn = false;
+
+      const loginModal = document.getElementById("loginModal");
+      const openLoginModalBtn = document.getElementById("openLoginModalBtn");
+      const closeLoginModalBtn = document.getElementById("closeLoginModalBtn");
+      const cancelLoginBtn = document.getElementById("cancelLoginBtn");
+      const logoutAdminBtn = document.getElementById("logoutAdminBtn");
+      const adminLoginForm = document.getElementById("adminLoginForm");
+      const loginUser = document.getElementById("loginUser");
+      const loginPass = document.getElementById("loginPass");
+      const loginErrorMsg = document.getElementById("loginErrorMsg");
+
+      const adminNav = document.getElementById("adminNav");
+      const adminStageSelector = document.getElementById("adminStageSelector");
+      const adminSectionsWrapper = document.getElementById("adminSectionsWrapper");
+      const simFillBadge = document.getElementById("simFillBadge");
+      const playgroundCard = document.querySelector("#sec-playground > div");
+
+      function applyAuthUIState(loggedIn) {
+        isAdminLoggedIn = loggedIn;
+        if (loggedIn) {
+          openLoginModalBtn.classList.add("hidden");
+          logoutAdminBtn.classList.remove("hidden");
+          adminNav.classList.remove("hidden");
+          adminNav.classList.add("flex");
+          adminStageSelector.classList.remove("hidden");
+          adminStageSelector.classList.add("flex");
+          adminSectionsWrapper.classList.remove("hidden");
+          simFillBadge.classList.remove("hidden");
+          playgroundCard.classList.remove("max-w-2xl", "mx-auto");
+          initOrUpdateAdminChart();
+        } else {
+          openLoginModalBtn.classList.remove("hidden");
+          logoutAdminBtn.classList.add("hidden");
+          adminNav.classList.add("hidden");
+          adminNav.classList.remove("flex");
+          adminStageSelector.classList.add("hidden");
+          adminStageSelector.classList.remove("flex");
+          adminSectionsWrapper.classList.add("hidden");
+          simFillBadge.classList.add("hidden");
+          playgroundCard.classList.add("max-w-2xl", "mx-auto");
+        }
+        resizeSimCanvas();
+      }
+
+      openLoginModalBtn.addEventListener("click", () => {
+        loginErrorMsg.classList.add("hidden");
+        loginUser.value = "";
+        loginPass.value = "";
+        loginModal.classList.remove("hidden");
+        setTimeout(() => loginUser.focus(), 50);
+      });
+
+      function closeLoginModal() {
+        loginModal.classList.add("hidden");
+      }
+
+      closeLoginModalBtn.addEventListener("click", closeLoginModal);
+      cancelLoginBtn.addEventListener("click", closeLoginModal);
+      loginModal.addEventListener("click", (e) => {
+        if (e.target === loginModal) closeLoginModal();
+      });
+
+      adminLoginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const u = loginUser.value.trim();
+        const p = loginPass.value;
+        if (u === ADMIN_USER && p === ADMIN_PASS) {
+          closeLoginModal();
+          applyAuthUIState(true);
+          showSimToast("Đăng nhập Admin thành công! Đã mở khóa toàn bộ thông tin.", "gold");
+        } else {
+          loginErrorMsg.classList.remove("hidden");
+        }
+      });
+
+      logoutAdminBtn.addEventListener("click", () => {
+        applyAuthUIState(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showSimToast("Đã đăng xuất chế độ Admin.", "info");
+      });
+
+      const copyGitCmdBtn = document.getElementById("copyGitCmdBtn");
+      if (copyGitCmdBtn) {
+        copyGitCmdBtn.addEventListener("click", async () => {
+          const text = document.getElementById("gitCmdBlock").textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            showSimToast("Đã sao chép lệnh Git đẩy lên GitHub!", "gold");
+          } catch (e) {
+            showSimToast("Không thể tự động sao chép, vui lòng bôi đen thủ công.", "error");
+          }
+        });
+      }
+
+      const navTabs = document.querySelectorAll(".nav-tab");
+      navTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          navTabs.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(btn.dataset.target);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      function getDifficultyParams(tier, stage) {
+        const tNorm = (tier - 1) / 99;
+        const sNorm = (stage - 1) / 19;
+
+        const size = Math.max(6, Math.min(16, Math.round(6 + tNorm * 7.5 + sNorm * 2.5)));
+        const targetFill = Math.min(0.98, 0.86 + tNorm * 0.06 + sNorm * 0.06);
+        const minLen = 2;
+        const maxLen = Math.max(5, Math.round(6 + tNorm * 4 + sNorm * 2));
+        const bendProb = Math.min(0.96, 0.75 + tNorm * 0.13 + sNorm * 0.08);
+        const targetArrows = Math.round(7 + stage * 0.95 + (tier - 1) * 0.48);
+
+        return { size, minLen, maxLen, bendProb, targetFill, targetArrows };
+      }
+
+      const stageLabels = Array.from({ length: 20 }, (_, i) => `Màn ${i + 1}`);
+      const stageArrowsTier1 = Array.from({ length: 20 }, (_, i) => getDifficultyParams(1, i + 1).targetArrows);
+      const stageFillTier1 = Array.from({ length: 20 }, (_, i) => Math.round(getDifficultyParams(1, i + 1).targetFill * 100));
+
+      const tierLabels = ["Cấp 1", "Cấp 15", "Cấp 30", "Cấp 50", "Cấp 75", "Cấp 100"];
+      const tierMinArrows = [1, 15, 30, 50, 75, 100].map((t) => getDifficultyParams(t, 1).targetArrows);
+      const tierMaxArrows = [1, 15, 30, 50, 75, 100].map((t) => getDifficultyParams(t, 20).targetArrows);
+
+      function wrapLabel(str) {
+        if (typeof str !== "string" || str.length <= 16) return str;
+        const words = str.split(" ");
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          if ((cur + " " + w).trim().length > 16) {
+            if (cur) lines.push(cur.trim());
+            cur = w;
+          } else {
+            cur = (cur + " " + w).trim();
+          }
+        }
+        if (cur) lines.push(cur.trim());
+        return lines;
+      }
+
+      function updateChartTheme() {
+        if (!diffChart) return;
+        const textCol = isDarkMode ? "#cbd5e1" : "#334155";
+        const gridCol = isDarkMode ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
+        diffChart.options.plugins.legend.labels.color = textCol;
+        diffChart.options.scales.x.ticks.color = textCol;
+        diffChart.options.scales.x.grid.color = gridCol;
+        diffChart.options.scales.y.ticks.color = textCol;
+        diffChart.options.scales.y.title.color = textCol;
+        diffChart.options.scales.y.grid.color = gridCol;
+        diffChart.options.scales.y1.ticks.color = textCol;
+        diffChart.options.scales.y1.title.color = textCol;
+        diffChart.update();
+      }
+
+      function initOrUpdateAdminChart() {
+        if (diffChart) {
+          updateChartTheme();
+          diffChart.resize();
+          return;
+        }
+        const textCol = isDarkMode ? "#cbd5e1" : "#334155";
+        const gridCol = isDarkMode ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
+        const diffCtx = document.getElementById("difficultyChart").getContext("2d");
+        diffChart = new Chart(diffCtx, {
+          type: "bar",
+          data: {
+            labels: stageLabels.map(wrapLabel),
+            datasets: [
+              {
+                label: "Số mũi tên mục tiêu (Cấp 1)",
+                data: stageArrowsTier1,
+                backgroundColor: "rgba(2, 132, 199, 0.8)",
+                borderColor: "#0284c7",
+                borderWidth: 1,
+                borderRadius: 5,
+                yAxisID: "y"
+              },
+              {
+                label: "Mục tiêu lấp lưới (%)",
+                data: stageFillTier1,
+                type: "line",
+                borderColor: "#059669",
+                backgroundColor: "#059669",
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                tension: 0.25,
+                yAxisID: "y1"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 }, color: textCol } },
+              tooltip: { enabled: true }
+            },
+            scales: {
+              x: { ticks: { color: textCol }, grid: { color: gridCol } },
+              y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: "Số lượng mũi tên", font: { size: 11 }, color: textCol } },
+              y1: {
+                min: 50,
+                max: 100,
+                position: "right",
+                ticks: { color: textCol },
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: "Tỷ lệ lấp lưới (%)", font: { size: 11 }, color: textCol }
+              }
+            }
+          }
+        });
+      }
+
+      const chartStageBtn = document.getElementById("chartStageBtn");
+      const chartTierBtn = document.getElementById("chartTierBtn");
+      const chartCaption = document.getElementById("chartCaption");
+
+      chartStageBtn.addEventListener("click", () => {
+        if (!diffChart) return;
+        chartStageBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white";
+        chartTierBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200";
+        diffChart.data.labels = stageLabels.map(wrapLabel);
+        diffChart.data.datasets = [
+          {
+            label: "Số mũi tên mục tiêu (Cấp 1)",
+            data: stageArrowsTier1,
+            backgroundColor: "rgba(2, 132, 199, 0.8)",
+            borderColor: "#0284c7",
+            borderWidth: 1,
+            borderRadius: 5,
+            yAxisID: "y"
+          },
+          {
+            label: "Mục tiêu lấp lưới (%)",
+            data: stageFillTier1,
+            type: "line",
+            borderColor: "#059669",
+            backgroundColor: "#059669",
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            tension: 0.25,
+            yAxisID: "y1"
+          }
+        ];
+        diffChart.options.scales.y1.display = true;
+        diffChart.update();
+        chartCaption.textContent = "Trong Cấp 1, số lượng mũi tên tăng liên tục qua từng màn từ 8 mũi tên (Màn 1) lên tới 26 mũi tên (Màn 20), giữ mật độ lấp lưới trên 86%.";
+      });
+
+      chartTierBtn.addEventListener("click", () => {
+        if (!diffChart) return;
+        chartTierBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white";
+        chartStageBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200";
+        diffChart.data.labels = tierLabels.map(wrapLabel);
+        diffChart.data.datasets = [
+          {
+            label: "Màn 1 của Cấp (mũi tên)",
+            data: tierMinArrows,
+            backgroundColor: "rgba(14, 165, 233, 0.75)",
+            borderRadius: 6,
+            yAxisID: "y"
+          },
+          {
+            label: "Màn 20 của Cấp (mũi tên)",
+            data: tierMaxArrows,
+            backgroundColor: "rgba(225, 29, 72, 0.82)",
+            borderRadius: 6,
+            yAxisID: "y"
+          }
+        ];
+        diffChart.options.scales.y1.display = false;
+        diffChart.update();
+        chartCaption.textContent = "Ở mỗi cấp độ, Màn 20 luôn có số lượng mũi tên cao hơn đáng kể so với Màn 1, đạt tới hơn 70 mũi tên gấp khúc đan xen ở Cấp 100.";
+      });
+
+      const calcTierSlider = document.getElementById("calcTierSlider");
+      const calcStageSlider = document.getElementById("calcStageSlider");
+
+      function updateCalcDisplay() {
+        const t = parseInt(calcTierSlider.value, 10);
+        const s = parseInt(calcStageSlider.value, 10);
+        const p = getDifficultyParams(t, s);
+        document.getElementById("calcTierVal").textContent = `Cấp ${t}`;
+        document.getElementById("calcStageVal").textContent = `Màn ${s}`;
+        document.getElementById("outGridSize").textContent = `${p.size} × ${p.size}`;
+        document.getElementById("outTargetArrows").textContent = `~${p.targetArrows} mũi tên`;
+        document.getElementById("outBendProb").textContent = `${Math.round(p.bendProb * 100)}%`;
+        document.getElementById("outTargetFill").textContent = `${Math.round(p.targetFill * 100)}%`;
+        document.getElementById("outArrowLen").textContent = `${p.minLen} – ${p.maxLen} ô`;
+      }
+
+      calcTierSlider.addEventListener("input", updateCalcDisplay);
+      calcStageSlider.addEventListener("input", updateCalcDisplay);
+      updateCalcDisplay();
+
+      const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      const PALETTE_DARK = ["#38bdf8", "#34d399", "#fbbf24", "#a78bfa", "#fb7185", "#2dd4bf", "#fb923c", "#60a5fa", "#e879f9", "#a3e635"];
+      const PALETTE_LIGHT = ["#0284c7", "#059669", "#d97706", "#7c3aed", "#e11d48", "#0d9488", "#ea580c", "#2563eb", "#c026d3", "#65a30d"];
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffleInPlace(rng, arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function rayCells(hx, hy, dx, dy, W) {
+        const cells = [];
+        let x = hx + dx;
+        let y = hy + dy;
+        while (x >= 0 && x < W && y >= 0 && y < W) {
+          cells.push(y * W + x);
+          x += dx;
+          y += dy;
+        }
+        return cells;
+      }
+
+      function countFreeNeighbors(x, y, W, grid, visited, rcSet) {
+        let cnt = 0;
+        for (let d = 0; d < 4; d++) {
+          const nx = x + DIRS[d][0];
+          const ny = y + DIRS[d][1];
+          if (nx < 0 || nx >= W || ny < 0 || ny >= W) continue;
+          const idx = ny * W + nx;
+          if (grid[idx] === -1 && !visited.has(idx) && !rcSet.has(idx)) cnt++;
+        }
+        return cnt;
+      }
+
+      function growZigzagArrow(hx, hy, di, W, grid, rayHeat, currentlyFreeRays, minLen, maxLen, bendProb, rng) {
+        const [dx, dy] = DIRS[di];
+        const nx = hx - dx;
+        const ny = hy - dy;
+        if (nx < 0 || nx >= W || ny < 0 || ny >= W) return null;
+        const hIdx = hy * W + hx;
+        const nIdx = ny * W + nx;
+        if (grid[hIdx] !== -1 || grid[nIdx] !== -1) return null;
+
+        const rc = rayCells(hx, hy, dx, dy, W);
+        for (let r = 0; r < rc.length; r++) {
+          if (grid[rc[r]] !== -1) return null;
+        }
+        const rcSet = new Set(rc);
+        const desiredLen = minLen + Math.floor(rng() * (maxLen - minLen + 1));
+        const path = [hIdx, nIdx];
+        const visited = new Set([hIdx, nIdx]);
+        let curX = nx;
+        let curY = ny;
+        let prevDx = -dx;
+        let prevDy = -dy;
+        let bends = 0;
+
+        while (path.length < desiredLen) {
+          const nbrs = [];
+          for (let ndi = 0; ndi < 4; ndi++) {
+            const [ndx, ndy] = DIRS[ndi];
+            const tx = curX + ndx;
+            const ty = curY + ndy;
+            if (tx < 0 || tx >= W || ty < 0 || ty >= W) continue;
+            const tIdx = ty * W + tx;
+            if (grid[tIdx] !== -1 || visited.has(tIdx) || rcSet.has(tIdx)) continue;
+
+            const isTurn = (ndx !== prevDx || ndy !== prevDy);
+            let score = isTurn ? bendProb * 6.5 : (1.0 - bendProb) * 2.0;
+
+            const freeDeg = countFreeNeighbors(tx, ty, W, grid, visited, rcSet);
+            score += (3 - freeDeg) * 3.4;
+
+            score += rayHeat[tIdx] * 1.8;
+            for (let f = 0; f < currentlyFreeRays.length; f++) {
+              if (currentlyFreeRays[f].has(tIdx)) score += 9.0;
+            }
+            score += rng() * 2.6;
+            nbrs.push({ score, tx, ty, tIdx, ndx, ndy, isTurn });
+          }
+          if (nbrs.length === 0) break;
+          nbrs.sort((a, b) => b.score - a.score);
+          const pick = nbrs[0];
+          path.push(pick.tIdx);
+          visited.add(pick.tIdx);
+          if (pick.isTurn) bends++;
+          curX = pick.tx;
+          curY = pick.ty;
+          prevDx = pick.ndx;
+          prevDy = pick.ndy;
+        }
+
+        if (path.length < minLen) return null;
+        return { path, rc, rcSet, di, bends };
+      }
+
+      function buildOnce(W, minLen, maxLen, bendProb, targetFill, targetArrows, rng) {
+        const totalCells = W * W;
+        const targetCells = Math.floor(totalCells * targetFill);
+        const grid = new Int32Array(totalCells).fill(-1);
+        const rayHeat = new Int32Array(totalCells);
+        const arrows = [];
+        let currentlyFreeRays = [];
+        let occupied = 0;
+        let totalBends = 0;
+
+        const commitArrow = (built) => {
+          const aid = arrows.length;
+          const tailToHead = built.path.slice().reverse();
+          for (let i = 0; i < tailToHead.length; i++) grid[tailToHead[i]] = aid;
+          occupied += tailToHead.length;
+          totalBends += built.bends;
+          for (let i = 0; i < built.rc.length; i++) rayHeat[built.rc[i]]++;
+          arrows.push({
+            id: aid,
+            pathIdx: tailToHead,
+            pts: tailToHead.map((idx) => ({ x: idx % W, y: Math.floor(idx / W) })),
+            dir: built.di,
+            ray: built.rc,
+            raySet: built.rcSet,
+            colorIdx: aid % PALETTE_DARK.length
+          });
+          currentlyFreeRays = [];
+          for (let i = 0; i < arrows.length; i++) {
+            let blocked = false;
+            for (const r of arrows[i].ray) {
+              if (grid[r] !== -1) { blocked = true; break; }
+            }
+            if (!blocked) currentlyFreeRays.push(arrows[i].raySet);
+          }
+        };
+
+        let attempts = 0;
+        const maxAttempts = totalCells * 10;
+        while ((occupied < targetCells || arrows.length < targetArrows) && attempts < maxAttempts) {
+          attempts++;
+          const needMoreCount = arrows.length < targetArrows && occupied >= targetCells * 0.72;
+          const curMaxLen = needMoreCount ? 4 : maxLen;
+
+          let bestCand = null;
+          let bestCandScore = -1e9;
+          for (let s = 0; s < 36; s++) {
+            const hx = Math.floor(rng() * W);
+            const hy = Math.floor(rng() * W);
+            if (grid[hy * W + hx] !== -1) continue;
+            const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
+            for (let k = 0; k < 4; k++) {
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, minLen, curMaxLen, bendProb, rng);
+              if (!built) continue;
+              let hScore = built.bends * 3.5 + built.path.length * 1.2 + rng() * 1.5;
+              for (let f = 0; f < currentlyFreeRays.length; f++) {
+                for (let p = 0; p < built.path.length; p++) {
+                  if (currentlyFreeRays[f].has(built.path[p])) hScore += 6.0;
+                }
+              }
+              if (hScore > bestCandScore) {
+                bestCandScore = hScore;
+                bestCand = built;
+              }
+              break;
+            }
+          }
+          if (bestCand) commitArrow(bestCand);
+        }
+
+        for (let pass = 0; pass < 3; pass++) {
+          const emptyIndices = [];
+          for (let i = 0; i < totalCells; i++) {
+            if (grid[i] === -1) emptyIndices.push(i);
+          }
+          shuffleInPlace(rng, emptyIndices);
+          let placedInPass = 0;
+          for (const idx of emptyIndices) {
+            if (grid[idx] !== -1) continue;
+            const hx = idx % W;
+            const hy = Math.floor(idx / W);
+            const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
+            for (let k = 0; k < 4; k++) {
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 2, 5, Math.min(0.98, bendProb + 0.1), rng);
+              if (built) {
+                commitArrow(built);
+                placedInPass++;
+                break;
+              }
+            }
+          }
+          if (placedInPass === 0) break;
+        }
+
+        return { arrows, fill: occupied / totalCells, totalBends };
+      }
+
+      function solveWaves(W, arrows) {
+        if (arrows.length === 0) return { ok: false, waves: 0, firstFree: 0 };
+        const rem = new Set(arrows.map((a) => a.id));
+        const cellOwner = new Int32Array(W * W).fill(-1);
+        for (const a of arrows) for (const c of a.pathIdx) cellOwner[c] = a.id;
+        let waves = 0;
+        let firstFree = 0;
+        while (rem.size > 0) {
+          const freeNow = [];
+          for (const aid of rem) {
+            let blocked = false;
+            for (const c of arrows[aid].ray) {
+              if (cellOwner[c] !== -1 && cellOwner[c] !== aid) { blocked = true; break; }
+            }
+            if (!blocked) freeNow.push(aid);
+          }
+          if (freeNow.length === 0) return { ok: false, waves, firstFree: 0 };
+          if (waves === 0) firstFree = freeNow.length;
+          waves++;
+          for (const aid of freeNow) {
+            rem.delete(aid);
+            for (const c of arrows[aid].pathIdx) cellOwner[c] = -1;
+          }
+        }
+        return { ok: true, waves, firstFree };
+      }
+
+      const prevStageArrowCount = new Map();
+
+      function generateLevel(tier, stage) {
+        const params = getDifficultyParams(tier, stage);
+        const W = params.size;
+        const prevCount = stage > 1 ? (prevStageArrowCount.get(`${tier}-${stage - 1}`) || 0) : 0;
+        const minRequiredArrows = Math.max(params.targetArrows, prevCount > 0 ? prevCount + 1 : 7);
+
+        let best = null;
+        let bestScore = -1e9;
+        for (let k = 0; k < 12; k++) {
+          const seed = (20268888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k, 83492791)) >>> 0;
+          const rng = mulberry32(seed);
+          const { arrows, fill, totalBends } = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng);
+          const res = solveWaves(W, arrows);
+          if (!res.ok) continue;
+
+          const countBonus = arrows.length * 6.0 - Math.max(0, minRequiredArrows - arrows.length) * 16.0;
+          const score = countBonus + fill * 85.0 + totalBends * 2.8 + res.waves * 12.0 - (res.firstFree / Math.max(1, arrows.length)) * 25.0;
+          if (score > bestScore) {
+            bestScore = score;
+            best = { W, arrows, waves: res.waves, fillPct: Math.round(fill * 100) };
+          }
+        }
+        if (best) {
+          prevStageArrowCount.set(`${tier}-${stage}`, best.arrows.length);
+        }
+        return best;
+      }
+
+      const simCanvas = document.getElementById("simCanvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simBoardBox = document.getElementById("simBoardBox");
+      const simToast = document.getElementById("simToast");
+
+      let simCoins = 20;
+      let simTier = 1;
+      let simStage = 1;
+      let simLevel = null;
+      let simOwner = null;
+      let simRem = new Set();
+      let simUndo = [];
+      let simExiting = [];
+      let simErrors = new Map();
+      let simRedUntil = new Map();
+      let simHint = null;
+      let simErrCount = 0;
+      let simViewSize = 320;
+      let simCellPx = 40;
+      let simPadPx = 20;
+      let simToastTimer = null;
+
+      function getArrowColor(arrow) {
+        return isDarkMode ? PALETTE_DARK[arrow.colorIdx] : PALETTE_LIGHT[arrow.colorIdx];
+      }
+
+      function showSimToast(msg, type) {
+        simToast.textContent = msg;
+        simToast.className = "pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg opacity-100 " +
+          (type === "error" ? "bg-rose-900/95 border border-rose-500 text-rose-100" :
+           type === "gold" ? "bg-amber-900/95 border border-amber-400 text-amber-100" :
+           "bg-sky-900/95 border border-sky-400 text-sky-100");
+        clearTimeout(simToastTimer);
+        simToastTimer = setTimeout(() => { simToast.style.opacity = "0"; }, 2200);
+      }
+
+      function updateSimUI() {
+        document.getElementById("gameHeaderTitle").textContent = `Cấp ${simTier} - Màn ${simStage}`;
+        document.getElementById("simCoinBadge").textContent = `🪙 ${simCoins} xu`;
+        document.getElementById("simErrBadge").textContent = `Lỗi: ${simErrCount}`;
+        document.getElementById("simSpecText").textContent = `Lưới ${simLevel.W}×${simLevel.W}`;
+        document.getElementById("simTotalArrowsBadge").textContent = `${simLevel.arrows.length} mũi tên`;
+        document.getElementById("simFillBadge").textContent = `Lấp kín: ${simLevel.fillPct}%`;
+        document.getElementById("simRemainText").textContent = `Còn lại: ${simRem.size}`;
+        document.getElementById("simUndoBtn").disabled = simUndo.length === 0;
+      }
+
+      function resizeSimCanvas() {
+        const rect = simBoardBox.getBoundingClientRect();
+        const side = Math.max(200, Math.floor(rect.width - 20));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        simViewSize = side;
+        simCanvas.style.width = `${side}px`;
+        simCanvas.style.height = `${side}px`;
+        simCanvas.width = Math.round(side * dpr);
+        simCanvas.height = Math.round(side * dpr);
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = simLevel ? simLevel.W : 6;
+        simPadPx = Math.max(12, Math.round(side * 0.05));
+        simCellPx = (side - simPadPx * 2) / W;
+      }
+
+      window.addEventListener("resize", resizeSimCanvas);
+
+      function startSimStage(tier, stage) {
+        simTier = Math.max(1, Math.min(100, tier));
+        simStage = Math.max(1, Math.min(20, stage));
+        document.getElementById("simTierInput").value = simTier;
+        document.getElementById("simStageInput").value = simStage;
+        simLevel = generateLevel(simTier, simStage);
+        simOwner = new Int32Array(simLevel.W * simLevel.W).fill(-1);
+        simRem.clear();
+        for (const a of simLevel.arrows) {
+          simRem.add(a.id);
+          for (const idx of a.pathIdx) simOwner[idx] = a.id;
+        }
+        simUndo = [];
+        simExiting = [];
+        simErrors.clear();
+        simRedUntil.clear();
+        simHint = null;
+        simErrCount = 0;
+        resizeSimCanvas();
+        updateSimUI();
+      }
+
+      function checkRay(arrow, ownerArr) {
+        for (let step = 0; step < arrow.ray.length; step++) {
+          const rIdx = arrow.ray[step];
+          const occ = ownerArr[rIdx];
+          if (occ !== -1 && occ !== arrow.id) {
+            return { free: false, blockerCell: rIdx, dist: step + 1 };
+          }
+        }
+        return { free: true, blockerCell: -1, dist: arrow.ray.length + 1 };
+      }
+
+      simCanvas.addEventListener("pointerdown", (ev) => {
+        if (!simLevel || simRem.size === 0) return;
+        const rect = simCanvas.getBoundingClientRect();
+        const gx = (ev.clientX - rect.left - simPadPx) / simCellPx - 0.5;
+        const gy = (ev.clientY - rect.top - simPadPx) / simCellPx - 0.5;
+        const cx = Math.round(gx);
+        const cy = Math.round(gy);
+        const W = simLevel.W;
+        if (cx < 0 || cx >= W || cy < 0 || cy >= W) return;
+        const aid = simOwner[cy * W + cx];
+        if (aid === -1 || !simRem.has(aid)) return;
+
+        const arrow = simLevel.arrows[aid];
+        const st = checkRay(arrow, simOwner);
+        const now = performance.now();
+
+        if (st.free) {
+          simRem.delete(aid);
+          for (const idx of arrow.pathIdx) simOwner[idx] = -1;
+          simUndo.push(aid);
+          simHint = null;
+          simRedUntil.delete(aid);
+          simErrors.delete(aid);
+          simExiting.push({ arrow, startTime: now, duration: 300, totalSlide: arrow.pts.length + W + 2 });
+          updateSimUI();
+
+          if (simRem.size === 0) {
+            simCoins += 10;
+            updateSimUI();
+            let nt = simTier;
+            let ns = simStage + 1;
+            if (ns > 20) { nt = nt < 100 ? nt + 1 : 100; ns = 1; }
+            showSimToast(`Qua màn! +10 xu • Sang Cấp ${nt} - Màn ${ns}...`, "gold");
+            setTimeout(() => {
+              startSimStage(nt, ns);
+            }, 950);
+          }
+        } else {
+          simErrCount++;
+          simRedUntil.set(aid, now + 850);
+          simErrors.set(aid, {
+            startTime: now,
+            duration: 460,
+            maxLunge: Math.max(0.38, st.dist - 0.55),
+            blockerCell: st.blockerCell
+          });
+          showSimToast("Vướng mũi tên khác! Mũi tên vừa rút đã báo đỏ.", "error");
+          updateSimUI();
+        }
+      });
+
+      function gridToSim(gx, gy) {
+        return { x: simPadPx + (gx + 0.5) * simCellPx, y: simPadPx + (gy + 0.5) * simCellPx };
+      }
+
+      function buildPoly(arrow, slideOffset) {
+        const pts = arrow.pts;
+        const L = pts.length;
+        const [dx, dy] = DIRS[arrow.dir];
+        const head = pts[L - 1];
+        const ext = pts.slice();
+        for (let s = 1; s <= simLevel.W + 3; s++) ext.push({ x: head.x + dx * s, y: head.y + dy * s });
+        const s0 = Math.max(0, slideOffset);
+        const s1 = s0 + (L - 1);
+        if (s0 >= ext.length - 1) return [];
+        const i0 = Math.floor(s0);
+        const f0 = s0 - i0;
+        const i1 = Math.min(ext.length - 1, Math.floor(s1));
+        const f1 = s1 - i1;
+        const out = [];
+        const p0b = ext[Math.min(i0 + 1, ext.length - 1)];
+        out.push({ x: ext[i0].x + (p0b.x - ext[i0].x) * f0, y: ext[i0].y + (p0b.y - ext[i0].y) * f0 });
+        for (let k = i0 + 1; k <= i1; k++) out.push(ext[k]);
+        if (f1 > 1e-4 && i1 + 1 < ext.length) {
+          const p1b = ext[i1 + 1];
+          out.push({ x: ext[i1].x + (p1b.x - ext[i1].x) * f1, y: ext[i1].y + (p1b.y - ext[i1].y) * f1 });
+        }
+        return out;
+      }
+
+      function drawSimArrow(arrow, slideOffset, color, alpha, isRed, isHint) {
+        const poly = buildPoly(arrow, slideOffset);
+        if (poly.length < 2) return;
+        const strokeW = Math.max(2.2, simCellPx * 0.16);
+        const headLen = Math.max(5.5, simCellPx * 0.25);
+        simCtx.save();
+        simCtx.globalAlpha = alpha;
+        simCtx.lineCap = "round";
+        simCtx.lineJoin = "round";
+
+        const last = poly[poly.length - 1];
+        const prev = poly[poly.length - 2];
+        let dx = last.x - prev.x;
+        let dy = last.y - prev.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1e-4) { dx = DIRS[arrow.dir][0]; dy = DIRS[arrow.dir][1]; }
+        else { dx /= len; dy /= len; }
+        const angle = Math.atan2(dy, dx);
+
+        const cPts = poly.map((p) => gridToSim(p.x, p.y));
+        const tip = cPts[cPts.length - 1];
+        const shaftEnd = { x: tip.x - Math.cos(angle) * headLen * 0.45, y: tip.y - Math.sin(angle) * headLen * 0.45 };
+
+        if (isRed) { simCtx.shadowColor = "rgba(239, 68, 68, 0.95)"; simCtx.shadowBlur = 14; }
+        else if (isHint) { simCtx.shadowColor = isDarkMode ? "rgba(251, 191, 36, 0.95)" : "rgba(217, 119, 6, 0.85)"; simCtx.shadowBlur = 14; }
+
+        simCtx.beginPath();
+        simCtx.arc(cPts[0].x, cPts[0].y, strokeW * 0.72, 0, Math.PI * 2);
+        simCtx.fillStyle = color;
+        simCtx.fill();
+
+        simCtx.beginPath();
+        simCtx.moveTo(cPts[0].x, cPts[0].y);
+        for (let i = 1; i < cPts.length - 1; i++) simCtx.lineTo(cPts[i].x, cPts[i].y);
+        simCtx.lineTo(shaftEnd.x, shaftEnd.y);
+        simCtx.strokeStyle = color;
+        simCtx.lineWidth = isRed || isHint ? strokeW * 1.35 : strokeW;
+        simCtx.stroke();
+
+        simCtx.shadowBlur = 0;
+        simCtx.translate(tip.x, tip.y);
+        simCtx.rotate(angle);
+        simCtx.beginPath();
+        simCtx.moveTo(headLen * 0.35, 0);
+        simCtx.lineTo(-headLen * 0.72, -headLen * 0.56);
+        simCtx.lineTo(-headLen * 0.44, 0);
+        simCtx.lineTo(-headLen * 0.72, headLen * 0.56);
+        simCtx.closePath();
+        simCtx.fillStyle = color;
+        simCtx.fill();
+        simCtx.restore();
+      }
+
+      function renderSim(now) {
+        requestAnimationFrame(renderSim);
+        if (!simLevel) return;
+        simCtx.clearRect(0, 0, simViewSize, simViewSize);
+        const W = simLevel.W;
+        simCtx.fillStyle = isDarkMode ? "rgba(148, 163, 184, 0.22)" : "rgba(100, 116, 139, 0.32)";
+        const dotR = Math.max(1.2, simCellPx * 0.05);
+        for (let y = 0; y < W; y++) {
+          for (let x = 0; x < W; x++) {
+            const p = gridToSim(x, y);
+            simCtx.beginPath();
+            simCtx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+            simCtx.fill();
+          }
+        }
+
+        if (simHint !== null) {
+          if (now > simHint.expiresAt || !simRem.has(simHint.aid)) simHint = null;
+          else {
+            const ha = simLevel.arrows[simHint.aid];
+            const head = gridToSim(ha.pts[ha.pts.length - 1].x, ha.pts[ha.pts.length - 1].y);
+            const [dx, dy] = DIRS[ha.dir];
+            const edge = gridToSim(ha.pts[ha.pts.length - 1].x + dx * (W + 0.2), ha.pts[ha.pts.length - 1].y + dy * (W + 0.2));
+            simCtx.save();
+            simCtx.setLineDash([4, 4]);
+            simCtx.strokeStyle = isDarkMode ? "rgba(251, 191, 36, 0.9)" : "rgba(217, 119, 6, 0.9)";
+            simCtx.lineWidth = Math.max(1.5, simCellPx * 0.06);
+            simCtx.beginPath();
+            simCtx.moveTo(head.x, head.y);
+            simCtx.lineTo(edge.x, edge.y);
+            simCtx.stroke();
+            simCtx.restore();
+          }
+        }
+
+        for (const aid of simRem) {
+          const arrow = simLevel.arrows[aid];
+          let slide = 0;
+          const err = simErrors.get(aid);
+          if (err) {
+            const t = (now - err.startTime) / err.duration;
+            if (t >= 1) simErrors.delete(aid);
+            else {
+              const k = t < 0.3 ? t / 0.3 : 1 - (t - 0.3) / 0.7;
+              slide = err.maxLunge * Math.sin((k * Math.PI) / 2);
+            }
+          }
+          const isRed = (simRedUntil.get(aid) || 0) > now;
+          const isHint = simHint !== null && simHint.aid === aid;
+          const col = isRed ? "#ef4444" : isHint ? (isDarkMode ? "#fde047" : "#d97706") : getArrowColor(arrow);
+          drawSimArrow(arrow, slide, col, 1, isRed, isHint);
+        }
+
+        for (const [, err] of simErrors) {
+          const t = (now - err.startTime) / err.duration;
+          if (t < 1 && err.blockerCell !== -1) {
+            const bp = gridToSim(err.blockerCell % W, Math.floor(err.blockerCell / W));
+            simCtx.save();
+            simCtx.globalAlpha = 1 - t;
+            simCtx.strokeStyle = "#ef4444";
+            simCtx.lineWidth = 2.5;
+            simCtx.beginPath();
+            simCtx.arc(bp.x, bp.y, simCellPx * (0.25 + t * 0.28), 0, Math.PI * 2);
+            simCtx.stroke();
+            simCtx.restore();
+          }
+        }
+
+        for (let i = simExiting.length - 1; i >= 0; i--) {
+          const ex = simExiting[i];
+          const t = (now - ex.startTime) / ex.duration;
+          if (t >= 1) { simExiting.splice(i, 1); continue; }
+          drawSimArrow(ex.arrow, ex.totalSlide * t * t, getArrowColor(ex.arrow), Math.max(0, 1 - Math.max(0, (t - 0.5) / 0.5)), false, false);
+        }
+      }
+
+      document.getElementById("simHintBtn").addEventListener("click", () => {
+        if (simRem.size === 0) return;
+        if (simCoins < 10) {
+          showSimToast("Cần 10 xu để mua gợi ý! Hãy qua màn để nhận +10 xu.", "error");
+          return;
+        }
+        const freeNow = [];
+        for (const aid of simRem) {
+          if (checkRay(simLevel.arrows[aid], simOwner).free) freeNow.push(simLevel.arrows[aid]);
+        }
+        if (freeNow.length === 0) return;
+
+        let bestAid = freeNow[0].id;
+        let bestScore = -1;
+        const simCopy = new Int32Array(simOwner);
+        for (const cand of freeNow) {
+          for (const idx of cand.pathIdx) simCopy[idx] = -1;
+          let freeAfter = 0;
+          for (const oid of simRem) {
+            if (oid !== cand.id && checkRay(simLevel.arrows[oid], simCopy).free) freeAfter++;
+          }
+          for (const idx of cand.pathIdx) simCopy[idx] = cand.id;
+          const score = (freeAfter - (freeNow.length - 1)) * 12 + cand.pts.length;
+          if (score > bestScore) { bestScore = score; bestAid = cand.id; }
+        }
+
+        simCoins -= 10;
+        simHint = { aid: bestAid, expiresAt: performance.now() + 5000 };
+        updateSimUI();
+        showSimToast("Đã dùng 10 xu: Rút mũi tên phát sáng vàng!", "gold");
+      });
+
+      document.getElementById("simUndoBtn").addEventListener("click", () => {
+        if (simUndo.length === 0) return;
+        const aid = simUndo.pop();
+        const arrow = simLevel.arrows[aid];
+        simRem.add(aid);
+        for (const idx of arrow.pathIdx) simOwner[idx] = aid;
+        simExiting = simExiting.filter((e) => e.arrow.id !== aid);
+        simHint = null;
+        updateSimUI();
+      });
+
+      document.getElementById("simResetBtn").addEventListener("click", () => {
+        startSimStage(simTier, simStage);
+        showSimToast("Đã đặt lại màn chơi!", "info");
+      });
+
+      document.getElementById("simGoBtn").addEventListener("click", () => {
+        if (!isAdminLoggedIn) return;
+        const t = parseInt(document.getElementById("simTierInput").value, 10) || 1;
+        const s = parseInt(document.getElementById("simStageInput").value, 10) || 1;
+        startSimStage(t, s);
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isAdminLoggedIn) return;
+          const [t, s] = btn.dataset.preset.split(",").map(Number);
+          startSimStage(t, s);
+        });
+      });
+
+      document.getElementById("loadToSimBtn").addEventListener("click", () => {
+        if (!isAdminLoggedIn) return;
+        const t = parseInt(calcTierSlider.value, 10);
+        const s = parseInt(calcStageSlider.value, 10);
+        startSimStage(t, s);
+        document.getElementById("sec-playground").scrollIntoView({ behavior: "smooth" });
+        showSimToast(`Đã nạp Cấp ${t} - Màn ${s} (Lấp kín ${simLevel.fillPct}%)!`, "info");
+      });
+
+      let savedTheme = "light";
+      try {
+        savedTheme = localStorage.getItem("arrow_game_theme") || "light";
+      } catch (e) {}
+      applyTheme(savedTheme === "dark");
+
+      startSimStage(1, 1);
+      applyAuthUIState(false);
+      requestAnimationFrame(renderSim);
+    })();
+  </script>
+</body>
+</html>
