@@ -496,83 +496,83 @@
       </div>
     </section>
 
-    <div id="adminSectionsWrapper" class="hidden space-y-6 sm:space-y-8">
+    <div id="adminSectionsWrapper" class="hidden relative z-10 space-y-6 sm:space-y-8">
 
       <section id="sec-difficulty" class="scroll-mt-20">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5 transition-colors">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-5 text-slate-100 transition-colors">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+10 Mỗi Màn &amp; Mỗi Level)</h2>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Màn khởi đầu có tối thiểu <strong>30 mũi tên</strong>. Sau mỗi màn trong Level cộng thêm <strong>+10 mũi tên</strong>, và khi lên 1 Level mới mốc khởi điểm cũng tăng thêm <strong>+10 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 font-mono text-xs">30 + (Level - 1) × 10 + (Màn - 1) × 10</code>.
+            <h2 class="text-lg font-bold text-white mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+10 Mỗi Màn &amp; Mỗi Level)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Màn khởi đầu có tối thiểu <strong>30 mũi tên</strong>. Sau mỗi màn trong Level cộng thêm <strong>+10 mũi tên</strong>, và khi lên 1 Level mới mốc khởi điểm cũng tăng thêm <strong>+10 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-slate-900/70 border border-white/10 font-mono text-xs text-emerald-300">30 + (Level - 1) × 10 + (Màn - 1) × 10</code>.
             </p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-            <div class="lg:col-span-7 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-3">
+            <div class="lg:col-span-7 glass-subpanel rounded-xl p-3.5 sm:p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">So sánh đường cong tăng trưởng</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">So sánh đường cong tăng trưởng</span>
                 <div class="flex gap-1.5">
                   <button id="chartStageBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600 text-white">Qua 20 Màn (Level 1)</button>
-                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Qua Các Level</button>
+                  <button id="chartTierBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900/80 border border-slate-600/60 text-slate-200">Qua Các Level</button>
                 </div>
               </div>
               <div class="chart-container">
                 <canvas id="difficultyChart"></canvas>
               </div>
-              <p id="chartCaption" class="text-xs text-slate-500 dark:text-slate-400 text-center">
+              <p id="chartCaption" class="text-xs text-slate-300 text-center">
                 Trong Level 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).
               </p>
             </div>
 
-            <div class="lg:col-span-5 bg-stone-50 dark:bg-slate-800/60 rounded-xl border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-4">
+            <div class="lg:col-span-5 glass-subpanel rounded-xl p-3.5 sm:p-4 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Bộ Kiểm Tra Thông Số Màn</h3>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">Full-Zigzag v8</span>
+                <h3 class="text-sm font-bold text-white">Bộ Kiểm Tra Thông Số Màn</h3>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800/80 border border-white/10 text-slate-200">Full-Zigzag v8</span>
               </div>
 
               <div class="space-y-3">
                 <div>
-                  <div class="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <div class="flex justify-between text-xs font-semibold text-slate-200 mb-1">
                     <span>Chọn Level (1 – 100)</span>
-                    <span id="calcTierVal" class="text-sky-700 dark:text-sky-400 font-bold">Level 1</span>
+                    <span id="calcTierVal" class="text-sky-300 font-bold">Level 1</span>
                   </div>
-                  <input id="calcTierSlider" type="range" min="1" max="100" value="1" class="w-full accent-sky-600 cursor-pointer" />
+                  <input id="calcTierSlider" type="range" min="1" max="100" value="1" class="w-full accent-sky-500 cursor-pointer" />
                 </div>
 
                 <div>
-                  <div class="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <div class="flex justify-between text-xs font-semibold text-slate-200 mb-1">
                     <span>Chọn Màn trong Level (1 – 20)</span>
-                    <span id="calcStageVal" class="text-sky-700 dark:text-sky-400 font-bold">Màn 1</span>
+                    <span id="calcStageVal" class="text-sky-300 font-bold">Màn 1</span>
                   </div>
-                  <input id="calcStageSlider" type="range" min="1" max="20" value="1" class="w-full accent-sky-600 cursor-pointer" />
+                  <input id="calcStageSlider" type="range" min="1" max="20" value="1" class="w-full accent-sky-500 cursor-pointer" />
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Kích thước lưới</div>
-                  <div id="outGridSize" class="text-base font-extrabold text-slate-900 dark:text-slate-100">13 × 13</div>
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Kích thước lưới</div>
+                  <div id="outGridSize" class="text-base font-extrabold text-white">13 × 13</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Số mũi tên yêu cầu</div>
-                  <div id="outTargetArrows" class="text-base font-extrabold text-sky-700 dark:text-sky-400">≥ 30 mũi tên</div>
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Số mũi tên yêu cầu</div>
+                  <div id="outTargetArrows" class="text-base font-extrabold text-sky-300">≥ 30 mũi tên</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Tỷ lệ gấp khúc</div>
-                  <div id="outBendProb" class="text-base font-extrabold text-amber-600 dark:text-amber-400">86%</div>
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Tỷ lệ gấp khúc</div>
+                  <div id="outBendProb" class="text-base font-extrabold text-amber-300">86%</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Độ dài &amp; Phủ đầy</div>
-                  <div id="outTargetFill" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">3 – 13 ô (98%)</div>
+                <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10">
+                  <div class="text-[11px] text-slate-400">Độ dài &amp; Phủ đầy</div>
+                  <div id="outTargetFill" class="text-base font-extrabold text-emerald-300">3 – 13 ô (98%)</div>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200 dark:border-slate-700 flex items-center justify-between gap-2">
-                <span class="text-xs text-slate-600 dark:text-slate-400">Độ dày nét &amp; Màu sắc:</span>
-                <span id="outArrowLen" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 text-right">Siêu mảnh 9% • Xám đồng nhất</span>
+              <div class="bg-slate-950/55 p-3 rounded-lg border border-white/10 flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-300">Độ dày nét &amp; Màu sắc:</span>
+                <span id="outArrowLen" class="text-xs sm:text-sm font-bold text-slate-100 text-right">Siêu mảnh 9% • Xám đồng nhất</span>
               </div>
 
-              <button id="loadToSimBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+              <button id="loadToSimBtn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition shadow-sm">
                 Nạp Vào Bàn Cờ Phía Trên ↑
               </button>
             </div>
@@ -581,67 +581,67 @@
       </section>
 
       <section id="sec-overview" class="scroll-mt-20">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm transition-colors">
-          <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Nâng Cấp Bản Đồ Hành Trình &amp; Đánh Giá Sao Qua Màn</h2>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl text-slate-100 transition-colors">
+          <h2 class="text-lg font-bold text-white mb-1.5">Nâng Cấp Bản Đồ Hành Trình &amp; Đánh Giá Sao Qua Màn</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Phiên bản v8 bổ sung <strong>Trang Chủ Khung Cảnh Level</strong> (100 Level từ Thung Lũng Khởi Nguyên đến Đỉnh Cao Vũ Trụ) và <strong>Màn Hình Chúc Mừng Qua Màn</strong> đánh giá 1–3 sao dựa trên thời gian hoàn thành và số lượt rút sai.
           </p>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mt-4">
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tiêu chuẩn 3 Sao</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-amber-500 mt-1">0 Sai • Nhanh</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Không rút nhầm và dưới ngưỡng thời gian chuẩn</div>
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Tiêu chuẩn 3 Sao</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-1">0 Sai • Nhanh</div>
+              <div class="text-xs text-slate-300 mt-1">Không rút nhầm và dưới ngưỡng thời gian chuẩn</div>
             </div>
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Lấp đầy khung</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-sky-700 dark:text-sky-400 mt-1">96% – 100%</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Giãn đuôi gấp khúc lấp kín trung tâm</div>
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Lấp đầy khung</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-sky-300 mt-1">96% – 100%</div>
+              <div class="text-xs text-slate-300 mt-1">Giãn đuôi gấp khúc lấp kín trung tâm</div>
             </div>
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Khung cảnh Level</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Level 1 → 100</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Mỗi Level gồm 20 màn với chủ đề cảnh quan riêng</div>
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Khung cảnh Level</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1">Level 1 → 100</div>
+              <div class="text-xs text-slate-300 mt-1">Mỗi Level gồm 20 màn với chủ đề cảnh quan riêng</div>
             </div>
-            <div class="rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200 dark:border-slate-700 p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Thưởng &amp; Lưu trữ</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">+10 vàng/màn</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">Tự động lưu số sao và tiến độ trên trình duyệt</div>
+            <div class="rounded-xl glass-subpanel p-3.5 sm:p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Thưởng &amp; Lưu trữ</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">+10 vàng/màn</div>
+              <div class="text-xs text-slate-300 mt-1">Tự động lưu số sao và tiến độ trên trình duyệt</div>
             </div>
           </div>
         </div>
       </section>
 
       <section id="sec-architecture" class="scroll-mt-20">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-4 text-slate-100 transition-colors">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1.5">Cơ Chế Giãn Đuôi Gấp Khúc &amp; Tính Điểm Sao</h2>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <h2 class="text-lg font-bold text-white mb-1.5">Cơ Chế Giãn Đuôi Gấp Khúc &amp; Tính Điểm Sao</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Hệ thống kết hợp thuật toán sinh mê cung mũi tên không bế tắc cùng bộ chấm điểm sao động theo quy mô lưới:
             </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-slate-700 dark:text-slate-300">1. KHỞI TẠO TỪ TRUNG TÂM RA BIÊN</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Ưu tiên đặt đầu mũi tên vùng giữa</div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <div class="p-4 rounded-xl glass-subpanel space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-300">1. KHỞI TẠO TỪ TRUNG TÂM RA BIÊN</div>
+              <div class="text-sm font-bold text-white">Ưu tiên đặt đầu mũi tên vùng giữa</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
                 Các mũi tên đầu tiên được ưu tiên phóng từ khu vực trung tâm ra ngoài khi đường phóng còn thoáng, sau đó mới lấp dần ra vòng ngoài.
               </p>
             </div>
 
-            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">2. GIÃN ĐUÔI GẤP KHÚC (TAIL EXTENSION)</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Uốn đuôi vào mọi ô trống liền kề</div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <div class="p-4 rounded-xl glass-subpanel space-y-1.5">
+              <div class="text-xs font-extrabold text-emerald-300">2. GIÃN ĐUÔI GẤP KHÚC (TAIL EXTENSION)</div>
+              <div class="text-sm font-bold text-white">Uốn đuôi vào mọi ô trống liền kề</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
                 Kéo dài đuôi không làm thay đổi tia phóng của đầu mũi tên, giúp lấp kín 96%–100% ô lưới mà vẫn đảm bảo 100% giải được.
               </p>
             </div>
 
-            <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/60 space-y-1.5">
-              <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400">3. CÔNG THỨC ĐÁNH GIÁ 1–3 SAO</div>
-              <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Dựa trên Thời gian &amp; Lượt sai</div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <div class="p-4 rounded-xl glass-subpanel space-y-1.5">
+              <div class="text-xs font-extrabold text-amber-300">3. CÔNG THỨC ĐÁNH GIÁ 1–3 SAO</div>
+              <div class="text-sm font-bold text-white">Dựa trên Thời gian &amp; Lượt sai</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
                 Ngưỡng thời gian 3 sao tỉ lệ thuận với số mũi tên (1.8 giây/mũi tên, tối thiểu 45s) kèm điều kiện 0 lượt sai; 1 lượt sai hoặc chậm hơn đạt 2 sao; qua màn đạt tối thiểu 1 sao.
               </p>
             </div>
@@ -650,20 +650,20 @@
       </section>
 
       <section id="sec-cicd" class="scroll-mt-20">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-4 text-slate-100 transition-colors">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">Tự Động Hóa CI/CD Lên GitHub Pages</h2>
-              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Dự án đã tích hợp tệp workflow <code class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-sky-700 dark:text-sky-400 font-mono text-xs">.github/workflows/deploy-pages.yml</code> giúp tự động cập nhật web mỗi khi đẩy code lên nhánh <code class="font-mono text-xs">main</code>.
+              <h2 class="text-lg font-bold text-white mb-1">Tự Động Hóa CI/CD Lên GitHub Pages</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Dự án đã tích hợp tệp workflow <code class="px-1.5 py-0.5 rounded bg-slate-900/70 border border-white/10 text-sky-300 font-mono text-xs">.github/workflows/deploy-pages.yml</code> giúp tự động cập nhật web mỗi khi đẩy code lên nhánh <code class="font-mono text-xs">main</code>.
               </p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">
               GitHub Actions Ready
             </span>
           </div>
 
-          <div class="bg-slate-900 dark:bg-slate-950 rounded-xl border border-slate-700 p-3.5 sm:p-4 space-y-2.5">
+          <div class="glass-subpanel rounded-xl p-3.5 sm:p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-300">Lệnh Git đẩy dự án lên GitHub nhanh:</span>
               <button id="copyGitCmdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shrink-0">
@@ -1097,6 +1097,13 @@ git push -u origin main</pre>
           if (brandHomeBtn) brandHomeBtn.classList.remove("hidden", "sm:flex");
           if (headerHomeBtnIcon) headerHomeBtnIcon.textContent = "🏠";
           if (headerHomeBtnText) headerHomeBtnText.textContent = "Trang chủ";
+          if (typeof adminSectionsWrapper !== "undefined" && adminSectionsWrapper) {
+            adminSectionsWrapper.classList.toggle("hidden", !isAdminLoggedIn);
+          }
+          if (typeof adminNav !== "undefined" && adminNav) {
+            adminNav.classList.toggle("hidden", !isAdminLoggedIn);
+            adminNav.classList.toggle("flex", isAdminLoggedIn);
+          }
           renderHomeView();
         } else {
           secHome.classList.add("hidden");
@@ -1109,6 +1116,13 @@ git push -u origin main</pre>
           if (brandHomeBtn) brandHomeBtn.classList.add("hidden", "sm:flex");
           if (headerHomeBtnIcon) headerHomeBtnIcon.textContent = "←";
           if (headerHomeBtnText) headerHomeBtnText.textContent = "Trang chủ";
+          if (typeof adminSectionsWrapper !== "undefined" && adminSectionsWrapper) {
+            adminSectionsWrapper.classList.add("hidden");
+          }
+          if (typeof adminNav !== "undefined" && adminNav) {
+            adminNav.classList.add("hidden");
+            adminNav.classList.remove("flex");
+          }
           requestAnimationFrame(resizeSimCanvas);
         }
       }
@@ -1689,11 +1703,12 @@ git push -u origin main</pre>
         if (loggedIn) {
           openLoginModalBtn.classList.add("hidden");
           logoutAdminBtn.classList.remove("hidden");
-          adminNav.classList.remove("hidden");
-          adminNav.classList.add("flex");
+          const showAdminHome = currentView === "home";
+          adminNav.classList.toggle("hidden", !showAdminHome);
+          adminNav.classList.toggle("flex", showAdminHome);
           adminStageSelector.classList.remove("hidden");
           adminStageSelector.classList.add("flex");
-          adminSectionsWrapper.classList.remove("hidden");
+          adminSectionsWrapper.classList.toggle("hidden", !showAdminHome);
           simFillBadge.classList.remove("hidden");
 
           mainContainer.classList.remove("justify-center");
@@ -1776,6 +1791,11 @@ git push -u origin main</pre>
         btn.addEventListener("click", () => {
           navTabs.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
+          if (btn.dataset.target === "sec-playground") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+          }
+          if (currentView !== "home") switchView("home");
           const target = document.getElementById(btn.dataset.target);
           if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
         });
