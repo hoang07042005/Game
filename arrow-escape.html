@@ -68,6 +68,11 @@
       touch-action: none;
       cursor: pointer;
     }
+    @media (min-width: 1024px) {
+      #simBoardPanel.is-expanded-board { max-width: min(560px, calc(100dvh - 125px)) !important; }
+    }
+    #simBoardPanel.is-expanded-board { max-width: 580px; }
+    #simBoardPanel.is-expanded-board #simBoardBox { max-width: 580px; }
     #homeCard, #playgroundCard {
       isolation: isolate;
       background: transparent;
@@ -382,7 +387,7 @@
 
         <div id="gamePlayerLayout" class="w-full flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_320px] gap-3.5 lg:gap-6 items-start lg:items-center">
           <div class="order-2 lg:order-none lg:col-start-1 lg:row-start-1 flex flex-col items-center lg:items-start w-full">
-            <div class="glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-[560px] lg:max-w-[min(540px,calc(100dvh-145px))] space-y-2.5 shadow-2xl">
+            <div id="simBoardPanel" class="glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-[560px] lg:max-w-[min(540px,calc(100dvh-145px))] space-y-2.5 shadow-2xl transition-all">
               <div id="simHeaderBar" class="w-full max-w-[560px] flex items-center justify-between gap-1.5 text-[11px] px-0.5">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span id="simSpecText" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 font-bold text-slate-200">Lưới 13×13</span>
@@ -394,7 +399,9 @@
               </div>
 
               <div id="simBoardBox" class="relative w-full max-w-[560px] aspect-square bg-slate-950 rounded-xl border border-emerald-400/20 p-2 sm:p-2.5 flex items-center justify-center shadow-inner transition-colors overflow-hidden">
-                <canvas id="simCanvas" class="sim-canvas rounded-lg"></canvas>
+                <div id="simCanvasViewport" class="w-full h-full overflow-auto flex rounded-lg">
+                  <canvas id="simCanvas" class="sim-canvas rounded-lg m-auto shrink-0"></canvas>
+                </div>
                 <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
 
                 <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-4">
@@ -426,6 +433,17 @@
                     <button id="gameOverHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Trang chủ</button>
                     <button id="gameOverRetryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-lg shadow-rose-600/30">↻ Chơi lại</button>
                   </div>
+                </div>
+              </div>
+
+              <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <div id="simZoomWarning" class="hidden text-[11px] font-semibold text-amber-300/95 bg-amber-500/10 border border-amber-400/30 rounded-lg px-2.5 py-1">
+                  ⚠️ Màn chơi lớn — hãy dùng nút Zoom (+ / −) để phóng to hoặc thu nhỏ.
+                </div>
+                <div class="flex items-center gap-1 ml-auto bg-slate-900/80 border border-slate-700/70 rounded-xl p-1 text-xs">
+                  <button id="simZoomOutBtn" type="button" title="Thu nhỏ" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">−</button>
+                  <button id="simZoomResetBtn" type="button" title="Đặt lại 100%" class="px-2 h-7 rounded-lg hover:bg-slate-800 text-emerald-300 font-bold tabular-nums transition">100%</button>
+                  <button id="simZoomInBtn" type="button" title="Phóng to" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">+</button>
                 </div>
               </div>
 
@@ -2522,11 +2540,24 @@ git push -u origin main</pre>
         if (mobileSub) mobileSub.textContent = sceneMeta.shortTitle;
       }
 
+      const simBoardPanel = document.getElementById("simBoardPanel");
+      const simCanvasViewport = document.getElementById("simCanvasViewport");
+      const simZoomWarning = document.getElementById("simZoomWarning");
+      const simZoomResetBtn = document.getElementById("simZoomResetBtn");
+      let simZoom = 1;
+
+      function setSimZoom(nextZoom) {
+        simZoom = Math.max(0.75, Math.min(2.5, Math.round(nextZoom * 100) / 100));
+        if (simZoomResetBtn) simZoomResetBtn.textContent = `${Math.round(simZoom * 100)}%`;
+        resizeSimCanvas();
+      }
+
       function resizeSimCanvas() {
         const rect = simBoardBox.getBoundingClientRect();
         if (rect.width <= 0) return;
         const padBox = window.innerWidth < 640 ? 14 : 22;
-        const side = Math.max(220, Math.floor(rect.width - padBox));
+        const baseSide = Math.max(220, Math.floor(Math.min(rect.width, rect.height || rect.width) - padBox));
+        const side = Math.max(160, Math.round(baseSide * simZoom));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         simViewSize = side;
         simCanvas.style.width = `${side}px`;
@@ -2537,6 +2568,14 @@ git push -u origin main</pre>
         const W = simLevel ? simLevel.W : 13;
         simPadPx = Math.max(6, Math.round(side * 0.018));
         simCellPx = (side - simPadPx * 2) / W;
+        const baseCellPx = (baseSide - Math.max(6, Math.round(baseSide * 0.018)) * 2) / W;
+        if (simZoomWarning && simLevel) {
+          const needWarn = simLevel.W >= 18 || baseCellPx < 24;
+          simZoomWarning.classList.toggle("hidden", !needWarn);
+          if (needWarn) {
+            simZoomWarning.textContent = `⚠️ Màn chơi lớn (${W}×${W}) — hãy dùng nút Zoom (+ / −) để phóng to hoặc thu nhỏ.`;
+          }
+        }
       }
 
       let lastHomeGridCols = window.innerWidth < 640 ? 4 : 5;
@@ -2582,7 +2621,10 @@ git push -u origin main</pre>
         isStageWon = false;
         gameOverOverlay.classList.add("hidden");
         victoryOverlay.classList.add("hidden");
-        resizeSimCanvas();
+        if (simBoardPanel) {
+          simBoardPanel.classList.toggle("is-expanded-board", simLevel.W >= 15 || simTier >= 10);
+        }
+        setSimZoom(1);
         updateSimUI();
         startStageTimer();
       }
@@ -2927,6 +2969,15 @@ git push -u origin main</pre>
         startSimStage(simTier, simStage);
         showSimToast("Đã đặt lại màn chơi!", "info");
       });
+
+      document.getElementById("simZoomOutBtn").addEventListener("click", () => setSimZoom(simZoom - 0.25));
+      document.getElementById("simZoomInBtn").addEventListener("click", () => setSimZoom(simZoom + 0.25));
+      simZoomResetBtn.addEventListener("click", () => setSimZoom(1));
+      simCanvasViewport.addEventListener("wheel", (ev) => {
+        if (!ev.ctrlKey) return;
+        ev.preventDefault();
+        setSimZoom(simZoom + (ev.deltaY < 0 ? 0.25 : -0.25));
+      }, { passive: false });
 
       document.getElementById("gameOverRetryBtn").addEventListener("click", () => {
         startSimStage(simTier, simStage);
