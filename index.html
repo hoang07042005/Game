@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="h-full">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,7 +21,18 @@
       width: 0;
       height: 0;
     }
-    html, body {
+    html {
+      background-color: #faf8f5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease;
+    }
+    html.dark {
+      background-color: #0b1120;
+    }
+    body {
+      min-height: 100dvh;
+      margin: 0;
       overflow-x: hidden;
       background-color: #faf8f5;
       color: #1e293b;
@@ -57,16 +68,16 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-sky-200 selection:text-sky-900 dark:selection:bg-sky-800 dark:selection:text-sky-100">
-  <!-- Chosen Palette: Warm Stone & Monochrome Slate Gray with Emerald Hint & Crimson Alert (Nền sáng #faf8f5 trung tính ấm & nền tối #0b1120, mũi tên đồng nhất màu xám thanh mảnh, gợi ý xanh lá #10b981, báo lỗi đỏ #ef4444 và vàng thưởng #f59e0b) -->
-  <!-- Application Structure Plan: Ứng dụng ẩn toàn bộ thanh cuộn (scrollbar) và nâng cấp bộ sinh bàn cờ mật độ siêu cao (96%–100%) với cơ chế kéo dài đuôi mũi tên (Tail Extension) + mọc đường gấp khúc đa chiều lấp kín mọi cụm trống ở trung tâm và biên bàn cờ. -->
+<body class="flex flex-col min-h-[100dvh] bg-[#faf8f5] dark:bg-[#0b1120] antialiased selection:bg-sky-200 selection:text-sky-900 dark:selection:bg-sky-800 dark:selection:text-sky-100">
+  <!-- Chosen Palette: Warm Stone & Monochrome Slate Gray with Emerald Hint & Crimson Alert (Nền sáng #faf8f5 trung tính ấm & nền tối #0b1120 phủ kín 100dvh cả html và body để triệt tiêu khoảng trắng đáy màn hình, mũi tên đồng nhất màu xám thanh mảnh, gợi ý xanh lá #10b981, báo lỗi đỏ #ef4444 và vàng thưởng #f59e0b) -->
+  <!-- Application Structure Plan: Ứng dụng sử dụng cấu trúc flex-col min-h-[100dvh] để khi ở chế độ người chơi thông thường (chưa đăng nhập Admin), khu vực chơi game tự động giãn đều và căn giữa không gian màn hình với kích thước bàn cờ lớn, tối ưu không gian hiển thị và không để lại khoảng trống vô ích. Khi đăng nhập Admin, các phân khu phân tích, biểu đồ độ khó và công cụ kiểm tra tự động mở rộng liền mạch bên dưới. -->
   <!-- Visualization & Content Choices:
        1. Logo thương hiệu Canvas -> Mục tiêu: Nhận diện trò chơi trực quan -> HTML5 Canvas (không dùng SVG).
-       2. Bàn cờ Canvas mật độ siêu cao (96%–100% ô lưới) với mũi tên dài gấp khúc và kéo dài đuôi tự động vào ô trống -> Mục tiêu: Triệt tiêu các khoảng trống ở giữa và góc bàn cờ, loại bỏ mũi tên ngắn đơn điệu -> HTML5 Canvas + Thuật toán mọc & giãn đuôi gấp khúc có kiểm chứng lời giải.
+       2. Bàn cờ Canvas mật độ siêu cao (96%–100% ô lưới) với mũi tên dài gấp khúc và kéo dài đuôi tự động vào ô trống -> Mục tiêu: Lấp kín bàn cờ, căn giữa tối ưu chiều cao viewport -> HTML5 Canvas + Thuật toán mọc & giãn đuôi gấp khúc có kiểm chứng lời giải.
        3. Biểu đồ & Bộ kiểm tra thông số quản trị (Admin Only) -> Chart.js (Canvas, không SVG) + Bộ điều chỉnh cấp/màn linh hoạt. -->
   <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
-  <header class="sticky top-0 z-30 bg-[#faf8f5]/95 dark:bg-slate-950/90 backdrop-blur border-b border-stone-200 dark:border-slate-800 transition-colors">
+  <header class="sticky top-0 z-30 shrink-0 bg-[#faf8f5]/95 dark:bg-slate-950/90 backdrop-blur border-b border-stone-200 dark:border-slate-800 transition-colors">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <a href="#sec-playground" class="group flex items-center gap-2.5 min-w-0 focus:outline-none">
         <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-slate-500 via-slate-700 to-slate-900 dark:from-slate-400 dark:via-slate-600 dark:to-slate-800 p-0.5 shadow-md shadow-slate-600/20 group-hover:scale-105 transition-transform">
@@ -142,11 +153,11 @@
     </div>
   </div>
 
-  <main class="max-w-5xl mx-auto px-2.5 sm:px-6 py-3 sm:py-6 space-y-6 sm:space-y-8">
+  <main id="mainContainer" class="flex-1 flex flex-col justify-center w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6 sm:space-y-8">
 
-    <section id="sec-playground" class="scroll-mt-20">
-      <div id="playgroundCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-3 sm:p-6 shadow-sm space-y-3 sm:space-y-4 w-full max-w-3xl mx-auto transition-colors">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-stone-100 dark:border-slate-800">
+    <section id="sec-playground" class="scroll-mt-20 w-full flex-1 flex flex-col justify-center">
+      <div id="playgroundCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4 w-full max-w-2xl mx-auto transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-stone-100 dark:border-slate-800">
           <div>
             <h2 id="gameHeaderTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100">Cấp 1 - Màn 1</h2>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -181,18 +192,18 @@
           </div>
         </div>
 
-        <div class="flex flex-col items-center w-full space-y-2.5">
-          <div class="w-full max-w-[540px] flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-600 dark:text-slate-400 px-0.5">
+        <div class="flex flex-col items-center w-full space-y-3">
+          <div id="simHeaderBar" class="w-full max-w-[560px] flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-600 dark:text-slate-400 px-0.5">
             <span id="simSpecText" class="font-bold text-slate-800 dark:text-slate-200">Lưới 13×13</span>
             <div class="flex flex-wrap items-center gap-1.5">
-              <span id="simTotalArrowsBadge" class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">30 mũi tên</span>
-              <span id="simLengthRangeBadge" class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold">Dài 3–13 ô</span>
-              <span id="simFillBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Lấp kín: 98%</span>
+              <span id="simTotalArrowsBadge" class="px-2.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">30 mũi tên</span>
+              <span id="simLengthRangeBadge" class="px-2.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold">Dài 3–13 ô</span>
+              <span id="simFillBadge" class="hidden px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Lấp kín: 98%</span>
             </div>
             <span id="simRemainText" class="font-extrabold text-slate-800 dark:text-slate-200">Còn lại: 30</span>
           </div>
 
-          <div id="simBoardBox" class="relative w-full max-w-[540px] aspect-square bg-stone-50 dark:bg-slate-950 rounded-2xl border border-stone-300 dark:border-slate-700 p-1.5 sm:p-2.5 flex items-center justify-center shadow-inner transition-colors overflow-hidden">
+          <div id="simBoardBox" class="relative w-full max-w-[560px] aspect-square bg-stone-50 dark:bg-slate-950 rounded-2xl border border-stone-300 dark:border-slate-700 p-2 sm:p-3 flex items-center justify-center shadow-inner transition-colors overflow-hidden">
             <canvas id="simCanvas" class="sim-canvas rounded-xl"></canvas>
             <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
 
@@ -212,7 +223,7 @@
             </div>
           </div>
 
-          <div class="w-full max-w-[540px] grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5">
+          <div id="simFooterBar" class="w-full max-w-[560px] grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-0.5">
             <button id="simHintBtn" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 hover:bg-emerald-200 dark:hover:bg-emerald-900/70 border border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm font-extrabold transition">
               💡 Gợi ý (100 vàng)
             </button>
@@ -403,7 +414,7 @@
             </div>
             <pre id="gitCmdBlock" class="text-xs text-emerald-300 font-mono overflow-x-auto leading-relaxed">git init
 git add index.html .github/workflows/deploy-pages.yml
-git commit -m "Tail extension zigzag fill 96-100%"
+git commit -m "Fix dark mode bottom gap and player layout"
 git branch -M main
 git remote add origin https://github.com/&lt;ten-tai-khoan&gt;/&lt;ten-repo&gt;.git
 git push -u origin main</pre>
@@ -533,11 +544,16 @@ git push -u origin main</pre>
       const loginPass = document.getElementById("loginPass");
       const loginErrorMsg = document.getElementById("loginErrorMsg");
 
+      const mainContainer = document.getElementById("mainContainer");
+      const secPlayground = document.getElementById("sec-playground");
       const adminNav = document.getElementById("adminNav");
       const adminStageSelector = document.getElementById("adminStageSelector");
       const adminSectionsWrapper = document.getElementById("adminSectionsWrapper");
       const simFillBadge = document.getElementById("simFillBadge");
       const playgroundCard = document.getElementById("playgroundCard");
+      const simHeaderBar = document.getElementById("simHeaderBar");
+      const simBoardBox = document.getElementById("simBoardBox");
+      const simFooterBar = document.getElementById("simFooterBar");
 
       function applyAuthUIState(loggedIn) {
         isAdminLoggedIn = loggedIn;
@@ -550,7 +566,13 @@ git push -u origin main</pre>
           adminStageSelector.classList.add("flex");
           adminSectionsWrapper.classList.remove("hidden");
           simFillBadge.classList.remove("hidden");
-          playgroundCard.classList.remove("max-w-3xl");
+
+          mainContainer.classList.remove("justify-center");
+          secPlayground.classList.remove("flex-1", "flex", "flex-col", "justify-center");
+          playgroundCard.classList.remove("max-w-2xl");
+          simHeaderBar.classList.replace("max-w-[560px]", "max-w-[520px]");
+          simBoardBox.classList.replace("max-w-[560px]", "max-w-[520px]");
+          simFooterBar.classList.replace("max-w-[560px]", "max-w-[520px]");
           initOrUpdateAdminChart();
         } else {
           openLoginModalBtn.classList.remove("hidden");
@@ -561,9 +583,15 @@ git push -u origin main</pre>
           adminStageSelector.classList.remove("flex");
           adminSectionsWrapper.classList.add("hidden");
           simFillBadge.classList.add("hidden");
-          playgroundCard.classList.add("max-w-3xl");
+
+          mainContainer.classList.add("justify-center");
+          secPlayground.classList.add("flex-1", "flex", "flex-col", "justify-center");
+          playgroundCard.classList.add("max-w-2xl");
+          simHeaderBar.classList.replace("max-w-[520px]", "max-w-[560px]");
+          simBoardBox.classList.replace("max-w-[520px]", "max-w-[560px]");
+          simFooterBar.classList.replace("max-w-[520px]", "max-w-[560px]");
         }
-        resizeSimCanvas();
+        requestAnimationFrame(resizeSimCanvas);
       }
 
       openLoginModalBtn.addEventListener("click", () => {
@@ -1252,7 +1280,6 @@ git push -u origin main</pre>
 
       const simCanvas = document.getElementById("simCanvas");
       const simCtx = simCanvas.getContext("2d");
-      const simBoardBox = document.getElementById("simBoardBox");
       const simToast = document.getElementById("simToast");
       const gameOverOverlay = document.getElementById("gameOverOverlay");
 
@@ -1307,7 +1334,7 @@ git push -u origin main</pre>
 
       function resizeSimCanvas() {
         const rect = simBoardBox.getBoundingClientRect();
-        const padBox = window.innerWidth < 640 ? 10 : 18;
+        const padBox = window.innerWidth < 640 ? 14 : 22;
         const side = Math.max(220, Math.floor(rect.width - padBox));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         simViewSize = side;
