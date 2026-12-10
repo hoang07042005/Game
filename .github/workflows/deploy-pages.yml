@@ -1,4 +1,4 @@
-name: Kiểm Tra & Xuất Bản GitHub Pages (CI/CD)
+name: Deploy GitHub Pages
 
 on:
 push:
@@ -13,42 +13,37 @@ pages: write
 id-token: write
 
 concurrency:
-group: "pages"
+group: pages
 cancel-in-progress: false
 
 jobs:
 validate-and-build:
-name: Kiểm Tra Tệp Web
+name: Validate Web Files
 runs-on: ubuntu-latest
 steps:
-- name: Tải mã nguồn từ Repository
+- name: Checkout repository
 uses: actions/checkout@v4
 
-  - name: Kiểm tra sự tồn tại của index.html
-    run: |
-      if [ ! -f "index.html" ]; then
-        echo "❌ Lỗi: Không tìm thấy tệp index.html ở thư mục gốc!"
-        exit 1
-      fi
-      echo "✅ Đã xác nhận tệp index.html hợp lệ."
+  - name: Check index.html exists
+    run: test -f index.html
 
-  - name: Cấu hình GitHub Pages
+  - name: Setup Pages
     uses: actions/configure-pages@v5
 
-  - name: Đóng gói dữ liệu trang web
+  - name: Upload artifact
     uses: actions/upload-pages-artifact@v3
     with:
-      path: '.'
+      path: .
 
 
 deploy:
-name: Xuất Bản Lên GitHub Pages
+name: Deploy to GitHub Pages
 environment:
 name: github-pages
 url: ${{ steps.deployment.outputs.page_url }}
 runs-on: ubuntu-latest
 needs: validate-and-build
 steps:
-- name: Triển khai lên môi trường Pages
+- name: Deploy to GitHub Pages
 id: deployment
 uses: actions/deploy-pages@v4
