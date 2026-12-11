@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,75 +13,86 @@
     .game-card:hover .game-banner { transform: scale(1.04); }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 transition-colors">
-  <!-- Top Bar -->
-  <header class="border-b border-slate-200/80 dark:border-slate-800/70 bg-white/80 dark:bg-[#070b14]/90 backdrop-blur-md sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
-            <line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/>
-            <rect x="2" y="6" width="20" height="12" rx="4"/>
-          </svg>
+<body class="min-h-screen bg-[#f5f7f4] text-slate-800 dark:bg-[#0b0f14] dark:text-slate-100 transition-colors">
+  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Top Navbar -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl px-3.5 sm:px-5 py-2.5 shadow-xs space-y-2.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shadow-xs text-white text-base">🎮</div>
+          <div class="leading-tight">
+            <span class="block text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white">GAMEHUB</span>
+            <span class="block text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Chơi miễn phí trên web</span>
+          </div>
+        </a>
+        <div class="flex items-center gap-2 lg:hidden">
+          <form id="searchFormMobile" class="flex items-center bg-slate-100 rounded-full px-3 py-1.5 border border-slate-200/70 w-40 sm:w-48">
+            <span class="text-xs text-slate-400 mr-1.5">🔍</span>
+            <input id="searchInputMobile" type="search" placeholder="Tìm game..." autocomplete="off" class="w-full text-xs bg-transparent focus:outline-none" />
+          </form>
         </div>
-        <span class="text-base font-bold tracking-tight">Game Hub</span>
-      </a>
-      <button id="themeToggle" type="button" title="Đổi giao diện sáng/tối"
-        class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-        <svg class="w-4 h-4 hidden dark:block text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-        </svg>
-        <svg class="w-4 h-4 block dark:hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-        </svg>
-      </button>
-    </div>
-  </header>
+      </div>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-    <!-- Hero + Search -->
-    <section class="pt-10 pb-8 text-center max-w-2xl mx-auto">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Tổng hợp các game tự làm</h1>
-      <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
-        Khám phá và chơi trực tiếp trên trình duyệt — không cần cài đặt.
-      </p>
+      <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
-      <form id="searchForm" class="mt-6 flex items-center gap-2 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1322] shadow-sm focus-within:ring-2 focus-within:ring-emerald-500/50 transition">
-        <div class="relative flex-1 flex items-center">
-          <svg class="w-4 h-4 text-slate-400 ml-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input id="searchInput" type="search" placeholder="Tìm kiếm game theo tên hoặc thể loại..." autocomplete="off"
-            class="w-full px-3 py-2 text-sm bg-transparent focus:outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500" />
+      <div class="hidden lg:flex items-center gap-2 shrink-0">
+        <form id="searchForm" class="flex items-center bg-slate-100 rounded-full px-3.5 py-1.5 border border-slate-200/70 w-56 focus-within:ring-2 focus-within:ring-emerald-400/50 transition">
+          <span class="text-xs text-slate-400 mr-2">🔍</span>
+          <input id="searchInput" type="search" placeholder="Tìm trò chơi..." autocomplete="off" class="w-full text-xs bg-transparent focus:outline-none placeholder:text-slate-400" />
+        </form>
+      </div>
+    </header>
+
+    <!-- Main Split Section -->
+    <main class="space-y-5">
+      <div id="hubGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left: Featured Preview -->
+        <section id="featuredSection" class="lg:col-span-7 hidden">
+          <div id="featuredContainer" class="h-full"></div>
+        </section>
+
+        <!-- Right: Game Selector List (Desktop) & 3-col Grid (Mobile) -->
+        <section id="otherSection" class="lg:col-span-5 hidden flex flex-col">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-100">Chọn Trò Chơi</h2>
+            <span class="text-[11px] font-medium text-slate-400">Nhấn thẻ để xem trước</span>
+          </div>
+          <div id="otherGrid" class="grid grid-cols-3 lg:grid-cols-1 gap-2.5 flex-1"></div>
+        </section>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-16 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <p class="text-base font-bold text-slate-700 dark:text-slate-200">Không tìm thấy game phù hợp</p>
+        <p class="text-xs text-slate-500 mt-1">Thử tìm bằng từ khóa hoặc chọn thể loại khác nhé!</p>
+      </div>
+
+      <!-- Bottom 3 Feature Pills -->
+      <section class="grid grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+        <div class="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center text-base shrink-0">🚀</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">Chơi Tức Thì</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Mở là chơi ngay, không cần cài đặt.</div>
+          </div>
         </div>
-        <button type="submit"
-          class="px-5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-semibold text-sm shrink-0 transition">
-          Tìm kiếm
-        </button>
-      </form>
-
-      <div id="categoryFilters" class="mt-4 flex flex-wrap items-center justify-center gap-2"></div>
-    </section>
-
-    <!-- Featured Game -->
-    <section id="featuredSection" class="hidden mb-10">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-500 mb-3">Game nổi bật</h2>
-      <div id="featuredContainer"></div>
-    </section>
-
-    <!-- Other Games -->
-    <section id="otherSection" class="hidden">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Các game khác</h2>
-      <div id="otherGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </section>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden py-16 text-center">
-      <p class="text-base font-semibold text-slate-600 dark:text-slate-300">Không tìm thấy game phù hợp</p>
-      <p class="text-sm text-slate-400 mt-1">Thử tìm bằng từ khóa hoặc thể loại khác nhé.</p>
-    </div>
-  </main>
+        <div class="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
+          <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-base shrink-0">🏆</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">3.030+ Màn Chơi</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Đa dạng thử thách từ nhẹ đến khó.</div>
+          </div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
+          <span class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 flex items-center justify-center text-base shrink-0">📱</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">Mượt Trên Mọi Thiết Bị</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tối ưu cho cả máy tính và điện thoại.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
     // Mẫu thêm game mới: copy 1 object vào mảng GAMES bên dưới (đặt featured: true cho game nổi bật)
@@ -103,7 +114,7 @@
         category: "Cổ điển",
         description: "Game nối thú cổ điển 1000 level với cơ chế tìm đường tối đa 3 gấp khúc, ô băng, đá, portal và trọng lực động.",
         url: "classic-animal-matching-game.html",
-        banner: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='50%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23bg)'/%3E%3Ccircle cx='650' cy='110' r='160' fill='%23fbbf24' opacity='.14'/%3E%3Ccircle cx='140' cy='340' r='140' fill='%2310b981' opacity='.18'/%3E%3Cg transform='translate(220,115)'%3E%3Cpath d='M110 55 H185 V145 H250' fill='none' stroke='%23fbbf24' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='0' y='0' width='110' height='110' rx='22' fill='%23fffbeb' stroke='%23f59e0b' stroke-width='5'/%3E%3Ctext x='55' y='74' font-size='56' text-anchor='middle'%3E%F0%9F%90%BE%3C/text%3E%3Crect x='250' y='90' width='110' height='110' rx='22' fill='%23fffbeb' stroke='%23f59e0b' stroke-width='5'/%3E%3Ctext x='305' y='164' font-size='56' text-anchor='middle'%3E%F0%9F%90%BE%3C/text%3E%3C/g%3E%3C/svg%3E",
+        banner: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23bg)'/%3E%3Cg transform='translate(115,65)'%3E%3Crect width='570' height='320' rx='24' fill='%230b2922' stroke='%2310b981' stroke-width='4' opacity='.9'/%3E%3Cpath d='M135 90 H285 V230 H435' fill='none' stroke='%23fbbf24' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='45' y='40' width='90' height='90' rx='16' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='5'/%3E%3Ctext x='90' y='103' font-size='52' text-anchor='middle'%3E%F0%9F%90%BC%3C/text%3E%3Crect x='165' y='40' width='90' height='90' rx='16' fill='%23fffbeb' stroke='%23cbd5e1' stroke-width='3'/%3E%3Ctext x='210' y='103' font-size='50' text-anchor='middle'%3E%F0%9F%A6%8A%3C/text%3E%3Crect x='315' y='40' width='90' height='90' rx='16' fill='%23fffbeb' stroke='%23cbd5e1' stroke-width='3'/%3E%3Ctext x='360' y='103' font-size='50' text-anchor='middle'%3E%F0%9F%90%B8%3C/text%3E%3Crect x='45' y='185' width='90' height='90' rx='16' fill='%23fffbeb' stroke='%23cbd5e1' stroke-width='3'/%3E%3Ctext x='90' y='248' font-size='50' text-anchor='middle'%3E%F0%9F%A6%81%3C/text%3E%3Crect x='165' y='185' width='90' height='90' rx='16' fill='%23fffbeb' stroke='%23cbd5e1' stroke-width='3'/%3E%3Ctext x='210' y='248' font-size='50' text-anchor='middle'%3E%F0%9F%90%B0%3C/text%3E%3Crect x='435' y='185' width='90' height='90' rx='16' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='5'/%3E%3Ctext x='480' y='248' font-size='52' text-anchor='middle'%3E%F0%9F%90%BC%3C/text%3E%3C/g%3E%3C/svg%3E",
         logo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M24 19 H45 V40' fill='none' stroke='%23fbbf24' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='9' y='9' width='22' height='22' rx='6' fill='%23fffbeb' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='17' r='1.7' fill='%23f59e0b'/%3E%3Ccircle cx='20' cy='15' r='1.7' fill='%23f59e0b'/%3E%3Ccircle cx='24' cy='17' r='1.7' fill='%23f59e0b'/%3E%3Cellipse cx='20' cy='22.5' rx='4.2' ry='3.2' fill='%23f59e0b'/%3E%3Crect x='33' y='33' width='22' height='22' rx='6' fill='%23fffbeb' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='41' r='1.7' fill='%23f59e0b'/%3E%3Ccircle cx='44' cy='39' r='1.7' fill='%23f59e0b'/%3E%3Ccircle cx='48' cy='41' r='1.7' fill='%23f59e0b'/%3E%3Cellipse cx='44' cy='46.5' rx='4.2' ry='3.2' fill='%23f59e0b'/%3E%3C/svg%3E",
         tags: ["Cổ điển", "Nối thú", "1000 Level"]
       },
@@ -113,14 +124,16 @@
         category: "Giải đố",
         description: "Game ghép kẹo Match-3 2000 màn chơi với Kẹo Sọc, Kẹo Bọc, Bom Màu, ô Thạch và bản đồ phiêu lưu.",
         url: "candy-kingdom.html",
-        banner: "images/candy-kingdom-bg.webp",
+        banner: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='ck' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ec4899'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23ck)'/%3E%3Cg transform='translate(145,55)'%3E%3Crect width='510' height='340' rx='28' fill='%230f172a' fill-opacity='.82' stroke='%23ffffff' stroke-width='5'/%3E%3Ccircle cx='95' cy='90' r='36' fill='%23ef4444' stroke='%23fff' stroke-width='3'/%3E%3Crect x='175' y='54' width='72' height='72' rx='18' fill='%2322c55e' stroke='%23fff' stroke-width='3'/%3E%3Cpolygon points='315,52 352,90 315,128 278,90' fill='%23f97316' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='415' cy='90' r='36' fill='%233b82f6' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='95' cy='180' r='36' fill='%23a855f7' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='211' cy='180' r='38' fill='%23451a03' stroke='%23fde047' stroke-width='4'/%3E%3Ccircle cx='200' cy='170' r='6' fill='%23ef4444'/%3E%3Ccircle cx='222' cy='170' r='6' fill='%233b82f6'/%3E%3Ccircle cx='211' cy='190' r='6' fill='%2322c55e'/%3E%3Crect x='279' y='144' width='72' height='72' rx='18' fill='%23eab308' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='415' cy='180' r='36' fill='%23ef4444' stroke='%23fff' stroke-width='3'/%3E%3Cpolygon points='95,232 132,270 95,308 58,270' fill='%233b82f6' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='211' cy='270' r='36' fill='%2322c55e' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='315' cy='270' r='36' fill='%23a855f7' stroke='%23fff' stroke-width='3'/%3E%3Crect x='379' y='234' width='72' height='72' rx='18' fill='%23f97316' stroke='%23fff' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E",
         logo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='cg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23cg)'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23fef08a' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M21 24 L43 40 M18 32 L46 32 M21 40 L43 24' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E",
         tags: ["Match-3", "Ghép kẹo", "2000 Màn"]
       }
     ];
 
     let activeCategory = "Tất cả";
+    let selectedGameId = null;
     const searchInput = document.getElementById("searchInput");
+    const searchInputMobile = document.getElementById("searchInputMobile");
     const categoryFilters = document.getElementById("categoryFilters");
     const featuredSection = document.getElementById("featuredSection");
     const featuredContainer = document.getElementById("featuredContainer");
@@ -128,15 +141,19 @@
     const otherGrid = document.getElementById("otherGrid");
     const emptyState = document.getElementById("emptyState");
 
+    function getQuery() {
+      return ((searchInput?.value || searchInputMobile?.value || "")).trim().toLowerCase();
+    }
+
     function renderFilters() {
       const cats = ["Tất cả", ...new Set(GAMES.map(g => g.category).filter(Boolean))];
       categoryFilters.innerHTML = cats.map(cat => {
         const isActive = cat === activeCategory;
-        const label = cat === "Tất cả" ? `Tất cả (${GAMES.length})` : cat;
+        const count = cat === "Tất cả" ? GAMES.length : GAMES.filter(g => g.category === cat).length;
         const cls = isActive
-          ? "bg-emerald-400 text-slate-950 font-semibold border-emerald-400"
-          : "bg-white dark:bg-[#0d1322] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700";
-        return `<button type="button" data-cat="${cat}" class="px-3.5 py-1 rounded-full text-xs border transition ${cls}">${label}</button>`;
+          ? "bg-emerald-500 text-white font-bold shadow-xs"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold";
+        return `<button type="button" data-cat="${cat}" class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer ${cls}">${cat} (${count})</button>`;
       }).join("");
 
       categoryFilters.querySelectorAll("button").forEach(btn => {
@@ -148,67 +165,55 @@
       });
     }
 
-    function renderTags(tags) {
-      return (tags || [])
-        .map(t => `<span class="px-2.5 py-0.5 text-[11px] font-medium rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/60">${t}</span>`)
-        .join("");
-    }
-
     function createFeaturedCard(game) {
+      const badge = (game.tags || [])[game.tags.length - 1] || game.category;
       return `
-        <a href="${game.url}" class="game-card group block rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1322] shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all duration-300">
-          <div class="relative h-64 sm:h-80 md:h-[360px] overflow-hidden bg-gradient-to-br from-emerald-950 to-slate-900">
-            <img src="${game.banner}" alt="${game.title} banner"
-              class="game-banner w-full h-full object-cover" onerror="this.style.display='none'" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0d1322] via-[#0d1322]/40 to-transparent"></div>
-            <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <img src="${game.logo}" alt="${game.title} logo"
-                  class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border border-white/20 shadow-lg bg-slate-950 object-cover shrink-0" />
-                <div>
-                  <h3 class="text-xl sm:text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">${game.title}</h3>
-                  <div class="flex flex-wrap gap-1.5 mt-1.5">${renderTags(game.tags)}</div>
-                </div>
+        <div class="relative h-full min-h-[290px] sm:min-h-[360px] rounded-3xl overflow-hidden bg-slate-900 shadow-lg border border-slate-200/80 dark:border-slate-800">
+          <img src="${game.banner}" alt="${game.title} banner" class="w-full h-full object-cover absolute inset-0" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/15"></div>
+          <div class="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-500/90 text-white text-[11px] font-bold shadow-xs">🔥 NỔI BẬT HÔM NAY</span>
+              <span class="px-3 py-1 rounded-full bg-white/90 text-slate-800 text-[11px] font-bold shadow-xs">${badge}</span>
+            </div>
+            <div class="mt-auto pt-16">
+              <div class="text-xs font-semibold text-emerald-300 mb-1">${game.category}</div>
+              <h3 class="text-2xl sm:text-3xl font-black text-white">${game.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-lg line-clamp-2">${game.description}</p>
+              <div class="flex flex-wrap items-center gap-2.5 mt-4">
+                <a href="${game.url}" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm shadow-md transition">
+                  ▶ Chơi Ngay
+                </a>
+                <span class="px-3.5 py-2 rounded-full bg-white/15 backdrop-blur-sm text-white/90 text-xs font-semibold border border-white/15">⚡ Chơi ngay không cần tải</span>
               </div>
-              <span class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-400 group-hover:bg-emerald-300 text-slate-950 font-semibold text-sm shrink-0 shadow-lg shadow-emerald-500/20 transition">
-                Chơi ngay
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
-              </span>
             </div>
           </div>
-          <div class="px-5 sm:px-6 py-4 border-t border-slate-100 dark:border-slate-800/70">
-            <p class="text-sm text-slate-600 dark:text-slate-300">${game.description}</p>
-          </div>
-        </a>
+        </div>
       `;
     }
 
-    function createSmallCard(game) {
+    function createSmallCard(game, isSelected) {
+      const ring = isSelected ? "border-emerald-400 ring-2 ring-emerald-400/30" : "border-slate-200/80 dark:border-slate-800 hover:border-emerald-300";
+      const subTag = (game.tags || [])[game.tags.length - 1] || "";
       return `
-        <a href="${game.url}" class="game-card group flex flex-col rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1322] shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all duration-300">
-          <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-emerald-950 to-slate-900">
-            <img src="${game.banner}" alt="${game.title} banner" loading="lazy"
-              class="game-banner w-full h-full object-cover" onerror="this.style.display='none'" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0d1322] via-transparent to-transparent"></div>
-            <div class="absolute inset-x-0 bottom-0 p-4 flex items-center gap-3">
-              <img src="${game.logo}" alt="${game.title} logo"
-                class="w-11 h-11 rounded-xl border border-white/20 shadow-md bg-slate-950 object-cover shrink-0" />
-              <h3 class="text-base font-bold text-white group-hover:text-emerald-300 transition-colors truncate">${game.title}</h3>
+        <div data-id="${game.id}" class="game-select-card cursor-pointer rounded-2xl border ${ring} bg-white dark:bg-slate-900 p-2.5 sm:p-3 shadow-xs transition flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3">
+          <img src="${game.banner}" alt="${game.title}" class="w-full lg:w-20 h-20 lg:h-16 rounded-xl object-cover shrink-0 bg-slate-800" />
+          <div class="flex-1 min-w-0 w-full text-center lg:text-left">
+            <div class="hidden lg:flex items-center gap-1.5 mb-0.5">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">${game.category}</span>
+              <span class="text-[10px] text-slate-400 font-semibold">${subTag}</span>
             </div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white truncate">${game.title}</h3>
+            <p class="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${game.description}</p>
+            <span class="lg:hidden block text-[10px] text-slate-400 font-semibold mt-0.5">${subTag}</span>
           </div>
-          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-3">${game.description}</p>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/70">
-              <div class="flex flex-wrap gap-1.5">${renderTags((game.tags || []).slice(0, 2))}</div>
-              <span class="text-xs font-semibold text-emerald-500 shrink-0 group-hover:translate-x-0.5 transition-transform">Chơi ngay →</span>
-            </div>
-          </div>
-        </a>
+          <a href="${game.url}" onclick="event.stopPropagation()" class="hidden lg:flex w-9 h-9 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white items-center justify-center text-xs shrink-0 shadow-xs transition" title="Chơi ${game.title}">▶</a>
+        </div>
       `;
     }
 
     function renderGames() {
-      const q = searchInput.value.trim().toLowerCase();
+      const q = getQuery();
       const filtered = GAMES.filter(g => {
         const matchCat = activeCategory === "Tất cả" || g.category === activeCategory;
         const matchQuery = !q ||
@@ -226,28 +231,26 @@
         return;
       }
 
-      const featured = filtered.find(g => g.featured) || filtered[0];
-      const others = filtered.filter(g => g.id !== featured.id);
+      const featured = filtered.find(g => g.id === selectedGameId) || filtered.find(g => g.featured) || filtered[0];
+      selectedGameId = featured.id;
 
       featuredSection.classList.remove("hidden");
       featuredContainer.innerHTML = createFeaturedCard(featured);
 
-      otherSection.classList.toggle("hidden", others.length === 0);
-      otherGrid.innerHTML = others.map(createSmallCard).join("");
+      otherSection.classList.remove("hidden");
+      otherGrid.innerHTML = filtered.map(g => createSmallCard(g, g.id === featured.id)).join("");
+      otherGrid.querySelectorAll(".game-select-card").forEach(card => {
+        card.addEventListener("click", () => {
+          selectedGameId = card.dataset.id;
+          renderGames();
+        });
+      });
     }
 
-    document.getElementById("searchForm").addEventListener("submit", e => {
-      e.preventDefault();
-      renderGames();
-    });
-    searchInput.addEventListener("input", renderGames);
-
-    const root = document.documentElement;
-    if (localStorage.getItem("hub-theme") === "light") root.classList.remove("dark");
-    document.getElementById("themeToggle").addEventListener("click", () => {
-      root.classList.toggle("dark");
-      localStorage.setItem("hub-theme", root.classList.contains("dark") ? "dark" : "light");
-    });
+    document.getElementById("searchForm")?.addEventListener("submit", e => { e.preventDefault(); renderGames(); });
+    document.getElementById("searchFormMobile")?.addEventListener("submit", e => { e.preventDefault(); renderGames(); });
+    searchInput?.addEventListener("input", () => { if (searchInputMobile) searchInputMobile.value = searchInput.value; renderGames(); });
+    searchInputMobile?.addEventListener("input", () => { if (searchInput) searchInput.value = searchInputMobile.value; renderGames(); });
 
     renderFilters();
     renderGames();
