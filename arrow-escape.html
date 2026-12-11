@@ -2838,7 +2838,32 @@ git push -u origin main</pre>
         return { free: true, blockerCell: -1, dist: arrow.ray.length + 1 };
       }
 
+      const activePointers = new Set();
+      let didPinchOrDrag = false;
+      let downPos = null;
+      let lastPinchEnd = 0;
+
       simCanvas.addEventListener("pointerdown", (ev) => {
+        activePointers.add(ev.pointerId);
+        if (activePointers.size >= 2) { didPinchOrDrag = true; return; }
+        didPinchOrDrag = false;
+        downPos = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      });
+      simCanvas.addEventListener("pointermove", (ev) => {
+        if (activePointers.size >= 2) { didPinchOrDrag = true; return; }
+        if (downPos && ev.pointerId === downPos.id && Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y) > 10) didPinchOrDrag = true;
+      });
+      simCanvas.addEventListener("pointercancel", (ev) => {
+        activePointers.delete(ev.pointerId);
+        if (activePointers.size === 0) downPos = null;
+      });
+      simCanvas.addEventListener("pointerup", (ev) => {
+        activePointers.delete(ev.pointerId);
+        if (didPinchOrDrag || activePointers.size > 0 || !downPos || ev.pointerId !== downPos.id || Date.now() - lastPinchEnd < 250) {
+          if (activePointers.size === 0) downPos = null;
+          return;
+        }
+        downPos = null;
         if (!simLevel || simRem.size === 0 || isPaused || isGameOver || isStageWon) return;
         const rect = simCanvas.getBoundingClientRect();
         const gx = (ev.clientX - rect.left - simPadPx) / simCellPx - 0.5;
@@ -3157,7 +3182,12 @@ git push -u origin main</pre>
         const z = pinchStartZoom * (touchDist(ev.touches) / pinchStartDist);
         if (Math.abs(z - simZoom) >= 0.05) setSimZoom(z);
       }, { passive: false });
-      simCanvasViewport.addEventListener("touchend", (ev) => { if (ev.touches.length < 2) pinchStartDist = 0; });
+      simCanvasViewport.addEventListener("touchend", (ev) => {
+        if (ev.touches.length < 2) {
+          if (pinchStartDist) lastPinchEnd = Date.now();
+          pinchStartDist = 0;
+        }
+      });
 
       document.getElementById("gameOverRetryBtn").addEventListener("click", () => {
         startSimStage(simTier, simStage);
