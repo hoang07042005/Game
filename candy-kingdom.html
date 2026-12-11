@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Candy Kingdom — Tabletop Match-3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+        .font-candy {
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            background: #f6f2eb;
+            color: #1c1917;
+        }
+
+        #appShell {
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #f6f2eb;
+            background-image: radial-gradient(#d6cfc2 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            border: 2px solid #ffffff;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+        }
+
+        /* Soft Pastel Game Buttons */
+        .ccs-btn {
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            border-radius: 16px;
+            font-weight: 800;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+            transition: transform 0.12s ease, filter 0.15s ease;
+            cursor: pointer;
+        }
+        .ccs-btn:hover:not(:disabled) {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+        .ccs-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+        .ccs-btn:disabled {
+            opacity: 0.45;
+            filter: grayscale(0.5);
+            cursor: not-allowed;
+        }
+
+        .ccs-pink { background: linear-gradient(135deg, #fda4af, #fb7185); }
+        .ccs-green { background: linear-gradient(135deg, #6ee7b7, #34d399); }
+        .ccs-blue { background: linear-gradient(135deg, #7dd3fc, #38bdf8); }
+        .ccs-gold { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+
+        /* Floating animation for Title Play button & Tiffi */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.03); }
+        }
+        .animate-float {
+            animation: gentleFloat 2.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(255, 234, 0, 0.85); }
+            70% { box-shadow: 0 0 0 12px rgba(255, 234, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 234, 0, 0); }
+        }
+        .current-node-pulse {
+            animation: pulseRing 1.6s infinite;
+        }
+
+        /* Booster active glow */
+        .booster-selected {
+            animation: pulseRing 1s infinite;
+            border-color: #ffea00 !important;
+            transform: scale(1.12);
+        }
+
+        /* Saga Map Scroll Container */
+        #sagaScrollContainer {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        #sagaScrollContainer::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Modal Pop-in */
+        @keyframes modalPop {
+            0% { transform: scale(0.72); opacity: 0; }
+            75% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-card {
+            animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Star pop animation in Victory Modal */
+        @keyframes starSlam {
+            0% { transform: scale(2.5) rotate(-25deg); opacity: 0; }
+            70% { transform: scale(0.9) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .star-earned {
+            animation: starSlam 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Gameplay redesign: a focused arcade stage with a top status rail and bottom tool dock. */
+        #gameScreen:not(.hidden) {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            grid-template-areas:
+                "hud"
+                "board"
+                "boosters";
+            width: min(100%, 1180px);
+            margin: 0 auto;
+            gap: clamp(10px, 1.8vh, 18px);
+            padding: clamp(10px, 2vw, 24px);
+            isolation: isolate;
+        }
+
+        #gameScreen > .contents {
+            display: contents !important;
+        }
+
+        #gameScreen > .contents > .glass-card {
+            grid-area: hud;
+            display: grid !important;
+            grid-template-columns: minmax(150px, 1fr) 96px minmax(180px, 1.15fr);
+            align-items: stretch;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 24px;
+            background: linear-gradient(115deg, rgba(20, 28, 48, 0.93), rgba(15, 23, 42, 0.78));
+            border-color: rgba(148, 163, 184, 0.18);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        #gameScreen > .contents > .glass-card > div {
+            min-width: 0;
+            justify-content: center;
+            border-radius: 17px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.055);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        #gameScreen #hudScore {
+            font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+        }
+
+        #gameScreen > .contents > .order-3 {
+            grid-area: boosters;
+            width: min(100%, 760px);
+            justify-self: center;
+        }
+
+        #gameScreen > .contents > .order-3 > .glass-card {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 9px 12px;
+            border-radius: 22px;
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        #gameScreen > .contents > .order-3 > .glass-card > div:nth-child(2) {
+            display: flex;
+            flex: 1;
+            flex-direction: row !important;
+            justify-content: center;
+            gap: 10px;
+            order: 1;
+        }
+
+        #gameScreen > .contents > .order-3 .ccs-btn {
+            min-width: 48px;
+            min-height: 48px;
+            border-radius: 15px;
+        }
+
+        #gameScreen > .contents > .order-3 #gamePauseBtn {
+            order: 2;
+            width: 48px;
+            height: 48px;
+            margin: 0;
+        }
+
+        #boardStageWrap {
+            grid-area: board;
+            min-height: 0;
+            width: 100%;
+            padding: 4px;
+        }
+
+        #boardContainer {
+            position: relative;
+            padding: clamp(8px, 1.5vw, 14px);
+            border-radius: 32px;
+            background: linear-gradient(145deg, rgba(30, 41, 69, .92), rgba(9, 13, 22, .94));
+            border: 1px solid rgba(125, 211, 252, .2);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, .43), inset 0 1px 0 rgba(255,255,255,.1);
+        }
+
+        #boardContainer::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            z-index: -1;
+            border-radius: inherit;
+            background: linear-gradient(135deg, rgba(244,63,94,.75), rgba(56,189,248,.38), rgba(251,191,36,.42));
+            filter: blur(16px);
+            opacity: .4;
+        }
+
+        #gameCanvas {
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+        }
+
+        @media (max-width: 639px) {
+            #gameScreen:not(.hidden) {
+                gap: 8px;
+                padding: 8px;
+            }
+
+            #gameScreen > .contents > .glass-card {
+                grid-template-columns: minmax(0, 1fr) 66px minmax(0, 1fr);
+                gap: 7px;
+                padding: 7px;
+                border-radius: 19px;
+            }
+
+            #gameScreen > .contents > .glass-card > div {
+                padding: 7px 8px;
+                min-height: 58px;
+            }
+
+            #gameScreen > .contents > .order-3 > .glass-card {
+                gap: 7px;
+                padding: 7px;
+                border-radius: 18px;
+            }
+
+            #gameScreen > .contents > .order-3 > .glass-card > div:nth-child(2) {
+                gap: 7px;
+            }
+
+            #gameScreen > .contents > .order-3 .ccs-btn,
+            #gameScreen > .contents > .order-3 #gamePauseBtn {
+                min-width: 43px;
+                width: 43px;
+                min-height: 43px;
+                height: 43px;
+                border-radius: 13px;
+            }
+
+            #boardContainer {
+                border-radius: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="appShell">
+
+    <!-- ==================== 1. TITLE SCREEN (CANDY KINGDOM ILLUSTRATED) ==================== -->
+    <div id="titleScreen" class="relative w-full h-full flex flex-col justify-between p-4 sm:p-8 max-w-none mx-auto" style="background: url('images/candy-kingdom-bg.webp') center/cover no-repeat;">
+        <div class="relative z-10 flex items-center justify-between gap-2 max-w-5xl w-full mx-auto">
+            <div class="glass-card flex items-center rounded-full px-3.5 py-1.5 text-xs font-extrabold text-stone-800">
+                <span class="text-rose-500 mr-1.5">❤️</span>
+                <span id="titleLivesCount" class="mr-1.5">5</span>
+                <span id="titleLivesTimer" class="text-stone-500">Đầy</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="glass-card flex items-center rounded-full px-3.5 py-1.5 text-xs font-extrabold text-amber-700">
+                    ⭐ <span id="titleTotalStars" class="ml-1">0</span>
+                </div>
+                <div class="glass-card flex items-center rounded-full px-3.5 py-1.5 text-xs font-extrabold text-amber-700">
+                    🪙 <span id="titleGoldCount" class="ml-1">50</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="my-auto flex flex-col items-center text-center max-w-md w-full mx-auto gap-5">
+            <div class="space-y-2">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-white/85 backdrop-blur-sm border border-white text-[11px] font-extrabold uppercase tracking-wider text-rose-600 shadow-sm">
+                    🍬 2.000 Cấp Độ • Match-3
+                </span>
+                <h1 class="font-candy text-5xl sm:text-6xl text-white drop-shadow-[0_4px_10px_rgba(190,24,93,0.55)] leading-none">
+                    CANDY<br><span class="text-amber-300">KINGDOM</span>
+                </h1>
+            </div>
+
+            <div class="bg-white/85 backdrop-blur-md rounded-3xl p-5 sm:p-6 border-2 border-white shadow-xl w-full space-y-3.5">
+                <p class="text-xs sm:text-sm text-stone-700 font-semibold">
+                    Ghép 3 viên kẹo cùng màu, tạo Kẹo Sọc, Kẹo Bọc &amp; Bom Màu để chinh phục bản đồ.
+                </p>
+                <div class="flex flex-wrap justify-center gap-1.5 text-[11px] font-bold text-stone-700">
+                    <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200">⚡ Kẹo Sọc</span>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200">💥 Kẹo Bọc</span>
+                    <span class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200">🍩 Bom Màu</span>
+                </div>
+                <button id="titlePlayBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-lg shadow-lg shadow-emerald-600/25 transition active:scale-95 cursor-pointer">
+                    ▶ Bắt Đầu Chơi
+                </button>
+                <button id="titleSettingsBtn" class="w-full py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm transition cursor-pointer">
+                    ⚙️ Cài đặt &amp; Hướng dẫn
+                </button>
+            </div>
+        </div>
+
+        <div class="text-center text-xs text-stone-500 font-semibold">Candy Kingdom • Tabletop Edition</div>
+    </div>
+
+    <!-- ==================== 2. SAGA MAP SCREEN (MOCKUP-MATCHED DESKTOP & MOBILE) ==================== -->
+    <div id="sagaScreen" class="hidden relative w-full h-full flex flex-col overflow-hidden" style="background: url('images/candy-kingdom-bg.webp') center/cover no-repeat;">
+        <!-- Top 3-Part Header -->
+        <header class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-2.5">
+            <button id="mapHomeBtn" class="flex items-center gap-2 bg-white/90 hover:bg-white rounded-full px-3 py-1.5 shadow-sm border border-white text-left cursor-pointer transition">
+                <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-600 font-black text-xs flex items-center justify-center">←</span>
+                <div class="leading-tight">
+                    <div class="text-xs font-extrabold text-stone-900">Vương Quốc Kẹo Ngọt</div>
+                    <div class="text-[10px] text-stone-500 font-semibold">2.000 Cấp Độ</div>
+                </div>
+            </button>
+
+            <div class="order-3 sm:order-none w-full sm:w-auto flex justify-center">
+                <div class="inline-flex items-center gap-2 bg-emerald-600 text-white rounded-full px-3.5 py-1.5 shadow-md text-xs font-extrabold border border-white/60">
+                    <button id="sagaPrevPageBtn" onclick="changeSagaPage(-1)" class="w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 flex items-center justify-center cursor-pointer">‹</button>
+                    <span id="sagaPageLabel" class="px-1">Màn 1 – 50 / 2000</span>
+                    <button id="sagaNextPageBtn" onclick="changeSagaPage(1)" class="w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 flex items-center justify-center cursor-pointer">›</button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs font-extrabold">
+                <div class="bg-white/90 rounded-full px-2.5 py-1.5 shadow-sm border border-white text-stone-800">
+                    ❤️ <span id="mapLivesCount">5</span> <span id="mapLivesTimer" class="text-stone-400 font-semibold">Đầy</span>
+                </div>
+                <div class="bg-white/90 rounded-full px-2.5 py-1.5 shadow-sm border border-white text-amber-700">
+                    🪙 <span id="mapGoldCount">50</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main 3-Zone Body -->
+        <div class="relative flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[220px_minmax(0,1fr)_290px] lg:items-center gap-3 px-3 sm:px-6 pb-3 overflow-hidden">
+            <!-- Left Floating Feature Pills (Desktop) -->
+            <aside class="hidden lg:flex flex-col gap-2.5 z-20">
+                <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-md border border-white flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">🎲</span>
+                    <div><div class="text-xs font-extrabold text-stone-900">Vòng quay</div><div class="text-[11px] text-stone-500">Miễn phí hôm nay</div></div>
+                </div>
+                <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-md border border-white flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base">👑</span>
+                    <div><div class="text-xs font-extrabold text-stone-900">Rương sao</div><div class="text-[11px] text-stone-500">Tích sao nhận xu</div></div>
+                </div>
+                <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-md border border-white flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base">⚡</span>
+                    <div><div class="text-xs font-extrabold text-stone-900">Chuỗi thắng</div><div class="text-[11px] text-stone-500">Nhân đôi kẹo</div></div>
+                </div>
+            </aside>
+
+            <!-- Center Winding S-Curve Road -->
+            <div id="sagaScrollContainer" class="relative flex-1 min-h-0 w-full h-full overflow-y-auto overflow-x-hidden rounded-3xl">
+                <div id="sagaMapCanvasWrapper" class="relative w-full max-w-[440px] mx-auto" style="height: 4400px;">
+                    <svg id="sagaMapSvg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 440 4400" preserveAspectRatio="none">
+                        <path id="sagaRoadBorder" d="" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="14" stroke-linecap="round"/>
+                        <path id="sagaRoadFill" d="" fill="none" stroke="#ddd6fe" stroke-width="9" stroke-linecap="round"/>
+                        <path id="sagaRoadDash" d="" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="8 8" stroke-linecap="round"/>
+                    </svg>
+                    <div id="sagaNodesLayer" class="absolute inset-0 w-full h-full"></div>
+                </div>
+            </div>
+
+            <!-- Right Floating Level Preview Card (Desktop Right / Mobile Bottom) -->
+            <aside class="z-20 shrink-0 w-full lg:w-auto">
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 shadow-xl border border-white space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div id="mapPreviewTitle" class="font-candy text-base sm:text-lg text-stone-900">Màn 1 — Đang mở</div>
+                            <div id="mapPreviewDesc" class="text-xs text-stone-500 font-semibold">Đạt điểm mục tiêu</div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">Màn mới</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-stone-100 rounded-xl p-2">
+                            <div class="text-[10px] text-stone-500">Số lượt đi</div>
+                            <div id="mapPreviewMoves" class="font-extrabold text-stone-900">18 lượt</div>
+                        </div>
+                        <div class="bg-stone-100 rounded-xl p-2">
+                            <div class="text-[10px] text-stone-500">Thưởng thắng</div>
+                            <div class="font-extrabold text-emerald-700">+50 xu</div>
+                        </div>
+                    </div>
+                    <button id="mapQuickPlayBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition active:scale-95 cursor-pointer">
+                        ▶ Chơi Màn 1
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ==================== 3. GAMEPLAY SCREEN (SCENIC CANDY KINGDOM) ==================== -->
+    <div id="gameScreen" class="hidden relative w-full h-full flex flex-col justify-between p-2 sm:p-3 gap-1.5" style="background: url('images/candy-kingdom-bg.webp') center/cover no-repeat;">
+
+        <!-- Top HUD (2 sleek rows) -->
+        <div class="relative z-10 w-full max-w-xl mx-auto space-y-1.5 shrink-0">
+            <!-- Row 1: Level/Score/Stars + Exit & Pause -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex-1 bg-white/95 backdrop-blur-sm border-2 border-white rounded-full px-3.5 py-1.5 shadow flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="hudLevelBadge" class="font-extrabold text-emerald-700">Màn 1</span>
+                        <span id="hudScore" class="font-candy text-sm text-stone-900">0</span>
+                    </div>
+                    <div class="relative flex-1 max-w-[130px] h-2 bg-stone-200 rounded-full">
+                        <div id="hudStarFill" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        <span id="hudStar1" class="absolute -top-1.5 -translate-x-1/2 text-[11px] grayscale opacity-40" style="left: 55%">⭐</span>
+                        <span id="hudStar2" class="absolute -top-1.5 -translate-x-1/2 text-[11px] grayscale opacity-40" style="left: 78%">⭐</span>
+                        <span id="hudStar3" class="absolute -top-1.5 -translate-x-1/2 text-[11px] grayscale opacity-40" style="left: 98%">⭐</span>
+                    </div>
+                </div>
+                <button onclick="showSagaMap()" class="h-9 px-3 rounded-full bg-white/95 hover:bg-white border-2 border-white text-stone-700 text-xs font-extrabold shadow flex items-center gap-1 shrink-0 cursor-pointer" title="Thoát ra bản đồ">
+                    ← <span class="hidden sm:inline">Thoát</span>
+                </button>
+                <button id="gamePauseBtn" class="w-9 h-9 rounded-full bg-white/95 hover:bg-white border-2 border-white text-stone-700 text-xs font-black shadow flex items-center justify-center shrink-0 cursor-pointer" title="Tạm dừng">
+                    ⏸
+                </button>
+            </div>
+
+            <!-- Row 2: Dark Emerald Target & Moves Pill -->
+            <div class="bg-emerald-600 border-2 border-white/90 rounded-full px-3 py-1.5 shadow-md flex items-center justify-between gap-2.5 text-white">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-full bg-white text-rose-500 flex items-center justify-center text-sm shrink-0 shadow-xs">🚩</span>
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-bold text-emerald-200 leading-none">Mục tiêu màn</div>
+                        <div id="hudTargetsList" class="flex items-center gap-1.5 mt-0.5 min-h-[20px] text-xs font-extrabold"></div>
+                    </div>
+                </div>
+                <div id="hudMovesBox" class="px-3.5 py-1 rounded-full bg-[#9c3e08] border-2 border-amber-300 text-white font-extrabold text-xs sm:text-sm shrink-0 shadow-xs flex items-center gap-1">
+                    <span id="hudMoves" class="font-candy text-base sm:text-lg leading-none">20</span>
+                    <span>Lượt</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center: Candy Board -->
+        <div id="boardStageWrap" class="relative z-10 flex-1 min-h-0 flex items-center justify-center w-full max-w-xl mx-auto overflow-hidden">
+            <div id="boardContainer" class="relative flex items-center justify-center p-1.5 rounded-3xl bg-slate-900/90 border-[3px] border-white shadow-2xl">
+                <canvas id="gameCanvas" class="rounded-2xl"></canvas>
+            </div>
+        </div>
+
+        <!-- Bottom: 3 Booster Pills -->
+        <div class="relative z-10 w-full max-w-xl mx-auto shrink-0">
+            <div id="boosterBanner" class="hidden text-center text-xs font-extrabold text-amber-900 bg-amber-200 rounded-full py-1 px-3 mb-1.5 border border-white shadow animate-bounce">
+                Chọn 1 ô trên bàn cờ!
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button id="btnHammer" class="bg-white/90 hover:bg-white border-2 border-white rounded-2xl py-1.5 px-2 shadow-md flex flex-col items-center gap-0.5 transition active:scale-95 cursor-pointer">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-base">🔨</span>
+                        <span id="badgeHammer" class="bg-rose-500 text-white font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center">3</span>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-stone-700">Búa kẹo</span>
+                </button>
+                <button id="btnSwitch" class="bg-white/90 hover:bg-white border-2 border-white rounded-2xl py-1.5 px-2 shadow-md flex flex-col items-center gap-0.5 transition active:scale-95 cursor-pointer">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-base">🔀</span>
+                        <span id="badgeSwitch" class="bg-amber-500 text-white font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center">2</span>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-stone-700">Đổi chỗ</span>
+                </button>
+                <button id="btnShuffle" class="bg-white/90 hover:bg-white border-2 border-white rounded-2xl py-1.5 px-2 shadow-md flex flex-col items-center gap-0.5 transition active:scale-95 cursor-pointer">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-base">🔄</span>
+                        <span id="badgeShuffle" class="bg-emerald-500 text-white font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center">2</span>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-stone-700">Xáo trộn</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 1: LEVEL START POPUP (SCENIC SHEET) ==================== -->
+    <div id="levelStartModal" class="hidden absolute inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="modal-card relative w-full max-w-[380px] rounded-3xl overflow-hidden shadow-2xl border-2 border-white flex flex-col" style="background: url('images/candy-kingdom-bg.webp') center top/cover no-repeat;">
+            <div class="relative pt-8 pb-6 px-5 flex flex-col items-center text-center bg-gradient-to-b from-black/15 to-transparent">
+                <button id="closeStartModalBtn" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-700 flex items-center justify-center text-sm font-bold absolute top-3 right-3 shadow cursor-pointer">✕</button>
+                <div class="w-20 h-20 rounded-full bg-gradient-to-b from-amber-400 to-orange-600 border-[3px] border-amber-200 shadow-lg flex flex-col items-center justify-center text-white">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider leading-none">MÀN</span>
+                    <span id="startModalLevel" class="font-candy text-3xl leading-none">1</span>
+                </div>
+                <div id="startModalStars" class="mt-2 px-3 py-0.5 rounded-full bg-white/95 shadow text-base flex justify-center gap-1"><span>☆</span><span>☆</span><span>☆</span></div>
+            </div>
+
+            <div class="bg-white/95 backdrop-blur-md rounded-t-3xl p-5 space-y-4 text-stone-800">
+                <div class="grid grid-cols-2 gap-2.5 text-left">
+                    <div class="bg-stone-100 rounded-2xl p-3 border border-stone-200">
+                        <div class="text-[10px] font-extrabold uppercase text-stone-500">Mục Tiêu</div>
+                        <div id="startModalTargets" class="flex items-center gap-2 mt-1 text-xs font-extrabold text-rose-600"></div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-200">
+                        <div class="text-[10px] font-extrabold uppercase text-stone-500">Phần Thưởng</div>
+                        <div class="text-sm font-extrabold text-emerald-600 mt-1">+50 xu</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-left">
+                    <div class="text-xs font-bold text-stone-600">Chọn hỗ trợ đầu màn</div>
+                    <button id="preBoosterStriped" class="relative w-full flex items-center justify-between p-2.5 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center text-xl">🍬</span>
+                            <div>
+                                <div class="text-xs font-extrabold text-stone-800">Sọc &amp; Bọc</div>
+                                <div class="text-[10px] text-stone-500">Phá cả hàng và nổ vùng 3×3</div>
+                            </div>
+                        </div>
+                        <span class="text-emerald-500 font-bold text-lg pr-1">+</span>
+                        <span id="preCheck1" class="hidden absolute top-2 right-2 bg-emerald-400 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">✓</span>
+                    </button>
+                    <button id="preBoosterBomb" class="relative w-full flex items-center justify-between p-2.5 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 transition cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-xl">🍩</span>
+                            <div>
+                                <div class="text-xs font-extrabold text-stone-800">Bom Màu</div>
+                                <div class="text-[10px] text-stone-500">Xóa sạch một màu kẹo bất kỳ</div>
+                            </div>
+                        </div>
+                        <span class="text-emerald-500 font-bold text-lg pr-1">+</span>
+                        <span id="preCheck2" class="hidden absolute top-2 right-2 bg-emerald-400 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">✓</span>
+                    </button>
+                </div>
+
+                <button id="startModalPlayBtn" class="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">▶ Bắt Đầu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: LEVEL COMPLETE / OUT OF MOVES ==================== -->
+    <div id="endLevelModal" class="hidden absolute inset-0 z-50 bg-stone-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-card relative w-full max-w-[350px] glass-card rounded-3xl p-6 text-center text-stone-800">
+            <div id="endModalRibbon" class="inline-block bg-orange-600 text-white font-candy text-lg px-5 py-1 rounded-full border-2 border-stone-900 mb-3">
+                LEVEL COMPLETED!
+            </div>
+            <div class="flex justify-center items-end gap-2 my-3 h-14">
+                <span id="endStar1" class="text-4xl opacity-25 grayscale">⭐</span>
+                <span id="endStar2" class="text-5xl opacity-25 grayscale mb-1">⭐</span>
+                <span id="endStar3" class="text-4xl opacity-25 grayscale">⭐</span>
+            </div>
+            <p id="endModalMsg" class="text-stone-600 font-bold text-sm mb-3">Tuyệt vời!</p>
+            <div class="bg-stone-100 border border-stone-300 rounded-2xl p-3 mb-5">
+                <div class="text-[11px] font-extrabold uppercase text-stone-500">Điểm Số</div>
+                <div id="endModalScore" class="font-candy text-3xl text-orange-600">0</div>
+            </div>
+            <div class="flex flex-col gap-2.5">
+                <button id="endNextBtn" class="ccs-btn ccs-green w-full py-3 text-base">Màn Tiếp Theo →</button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="endRetryBtn" class="ccs-btn ccs-pink py-2.5 text-sm">↻ Chơi Lại</button>
+                    <button id="endMapBtn" class="ccs-btn ccs-gold py-2.5 text-sm">🗺️ Bản Đồ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: SETTINGS / PAUSE MODAL ==================== -->
+    <div id="settingsModal" class="hidden absolute inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-card relative w-full max-w-[330px] glass-card rounded-3xl p-6 text-center text-stone-800">
+            <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center text-sm font-bold absolute top-4 right-4 cursor-pointer">✕</button>
+            <h3 class="font-candy text-xl text-stone-900 mb-5">Cài Đặt</h3>
+            <div class="space-y-2.5">
+                <button id="toggleSoundSettingBtn" class="ccs-btn ccs-blue w-full py-2.5 text-sm">🔊 Âm Thanh: BẬT</button>
+                <button id="openGuideSettingBtn" class="ccs-btn ccs-gold w-full py-2.5 text-sm">📖 Hướng Dẫn Kẹo Đặc Biệt</button>
+                <button id="quitToMapBtn" class="hidden ccs-btn ccs-pink w-full py-2.5 text-sm">🚪 Thoát Ra Bản Đồ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: CANDY GUIDE ==================== -->
+    <div id="guideModal" class="hidden absolute inset-0 z-50 bg-stone-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-card relative w-full max-w-[360px] glass-card rounded-3xl p-5 max-h-[82vh] overflow-y-auto text-stone-800">
+            <h3 class="font-candy text-lg text-stone-900 text-center mb-3">🍬 Hướng Dẫn Kẹo Đặc Biệt</h3>
+            <div class="space-y-2 text-xs text-stone-600">
+                <div class="bg-stone-100 p-3 rounded-xl border border-stone-300">
+                    <div class="font-extrabold text-orange-600 text-sm">⚡ Kẹo Sọc (Ghép 4 thẳng hàng)</div>
+                    <p class="mt-0.5">Quét sạch 1 hàng ngang hoặc 1 cột dọc khi kích nổ.</p>
+                </div>
+                <div class="bg-stone-100 p-3 rounded-xl border border-stone-300">
+                    <div class="font-extrabold text-amber-600 text-sm">💥 Kẹo Bọc (Ghép chữ L hoặc T)</div>
+                    <p class="mt-0.5">Phát nổ 2 lần liên tiếp trong vùng 3×3 ô xung quanh.</p>
+                </div>
+                <div class="bg-stone-100 p-3 rounded-xl border border-stone-300">
+                    <div class="font-extrabold text-sky-600 text-sm">🍩 Bom Màu (Ghép 5 thẳng hàng)</div>
+                    <p class="mt-0.5">Hoán đổi với viên kẹo bất kỳ để phá hủy toàn bộ kẹo cùng màu.</p>
+                </div>
+                <div class="bg-stone-100 p-3 rounded-xl border border-stone-300">
+                    <div class="font-extrabold text-emerald-600 text-sm">❄️ Phá Thạch (Jelly)</div>
+                    <p class="mt-0.5">Ghép kẹo nằm trên các ô nền thạch xanh băng để làm vỡ thạch.</p>
+                </div>
+            </div>
+            <button id="closeGuideBtn" class="ccs-btn ccs-pink w-full py-2.5 mt-4 text-sm">Đã Hiểu</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * CANDY CRUSH SAGA - CORE ENGINE (BỐ CỤC CHUẨN GỐC)
+ * ============================================================================
+ */
+
+// -------------------- 1. WEB AUDIO API (CANDY CRUSH SOUND & VOICE CHIMES) --------------------
+class CandyAudio {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+    }
+
+    unlock() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    tone(freq, type = 'sine', dur = 0.15, vol = 0.15, delay = 0, slide = null) {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+    }
+
+    click() { this.tone(587.33, 'sine', 0.08, 0.14, 0, 783.99); }
+    swap() { this.tone(330, 'triangle', 0.12, 0.14, 0, 494); }
+    invalid() {
+        this.tone(220, 'sawtooth', 0.11, 0.12, 0, 165);
+        this.tone(185, 'sawtooth', 0.14, 0.12, 0.1, 140);
+    }
+
+    match(combo = 1) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+        const f = scale[Math.min(combo - 1, scale.length - 1)];
+        this.tone(f, 'sine', 0.18, 0.18, 0, f * 1.12);
+        this.tone(f * 1.5, 'triangle', 0.22, 0.11, 0.04);
+    }
+
+    jellyCrack() {
+        this.tone(920, 'triangle', 0.1, 0.12, 0, 1450);
+    }
+
+    specialSpawn() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, 'triangle', 0.22, 0.14, i * 0.04));
+    }
+
+    stripeBlast() {
+        this.tone(980, 'sawtooth', 0.26, 0.15, 0, 240);
+        this.tone(1320, 'sine', 0.24, 0.14, 0.03, 440);
+    }
+
+    wrappedBoom() {
+        this.tone(150, 'sawtooth', 0.34, 0.22, 0, 45);
+        this.tone(95, 'square', 0.28, 0.16, 0.04, 35);
+    }
+
+    colorBombZap() {
+        for (let i = 0; i < 6; i++) {
+            this.tone(440 + i * 150, 'sine', 0.18, 0.13, i * 0.035, 960 + i * 110);
+        }
+    }
+
+    starChime(idx) {
+        const notes = [659.25, 783.99, 1046.5];
+        this.tone(notes[idx] || 1046.5, 'triangle', 0.35, 0.2, 0);
+    }
+
+    victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 880, 1046.5];
+        const times = [0, 0.11, 0.22, 0.33, 0.48, 0.62];
+        notes.forEach((n, i) => this.tone(n, 'triangle', 0.25, 0.18, times[i]));
+    }
+
+    fail() {
+        [392, 369.99, 349.23, 329.63].forEach((n, i) => this.tone(n, 'sawtooth', 0.26, 0.13, i * 0.17));
+    }
+}
+
+const audio = new CandyAudio();
+
+// -------------------- 2. 6 CLASSIC CANDY CRUSH SHAPES & COLORS --------------------
+const CANDY_CATALOG = [
+    { id: 0, name: 'Red Jelly Bean', fill: '#ff1744', light: '#ff8a80', dark: '#b71c1c', shape: 'bean' },
+    { id: 1, name: 'Orange Lozenge', fill: '#ff6d00', light: '#ffd180', dark: '#bf360c', shape: 'lozenge' },
+    { id: 2, name: 'Yellow Lemon Drop', fill: '#ffd600', light: '#ffff8d', dark: '#f57f17', shape: 'lemon' },
+    { id: 3, name: 'Green Gumdrop', fill: '#00c853', light: '#b9f6ca', dark: '#1b5e20', shape: 'gumdrop' },
+    { id: 4, name: 'Blue Lollipop', fill: '#0091ea', light: '#80d8ff', dark: '#01579b', shape: 'sphere' },
+    { id: 5, name: 'Purple Cluster', fill: '#aa00ff', light: '#ea80fc', dark: '#4a148c', shape: 'cluster' }
+];
+
+const SPECIAL = {
+    NONE: 'none',
+    STRIPED_H: 'striped_h',
+    STRIPED_V: 'striped_v',
+    WRAPPED: 'wrapped',
+    COLOR_BOMB: 'color_bomb'
+};
+
+// -------------------- 3. BOARD SHAPES & 30 LEVEL DEFINITIONS --------------------
+// Mask helpers: 1 = active cell, 0 = cutout hole (creates authentic Candy Crush board shapes!)
+const BOARD_MASKS = {
+    FULL_8x8: Array.from({ length: 8 }, () => Array(8).fill(1)),
+    CHAMFERED: [
+        [0, 1, 1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [0, 1, 1, 1, 1, 1, 1, 0]
+    ],
+    CROSS: [
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0]
+    ],
+    HOURGLASS: [
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [0, 1, 1, 1, 1, 1, 1, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 1, 1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1]
+    ],
+    DIAMOND: [
+        [0, 0, 0, 1, 1, 0, 0, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 1, 1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1],
+        [0, 1, 1, 1, 1, 1, 1, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 0, 0, 1, 1, 0, 0, 0]
+    ]
+};
+
+function buildLevelData(lvl) {
+    const masks = ['FULL_8x8', 'CHAMFERED', 'CROSS', 'HOURGLASS', 'DIAMOND'];
+    const maskKey = lvl <= 2 ? 'FULL_8x8' : masks[(lvl * 2) % masks.length];
+    const isHard = lvl % 10 === 9 || lvl % 25 === 0;
+    const moves = Math.max(14, Math.min(34, 18 + Math.floor(lvl / 50) - (isHard ? 3 : 0)));
+    const targetScore = 1200 + lvl * 180 + (isHard ? 1500 : 0);
+
+    let mode = 'ORDER';
+    let jellyPattern = 'NONE';
+    let orders = [];
+
+    if (lvl === 1) {
+        mode = 'SCORE';
+    } else if (lvl % 2 === 0) {
+        mode = 'JELLY';
+        jellyPattern = (lvl % 4 === 0 || isHard) ? 'ALL' : 'CENTER';
+    } else {
+        mode = 'ORDER';
+        const c1 = (lvl * 3) % 6;
+        const c2 = (lvl * 3 + 2) % 6;
+        const count = Math.min(60, 12 + Math.floor(lvl / 8));
+        orders = lvl < 5 ? [{ type: c1, count }] : [{ type: c1, count }, { type: c2, count: Math.max(10, count - 4) }];
+    }
+
+    return { level: lvl, isHard, maskKey, moves, targetScore, mode, jellyPattern, orders };
+}
+
+// -------------------- 4. SAVE STATE (HEARTS, GOLD, STARS, BOOSTERS) --------------------
+const SAVE_KEY = 'ccs_authentic_save_v1';
+const MAX_LIVES = 5;
+const LIFE_REGEN_MS = 10 * 60 * 1000; // 10 mins per life
+
+let player = {
+    unlockedLevel: 1,
+    stars: {}, // { "1": 3 }
+    lives: 5,
+    lastLifeLostAt: null,
+    gold: 50,
+    boosters: { hammer: 3, switch: 2, shuffle: 2 },
+    sound: true
+};
+
+function loadPlayer() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+            const p = JSON.parse(raw);
+            player = { ...player, ...p, boosters: { ...player.boosters, ...(p.boosters || {}) } };
+        }
+    } catch (e) {}
+    audio.enabled = player.sound;
+    updateLivesRegen();
+}
+
+function savePlayer() {
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(player));
+    } catch (e) {}
+}
+
+function updateLivesRegen() {
+    if (player.lives >= MAX_LIVES) {
+        player.lives = MAX_LIVES;
+        player.lastLifeLostAt = null;
+        return;
+    }
+    if (!player.lastLifeLostAt) {
+        player.lastLifeLostAt = Date.now();
+    }
+    const elapsed = Date.now() - player.lastLifeLostAt;
+    const recovered = Math.floor(elapsed / LIFE_REGEN_MS);
+    if (recovered > 0) {
+        player.lives = Math.min(MAX_LIVES, player.lives + recovered);
+        if (player.lives >= MAX_LIVES) {
+            player.lastLifeLostAt = null;
+        } else {
+            player.lastLifeLostAt += recovered * LIFE_REGEN_MS;
+        }
+        savePlayer();
+    }
+}
+
+function refreshTopBars() {
+    updateLivesRegen();
+    const totalStars = Object.values(player.stars).reduce((a, b) => a + b, 0);
+    document.getElementById('titleTotalStars').textContent = totalStars;
+    document.getElementById('titleLivesCount').textContent = player.lives;
+    document.getElementById('mapLivesCount').textContent = player.lives;
+    document.getElementById('titleGoldCount').textContent = player.gold;
+    document.getElementById('mapGoldCount').textContent = player.gold;
+
+    let timerStr = 'Đầy';
+    if (player.lives < MAX_LIVES && player.lastLifeLostAt) {
+        const rem = Math.max(0, LIFE_REGEN_MS - (Date.now() - player.lastLifeLostAt));
+        const m = Math.floor(rem / 60000);
+        const s = Math.floor((rem % 60000) / 1000);
+        timerStr = `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+    document.getElementById('titleLivesTimer').textContent = timerStr;
+    document.getElementById('mapLivesTimer').textContent = timerStr;
+}
+setInterval(refreshTopBars, 1000);
+
+// -------------------- 5. SAGA MAP BUILDER (S-CURVE PATH + TIFFI AVATAR) --------------------
+const TOTAL_MAP_LEVELS = 2000;
+const MAP_PAGE_SIZE = 50;
+let mapPageStart = 1;
+
+function changeSagaPage(delta) {
+    mapPageStart = Math.max(1, Math.min(TOTAL_MAP_LEVELS - MAP_PAGE_SIZE + 1, mapPageStart + delta * MAP_PAGE_SIZE));
+    buildSagaMap(false);
+}
+
+function buildSagaMap(autoCenter = true) {
+    const currentLvl = Math.min(TOTAL_MAP_LEVELS, player.unlockedLevel);
+    if (autoCenter) {
+        mapPageStart = Math.floor((currentLvl - 1) / MAP_PAGE_SIZE) * MAP_PAGE_SIZE + 1;
+    }
+    const pageEnd = Math.min(TOTAL_MAP_LEVELS, mapPageStart + MAP_PAGE_SIZE - 1);
+    const count = pageEnd - mapPageStart + 1;
+    const mapHeight = Math.max(950, count * 105 + 160);
+
+    const wrapper = document.getElementById('sagaMapCanvasWrapper');
+    const svg = document.getElementById('sagaMapSvg');
+    if (wrapper) wrapper.style.height = mapHeight + 'px';
+    if (svg) svg.setAttribute('viewBox', `0 0 440 ${mapHeight}`);
+
+    const pageLbl = document.getElementById('sagaPageLabel');
+    const prevBtn = document.getElementById('sagaPrevPageBtn');
+    const nextBtn = document.getElementById('sagaNextPageBtn');
+    if (pageLbl) pageLbl.textContent = `Màn ${mapPageStart} – ${pageEnd} / ${TOTAL_MAP_LEVELS}`;
+    if (prevBtn) prevBtn.disabled = mapPageStart <= 1;
+    if (nextBtn) nextBtn.disabled = pageEnd >= TOTAL_MAP_LEVELS;
+
+    const coords = [];
+    const startY = mapHeight - 95;
+    const stepY = count > 1 ? (mapHeight - 200) / (count - 1) : 0;
+    for (let i = 0; i < count; i++) {
+        const lvl = mapPageStart + i;
+        const y = startY - i * stepY;
+        const x = 220 + Math.sin((lvl - 1) * 1.35) * 125;
+        coords.push({ level: lvl, x, y });
+    }
+
+    let d = `M ${coords[0].x} ${coords[0].y}`;
+    for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[i], p1 = coords[i + 1];
+        const midY = (p0.y + p1.y) / 2;
+        d += ` C ${p0.x} ${midY}, ${p1.x} ${midY}, ${p1.x} ${p1.y}`;
+    }
+    const roadBorder = document.getElementById('sagaRoadBorder');
+    const roadFill = document.getElementById('sagaRoadFill');
+    const roadDash = document.getElementById('sagaRoadDash');
+    if (roadBorder) roadBorder.setAttribute('d', d);
+    if (roadFill) roadFill.setAttribute('d', d);
+    if (roadDash) roadDash.setAttribute('d', d);
+
+    const nodesLayer = document.getElementById('sagaNodesLayer');
+    nodesLayer.innerHTML = '';
+
+    coords.forEach((node) => {
+        const isUnlocked = node.level <= player.unlockedLevel;
+        const isCurrent = node.level === currentLvl;
+        const isHard = node.level % 10 === 9 || node.level % 25 === 0;
+        const stars = player.stars[node.level] || 0;
+
+        const btn = document.createElement('button');
+        btn.style.left = `${(node.x / 440) * 100}%`;
+        btn.style.top = `${node.y}px`;
+        btn.disabled = !isUnlocked;
+        btn.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none group';
+
+        const crownHtml = isUnlocked
+            ? `<div class="-mb-2 z-10 text-sm leading-none drop-shadow">${isHard ? '💀' : '👑'}</div>`
+            : '';
+
+        let orbCls = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-[3px] flex items-center justify-center font-candy text-base sm:text-lg shadow-md transition-transform ';
+        if (isCurrent) {
+            orbCls += 'bg-orange-600 border-amber-300 text-white ring-4 ring-amber-300/60 scale-110 cursor-pointer';
+        } else if (isUnlocked) {
+            orbCls += 'bg-emerald-400 border-white text-white group-hover:scale-110 cursor-pointer';
+        } else {
+            orbCls += 'bg-stone-200/95 border-white text-stone-500 cursor-not-allowed';
+        }
+
+        const lockBadge = !isUnlocked ? '<span class="absolute -bottom-1 -right-1 text-[10px] bg-white rounded-full w-4 h-4 flex items-center justify-center shadow">🔒</span>' : '';
+        const starsHtml = isUnlocked && stars > 0
+            ? `<div class="-mt-1.5 px-2.5 py-0.5 rounded-full bg-white border border-stone-200 shadow text-xs sm:text-sm leading-none tracking-wider text-cyan-500">${'★'.repeat(stars)}</div>`
+            : isCurrent
+                ? '<div class="mt-1 px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[10px] font-extrabold text-amber-800 shadow-xs">Đang mở!</div>'
+                : '';
+
+        btn.innerHTML = `
+            ${crownHtml}
+            <div class="${orbCls}">${node.level}${lockBadge}</div>
+            ${starsHtml}
+        `;
+        if (isUnlocked) btn.onclick = () => openLevelStartModal(node.level);
+        nodesLayer.appendChild(btn);
+    });
+
+    const curCfg = buildLevelData(currentLvl);
+    const pTitle = document.getElementById('mapPreviewTitle');
+    const pDesc = document.getElementById('mapPreviewDesc');
+    const pMoves = document.getElementById('mapPreviewMoves');
+    if (pTitle) pTitle.textContent = `Màn ${currentLvl} — Đang mở`;
+    if (pDesc) pDesc.textContent = curCfg.mode === 'JELLY' ? 'Phá toàn bộ thạch xanh' : curCfg.mode === 'ORDER' ? 'Thu thập đủ kẹo mục tiêu' : `Đạt ${curCfg.targetScore.toLocaleString('vi-VN')} điểm`;
+    if (pMoves) pMoves.textContent = `${curCfg.moves} lượt`;
+
+    document.getElementById('mapQuickPlayBtn').textContent = `▶ Chơi Màn ${currentLvl}`;
+    document.getElementById('mapQuickPlayBtn').onclick = () => openLevelStartModal(currentLvl);
+
+    const curNode = coords.find(n => n.level === currentLvl);
+    if (curNode) {
+        setTimeout(() => {
+            const scroller = document.getElementById('sagaScrollContainer');
+            if (scroller) scroller.scrollTo({ top: Math.max(0, curNode.y - scroller.clientHeight * 0.6), behavior: 'smooth' });
+        }, 60);
+    }
+}
+
+// -------------------- 6. LEVEL START POPUP --------------------
+let pendingStartLevel = 1;
+let preBoosters = { striped: false, bomb: false };
+
+function openLevelStartModal(lvlNum) {
+    audio.click();
+    pendingStartLevel = lvlNum;
+    const cfg = buildLevelData(lvlNum);
+    document.getElementById('startModalLevel').textContent = lvlNum;
+
+    const stars = player.stars[lvlNum] || 0;
+    document.getElementById('startModalStars').innerHTML = `
+        <span class="${stars >= 1 ? '' : 'opacity-30 grayscale'}">⭐</span>
+        <span class="${stars >= 2 ? '' : 'opacity-30 grayscale'}">⭐</span>
+        <span class="${stars >= 3 ? '' : 'opacity-30 grayscale'}">⭐</span>
+    `;
+
+    const targetsEl = document.getElementById('startModalTargets');
+    if (cfg.mode === 'SCORE') {
+        targetsEl.innerHTML = `<div class="font-extrabold text-pink-700 text-sm">🎯 Đạt <span class="text-lg font-black">${cfg.targetScore.toLocaleString('vi-VN')}</span> điểm</div>`;
+    } else if (cfg.mode === 'JELLY') {
+        targetsEl.innerHTML = `
+            <div class="flex items-center gap-2 font-extrabold text-sky-800 text-sm">
+                <span class="inline-block w-7 h-7 rounded-lg bg-cyan-300/80 border-2 border-white shadow"></span>
+                <span>Phá sạch toàn bộ ô Thạch!</span>
+            </div>
+        `;
+    } else {
+        targetsEl.innerHTML = cfg.orders.map(o => {
+            const cInfo = CANDY_CATALOG[o.type];
+            return `
+                <div class="flex items-center gap-1.5 bg-pink-50 px-3 py-1 rounded-xl border border-pink-200">
+                    <span class="w-6 h-6 rounded-full inline-block border-2 border-white shadow" style="background:${cInfo.fill}"></span>
+                    <span class="font-black text-pink-800 text-base">x${o.count}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    preBoosters = { striped: false, bomb: false };
+    document.getElementById('preCheck1').classList.add('hidden');
+    document.getElementById('preCheck2').classList.add('hidden');
+
+    document.getElementById('levelStartModal').classList.remove('hidden');
+}
+
+document.getElementById('preBoosterStriped').onclick = () => {
+    audio.click();
+    preBoosters.striped = !preBoosters.striped;
+    document.getElementById('preCheck1').classList.toggle('hidden', !preBoosters.striped);
+};
+document.getElementById('preBoosterBomb').onclick = () => {
+    audio.click();
+    preBoosters.bomb = !preBoosters.bomb;
+    document.getElementById('preCheck2').classList.toggle('hidden', !preBoosters.bomb);
+};
+
+// -------------------- 7. GAMEPLAY STATE & BOARD ENGINE --------------------
+const BOARD_DIM = 8;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let cellPx = 46;
+let levelCfg = null;
+let maskGrid = []; // 1 = valid tile, 0 = hole
+let jellyGrid = []; // 0 = no jelly, 1 = blue jelly layer
+let board = []; // 8x8 candy objects
+let score = 0;
+let movesLeft = 0;
+let orderRemaining = {};
+let comboChain = 0;
+
+let playState = 'IDLE'; // 'IDLE' | 'BUSY' | 'ENDED'
+let selectedPos = null;
+let dragOrigin = null;
+let activeInGameBooster = null; // null | 'hammer' | 'switch'
+let switchFirstPos = null;
+
+let idleSeconds = 0;
+let hintPair = null;
+
+// Visual FX
+let particles = [];
+let callouts = [];
+let beams = [];
+let screenShake = 0;
+
+let uidCounter = 1;
+function makeCandy(type, r, c, special = SPECIAL.NONE, dropOffset = 0) {
+    return {
+        uid: uidCounter++,
+        type,
+        special,
+        r,
+        c,
+        x: c,
+        y: r - dropOffset
+    };
+}
+
+function startLevelGameplay(lvlNum) {
+    levelCfg = buildLevelData(lvlNum);
+    maskGrid = BOARD_MASKS[levelCfg.maskKey];
+    jellyGrid = Array.from({ length: BOARD_DIM }, () => Array(BOARD_DIM).fill(0));
+    board = Array.from({ length: BOARD_DIM }, () => Array(BOARD_DIM).fill(null));
+
+    score = 0;
+    movesLeft = levelCfg.moves;
+    comboChain = 0;
+    selectedPos = null;
+    dragOrigin = null;
+    hintPair = null;
+    particles = [];
+    callouts = [];
+    beams = [];
+    clearBoosterSelection();
+
+    orderRemaining = {};
+    if (levelCfg.mode === 'ORDER') {
+        levelCfg.orders.forEach(o => orderRemaining[o.type] = o.count);
+    }
+
+    // Setup Jelly tiles if JELLY mode
+    if (levelCfg.mode === 'JELLY') {
+        for (let r = 0; r < BOARD_DIM; r++) {
+            for (let c = 0; c < BOARD_DIM; c++) {
+                if (!maskGrid[r][c]) continue;
+                if (levelCfg.jellyPattern === 'ALL') {
+                    jellyGrid[r][c] = 1;
+                } else if (r >= 2 && r <= 5 && c >= 2 && c <= 5) {
+                    jellyGrid[r][c] = 1;
+                }
+            }
+        }
+    }
+
+    // Populate candies without initial 3-matches
+    for (let r = 0; r < BOARD_DIM; r++) {
+        for (let c = 0; c < BOARD_DIM; c++) {
+            if (!maskGrid[r][c]) continue;
+            let type;
+            do {
+                type = Math.floor(Math.random() * CANDY_CATALOG.length);
+            } while (
+                (c >= 2 && board[r][c - 1]?.type === type && board[r][c - 2]?.type === type) ||
+                (r >= 2 && board[r - 1][c]?.type === type && board[r - 2][c]?.type === type)
+            );
+            board[r][c] = makeCandy(type, r, c, SPECIAL.NONE, BOARD_DIM - r + 1);
+        }
+    }
+
+    // Apply selected Pre-game Boosters onto random valid cells
+    const validCells = [];
+    for (let r = 0; r < BOARD_DIM; r++) {
+        for (let c = 0; c < BOARD_DIM; c++) {
+            if (board[r][c]) validCells.push({ r, c });
+        }
+    }
+    if (preBoosters.striped && validCells.length > 0) {
+        const idx = Math.floor(Math.random() * validCells.length);
+        const pos = validCells.splice(idx, 1)[0];
+        board[pos.r][pos.c].special = Math.random() < 0.5 ? SPECIAL.STRIPED_H : SPECIAL.STRIPED_V;
+    }
+    if (preBoosters.bomb && validCells.length > 0) {
+        const idx = Math.floor(Math.random() * validCells.length);
+        const pos = validCells.splice(idx, 1)[0];
+        board[pos.r][pos.c].type = -1;
+        board[pos.r][pos.c].special = SPECIAL.COLOR_BOMB;
+    }
+
+    if (!findAnyValidMove()) shuffleBoard(false);
+
+    document.getElementById('titleScreen').classList.add('hidden');
+    document.getElementById('sagaScreen').classList.add('hidden');
+    document.getElementById('levelStartModal').classList.add('hidden');
+    document.getElementById('endLevelModal').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+
+    fitBoardCanvas();
+    updateGameplayHUD();
+    updateInGameBoosterBadges();
+    playState = 'IDLE';
+}
+
+function getRemainingJellyCount() {
+    let count = 0;
+    for (let r = 0; r < BOARD_DIM; r++) {
+        for (let c = 0; c < BOARD_DIM; c++) {
+            if (jellyGrid[r][c] > 0) count++;
+        }
+    }
+    return count;
+}
+
+function updateGameplayHUD() {
+    document.getElementById('hudMoves').textContent = movesLeft;
+    document.getElementById('hudScore').textContent = score.toLocaleString('vi-VN');
+    document.getElementById('hudLevelBadge').textContent = `Màn ${levelCfg.level}`;
+
+    // Star thresholds: 1* = targetScore, 2* = 1.4x, 3* = 1.8x
+    const maxScore = levelCfg.targetScore * 1.8;
+    const pct = Math.min(100, (score / maxScore) * 100);
+    document.getElementById('hudStarFill').style.width = `${pct}%`;
+
+    const s1 = score >= levelCfg.targetScore;
+    const s2 = score >= levelCfg.targetScore * 1.4;
+    const s3 = score >= levelCfg.targetScore * 1.8;
+    document.getElementById('hudStar1').className = `absolute -top-1.5 -translate-x-1/2 text-[11px] transition-all ${s1 ? 'scale-125' : 'grayscale opacity-50'}`;
+    document.getElementById('hudStar2').className = `absolute -top-1.5 -translate-x-1/2 text-[11px] transition-all ${s2 ? 'scale-125' : 'grayscale opacity-50'}`;
+    document.getElementById('hudStar3').className = `absolute -top-1.5 -translate-x-1/2 text-[11px] transition-all ${s3 ? 'scale-125' : 'grayscale opacity-50'}`;
+
+    // Target display
+    const targetBox = document.getElementById('hudTargetsList');
+    if (levelCfg.mode === 'SCORE') {
+        const done = score >= levelCfg.targetScore;
+        targetBox.innerHTML = `<span class="font-candy text-sm ${done ? 'text-lime-300' : 'text-white'}">${done ? '✓ Đạt!' : levelCfg.targetScore.toLocaleString('vi-VN')}</span>`;
+    } else if (levelCfg.mode === 'JELLY') {
+        const rem = getRemainingJellyCount();
+        targetBox.innerHTML = `
+            <span class="w-5 h-5 rounded bg-cyan-300/85 border border-white inline-block shadow"></span>
+            <span class="font-candy text-base ${rem === 0 ? 'text-lime-300' : 'text-white'}">${rem === 0 ? '✓' : rem}</span>
+        `;
+    } else {
+        targetBox.innerHTML = levelCfg.orders.map(o => {
+            const rem = orderRemaining[o.type] || 0;
+            const info = CANDY_CATALOG[o.type];
+            return `
+                <div class="flex items-center gap-1">
+                    <span class="w-4 h-4 rounded-full border border-white inline-block" style="background:${info.fill}"></span>
+                    <span class="font-candy text-sm ${rem === 0 ? 'text-lime-300' : 'text-white'}">${rem === 0 ? '✓' : rem}</span>
+                </div>
+            `;
+        }).join('');
+    }
+}
+
+// -------------------- 8. MATCHING, SPECIAL COMBOS & SUGAR CRUSH --------------------
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+function findAllMatches() {
+    const cellSet = new Map();
+    const runs = [];
+
+    // Horizontal
+    for (let r = 0; r < BOARD_DIM; r++) {
+        let c = 0;
+        while (c < BOARD_DIM) {
+            const cur = board[r][c];
+            if (!cur || cur.type < 0) { c++; continue; }
+            let end = c + 1;
+            while (end < BOARD_DIM && board[r][end] && board[r][end].type === cur.type) end++;
+            if (end - c >= 3) {
+                const cells = [];
+                for (let k = c; k < end; k++) {
+                    cells.push({ r, c: k });
+                    cellSet.set(`${r},${k}`, { r, c: k });
+                }
+                runs.push({ cells, horiz: true, len: end - c, type: cur.type });
+            }
+            c = end;
+        }
+    }
+
+    // Vertical
+    for (let c = 0; c < BOARD_DIM; c++) {
+        let r = 0;
+        while (r < BOARD_DIM) {
+            const cur = board[r][c];
+            if (!cur || cur.type < 0) { r++; continue; }
+            let end = r + 1;
+            while (end < BOARD_DIM && board[end][c] && board[end][c].type === cur.type) end++;
+            if (end - r >= 3) {
+                const cells = [];
+                for (let k = r; k < end; k++) {
+                    cells.push({ r: k, c });
+                    cellSet.set(`${k},${c}`, { r: k, c });
+                }
+                runs.push({ cells, horiz: false, len: end - r, type: cur.type });
+            }
+            r = end;
+        }
+    }
+
+    return { matched: Array.from(cellSet.values()), runs };
+}
+
+function swapCells(r1, c1, r2, c2) {
+    const tmp = board[r1][c1];
+    board[r1][c1] = board[r2][c2];
+    board[r2][c2] = tmp;
+    if (board[r1][c1]) { board[r1][c1].r = r1; board[r1][c1].c = c1; }
+    if (board[r2][c2]) { board[r2][c2].r = r2; board[r2][c2].c = c2; }
+}
+
+function findAnyValidMove() {
+    for (let r = 0; r < BOARD_DIM; r++) {
+        for (let c = 0; c < BOARD_DIM; c++) {
+            const a = board[r][c];
+            if (!a) continue;
+            const dirs = [[0, 1], [1, 0]];
+            for (const [dr, dc] of dirs) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= BOARD_DIM || nc >= BOARD_DIM || !board[nr][nc]) continue;
+                const b = board[nr][nc];
+                if (a.special === SPECIAL.COLOR_BOMB || b.special === SPECIAL.COLOR_BOMB) return [{ r, c }, { r: nr, c: nc }];
+                if (a.special !== SPECIAL.NONE && b.special !== SPECIAL.NONE) return [{ r, c }, { r: nr, c: nc }];
+                swapCells(r, c, nr, nc);
+                const ok = findAllMatches().matched.length > 0;
+                swapCells(r, c, nr, nc);
+                if (ok) return [{ r, c }, { r: nr, c: nc }];
+            }
+        }
+    }
+    return null;
+}
+
+function shuffleBoard(showCallout = true) {
+    const list = [];
+    for (let r = 0; r < BOARD_DIM; r++) {
+        for (let c = 0; c < BOARD_DIM; c++) {
+            if (board[r][c]) list.push(board[r][c]);
+        }
+    }
+    let tries = 0;
+    do {
+        for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
+        }
+        let k = 0;
+        for (let r = 0; r < BOARD_DIM; r++) {
+            for (let c = 0; c < BOARD_DIM; c++) {
+                if (maskGrid[r][c]) {
+                    board[r][c] = list[k++];
+                    board[r][c].r = r;
+                    board[r][c].c = c;
+                }
+            }
+        }
+        tries++;
+    } while ((findAllMatches().matched.length > 0 || !findAnyValidMove()) && tries < 60);
+
+    if (showCallout) {
+        addCallout(4, 4, 'Xáo Trộn!', '#ffd600', 26);
+        audio.specialSpawn();
+    }
+}
+
+async function performSwap(r1, c1, r2, c2, freeMove = false) {
+    if (playState !== 'IDLE') return;
+    const cA = board[r1][c1];
+    const cB = board[r2][c2];
+    if (!cA || !cB) return;
+
+    playState = 'BUSY';
+    selectedPos = null;
+    hintPair = null;
+    idleSeconds = 0;
+
+    audio.swap();
+    swapCells(r1, c1, r2, c2);
+    await wait(210);
+
+    // Check Special + Special or Color Bomb swaps
+    const specialTriggered = await checkSpecialSwapCombo(cA, cB);
+    if (specialTriggered) {
+        if (!freeMove) {
+            movesLeft--;
+            updateGameplayHUD();
+        }
+        await dropCandies();
+        await cascadeMatches([]);
+        await evaluateEndGame();
+        return;
+    }
+
+    const { matched } = findAllMatches();
+    if (matched.length === 0) {
+        const spTargets = [];
+        if (board[r1][c1] && (board[r1][c1].special === SPECIAL.STRIPED_H || board[r1][c1].special === SPECIAL.STRIPED_V || board[r1][c1].special === SPECIAL.WRAPPED)) spTargets.push({ r: r1, c: c1 });
+        if (board[r2][c2] && (board[r2][c2].special === SPECIAL.STRIPED_H || board[r2][c2].special === SPECIAL.STRIPED_V || board[r2][c2].special === SPECIAL.WRAPPED)) spTargets.push({ r: r2, c: c2 });
+        if (spTargets.length > 0) {
+            if (!freeMove) { movesLeft--; updateGameplayHUD(); }
+            comboChain = 0;
+            await clearCells(spTargets, 1);
+            await dropCandies();
+            await cascadeMatches([]);
+            await evaluateEndGame();
+            return;
+        }
+        audio.invalid();
+        screenShake = 0.2;
+        swapCells(r1, c1, r2, c2);
+        await wait(210);
+        playState = 'IDLE';
+        return;
+    }
+
+    if (!freeMove) {
+        movesLeft--;
+        updateGameplayHUD();
+    }
+
+    comboChain = 0;
+    await cascadeMatches([{ r: r1, c: c1 }, { r: r2, c: c2 }]);
+    await evaluateEndGame();
+}
+
+async function checkSpecialSwapCombo(cA, cB) {
+    const sA = cA.special;
+    const sB = cB.special;
+
+    // Color Bomb + Color Bomb -> Full Board Wipe
+    if (sA === SPECIAL.COLOR_BOMB && sB === SPECIAL.COLOR_BOMB) {
+        audio.colorBombZap();
+        screenShake = 0.5;
+        addCallout(4, 4, 'DIVINE!', '#ffea00', 34);
+        const all = [];
+        for (let r = 0; r < BOARD_DIM; r++) {
+            for (let c = 0; c < BOARD_DIM; c++) {
+                if (board[r][c]) {
+                    addBeam(cA.c, cA.r, c, r, '#ffea00');
+                    all.push({ r, c });
+                }
+            }
+        }
+        await wait(280);
+        await clearCells(all, 2.5);
+        return true;
+    }
+
+    // Color Bomb + Any Candy
+    if (sA === SPECIAL.COLOR_BOMB || sB === SPECIAL.COLOR_BOMB) {
+        const bomb = sA === SPECIAL.COLOR_BOMB ? cA : cB;
+        const other = bomb === cA ? cB : cA;
+        const targetType = other.type;
+        const inherit = other.special;
+
+        audio.colorBombZap();
+        screenShake = 0.35;
+        const list = [{ r: bomb.r, c: bomb.c }];
+        for (let r = 0; r < BOARD_DIM; r++) {
+            for (let c = 0; c < BOARD_DIM; c++) {
+                const cell = board[r][c];
+                if (cell && cell.type === targetType) {
+                    addBeam(bomb.c, bomb.r, c, r, CANDY_CATALOG[targetType].light);
+                    if (inherit !== SPECIAL.NONE) {
+                        cell.special = (inherit === SPECIAL.STRIPED_H || inherit === SPECIAL.STRIPED_V)
+                            ? (Math.random() < 0.5 ? SPECIAL.STRIPED_H : SPECIAL.STRIPED_V)
+                            : inherit;
+                    }
+                    list.push({ r, c });
+                }
+            }
+        }
+        await wait(300);
+        await clearCells(list, 2.0);
+        return true;
+    }
+
+    const isStripeA = sA === SPECIAL.STRIPED_H || sA === SPECIAL.STRIPED_V;
+    const isStripeB = sB === SPECIAL.STRIPED_H || sB === SPECIAL.STRIPED_V;
+
+    // Striped + Striped -> Row & Col Cross
+    if (isStripeA && isStripeB) {
+        audio.stripeBlast();
+        screenShake = 0.3;
+        addBeam(0, cB.r, BOARD_DIM - 1, cB.r, '#ffffff', true);
+        addBeam(cB.c, 0, cB.c, BOARD_DIM - 1, '#ffffff', true);
+        const list = [];
+        for (let i = 0; i < BOARD_DIM; i++) {
+            list.push({ r: cB.r, c: i }, { r: i, c: cB.c });
+        }
+        await wait(180);
+        await clearCells(list, 1.8);
+        return true;
+    }
+
+    // Striped + Wrapped -> Giant Candy 3x3 Cross
+    if ((isStripeA && sB === SPECIAL.WRAPPED) || (sA === SPECIAL.WRAPPED && isStripeB)) {
+        audio.wrappedBoom();
+        audio.stripeBlast();
+        screenShake = 0.45;
+        addCallout(cB.c, cB.r, 'DELICIOUS!', '#ff9100', 30);
+        const list = [];
+        for (let d = -1; d <= 1; d++) {
+            if (cB.r + d >= 0 && cB.r + d < BOARD_DIM) {
+                addBeam(0, cB.r + d, BOARD_DIM - 1, cB.r + d, '#ffd600', true);
+                for (let c = 0; c < BOARD_DIM; c++) list.push({ r: cB.r + d, c });
+            }
+            if (cB.c + d >= 0 && cB.c + d < BOARD_DIM) {
+                addBeam(cB.c + d, 0, cB.c + d, BOARD_DIM - 1, '#ffd600', true);
+                for (let r = 0; r < BOARD_DIM; r++) list.push({ r, c: cB.c + d });
+            }
+        }
+        await wait(220);
+        await clearCells(list, 2.2);
+        return true;
+    }
+
+    // Wrapped + Wrapped -> Mega 5x5 Explosion
+    if (sA === SPECIAL.WRAPPED && sB === SPECIAL.WRAPPED) {
+        audio.wrappedBoom();
+        screenShake = 0.45;
+        addCallout(cB.c, cB.r, 'TASTY!', '#ff1744', 30);
+        const list = [];
+        for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+                list.push({ r: cB.r + dr, c: cB.c + dc });
+            }
+        }
+        await wait(200);
+        await clearCells(list, 2.2);
+        return true;
+    }
+
+    return false;
+}
+
+async function cascadeMatches(priorityCells) {
+    while (true) {
+        const { matched, runs } = findAllMatches();
+        if (matched.length === 0) break;
+
+        comboChain++;
+        audio.match(comboChain);
+
+        // Authentic Candy Crush Voice/Text Callouts!
+        if (comboChain >= 2) {
+            const words = ['', '', 'Sweet!', 'Tasty!', 'Delicious!', 'Divine!'];
+            const word = words[Math.min(comboChain, words.length - 1)];
+            const colors = ['', '', '#ff4081', '#ff9100', '#00e5ff', '#ffea00'];
+            const mid = matched[Math.floor(matched.length / 2)];
+            addCallout(mid.c, mid.r, word, colors[Math.min(comboChain, colors.length - 1)], 26 + comboChain * 2);
+        }
+
+        const newSpecials = computeSpecialSpawns(runs, priorityCells);
+        const spawnKeys = new Set(newSpecials.map(s => `${s.r},${s.c}`));
+        const toDestroy = matched.filter(m => !spawnKeys.has(`${m.r},${m.c}`));
+
+        await clearCells(toDestroy, 1 + (comboChain - 1) * 0.25);
+
+        if (newSpecials.length > 0) {
+            audio.specialSpawn();
+            for (const sp of newSpecials) {
+                if (jellyGrid[sp.r][sp.c] > 0) {
+                    jellyGrid[sp.r][sp.c] = 0;
+                    audio.jellyCrack();
+                }
+                board[sp.r][sp.c] = makeCandy(sp.type, sp.r, sp.c, sp.special, 0);
+                addParticles(sp.c, sp.r, '#ffffff', 12);
+            }
+            updateGameplayHUD();
+        }
+
+        await dropCandies();
+        priorityCells = [];
+    }
+
+    if (!findAnyValidMove()) {
+        await wait(250);
+        shuffleBoard(true);
+    }
+}
+
+function computeSpecialSpawns(runs, priorityCells) {
+    const result = [];
+    const claimed = new Set();
+
+    const chooseSpot = (cells) => {
+        for (const p of priorityCells) {
+            if (cells.some(c => c.r === p.r && c.c === p.c)) return { r: p.r, c: p.c };
+        }
+        return cells[Math.floor(cells.length / 2)];
+    };
+
+    // 5+ in a row -> Color Bomb
+    for (const run of runs) {
+        if (run.len >= 5) {
+            const spot = chooseSpot(run.cells);
+            const key = `${spot.r},${spot.c}`;
+            if (!claimed.has(key)) {
+                result.push({ r: spot.r, c: spot.c, type: -1, special: SPECIAL.COLOR_BOMB });
+                run.cells.forEach(c => claimed.add(`${c.r},${c.c}`));
+            }
+        }
+    }
+
+    // L or T intersection -> Wrapped Candy
+    const hRuns = runs.filter(r => r.horiz);
+    const vRuns = runs.filter(r => !r.horiz);
+    for (const hr of hRuns) {
+        for (const vr of vRuns) {
+            if (hr.type !== vr.type) continue;
+            const cross = hr.cells.find(hc => vr.cells.some(vc => vc.r === hc.r && vc.c === hc.c));
+            if (cross && !claimed.has(`${cross.r},${cross.c}`)) {
+                result.push({ r: cross.r, c: cross.c, type: hr.type, special: SPECIAL.WRAPPED });
+                hr.cells.forEach(c => claimed.add(`${c.r},${c.c}`));
+                vr.cells.forEach(c => claimed.add(`${c.r},${c.c}`));
+            }
+        }
+    }
+
+    // 4 in a row -> Striped Candy
+    for (const run of runs) {
+        if (run.len === 4 && !run.cells.some(c => claimed.has(`${c.r},${c.c}`))) {
+            const spot = chooseSpot(run.cells);
+            const spType = run.horiz ? SPECIAL.STRIPED_V : SPECIAL.STRIPED_H;
+            result.push({ r: spot.r, c: spot.c, type: run.type, special: spType });
+            run.cells.forEach(c => claimed.add(`${c.r},${c.c}`));
+        }
+    }
+
+    return result;
+}
+
+async function clearCells(initialList, mult = 1) {
+    const queue = [...initialList];
+    const seen = new Set();
+    let cleared = 0;
+
+    while (queue.length > 0) {
+        const { r, c } = queue.shift();
+        const key = `${r},${c}`;
+        if (seen.has(key)) continue;
+        if (r < 0 || r >= BOARD_DIM || c < 0 || c >= BOARD_DIM) continue;
+        if (!maskGrid[r][c]) continue;
+        seen.add(key);
+
+        // Break Jelly under this tile!
+        if (jellyGrid[r][c] > 0) {
+            jellyGrid[r][c] = 0;
+            audio.jellyCrack();
+            addParticles(c, r, '#80deea', 8);
+            score += 100;
+        }
+
+        const candy = board[r][c];
+        if (!candy) continue;
+
+        if (candy.special === SPECIAL.STRIPED_H) {
+            audio.stripeBlast();
+            addBeam(0, r, BOARD_DIM - 1, r, CANDY_CATALOG[candy.type]?.light || '#fff', true);
+            for (let cc = 0; cc < BOARD_DIM; cc++) queue.push({ r, c: cc });
+        } else if (candy.special === SPECIAL.STRIPED_V) {
+            audio.stripeBlast();
+            addBeam(c, 0, c, BOARD_DIM - 1, CANDY_CATALOG[candy.type]?.light || '#fff', true);
+            for (let rr = 0; rr < BOARD_DIM; rr++) queue.push({ r: rr, c });
+        } else if (candy.special === SPECIAL.WRAPPED) {
+            audio.wrappedBoom();
+            screenShake = Math.max(screenShake, 0.25);
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) queue.push({ r: r + dr, c: c + dc });
+            }
+        } else if (candy.special === SPECIAL.COLOR_BOMB) {
+            audio.colorBombZap();
+            const pick = Math.floor(Math.random() * CANDY_CATALOG.length);
+            for (let rr = 0; rr < BOARD_DIM; rr++) {
+                for (let cc = 0; cc < BOARD_DIM; cc++) {
+                    if (board[rr][cc]?.type === pick) {
+                        addBeam(c, r, cc, rr, CANDY_CATALOG[pick].light);
+                        queue.push({ r: rr, c: cc });
+                    }
+                }
+            }
+        }
+
+        if (candy.type >= 0 && orderRemaining[candy.type] > 0) {
+            orderRemaining[candy.type] = Math.max(0, orderRemaining[candy.type] - 1);
+        }
+
+        const col = candy.type >= 0 ? CANDY_CATALOG[candy.type].fill : '#ffd600';
+        addParticles(c, r, col, 8);
+        board[r][c] = null;
+        cleared++;
+    }
+
+    if (cleared > 0) {
+        score += Math.round(cleared * 60 * mult);
+        updateGameplayHUD();
+        await wait(165);
+    }
+}
+
+async function dropCandies() {
+    let maxDist = 0;
+    for (let c = 0; c < BOARD_DIM; c++) {
+        // Collect valid rows in this column from bottom to top
+        const validRows = [];
+        for (let r = BOARD_DIM - 1; r >= 0; r--) {
+            if (maskGrid[r][c]) validRows.push(r);
+        }
+
+        const surviving = [];
+        for (const r of validRows) {
+            if (board[r][c] !== null) {
+                surviving.push(board[r][c]);
+                board[r][c] = null;
+            }
+        }
+
+        let idx = 0;
+        for (const r of validRows) {
+            if (idx < surviving.length) {
+                const candy = surviving[idx++];
+                maxDist = Math.max(maxDist, Math.abs(r - candy.r));
+                candy.r = r;
+                candy.c = c;
+                board[r][c] = candy;
+            } else {
+                const type = Math.floor(Math.random() * CANDY_CATALOG.length);
+                const spawnOffset = idx - surviving.length + 2;
+                board[r][c] = makeCandy(type, r, c, SPECIAL.NONE, spawnOffset);
+                maxDist = Math.max(maxDist, spawnOffset);
+                idx++;
+            }
+        }
+    }
+    await wait(Math.min(320, 140 + maxDist * 26));
+}
+
+function isLevelObjectiveComplete() {
+    if (levelCfg.mode === 'SCORE') return score >= levelCfg.targetScore;
+    if (levelCfg.mode === 'JELLY') return getRemainingJellyCount() === 0;
+    return levelCfg.orders.every(o => (orderRemaining[o.type] || 0) === 0);
+}
+
+// Authentic Sugar Crush Finale!
+async function triggerSugarCrushBonus() {
+    addCallout(4, 3.5, 'SUGAR CRUSH!', '#ffea00', 34);
+    audio.specialSpawn();
+    await wait(550);
+
+    while (movesLeft > 0) {
+        movesLeft--;
+        updateGameplayHUD();
+
+        const candidates = [];
+        for (let r = 0; r < BOARD_DIM; r++) {
+            for (let c = 0; c < BOARD_DIM; c++) {
+                if (board[r][c] && board[r][c].special === SPECIAL.NONE) {
+                    candidates.push(board[r][c]);
+                }
+            }
+        }
+        if (candidates.length === 0) {
+            score += 500;
+            updateGameplayHUD();
+            continue;
+        }
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        chosen.special = Math.random() < 0.5 ? SPECIAL.STRIPED_H : SPECIAL.STRIPED_V;
+        audio.specialSpawn();
+        await wait(140);
+        await clearCells([{ r: chosen.r, c: chosen.c }], 1.5);
+        await dropCandies();
+    }
+}
+
+async function evaluateEndGame() {
+    if (isLevelObjectiveComplete()) {
+        playState = 'ENDED';
+        if (movesLeft > 0) {
+            await triggerSugarCrushBonus();
+        }
+        // Ensure at least 1-star score if objective was Jelly/Order
+        if (score < levelCfg.targetScore) {
+            score = levelCfg.targetScore;
+            updateGameplayHUD();
+        }
+
+        const earnedStars = score >= levelCfg.targetScore * 1.8 ? 3 : (score >= levelCfg.targetScore * 1.4 ? 2 : 1);
+        const prev = player.stars[levelCfg.level] || 0;
+        if (earnedStars > prev) player.stars[levelCfg.level] = earnedStars;
+        if (levelCfg.level >= player.unlockedLevel && levelCfg.level < TOTAL_MAP_LEVELS) {
+            player.unlockedLevel = levelCfg.level + 1;
+        }
+        player.gold += earnedStars * 5;
+        savePlayer();
+        refreshTopBars();
+
+        audio.victory();
+        showEndModal(true, earnedStars);
+        return;
+    }
+
+    if (movesLeft <= 0) {
+        playState = 'ENDED';
+        player.lives = Math.max(0, player.lives - 1);
+        if (!player.lastLifeLostAt && player.lives < MAX_LIVES) {
+            player.lastLifeLostAt = Date.now();
+        }
+        savePlayer();
+        refreshTopBars();
+
+        audio.fail();
+        showEndModal(false, 0);
+        return;
+    }
+
+    playState = 'IDLE';
+}
+
+// -------------------- 9. CANVAS RENDERING (6 CANDY SHAPES, JELLY, EFFECTS) --------------------
+function fitBoardCanvas() {
+    const wrap = document.getElementById('boardStageWrap') || document.getElementById('appShell');
+    const maxW = Math.max(256, wrap.clientWidth - 16);
+    const maxH = Math.max(256, wrap.clientHeight - 16);
+    const cap = 576;
+    const boardPx = Math.max(256, Math.floor(Math.min(maxW, maxH, cap) / BOARD_DIM) * BOARD_DIM);
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = boardPx + 'px';
+    canvas.style.height = boardPx + 'px';
+    canvas.width = boardPx * dpr;
+    canvas.height = boardPx * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cellPx = boardPx / BOARD_DIM;
+}
+
+function addParticles(gx, gy, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 1.5 + Math.random() * 3.5;
+        particles.push({
+            x: (gx + 0.5) * cellPx,
+            y: (gy + 0.5) * cellPx,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1,
+            r: 3 + Math.random() * 3.5,
+            color,
+            life: 1.0
+        });
+    }
+}
+
+function addCallout(gx, gy, text, color = '#ffea00', size = 28) {
+    callouts.push({
+        x: (gx + 0.5) * cellPx,
+        y: (gy + 0.5) * cellPx,
+        text,
+        color,
+        size,
+        life: 1.0
+    });
+}
+
+function addBeam(c1, r1, c2, r2, color, thick = false) {
+    beams.push({
+        x1: (c1 + 0.5) * cellPx,
+        y1: (r1 + 0.5) * cellPx,
+        x2: (c2 + 0.5) * cellPx,
+        y2: (r2 + 0.5) * cellPx,
+        color,
+        thick,
+        life: 1.0
+    });
+}
+
+function renderCandyPiece(candy, t) {
+    const cx = (candy.x + 0.5) * cellPx;
+    const cy = (candy.y + 0.5) * cellPx;
+    const r = cellPx * 0.39;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Hint pulse
+    if (hintPair && hintPair.some(h => h.r === candy.r && h.c === candy.c)) {
+        const s = 1 + Math.sin(t * 9) * 0.13;
+        ctx.scale(s, s);
+    }
+
+    // Color Bomb (Chocolate sphere with colorful sprinkles)
+    if (candy.special === SPECIAL.COLOR_BOMB) {
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.05);
+        g.addColorStop(0, '#795548');
+        g.addColorStop(0.6, '#3e2723');
+        g.addColorStop(1, '#1b0000');
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffd54f';
+        ctx.stroke();
+
+        const cols = ['#ff1744', '#ffea00', '#00e676', '#00b0ff', '#ffffff', '#ff9100'];
+        for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2 + t * 1.4;
+            const d = (i % 2 === 0 ? 0.42 : 0.72) * r;
+            ctx.save();
+            ctx.translate(Math.cos(a) * d, Math.sin(a) * d);
+            ctx.rotate(a + 0.5);
+            ctx.fillStyle = cols[i % cols.length];
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.16, -r * 0.06, r * 0.32, r * 0.12, 3);
+            ctx.fill();
+            ctx.restore();
+        }
+        ctx.restore();
+        return;
+    }
+
+    const info = CANDY_CATALOG[candy.type];
+    if (!info) { ctx.restore(); return; }
+
+    // Wrapped Candy translucent glowing wrapper
+    if (candy.special === SPECIAL.WRAPPED) {
+        ctx.save();
+        ctx.fillStyle = info.light;
+        ctx.globalAlpha = 0.58 + Math.sin(t * 7) * 0.2;
+        ctx.beginPath();
+        ctx.roundRect(-r * 1.12, -r * 1.12, r * 2.24, r * 2.24, r * 0.42);
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.15);
+    grad.addColorStop(0, info.light);
+    grad.addColorStop(0.55, info.fill);
+    grad.addColorStop(1, info.dark);
+
+    ctx.fillStyle = grad;
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 3;
+
+    ctx.beginPath();
+    switch (info.shape) {
+        case 'bean': // Red Jelly Bean
+            ctx.ellipse(0, 0, r * 0.98, r * 0.74, -0.25, 0, Math.PI * 2);
+            break;
+        case 'lozenge': // Orange Oval Lozenge
+            ctx.moveTo(0, -r * 1.02);
+            ctx.quadraticCurveTo(r * 0.65, -r * 0.45, r * 0.9, 0);
+            ctx.quadraticCurveTo(r * 0.65, r * 0.45, 0, r * 1.02);
+            ctx.quadraticCurveTo(-r * 0.65, r * 0.45, -r * 0.9, 0);
+            ctx.quadraticCurveTo(-r * 0.65, -r * 0.45, 0, -r * 1.02);
+            break;
+        case 'lemon': // Yellow Lemon Drop
+            ctx.moveTo(0, -r * 1.02);
+            ctx.bezierCurveTo(r * 0.95, -r * 0.35, r * 0.95, r * 0.85, 0, r * 0.95);
+            ctx.bezierCurveTo(-r * 0.95, r * 0.85, -r * 0.95, -r * 0.35, 0, -r * 1.02);
+            break;
+        case 'gumdrop': // Green Square Gumdrop
+            ctx.roundRect(-r * 0.86, -r * 0.86, r * 1.72, r * 1.72, r * 0.42);
+            break;
+        case 'sphere': // Blue Lollipop Sphere
+            ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+            break;
+        case 'cluster': // Purple Grape Cluster
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3;
+                const px = Math.cos(a) * r * 0.46;
+                const py = Math.sin(a) * r * 0.46;
+                ctx.moveTo(px + r * 0.48, py);
+                ctx.arc(px, py, r * 0.48, 0, Math.PI * 2);
+            }
+            break;
+    }
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+
+    // Striped Candy white stripes
+    if (candy.special === SPECIAL.STRIPED_H || candy.special === SPECIAL.STRIPED_V) {
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        if (candy.special === SPECIAL.STRIPED_H) {
+            ctx.fillRect(-r * 1.2, -r * 0.52, r * 2.4, r * 0.22);
+            ctx.fillRect(-r * 1.2, -r * 0.11, r * 2.4, r * 0.22);
+            ctx.fillRect(-r * 1.2, r * 0.30, r * 2.4, r * 0.22);
+        } else {
+            ctx.fillRect(-r * 0.52, -r * 1.2, r * 0.22, r * 2.4);
+            ctx.fillRect(-r * 0.11, -r * 1.2, r * 0.22, r * 2.4);
+            ctx.fillRect(r * 0.30, -r * 1.2, r * 0.22, r * 2.4);
+        }
+        ctx.restore();
+    }
+
+    // Glossy 3D Highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.28, -r * 0.34, r * 0.32, r * 0.15, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+let prevTime = performance.now();
+function renderLoop(now) {
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+    const tSec = now / 1000;
+
+    if (!document.getElementById('gameScreen').classList.contains('hidden')) {
+        drawFrame(dt, tSec);
+    }
+    requestAnimationFrame(renderLoop);
+}
+
+function drawFrame(dt, tSec) {
+    if (playState === 'IDLE' && !activeInGameBooster) {
+        idleSeconds += dt;
+        if (idleSeconds > 4.0 && !hintPair) {
+            hintPair = findAnyValidMove();
+        }
+    } else {
+        idleSeconds = 0;
+    }
+
+    ctx.save();
+    if (screenShake > 0) {
+        screenShake -= dt;
+        const mag = screenShake * 15;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw Candy Crush translucent blue grid tiles & Jelly layers
+    for (let r = 0; r < BOARD_DIM; r++) {
+        for (let c = 0; c < BOARD_DIM; c++) {
+            if (!maskGrid[r][c]) continue;
+            const x = c * cellPx + 1.5;
+            const y = r * cellPx + 1.5;
+            const w = cellPx - 3;
+
+            // Classic Candy Crush semi-transparent deep blue tile
+            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(22, 46, 98, 0.62)' : 'rgba(30, 60, 122, 0.52)';
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, w, 8);
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(130, 210, 255, 0.35)';
+            ctx.stroke();
+
+            // Blue Translucent Jelly Overlay
+            if (jellyGrid[r][c] > 0) {
+                ctx.fillStyle = 'rgba(128, 222, 234, 0.58)';
+                ctx.beginPath();
+                ctx.roundRect(x + 2, y + 2, w - 4, w - 4, 7);
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#e0f7fa';
+                ctx.stroke();
+            }
+        }
+    }
+
+    // Selected Cell Glow
+    if (selectedPos) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 234, 0, 0.28)';
+        ctx.strokeStyle = '#ffea00';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(selectedPos.c * cellPx + 2, selectedPos.r * cellPx + 2, cellPx - 4, cellPx - 4, 9);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // Smooth Candy Movement & Render
+    const speed = Math.min(1, dt * 19);
+    for (let r = 0; r < BOARD_DIM; r++) {
+        for (let c = 0; c < BOARD_DIM; c++) {
+            const candy = board[r][c];
+            if (!candy) continue;
+            candy.x += (candy.c - candy.x) * speed;
+            candy.y += (candy.r - candy.y) * speed;
+            if (Math.abs(candy.c - candy.x) < 0.01) candy.x = candy.c;
+            if (Math.abs(candy.r - candy.y) < 0.01) candy.y = candy.r;
+            renderCandyPiece(candy, tSec);
+        }
+    }
+
+    // Laser Beams
+    for (let i = beams.length - 1; i >= 0; i--) {
+        const b = beams[i];
+        b.life -= dt * 3.6;
+        if (b.life <= 0) { beams.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = b.life;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = (b.thick ? cellPx * 0.5 : 5) * b.life;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.life -= dt * 2.3;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // Floating 3D Callouts ("Sweet!", "Delicious!", "Sugar Crush!")
+    for (let i = callouts.length - 1; i >= 0; i--) {
+        const c = callouts[i];
+        c.y -= dt * 36;
+        c.life -= dt * 1.1;
+        if (c.life <= 0) { callouts.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, c.life * 1.6);
+        ctx.font = `900 ${c.size}px 'Fredoka One', cursive`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#4a001f';
+        ctx.strokeText(c.text, c.x, c.y);
+        ctx.fillStyle = c.color;
+        ctx.fillText(c.text, c.x, c.y);
+        ctx.restore();
+    }
+
+    ctx.restore();
+}
+
+// -------------------- 10. TOUCH & MOUSE CONTROLS --------------------
+function cellFromPointer(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    const x = cx - rect.left;
+    const y = cy - rect.top;
+    const c = Math.floor(x / cellPx);
+    const r = Math.floor(y / cellPx);
+    if (r >= 0 && r < BOARD_DIM && c >= 0 && c < BOARD_DIM && maskGrid[r][c]) {
+        return { r, c, x, y };
+    }
+    return null;
+}
+
+function handleDown(e) {
+    if (playState !== 'IDLE') return;
+    audio.unlock();
+    const hit = cellFromPointer(e);
+    if (!hit) return;
+
+    if (activeInGameBooster) {
+        useInGameBoosterAt(hit.r, hit.c);
+        return;
+    }
+
+    dragOrigin = hit;
+
+    if (selectedPos) {
+        const adj = Math.abs(selectedPos.r - hit.r) + Math.abs(selectedPos.c - hit.c) === 1;
+        if (adj) {
+            const p = selectedPos;
+            dragOrigin = null;
+            performSwap(p.r, p.c, hit.r, hit.c);
+            return;
+        }
+    }
+    selectedPos = { r: hit.r, c: hit.c };
+    audio.click();
+}
+
+function handleMove(e) {
+    if (!dragOrigin || playState !== 'IDLE' || activeInGameBooster) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    const dx = (cx - rect.left) - dragOrigin.x;
+    const dy = (cy - rect.top) - dragOrigin.y;
+    const thresh = cellPx * 0.34;
+
+    if (Math.abs(dx) > thresh || Math.abs(dy) > thresh) {
+        let tr = dragOrigin.r;
+        let tc = dragOrigin.c;
+        if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+        else tr += dy > 0 ? 1 : -1;
+
+        const sr = dragOrigin.r, sc = dragOrigin.c;
+        dragOrigin = null;
+        if (tr >= 0 && tr < BOARD_DIM && tc >= 0 && tc < BOARD_DIM && maskGrid[tr][tc]) {
+            performSwap(sr, sc, tr, tc);
+        }
+    }
+}
+
+async function triggerSingleSpecial(r, c) {
+    const cell = board[r] && board[r][c];
+    if (!cell || playState !== 'IDLE') return;
+    if (cell.special !== SPECIAL.STRIPED_H && cell.special !== SPECIAL.STRIPED_V && cell.special !== SPECIAL.WRAPPED) return;
+    playState = 'ANIMATING';
+    selectedPos = null;
+    movesLeft--;
+    updateGameplayHUD();
+    comboChain = 0;
+    await clearCells([{ r, c }], 1);
+    await dropCandies();
+    await cascadeMatches([]);
+    await evaluateEndGame();
+}
+
+function handleUp() {
+    if (dragOrigin && playState === 'IDLE' && !activeInGameBooster) {
+        const { r, c } = dragOrigin;
+        const cell = board[r] && board[r][c];
+        if (cell && (cell.special === SPECIAL.STRIPED_H || cell.special === SPECIAL.STRIPED_V || cell.special === SPECIAL.WRAPPED)) {
+            dragOrigin = null;
+            triggerSingleSpecial(r, c);
+            return;
+        }
+    }
+    dragOrigin = null;
+}
+
+canvas.addEventListener('mousedown', handleDown);
+window.addEventListener('mousemove', handleMove);
+window.addEventListener('mouseup', handleUp);
+canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleDown(e); }, { passive: false });
+canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handleMove(e); }, { passive: false });
+canvas.addEventListener('touchend', handleUp);
+
+// -------------------- 11. IN-GAME BOOSTERS --------------------
+async function useInGameBoosterAt(r, c) {
+    if (!board[r][c]) return;
+    if (activeInGameBooster === 'hammer' && player.boosters.hammer > 0) {
+        player.boosters.hammer--;
+        savePlayer();
+        clearBoosterSelection();
+        playState = 'BUSY';
+        audio.wrappedBoom();
+        screenShake = 0.25;
+        addCallout(c, r, 'BỐP!', '#ff1744', 28);
+        await clearCells([{ r, c }], 1.5);
+        await dropCandies();
+        await cascadeMatches([]);
+        await evaluateEndGame();
+    } else if (activeInGameBooster === 'switch' && player.boosters.switch > 0) {
+        if (!switchFirstPos) {
+            switchFirstPos = { r, c };
+            selectedPos = { r, c };
+            audio.click();
+        } else {
+            if (switchFirstPos.r === r && switchFirstPos.c === c) {
+                switchFirstPos = null;
+                selectedPos = null;
+                return;
+            }
+            const first = switchFirstPos;
+            player.boosters.switch--;
+            savePlayer();
+            clearBoosterSelection();
+            await performSwap(first.r, first.c, r, c, true);
+        }
+    }
+}
+
+function clearBoosterSelection() {
+    activeInGameBooster = null;
+    switchFirstPos = null;
+    selectedPos = null;
+    document.getElementById('btnHammer').classList.remove('booster-selected');
+    document.getElementById('btnSwitch').classList.remove('booster-selected');
+    document.getElementById('boosterBanner').classList.add('hidden');
+    updateInGameBoosterBadges();
+}
+
+function updateInGameBoosterBadges() {
+    document.getElementById('badgeHammer').textContent = player.boosters.hammer;
+    document.getElementById('badgeSwitch').textContent = player.boosters.switch;
+    document.getElementById('badgeShuffle').textContent = player.boosters.shuffle;
+
+    document.getElementById('btnHammer').disabled = player.boosters.hammer <= 0;
+    document.getElementById('btnSwitch').disabled = player.boosters.switch <= 0;
+    document.getElementById('btnShuffle').disabled = player.boosters.shuffle <= 0;
+}
+
+// -------------------- 12. MODALS & NAVIGATION WIRING --------------------
+function showSagaMap() {
+    document.getElementById('titleScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('endLevelModal').classList.add('hidden');
+    document.getElementById('levelStartModal').classList.add('hidden');
+    document.getElementById('sagaScreen').classList.remove('hidden');
+    refreshTopBars();
+    buildSagaMap();
+}
+
+function showEndModal(win, stars) {
+    const modal = document.getElementById('endLevelModal');
+    const ribbon = document.getElementById('endModalRibbon');
+    const msg = document.getElementById('endModalMsg');
+    const nextBtn = document.getElementById('endNextBtn');
+
+    document.getElementById('endModalScore').textContent = score.toLocaleString('vi-VN');
+
+    const sEls = [
+        document.getElementById('endStar1'),
+        document.getElementById('endStar2'),
+        document.getElementById('endStar3')
+    ];
+    sEls.forEach(el => el.className = 'text-4xl opacity-25 grayscale');
+    sEls[1].classList.add('text-5xl', 'mb-2');
+
+    if (win) {
+        ribbon.textContent = 'LEVEL COMPLETED!';
+        ribbon.className = 'inline-block bg-gradient-to-r from-lime-500 to-green-600 text-white font-candy text-xl px-6 py-1.5 rounded-full border-[3px] border-white shadow-lg -mt-10 mb-3';
+        msg.textContent = stars === 3 ? 'Divine! Tuyệt đỉnh 3 sao!' : 'Ngọt ngào! Bạn đã qua màn!';
+        nextBtn.classList.remove('hidden');
+
+        // Staggered star slam animation
+        for (let i = 0; i < stars; i++) {
+            setTimeout(() => {
+                audio.starChime(i);
+                sEls[i].classList.remove('opacity-25', 'grayscale');
+                sEls[i].classList.add('star-earned');
+            }, 220 * (i + 1));
+        }
+    } else {
+        ribbon.textContent = 'OUT OF MOVES!';
+        ribbon.className = 'inline-block bg-gradient-to-r from-rose-600 to-red-700 text-white font-candy text-xl px-6 py-1.5 rounded-full border-[3px] border-white shadow-lg -mt-10 mb-3';
+        msg.textContent = 'Hết lượt đi rồi! Thử lại nhé!';
+        nextBtn.classList.add('hidden');
+    }
+
+    modal.classList.remove('hidden');
+}
+
+// Button Bindings
+document.getElementById('titlePlayBtn').onclick = () => {
+    audio.unlock();
+    audio.click();
+    showSagaMap();
+};
+document.getElementById('mapHomeBtn').onclick = () => {
+    audio.click();
+    document.getElementById('sagaScreen').classList.add('hidden');
+    document.getElementById('titleScreen').classList.remove('hidden');
+    refreshTopBars();
+};
+
+document.getElementById('closeStartModalBtn').onclick = () => {
+    audio.click();
+    document.getElementById('levelStartModal').classList.add('hidden');
+};
+document.getElementById('startModalPlayBtn').onclick = () => {
+    if (player.lives <= 0) {
+        // Free instant refill if user clicks play with 0 lives so they never get stuck!
+        player.lives = MAX_LIVES;
+        player.lastLifeLostAt = null;
+        savePlayer();
+        refreshTopBars();
+    }
+    startLevelGameplay(pendingStartLevel);
+};
+
+document.getElementById('endNextBtn').onclick = () => {
+    audio.click();
+    showSagaMap();
+    const nextLvl = Math.min(TOTAL_MAP_LEVELS, levelCfg.level + 1);
+    setTimeout(() => openLevelStartModal(nextLvl), 260);
+};
+document.getElementById('endRetryBtn').onclick = () => {
+    audio.click();
+    startLevelGameplay(levelCfg.level);
+};
+document.getElementById('endMapBtn').onclick = () => {
+    audio.click();
+    showSagaMap();
+};
+
+// In-Game Boosters
+document.getElementById('btnHammer').onclick = () => {
+    if (playState !== 'IDLE' || player.boosters.hammer <= 0) return;
+    if (activeInGameBooster === 'hammer') { clearBoosterSelection(); return; }
+    clearBoosterSelection();
+    activeInGameBooster = 'hammer';
+    document.getElementById('btnHammer').classList.add('booster-selected');
+    const b = document.getElementById('boosterBanner');
+    b.textContent = '🍭 Chạm vào 1 viên kẹo bất kỳ để đập vỡ!';
+    b.classList.remove('hidden');
+};
+
+document.getElementById('btnSwitch').onclick = () => {
+    if (playState !== 'IDLE' || player.boosters.switch <= 0) return;
+    if (activeInGameBooster === 'switch') { clearBoosterSelection(); return; }
+    clearBoosterSelection();
+    activeInGameBooster = 'switch';
+    document.getElementById('btnSwitch').classList.add('booster-selected');
+    const b = document.getElementById('boosterBanner');
+    b.textContent = '🖐️ Chọn 2 viên kẹo bất kỳ để đổi chỗ!';
+    b.classList.remove('hidden');
+};
+
+document.getElementById('btnShuffle').onclick = () => {
+    if (playState !== 'IDLE' || player.boosters.shuffle <= 0) return;
+    clearBoosterSelection();
+    player.boosters.shuffle--;
+    savePlayer();
+    updateInGameBoosterBadges();
+    shuffleBoard(true);
+};
+
+// Settings & Guide Modals
+function openSettings(inGameplay = false) {
+    audio.click();
+    document.getElementById('quitToMapBtn').classList.toggle('hidden', !inGameplay);
+    document.getElementById('toggleSoundSettingBtn').textContent = player.sound ? '🔊 Âm Thanh: BẬT' : '🔇 Âm Thanh: TẮT';
+    document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+document.getElementById('titleSettingsBtn').onclick = () => openSettings(false);
+document.getElementById('gamePauseBtn').onclick = () => openSettings(true);
+document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+
+document.getElementById('toggleSoundSettingBtn').onclick = () => {
+    player.sound = !player.sound;
+    audio.enabled = player.sound;
+    savePlayer();
+    document.getElementById('toggleSoundSettingBtn').textContent = player.sound ? '🔊 Âm Thanh: BẬT' : '🔇 Âm Thanh: TẮT';
+    if (player.sound) audio.click();
+};
+
+document.getElementById('openGuideSettingBtn').onclick = () => {
+    document.getElementById('settingsModal').classList.add('hidden');
+    document.getElementById('guideModal').classList.remove('hidden');
+};
+document.getElementById('closeGuideBtn').onclick = () => document.getElementById('guideModal').classList.add('hidden');
+
+document.getElementById('quitToMapBtn').onclick = () => {
+    document.getElementById('settingsModal').classList.add('hidden');
+    clearBoosterSelection();
+    showSagaMap();
+};
+
+window.addEventListener('resize', () => {
+    if (!document.getElementById('gameScreen').classList.contains('hidden')) {
+        fitBoardCanvas();
+    }
+});
+
+window.onload = () => {
+    loadPlayer();
+    refreshTopBars();
+    requestAnimationFrame(renderLoop);
+};
+</script>
+</body>
+</html>
