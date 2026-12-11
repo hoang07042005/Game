@@ -147,9 +147,10 @@
             position: relative;
             padding: clamp(8px, 1.5vw, 14px);
             border-radius: 32px;
-            background: linear-gradient(145deg, rgba(30, 41, 69, .92), rgba(9, 13, 22, .94));
-            border: 1px solid rgba(125, 211, 252, .2);
-            box-shadow: 0 22px 50px rgba(0, 0, 0, .43), inset 0 1px 0 rgba(255,255,255,.1);
+            background: rgba(255, 255, 255, 0.32);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.78);
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255,255,255,0.5);
         }
 
         #boardContainer::before {
@@ -365,7 +366,7 @@
 
         <!-- Center: Candy Board -->
         <div id="boardStageWrap" class="relative z-10 flex-1 min-h-0 flex items-center justify-center w-full max-w-xl mx-auto overflow-hidden">
-            <div id="boardContainer" class="relative flex items-center justify-center p-1.5 rounded-3xl bg-slate-900/90 border-[3px] border-white shadow-2xl">
+            <div id="boardContainer" class="relative flex items-center justify-center p-1.5 rounded-3xl shadow-2xl">
                 <canvas id="gameCanvas" class="rounded-2xl"></canvas>
             </div>
         </div>
@@ -1946,13 +1947,13 @@ function drawFrame(dt, tSec) {
             const y = r * cellPx + 1.5;
             const w = cellPx - 3;
 
-            // Classic Candy Crush semi-transparent deep blue tile
-            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(22, 46, 98, 0.62)' : 'rgba(30, 60, 122, 0.52)';
+            // Translucent frosted tile so the scenic background shows through softly
+            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(15, 23, 42, 0.26)' : 'rgba(15, 23, 42, 0.17)';
             ctx.beginPath();
             ctx.roundRect(x, y, w, w, 8);
             ctx.fill();
             ctx.lineWidth = 1;
-            ctx.strokeStyle = 'rgba(130, 210, 255, 0.35)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
             ctx.stroke();
 
             // Blue Translucent Jelly Overlay
