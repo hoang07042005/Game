@@ -14,6 +14,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
+    button, a { touch-action: manipulation; }
     * {
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -2488,7 +2489,10 @@ git push -u origin main</pre>
         return { ok: true, waves, firstFree };
       }
 
+      const levelGenCache = new Map();
       function generateLevel(tier, stage) {
+        const cacheKey = `${tier}-${stage}`;
+        if (levelGenCache.has(cacheKey)) return levelGenCache.get(cacheKey);
         const params = getDifficultyParams(tier, stage);
         const minRequiredArrows = params.targetArrows;
 
@@ -2497,7 +2501,7 @@ git push -u origin main</pre>
         for (let gridOffset = 0; gridOffset <= 1; gridOffset++) {
           const W = params.size + gridOffset;
           const shapeMask = buildShapeMask(W, tier, stage);
-          for (let k = 0; k < 20; k++) {
+          for (let k = 0; k < 4; k++) {
             const seed = (20278888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k + gridOffset * 23, 83492791)) >>> 0;
             const rng = mulberry32(seed);
             const built = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng, shapeMask);
@@ -2521,9 +2525,11 @@ git push -u origin main</pre>
                 maxLenObs: built.maxObserved
               };
             }
+            if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 92 && k >= 1) break;
           }
-          if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 95 && best.waves >= 8) break;
+          if (best && best.arrows.length >= minRequiredArrows * 0.9) break;
         }
+        if (best) levelGenCache.set(cacheKey, best);
         return best;
       }
 
