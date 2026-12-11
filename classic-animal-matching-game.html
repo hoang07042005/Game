@@ -840,15 +840,15 @@
      * ============================================================================
      */
     function getLevelConfig(level) {
-      // Công thức: Level 1 = 40 con, mỗi level tăng thêm 20 con
-      const totalTiles = 40 + (level - 1) * 20;
+      // Công thức: Level 1 = 48 con, mỗi level tăng thêm 24 con
+      const totalTiles = 48 + (level - 1) * 24;
 
       // Cơ chế trọng lực luân phiên theo level
       // Level 1: Đứng yên, Level 2: Lên, Level 3: Xuống, Level 4: Trái, Level 5: Phải...
       const gravity = GRAVITY_MODES[(level - 1) % GRAVITY_MODES.length];
 
-      // Độ đa dạng loài thú tăng dần từ 10 loại lên tối đa 48 loại
-      const speciesCount = Math.min(getActiveCreatures().length, 10 + Math.floor((level - 1) * 1.5));
+      // Độ đa dạng loài thú tăng dần từ 14 loại lên tối đa 48 loại
+      const speciesCount = Math.min(getActiveCreatures().length, 14 + Math.floor((level - 1) * 2));
 
       // Tính kích thước lưới (rows x cols = totalTiles) cân đối tỷ lệ khung hình
       const isMobile = window.innerWidth < 640;
@@ -873,9 +873,9 @@
         }
       }
 
-      // Quỹ thời gian: Đủ rộng rãi cho các bàn lớn nhưng vẫn kịch tính để lấy 3 sao
+      // Quỹ thời gian: Siết chặt hơn để tăng tính thử thách
       const pairs = totalTiles / 2;
-      const totalTime = Math.round(55 + pairs * 2.6);
+      const totalTime = Math.round(38 + pairs * 1.85);
 
       return {
         level,

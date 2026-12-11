@@ -1093,8 +1093,8 @@ git push -u origin main</pre>
       }
 
       function calculateEarnedStars(elapsedSec, mistakes, arrowCount) {
-        const threeStarTimeLimit = Math.max(45, Math.round(arrowCount * 1.8));
-        const twoStarTimeLimit = Math.max(95, Math.round(arrowCount * 3.4));
+        const threeStarTimeLimit = Math.max(35, Math.round(arrowCount * 1.25));
+        const twoStarTimeLimit = Math.max(70, Math.round(arrowCount * 2.3));
 
         if (mistakes === 0 && elapsedSec <= threeStarTimeLimit) {
           return {
@@ -1862,12 +1862,12 @@ git push -u origin main</pre>
       });
 
       function getDifficultyParams(tier, stage) {
-        const targetArrows = 30 + (tier - 1) * 10 + (stage - 1) * 10;
-        const size = Math.max(12, Math.min(36, Math.round(Math.sqrt(targetArrows * 4.5))));
-        const targetFill = 0.98;
-        const minLen = 3;
-        const maxLen = Math.min(14, Math.max(9, Math.round(size * 0.65)));
-        const bendProb = Math.min(0.95, 0.85 + ((tier - 1) * 0.01 + (stage - 1) * 0.004));
+        const targetArrows = 45 + (tier - 1) * 16 + (stage - 1) * 14;
+        const size = Math.max(13, Math.min(38, Math.round(Math.sqrt(targetArrows * 4.5))));
+        const targetFill = 0.99;
+        const minLen = 5;
+        const maxLen = Math.min(20, Math.max(12, Math.round(size * 0.82)));
+        const bendProb = Math.min(0.99, 0.94 + ((tier - 1) * 0.008 + (stage - 1) * 0.003));
 
         return { size, minLen, maxLen, bendProb, targetFill, targetArrows };
       }
@@ -2496,7 +2496,7 @@ git push -u origin main</pre>
         for (let gridOffset = 0; gridOffset <= 1; gridOffset++) {
           const W = params.size + gridOffset;
           const shapeMask = buildShapeMask(W, tier, stage);
-          for (let k = 0; k < 12; k++) {
+          for (let k = 0; k < 20; k++) {
             const seed = (20278888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k + gridOffset * 23, 83492791)) >>> 0;
             const rng = mulberry32(seed);
             const built = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng, shapeMask);
@@ -2507,7 +2507,7 @@ git push -u origin main</pre>
             const countScore = meetsTarget ? (built.arrows.length * 10.0) : (built.arrows.length * 4.0 - (minRequiredArrows - built.arrows.length) * 50.0);
             const fillScore = built.fill * 320.0;
             const bendAndLenScore = built.totalBends * 5.2 + (built.maxObserved - built.minObserved) * 16.0 + built.uniqueLengths * 15.0;
-            const score = countScore + fillScore + bendAndLenScore + res.waves * 10.0 - gridOffset * 45.0;
+            const score = countScore + fillScore + bendAndLenScore + res.waves * 35.0 - gridOffset * 45.0;
             if (score > bestScore) {
               bestScore = score;
               best = {
@@ -2521,7 +2521,7 @@ git push -u origin main</pre>
               };
             }
           }
-          if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 95) break;
+          if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 95 && best.waves >= 8) break;
         }
         return best;
       }
@@ -2532,7 +2532,7 @@ git push -u origin main</pre>
       const gameOverOverlay = document.getElementById("gameOverOverlay");
       const victoryOverlay = document.getElementById("victoryOverlay");
 
-      const MAX_ERRORS = 3;
+      const MAX_ERRORS = 2;
       const HINT_COST = 100;
       let simTier = 1;
       let simStage = 1;

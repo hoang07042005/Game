@@ -803,8 +803,8 @@ function buildLevelData(lvl) {
     const masks = ['FULL_8x8', 'CHAMFERED', 'CROSS', 'HOURGLASS', 'DIAMOND'];
     const maskKey = lvl <= 2 ? 'FULL_8x8' : masks[(lvl * 2) % masks.length];
     const isHard = lvl % 10 === 9 || lvl % 25 === 0;
-    const moves = Math.max(14, Math.min(34, 18 + Math.floor(lvl / 50) - (isHard ? 3 : 0)));
-    const targetScore = 1200 + lvl * 180 + (isHard ? 1500 : 0);
+    const moves = Math.max(12, Math.min(28, 15 + Math.floor(lvl / 65) - (isHard ? 3 : 0)));
+    const targetScore = 1800 + lvl * 260 + (isHard ? 2200 : 0);
 
     let mode = 'ORDER';
     let jellyPattern = 'NONE';
@@ -819,7 +819,7 @@ function buildLevelData(lvl) {
         mode = 'ORDER';
         const c1 = (lvl * 3) % 6;
         const c2 = (lvl * 3 + 2) % 6;
-        const count = Math.min(60, 12 + Math.floor(lvl / 8));
+        const count = Math.min(75, 16 + Math.floor(lvl / 6));
         orders = lvl < 5 ? [{ type: c1, count }] : [{ type: c1, count }, { type: c2, count: Math.max(10, count - 4) }];
     }
 
