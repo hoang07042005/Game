@@ -1866,10 +1866,10 @@ git push -u origin main</pre>
       function getDifficultyParams(tier, stage) {
         const targetArrows = 45 + (tier - 1) * 16 + (stage - 1) * 14;
         const size = Math.max(13, Math.min(38, Math.round(Math.sqrt(targetArrows * 4.5))));
-        const targetFill = 0.99;
-        const minLen = 5;
+        const targetFill = 0.94;
+        const minLen = 3;
         const maxLen = Math.min(20, Math.max(12, Math.round(size * 0.82)));
-        const bendProb = Math.min(0.99, 0.94 + ((tier - 1) * 0.008 + (stage - 1) * 0.003));
+        const bendProb = Math.min(0.96, 0.88 + ((tier - 1) * 0.008 + (stage - 1) * 0.003));
 
         return { size, minLen, maxLen, bendProb, targetFill, targetArrows };
       }
@@ -2338,7 +2338,7 @@ git push -u origin main</pre>
         };
 
         let attempts = 0;
-        const maxAttempts = totalCells * 24;
+        const maxAttempts = Math.min(260, totalCells * 2);
         while ((occupied < targetCells || arrows.length < targetArrows) && attempts < maxAttempts) {
           attempts++;
           const remainingCells = totalCells - occupied;
@@ -2489,6 +2489,32 @@ git push -u origin main</pre>
         return { ok: true, waves, firstFree };
       }
 
+      function pruneDeadlocks(W, arrows) {
+        let list = arrows.map((a, i) => ({ ...a, id: i }));
+        while (list.length > 0) {
+          const res = solveWaves(W, list);
+          if (res.ok) return { arrows: list, res };
+          const rem = new Set(list.map((a) => a.id));
+          const cellOwner = new Int32Array(W * W).fill(-1);
+          for (const a of list) for (const c of a.pathIdx) cellOwner[c] = a.id;
+          let changed = true;
+          while (changed) {
+            changed = false;
+            for (const aid of [...rem]) {
+              const a = list[aid];
+              if (!a.ray.some((c) => cellOwner[c] !== -1 && cellOwner[c] !== aid)) {
+                rem.delete(aid);
+                for (const c of a.pathIdx) cellOwner[c] = -1;
+                changed = true;
+              }
+            }
+          }
+          const dropId = [...rem].pop();
+          list = list.filter((a) => a.id !== dropId).map((a, i) => ({ ...a, id: i }));
+        }
+        return { arrows: [], res: { ok: false, waves: 0, firstFree: 0 } };
+      }
+
       const levelGenCache = new Map();
       function generateLevel(tier, stage) {
         const cacheKey = `${tier}-${stage}`;
@@ -2505,11 +2531,17 @@ git push -u origin main</pre>
             const seed = (20278888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k + gridOffset * 23, 83492791)) >>> 0;
             const rng = mulberry32(seed);
             const built = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng, shapeMask);
-            const res = solveWaves(W, built.arrows);
-            if (!res.ok) continue;
+            let res = solveWaves(W, built.arrows);
+            let finalArrows = built.arrows;
+            if (!res.ok) {
+              const pruned = pruneDeadlocks(W, built.arrows);
+              finalArrows = pruned.arrows;
+              res = pruned.res;
+            }
+            if (!res.ok || finalArrows.length === 0) continue;
 
-            const meetsTarget = built.arrows.length >= minRequiredArrows;
-            const countScore = meetsTarget ? (built.arrows.length * 10.0) : (built.arrows.length * 4.0 - (minRequiredArrows - built.arrows.length) * 50.0);
+            const meetsTarget = finalArrows.length >= minRequiredArrows;
+            const countScore = meetsTarget ? (finalArrows.length * 10.0) : (finalArrows.length * 4.0 - (minRequiredArrows - finalArrows.length) * 50.0);
             const fillScore = built.fill * 320.0;
             const bendAndLenScore = built.totalBends * 5.2 + (built.maxObserved - built.minObserved) * 16.0 + built.uniqueLengths * 15.0;
             const score = countScore + fillScore + bendAndLenScore + res.waves * 35.0 - gridOffset * 45.0;
@@ -2518,16 +2550,27 @@ git push -u origin main</pre>
               best = {
                 W,
                 mask: shapeMask,
-                arrows: built.arrows,
+                arrows: finalArrows,
                 waves: res.waves,
                 fillPct: Math.round(built.fill * 100),
                 minLenObs: built.minObserved,
                 maxLenObs: built.maxObserved
               };
             }
-            if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 92 && k >= 1) break;
+            if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 90 && k >= 1) break;
           }
-          if (best && best.arrows.length >= minRequiredArrows * 0.9) break;
+          if (best && best.arrows.length >= minRequiredArrows * 0.85) break;
+        }
+        if (!best) {
+          const W = params.size + 2;
+          for (let k = 0; k < 10 && !best; k++) {
+            const rng = mulberry32((991177 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k, 2654435761)) >>> 0);
+            const built = buildOnce(W, 3, params.maxLen, 0.80, 0.88, minRequiredArrows, rng, null);
+            const res = solveWaves(W, built.arrows);
+            if (res.ok) {
+              best = { W, mask: null, arrows: built.arrows, waves: res.waves, fillPct: Math.round(built.fill * 100), minLenObs: built.minObserved, maxLenObs: built.maxObserved };
+            }
+          }
         }
         if (best) levelGenCache.set(cacheKey, best);
         return best;

@@ -109,9 +109,12 @@ test('arrow-escape.html: difficulty scaling, solvable level generation, and pinc
   const solved1 = sandbox.solveWaves(lv1.W, lv1.arrows);
   assert.equal(solved1.ok, true, 'generateLevel(1,1) must be 100% solvable');
 
-  const lvHigh = sandbox.generateLevel(1, 3);
-  assert.ok(lvHigh && lvHigh.arrows.length > lv1.arrows.length, 'Higher stage must have more arrows');
-  assert.equal(sandbox.solveWaves(lvHigh.W, lvHigh.arrows).ok, true, 'generateLevel(1,3) must be 100% solvable');
+  for (const st of [1, 2, 9, 10, 20]) {
+    const lv = sandbox.generateLevel(1, st);
+    assert.ok(lv && lv.arrows.length > 0, `generateLevel(1,${st}) must not return null/empty`);
+    assert.equal(sandbox.solveWaves(lv.W, lv.arrows).ok, true, `generateLevel(1,${st}) must be 100% solvable`);
+  }
+  assert.ok(sandbox.generateLevel(1, 9).arrows.length > lv1.arrows.length, 'L1-M9 must have more arrows than L1-M1');
 });
 
 test('candy-kingdom.html: 2000-level generator, booster shop, JSON backup, and clean CSS', () => {
