@@ -1,0 +1,166 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const HTML_FILES = ['index.html', 'arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html'];
+
+function readHtml(file) {
+  return fs.readFileSync(path.join(ROOT, file), 'utf8');
+}
+
+function extractInlineScripts(html) {
+  const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+  const scripts = [];
+  let m;
+  while ((m = re.exec(html))) scripts.push(m[1]);
+  return scripts;
+}
+
+for (const file of HTML_FILES) {
+  const html = readHtml(file);
+
+  test(`${file}: valid HTML shell, balanced <script> tags, and zero JS syntax errors`, () => {
+    assert.match(html, /<!DOCTYPE html>/i, `${file}: missing DOCTYPE`);
+    assert.match(html, /<meta\s+name="viewport"/i, `${file}: missing viewport meta`);
+    assert.match(html, /<title>.+<\/title>/is, `${file}: missing <title>`);
+    assert.match(html, /<\/html>\s*$/i, `${file}: missing closing </html>`);
+
+    const openTags = (html.match(/<script\b/g) || []).length;
+    const closeTags = (html.match(/<\/script>/g) || []).length;
+    assert.equal(openTags, closeTags, `${file}: mismatched <script> tags (${openTags} vs ${closeTags})`);
+
+    const scripts = extractInlineScripts(html);
+    assert.ok(scripts.length > 0, `${file}: expected at least 1 inline script`);
+    scripts.forEach((code, idx) => {
+      assert.doesNotThrow(() => new Function(code), `${file}: JS syntax error in inline script #${idx + 1}`);
+    });
+  });
+
+  test(`${file}: no duplicate element IDs in DOM and unguarded getElementById() targets exist`, () => {
+    const domHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    const idMatches = [...domHtml.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+    const seen = new Set();
+    const dupes = [];
+    for (const id of idMatches) {
+      if (seen.has(id)) dupes.push(id);
+      seen.add(id);
+    }
+    assert.deepEqual(dupes, [], `${file}: duplicate IDs found: ${dupes.join(', ')}`);
+
+    const scripts = extractInlineScripts(html).join('\n');
+    const directCalls = [...scripts.matchAll(/document\.getElementById\(\s*['"]([^'"]+)['"]\s*\)\./g)].map(m => m[1]);
+    const missingIds = [...new Set(directCalls)].filter(id => !seen.has(id));
+    assert.deepEqual(missingIds, [], `${file}: unguarded getElementById() references missing IDs: ${missingIds.join(', ')}`);
+  });
+}
+
+test('index.html: all game entries, URLs, tags, and banners are valid', () => {
+  const html = readHtml('index.html');
+  for (const target of ['arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html']) {
+    assert.ok(html.includes(`url: "${target}"`), `index.html missing game URL: ${target}`);
+    assert.ok(fs.existsSync(path.join(ROOT, target)), `Missing target HTML file: ${target}`);
+  }
+  assert.ok(html.includes('5.000+ Màn Chơi'), 'index.html should display 5.000+ Màn Chơi');
+  assert.ok(html.includes('2.000 màn chơi'), 'index.html should describe Arrow Escape with 2.000 màn chơi');
+  assert.ok(!html.includes('ta\\u0309i xu\\u00f4\\u0301ng.webp'), 'index.html should not reference accented Vietnamese image path');
+});
+
+test('All 3 games link back to GameHub (index.html) cleanly', () => {
+  for (const file of ['arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html']) {
+    const html = readHtml(file);
+    assert.ok(html.includes('href="index.html"'), `${file} missing link back to index.html`);
+  }
+});
+
+test('arrow-escape.html: difficulty scaling, solvable level generation, and pinch-to-zoom', () => {
+  const html = readHtml('arrow-escape.html');
+  assert.ok(html.includes('const MAX_ERRORS = 3;'), 'arrow-escape.html must have MAX_ERRORS = 3');
+  assert.ok(html.includes('pinchStartDist') && html.includes('lastPinchEnd'), 'arrow-escape.html missing pinch-to-zoom guard');
+  assert.ok(html.includes('45 + (Level - 1) × 16 + (Màn - 1) × 14'), 'arrow-escape.html Admin formula text mismatch');
+
+  const mainScript = extractInlineScripts(html).find(s => s.includes('function generateLevel'));
+  assert.ok(mainScript, 'Could not locate Arrow Escape main script');
+
+  // Extract pure level generation functions up to generateLevel
+  const fnBlock = mainScript.slice(
+    mainScript.indexOf('const DIRS ='),
+    mainScript.indexOf('const simCanvas =')
+  );
+  const diffBlock = mainScript.slice(
+    mainScript.indexOf('function getDifficultyParams('),
+    mainScript.indexOf('const stageLabels =')
+  );
+  const sandbox = { Math, Set, Map, Array, Object, Number, console };
+  vm.runInNewContext(`${fnBlock}\n${diffBlock}`, sandbox);
+
+  const p1 = sandbox.getDifficultyParams(1, 1);
+  const p2 = sandbox.getDifficultyParams(1, 2);
+  const pTier2 = sandbox.getDifficultyParams(2, 1);
+  assert.equal(p1.targetArrows, 45);
+  assert.equal(p2.targetArrows, 59);
+  assert.equal(pTier2.targetArrows, 61);
+
+  const lv1 = sandbox.generateLevel(1, 1);
+  assert.ok(lv1 && lv1.arrows.length > 0, 'generateLevel(1,1) failed');
+  assert.ok(lv1.fillPct >= 80, `generateLevel(1,1) fillPct too low: ${lv1.fillPct}`);
+  const solved1 = sandbox.solveWaves(lv1.W, lv1.arrows);
+  assert.equal(solved1.ok, true, 'generateLevel(1,1) must be 100% solvable');
+
+  const lvHigh = sandbox.generateLevel(1, 3);
+  assert.ok(lvHigh && lvHigh.arrows.length > lv1.arrows.length, 'Higher stage must have more arrows');
+  assert.equal(sandbox.solveWaves(lvHigh.W, lvHigh.arrows).ok, true, 'generateLevel(1,3) must be 100% solvable');
+});
+
+test('candy-kingdom.html: 2000-level generator, booster shop, JSON backup, and clean CSS', () => {
+  const html = readHtml('candy-kingdom.html');
+  assert.ok(fs.existsSync(path.join(ROOT, 'images/candy-kingdom-bg.webp')), 'Missing images/candy-kingdom-bg.webp');
+  assert.ok(!html.includes('#gameScreen > .contents'), 'Legacy #gameScreen > .contents CSS must be removed');
+  assert.ok(!html.includes("playState = 'ANIMATING'"), "playState should use 'BUSY' instead of 'ANIMATING'");
+  assert.ok(html.includes('exportSaveBtn') && html.includes('importSaveBtn'), 'Missing JSON backup buttons');
+  assert.ok(html.includes('tryBuyBooster'), 'Missing Gold booster purchase logic');
+
+  const script = extractInlineScripts(html)[0];
+  const start = script.indexOf('function buildLevelData(');
+  const end = script.indexOf('// -------------------- 4. SAVE STATE');
+  const sandbox = { Math };
+  vm.runInNewContext(script.slice(start, end), sandbox);
+
+  const l1 = sandbox.buildLevelData(1);
+  const l2 = sandbox.buildLevelData(2);
+  const l2000 = sandbox.buildLevelData(2000);
+  assert.equal(l1.mode, 'SCORE');
+  assert.equal(l2.mode, 'JELLY');
+  assert.ok(l1.moves >= 12 && l2000.moves >= 12);
+  assert.ok(l2000.targetScore > l1.targetScore, 'Level 2000 targetScore must exceed Level 1');
+});
+
+test('classic-animal-matching-game.html: 1000-level grid config, timer pause, and guide/pause controls', () => {
+  const html = readHtml('classic-animal-matching-game.html');
+  assert.ok(html.includes('gameState.isBusy || gameState.isPaused'), 'startTimer() must pause on isBusy or isPaused');
+  assert.ok(html.includes('btnPauseGame') && html.includes('pauseBoardOverlay'), 'Missing pause button or board cover');
+  assert.ok(html.includes('btnGuideModal') && html.includes('guideBoardOverlay'), 'Missing guide button or modal');
+
+  const mainScript = extractInlineScripts(html).find(s => s.includes('function getLevelConfig('));
+  assert.ok(mainScript, 'Could not locate Nối Thú main script');
+  const fnBlock = mainScript.slice(
+    mainScript.indexOf('function getLevelConfig('),
+    mainScript.indexOf('function saveProgress(')
+  );
+  const sandbox = {
+    Math,
+    window: { innerWidth: 1280, addEventListener: () => {} },
+    GRAVITY_MODES: ['NONE', 'UP', 'DOWN', 'LEFT', 'RIGHT'],
+    getActiveCreatures: () => Array.from({ length: 48 }, (_, i) => i)
+  };
+  vm.runInNewContext(fnBlock, sandbox);
+
+  for (const lvl of [1, 5, 25, 100, 1000]) {
+    const cfg = sandbox.getLevelConfig(lvl);
+    assert.equal(cfg.totalTiles % 2, 0, `Level ${lvl}: totalTiles must be even`);
+    assert.equal(cfg.rows * cfg.cols, cfg.totalTiles, `Level ${lvl}: rows * cols must equal totalTiles`);
+    assert.ok(cfg.totalTime > 0 && cfg.speciesCount >= 14, `Level ${lvl}: invalid time/species`);
+  }
+});
