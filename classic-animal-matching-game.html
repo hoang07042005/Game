@@ -367,6 +367,11 @@
         <span id="global-coins" class="font-game font-extrabold text-xs sm:text-sm text-amber-700 dark:text-amber-300 tabular-nums">100</span>
       </div>
 
+      <!-- Pause & Guide (game view only, shown with header-game-stats) -->
+      <button id="btnGuideModal" type="button" class="game-only-btn hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 items-center justify-center transition active:scale-95" title="Luật chơi">📖</button>
+      <button id="btnPauseGame" type="button" class="game-only-btn hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 items-center justify-center transition active:scale-95" title="Tạm dừng">⏸</button>
+      <a href="index.html" class="h-8 sm:h-9 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-bold flex items-center transition" title="Quay về GameHub">← Hub</a>
+
       <!-- Sound Toggle -->
       <button id="btn-sound" onclick="toggleSound()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition active:scale-95" title="Bật/Tắt âm thanh">
         <i id="icon-sound" class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
@@ -1983,7 +1988,7 @@
       stopTimer();
       updateTimerUI();
       gameState.timerInterval = setInterval(() => {
-        if (gameState.isGameOver) return;
+        if (gameState.isGameOver || gameState.isBusy || gameState.isPaused) return;
         gameState.timeLeft = Math.max(0, +(gameState.timeLeft - 0.25).toFixed(2));
         updateTimerUI();
 
@@ -2145,6 +2150,49 @@
       loadSaveData();
       showHomeView();
     };
+  </script>
+  <div id="pauseBoardOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;text-align:center;padding:24px;">
+    <div style="font-size:36px;">⏸️</div>
+    <div style="font-size:22px;font-weight:800;">Đang Tạm Dừng</div>
+    <div style="font-size:13px;color:#cbd5e1;">Bàn cờ được che để đảm bảo công bằng thời gian.</div>
+    <button id="btnResumeGame" type="button" style="padding:10px 24px;border-radius:999px;background:#10b981;color:#fff;font-weight:800;font-size:14px;border:none;cursor:pointer;">▶ Tiếp tục chơi</button>
+  </div>
+  <div id="guideBoardOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#1e293b;color:#f8fafc;border:1px solid rgba(255,255,255,0.15);border-radius:20px;max-width:380px;width:100%;padding:20px;font-size:13px;line-height:1.6;">
+      <div style="font-size:16px;font-weight:800;margin-bottom:10px;">📖 Hướng Dẫn Chướng Ngại Vật</div>
+      <div>• <b>❄️ Ô Băng:</b> Nối cặp thú ở gần hoặc phá băng trước khi nối ô bị đóng băng.</div>
+      <div style="margin-top:6px;">• <b>🪨 Ô Đá:</b> Vật cản cố định, đường nối tối đa 3 gấp khúc phải đi vòng qua.</div>
+      <div style="margin-top:6px;">• <b>🌀 Cổng Portal:</b> Đường nối đi xuyên từ cổng này sang cổng kia.</div>
+      <button id="btnCloseGuide" type="button" style="margin-top:14px;width:100%;padding:9px;border-radius:12px;background:#10b981;color:#fff;font-weight:700;border:none;cursor:pointer;">Đã hiểu</button>
+    </div>
+  </div>
+  <script>
+    (function(){
+      const pOv = document.getElementById('pauseBoardOverlay');
+      const gOv = document.getElementById('guideBoardOverlay');
+      document.getElementById('btnPauseGame')?.addEventListener('click', () => {
+        if (typeof gameState !== 'undefined') gameState.isPaused = true;
+        if (typeof stopTimer === 'function') stopTimer();
+        pOv.style.display = 'flex';
+      });
+      document.getElementById('btnResumeGame')?.addEventListener('click', () => {
+        if (typeof gameState !== 'undefined') {
+          gameState.isPaused = false;
+          if (!gameState.isGameOver && typeof startTimer === 'function') startTimer();
+        }
+        pOv.style.display = 'none';
+      });
+      document.getElementById('btnGuideModal')?.addEventListener('click', () => { gOv.style.display = 'flex'; });
+      document.getElementById('btnCloseGuide')?.addEventListener('click', () => { gOv.style.display = 'none'; });
+      const stats = document.getElementById('header-game-stats');
+      const syncGameBtns = () => {
+        const inGame = stats && !stats.classList.contains('hidden');
+        document.querySelectorAll('.game-only-btn').forEach(b => { b.classList.toggle('hidden', !inGame); b.classList.toggle('flex', inGame); });
+        if (!inGame) { pOv.style.display = 'none'; if (typeof gameState !== 'undefined') gameState.isPaused = false; }
+      };
+      if (stats) new MutationObserver(syncGameBtns).observe(stats, { attributes: true, attributeFilter: ['class'] });
+      syncGameBtns();
+    })();
   </script>
 </body>
 </html>

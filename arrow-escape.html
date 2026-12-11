@@ -192,6 +192,7 @@
   <header class="sticky top-0 z-30 shrink-0 transition-colors">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
+        <a href="index.html" class="px-2.5 h-9 flex items-center rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-emerald-300 text-xs font-extrabold transition shrink-0" title="Quay về GameHub">← Hub</a>
         <button id="mobileGameBackBtn" type="button" class="hidden sm:hidden px-2.5 h-9 items-center gap-1 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-slate-100 text-xs font-extrabold transition shrink-0">← Trang chủ</button>
         <button id="brandHomeBtn" type="button" class="group flex items-center gap-2.5 min-w-0 text-left px-2.5 py-1.5 rounded-2xl bg-slate-900/75 border border-emerald-400/20 focus:outline-none">
           <div class="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 p-0.5 shadow-md group-hover:scale-105 transition-transform">
@@ -245,7 +246,7 @@
         <button id="closeLoginModalBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-bold text-lg px-2">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-        Đăng nhập bằng tài khoản quản trị để mở khóa chọn nhanh cấp độ, mở khóa toàn bộ bản đồ, biểu đồ tăng trưởng +10 mũi tên/màn và thông số thuật toán.
+        Đăng nhập bằng tài khoản quản trị để mở khóa chọn nhanh cấp độ, mở khóa toàn bộ bản đồ, biểu đồ tăng trưởng +14 mũi tên/màn và thông số thuật toán.
       </p>
       <form id="adminLoginForm" class="space-y-3.5">
         <div>
@@ -545,9 +546,9 @@
       <section id="sec-difficulty" class="scroll-mt-20">
         <div class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-5 text-slate-100 transition-colors">
           <div>
-            <h2 class="text-lg font-bold text-white mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+10 Mỗi Màn &amp; Mỗi Level)</h2>
+            <h2 class="text-lg font-bold text-white mb-1.5">Biểu Đồ Tăng Số Lượng Mũi Tên (+14 Mỗi Màn &amp; +16 Mỗi Level)</h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Màn khởi đầu có tối thiểu <strong>30 mũi tên</strong>. Sau mỗi màn trong Level cộng thêm <strong>+10 mũi tên</strong>, và khi lên 1 Level mới mốc khởi điểm cũng tăng thêm <strong>+10 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-slate-900/70 border border-white/10 font-mono text-xs text-emerald-300">30 + (Level - 1) × 10 + (Màn - 1) × 10</code>.
+              Màn khởi đầu có tối thiểu <strong>45 mũi tên</strong>. Sau mỗi màn trong Level cộng thêm <strong>+14 mũi tên</strong>, và khi lên 1 Level mới mốc khởi điểm tăng thêm <strong>+16 mũi tên</strong> theo công thức: <code class="px-1.5 py-0.5 rounded bg-slate-900/70 border border-white/10 font-mono text-xs text-emerald-300">45 + (Level - 1) × 16 + (Màn - 1) × 14</code>.
             </p>
           </div>
 
@@ -564,7 +565,7 @@
                 <canvas id="difficultyChart"></canvas>
               </div>
               <p id="chartCaption" class="text-xs text-slate-300 text-center">
-                Trong Level 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).
+                Trong Level 1, số lượng mũi tên tăng đều +14 mỗi màn: từ 45 mũi tên (Màn 1) lên tới 311 mũi tên (Màn 20).
               </p>
             </div>
 
@@ -1929,7 +1930,7 @@ git push -u origin main</pre>
             labels: stageLabels.map(wrapLabel),
             datasets: [
               {
-                label: "Số mũi tên (+10/màn)",
+                label: "Số mũi tên (+14/màn)",
                 data: stageArrowsTier1,
                 backgroundColor: "rgba(100, 116, 139, 0.85)",
                 borderColor: "#475569",
@@ -1985,7 +1986,7 @@ git push -u origin main</pre>
         diffChart.data.labels = stageLabels.map(wrapLabel);
         diffChart.data.datasets = [
           {
-            label: "Số mũi tên (+10/màn)",
+            label: "Số mũi tên (+14/màn)",
             data: stageArrowsTier1,
             backgroundColor: "rgba(100, 116, 139, 0.85)",
             borderColor: "#475569",
@@ -2007,7 +2008,7 @@ git push -u origin main</pre>
         ];
         diffChart.options.scales.y1.display = true;
         diffChart.update();
-        chartCaption.textContent = "Trong Level 1, số lượng mũi tên tăng đều +10 mỗi màn: từ 30 mũi tên (Màn 1) lên tới 220 mũi tên (Màn 20).";
+        chartCaption.textContent = "Trong Level 1, số lượng mũi tên tăng đều +14 mỗi màn: từ 45 mũi tên (Màn 1) lên tới 311 mũi tên (Màn 20).";
       });
 
       chartTierBtn.addEventListener("click", () => {
@@ -2017,7 +2018,7 @@ git push -u origin main</pre>
         diffChart.data.labels = tierLabels.map(wrapLabel);
         diffChart.data.datasets = [
           {
-            label: "Màn 1 của Level (+10 mỗi Level)",
+            label: "Màn 1 của Level (+16 mỗi Level)",
             data: tierMinArrows,
             backgroundColor: "rgba(100, 116, 139, 0.85)",
             borderRadius: 6,
@@ -2033,7 +2034,7 @@ git push -u origin main</pre>
         ];
         diffChart.options.scales.y1.display = false;
         diffChart.update();
-        chartCaption.textContent = "Mỗi khi lên 1 Level mới, số mũi tên khởi điểm của Level lại cộng thêm +10 và mỗi màn trong Level tiếp tục cộng +10 mũi tên.";
+        chartCaption.textContent = "Mỗi khi lên 1 Level mới, số mũi tên khởi điểm của Level lại cộng thêm +16 và mỗi màn trong Level tiếp tục cộng +14 mũi tên.";
       });
 
       const calcTierSlider = document.getElementById("calcTierSlider");
@@ -2532,7 +2533,7 @@ git push -u origin main</pre>
       const gameOverOverlay = document.getElementById("gameOverOverlay");
       const victoryOverlay = document.getElementById("victoryOverlay");
 
-      const MAX_ERRORS = 2;
+      const MAX_ERRORS = 3;
       const HINT_COST = 100;
       let simTier = 1;
       let simStage = 1;
@@ -3144,6 +3145,19 @@ git push -u origin main</pre>
         ev.preventDefault();
         setSimZoom(simZoom + (ev.deltaY < 0 ? 0.25 : -0.25));
       }, { passive: false });
+      // Pinch-to-zoom (2 ngón tay) trên điện thoại
+      let pinchStartDist = 0, pinchStartZoom = 1;
+      const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      simCanvasViewport.addEventListener("touchstart", (ev) => {
+        if (ev.touches.length === 2) { pinchStartDist = touchDist(ev.touches); pinchStartZoom = simZoom; }
+      }, { passive: true });
+      simCanvasViewport.addEventListener("touchmove", (ev) => {
+        if (ev.touches.length !== 2 || !pinchStartDist) return;
+        ev.preventDefault();
+        const z = pinchStartZoom * (touchDist(ev.touches) / pinchStartDist);
+        if (Math.abs(z - simZoom) >= 0.05) setSimZoom(z);
+      }, { passive: false });
+      simCanvasViewport.addEventListener("touchend", (ev) => { if (ev.touches.length < 2) pinchStartDist = 0; });
 
       document.getElementById("gameOverRetryBtn").addEventListener("click", () => {
         startSimStage(simTier, simStage);

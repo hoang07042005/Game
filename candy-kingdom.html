@@ -130,89 +130,10 @@
         }
 
         /* Gameplay redesign: a focused arcade stage with a top status rail and bottom tool dock. */
-        #gameScreen:not(.hidden) {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-            grid-template-rows: auto minmax(0, 1fr) auto;
-            grid-template-areas:
-                "hud"
-                "board"
-                "boosters";
-            width: min(100%, 1180px);
-            margin: 0 auto;
-            gap: clamp(10px, 1.8vh, 18px);
-            padding: clamp(10px, 2vw, 24px);
-            isolation: isolate;
-        }
-
-        #gameScreen > .contents {
-            display: contents !important;
-        }
-
-        #gameScreen > .contents > .glass-card {
-            grid-area: hud;
-            display: grid !important;
-            grid-template-columns: minmax(150px, 1fr) 96px minmax(180px, 1.15fr);
-            align-items: stretch;
-            gap: 12px;
-            padding: 12px;
-            border-radius: 24px;
-            background: linear-gradient(115deg, rgba(20, 28, 48, 0.93), rgba(15, 23, 42, 0.78));
-            border-color: rgba(148, 163, 184, 0.18);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
-        }
-
-        #gameScreen > .contents > .glass-card > div {
-            min-width: 0;
-            justify-content: center;
-            border-radius: 17px;
-            padding: 10px 14px;
-            background: rgba(255, 255, 255, 0.055);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-        }
+        /* #gameScreen uses Tailwind flex-col layout */
 
         #gameScreen #hudScore {
             font-size: clamp(1.25rem, 2.6vw, 1.85rem);
-        }
-
-        #gameScreen > .contents > .order-3 {
-            grid-area: boosters;
-            width: min(100%, 760px);
-            justify-self: center;
-        }
-
-        #gameScreen > .contents > .order-3 > .glass-card {
-            display: flex !important;
-            flex-direction: row !important;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 9px 12px;
-            border-radius: 22px;
-            background: rgba(15, 23, 42, 0.9);
-            border-color: rgba(255, 255, 255, 0.14);
-        }
-
-        #gameScreen > .contents > .order-3 > .glass-card > div:nth-child(2) {
-            display: flex;
-            flex: 1;
-            flex-direction: row !important;
-            justify-content: center;
-            gap: 10px;
-            order: 1;
-        }
-
-        #gameScreen > .contents > .order-3 .ccs-btn {
-            min-width: 48px;
-            min-height: 48px;
-            border-radius: 15px;
-        }
-
-        #gameScreen > .contents > .order-3 #gamePauseBtn {
-            order: 2;
-            width: 48px;
-            height: 48px;
-            margin: 0;
         }
 
         #boardStageWrap {
@@ -248,42 +169,6 @@
         }
 
         @media (max-width: 639px) {
-            #gameScreen:not(.hidden) {
-                gap: 8px;
-                padding: 8px;
-            }
-
-            #gameScreen > .contents > .glass-card {
-                grid-template-columns: minmax(0, 1fr) 66px minmax(0, 1fr);
-                gap: 7px;
-                padding: 7px;
-                border-radius: 19px;
-            }
-
-            #gameScreen > .contents > .glass-card > div {
-                padding: 7px 8px;
-                min-height: 58px;
-            }
-
-            #gameScreen > .contents > .order-3 > .glass-card {
-                gap: 7px;
-                padding: 7px;
-                border-radius: 18px;
-            }
-
-            #gameScreen > .contents > .order-3 > .glass-card > div:nth-child(2) {
-                gap: 7px;
-            }
-
-            #gameScreen > .contents > .order-3 .ccs-btn,
-            #gameScreen > .contents > .order-3 #gamePauseBtn {
-                min-width: 43px;
-                width: 43px;
-                min-height: 43px;
-                height: 43px;
-                border-radius: 13px;
-            }
-
             #boardContainer {
                 border-radius: 24px;
             }
@@ -337,6 +222,7 @@
                 <button id="titleSettingsBtn" class="w-full py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm transition cursor-pointer">
                     ⚙️ Cài đặt &amp; Hướng dẫn
                 </button>
+                <a href="index.html" class="block w-full py-2 rounded-2xl text-center text-stone-500 hover:text-stone-800 font-bold text-xs transition">← Về GameHub</a>
             </div>
         </div>
 
@@ -347,6 +233,8 @@
     <div id="sagaScreen" class="hidden relative w-full h-full flex flex-col overflow-hidden" style="background: url('images/candy-kingdom-bg.webp') center/cover no-repeat;">
         <!-- Top 3-Part Header -->
         <header class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-2.5">
+            <div class="flex items-center gap-2">
+            <a href="index.html" class="h-9 px-3 flex items-center bg-white/90 hover:bg-white rounded-full shadow-sm border border-white text-[11px] font-extrabold text-emerald-700 transition" title="Quay về GameHub">← Hub</a>
             <button id="mapHomeBtn" class="flex items-center gap-2 bg-white/90 hover:bg-white rounded-full px-3 py-1.5 shadow-sm border border-white text-left cursor-pointer transition">
                 <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-600 font-black text-xs flex items-center justify-center">←</span>
                 <div class="leading-tight">
@@ -354,6 +242,7 @@
                     <div class="text-[10px] text-stone-500 font-semibold">2.000 Cấp Độ</div>
                 </div>
             </button>
+            </div>
 
             <div class="order-3 sm:order-none w-full sm:w-auto flex justify-center">
                 <div class="inline-flex items-center gap-2 bg-emerald-600 text-white rounded-full px-3.5 py-1.5 shadow-md text-xs font-extrabold border border-white/60">
@@ -601,6 +490,11 @@
             <div class="space-y-2.5">
                 <button id="toggleSoundSettingBtn" class="ccs-btn ccs-blue w-full py-2.5 text-sm">🔊 Âm Thanh: BẬT</button>
                 <button id="openGuideSettingBtn" class="ccs-btn ccs-gold w-full py-2.5 text-sm">📖 Hướng Dẫn Kẹo Đặc Biệt</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="exportSaveBtn" class="ccs-btn bg-emerald-600 hover:bg-emerald-500 text-white py-2 text-xs">💾 Xuất JSON</button>
+                    <button id="importSaveBtn" class="ccs-btn bg-slate-600 hover:bg-slate-500 text-white py-2 text-xs">📂 Nhập JSON</button>
+                </div>
+                <input id="importSaveInput" type="file" accept=".json" class="hidden" />
                 <button id="quitToMapBtn" class="hidden ccs-btn ccs-pink w-full py-2.5 text-sm">🚪 Thoát Ra Bản Đồ</button>
             </div>
         </div>
@@ -2226,7 +2120,7 @@ async function triggerSingleSpecial(r, c) {
     const cell = board[r] && board[r][c];
     if (!cell || playState !== 'IDLE') return;
     if (cell.special !== SPECIAL.STRIPED_H && cell.special !== SPECIAL.STRIPED_V && cell.special !== SPECIAL.WRAPPED) return;
-    playState = 'ANIMATING';
+    playState = 'BUSY';
     selectedPos = null;
     movesLeft--;
     updateGameplayHUD();
@@ -2307,9 +2201,9 @@ function updateInGameBoosterBadges() {
     document.getElementById('badgeSwitch').textContent = player.boosters.switch;
     document.getElementById('badgeShuffle').textContent = player.boosters.shuffle;
 
-    document.getElementById('btnHammer').disabled = player.boosters.hammer <= 0;
-    document.getElementById('btnSwitch').disabled = player.boosters.switch <= 0;
-    document.getElementById('btnShuffle').disabled = player.boosters.shuffle <= 0;
+    document.getElementById('btnHammer').disabled = false;
+    document.getElementById('btnSwitch').disabled = false;
+    document.getElementById('btnShuffle').disabled = false;
 }
 
 // -------------------- 12. MODALS & NAVIGATION WIRING --------------------
@@ -2406,9 +2300,28 @@ document.getElementById('endMapBtn').onclick = () => {
     showSagaMap();
 };
 
+function tryBuyBooster(key, cost, label) {
+    if (player.gold < cost) {
+        audio.invalid();
+        const b = document.getElementById('boosterBanner');
+        b.textContent = `🪙 Cần ${cost} vàng để mua ${label}!`;
+        b.classList.remove('hidden');
+        setTimeout(() => b.classList.add('hidden'), 1800);
+        return false;
+    }
+    player.gold -= cost;
+    player.boosters[key]++;
+    savePlayer();
+    refreshTopBars();
+    updateInGameBoosterBadges();
+    audio.click();
+    return true;
+}
+
 // In-Game Boosters
 document.getElementById('btnHammer').onclick = () => {
-    if (playState !== 'IDLE' || player.boosters.hammer <= 0) return;
+    if (playState !== 'IDLE') return;
+    if (player.boosters.hammer <= 0 && !tryBuyBooster('hammer', 25, 'Búa kẹo')) return;
     if (activeInGameBooster === 'hammer') { clearBoosterSelection(); return; }
     clearBoosterSelection();
     activeInGameBooster = 'hammer';
@@ -2419,7 +2332,8 @@ document.getElementById('btnHammer').onclick = () => {
 };
 
 document.getElementById('btnSwitch').onclick = () => {
-    if (playState !== 'IDLE' || player.boosters.switch <= 0) return;
+    if (playState !== 'IDLE') return;
+    if (player.boosters.switch <= 0 && !tryBuyBooster('switch', 20, 'Đổi chỗ')) return;
     if (activeInGameBooster === 'switch') { clearBoosterSelection(); return; }
     clearBoosterSelection();
     activeInGameBooster = 'switch';
@@ -2430,7 +2344,8 @@ document.getElementById('btnSwitch').onclick = () => {
 };
 
 document.getElementById('btnShuffle').onclick = () => {
-    if (playState !== 'IDLE' || player.boosters.shuffle <= 0) return;
+    if (playState !== 'IDLE') return;
+    if (player.boosters.shuffle <= 0 && !tryBuyBooster('shuffle', 15, 'Xáo trộn')) return;
     clearBoosterSelection();
     player.boosters.shuffle--;
     savePlayer();
@@ -2480,6 +2395,32 @@ window.onload = () => {
     loadPlayer();
     refreshTopBars();
     requestAnimationFrame(renderLoop);
+};
+document.getElementById('exportSaveBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(player, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `candy-kingdom-save-lv${player.unlockedLevel}.json`;
+    a.click();
+};
+document.getElementById('importSaveBtn').onclick = () => document.getElementById('importSaveInput').click();
+document.getElementById('importSaveInput').onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+        try {
+            const p = JSON.parse(r.result);
+            if (p && typeof p.unlockedLevel === 'number') {
+                player = { ...player, ...p, boosters: { ...player.boosters, ...(p.boosters || {}) } };
+                savePlayer();
+                refreshTopBars();
+                buildSagaMap();
+                alert('Đã khôi phục tiến độ thành công!');
+            }
+        } catch { alert('File JSON không hợp lệ!'); }
+    };
+    r.readAsText(f);
 };
 </script>
 </body>
