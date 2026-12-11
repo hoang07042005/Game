@@ -408,56 +408,6 @@
                   <canvas id="simCanvas" class="sim-canvas rounded-lg m-auto shrink-0"></canvas>
                 </div>
                 <div id="simToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap max-w-[94%] truncate shadow-lg z-10"></div>
-
-                <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-                  <div class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">🎉 Hoàn Thành Xuất Sắc!</div>
-                    <div class="space-y-1">
-                      <h3 id="victoryStageTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">Chúc Mừng Qua Level 1 - Màn 1</h3>
-                      <p id="victoryRatingText" class="text-xs sm:text-sm text-emerald-300 font-bold">Phong độ hoàn hảo! Không một lần rút sai!</p>
-                      <p id="victoryBestRecordText" class="text-[11px] font-semibold text-slate-300">Kỷ lục: 00:24 • 0 lỗi</p>
-                    </div>
-                    <div id="victoryStarsBox" class="flex items-center justify-center gap-2 text-3xl sm:text-4xl py-1"><span>⭐</span><span>⭐</span><span>⭐</span></div>
-                    <div class="grid grid-cols-3 gap-2 w-full">
-                      <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Thời gian</div><div id="victoryTimeStat" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">00:24</div></div>
-                      <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Lượt sai</div><div id="victoryMistakeStat" class="text-sm sm:text-base font-black text-rose-300 mt-0.5">0 / 3 lần</div></div>
-                      <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Phần thưởng</div><div id="victoryRewardStat" class="text-sm sm:text-base font-black text-amber-300 mt-0.5">+10 vàng</div></div>
-                    </div>
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full pt-1">
-                      <button id="victoryHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Về trang chủ</button>
-                      <button id="victoryNextBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/30">Màn tiếp theo ➔</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div id="gameOverOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-                  <div class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">💔</div>
-                    <div class="space-y-1">
-                      <h3 class="text-xl font-black text-white tracking-tight">Kết Thúc Lượt Chơi!</h3>
-                      <p class="text-xs sm:text-sm text-slate-300 max-w-xs mx-auto leading-relaxed">Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Level 1 - Màn 1</span>.</p>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-2.5 w-full pt-1">
-                      <button id="gameOverHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Trang chủ</button>
-                      <button id="gameOverRetryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-lg shadow-rose-600/30">↻ Chơi lại</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div id="pauseOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-                  <div class="w-full max-w-sm rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-2xl">⏸️</div>
-                    <div class="space-y-1">
-                      <h3 class="text-xl font-black text-white tracking-tight">Tạm Dừng</h3>
-                      <p id="pauseStageLabel" class="text-xs sm:text-sm text-emerald-300 font-bold">Level 1 - Màn 1</p>
-                      <p class="text-xs text-slate-400">Tiến trình màn chơi sẽ được lưu lại nếu bạn thoát ra ngoài.</p>
-                    </div>
-                    <div class="flex flex-col gap-2.5 w-full pt-1">
-                      <button id="pauseResumeBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/25">▶ Tiếp tục chơi</button>
-                      <button id="pauseExitBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-extrabold transition">🏠 Thoát ra ngoài (Lưu tạm)</button>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-0.5">
@@ -2819,7 +2769,10 @@ git push -u origin main</pre>
           nextBtn.onclick = () => startSimStage(100, 20);
         } else {
           nextBtn.textContent = `Màn tiếp (L${nextLevel}-M${nextStage}) ➔`;
-          nextBtn.onclick = () => startSimStage(nextLevel, nextStage);
+          nextBtn.onclick = () => {
+            victoryOverlay.classList.add("hidden");
+            requestAnimationFrame(() => startSimStage(nextLevel, nextStage));
+          };
         }
 
         setTimeout(() => {
@@ -3248,5 +3201,54 @@ git push -u origin main</pre>
       requestAnimationFrame(renderSim);
     })();
   </script>
+  <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">🎉 Hoàn Thành Xuất Sắc!</div>
+      <div class="space-y-1">
+        <h3 id="victoryStageTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">Chúc Mừng Qua Level 1 - Màn 1</h3>
+        <p id="victoryRatingText" class="text-xs sm:text-sm text-emerald-300 font-bold">Phong độ hoàn hảo! Không một lần rút sai!</p>
+        <p id="victoryBestRecordText" class="text-[11px] font-semibold text-slate-300">Kỷ lục: 00:24 • 0 lỗi</p>
+      </div>
+      <div id="victoryStarsBox" class="flex items-center justify-center gap-2 text-3xl sm:text-4xl py-1"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="grid grid-cols-3 gap-2 w-full">
+        <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Thời gian</div><div id="victoryTimeStat" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">00:24</div></div>
+        <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Lượt sai</div><div id="victoryMistakeStat" class="text-sm sm:text-base font-black text-rose-300 mt-0.5">0 / 3 lần</div></div>
+        <div class="bg-white/10 border border-white/15 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Phần thưởng</div><div id="victoryRewardStat" class="text-sm sm:text-base font-black text-amber-300 mt-0.5">+10 vàng</div></div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full pt-1">
+        <button id="victoryHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Về trang chủ</button>
+        <button id="victoryNextBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/30">Màn tiếp theo ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameOverOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">💔</div>
+      <div class="space-y-1">
+        <h3 class="text-xl font-black text-white tracking-tight">Kết Thúc Lượt Chơi!</h3>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-xs mx-auto leading-relaxed">Bạn đã rút trùng đường và sai đủ <strong>3/3 lần</strong> cho phép ở <span id="gameOverStageLabel" class="text-rose-400 font-bold">Level 1 - Màn 1</span>.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 w-full pt-1">
+        <button id="gameOverHomeBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-extrabold transition">🗺️ Trang chủ</button>
+        <button id="gameOverRetryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold transition shadow-lg shadow-rose-600/30">↻ Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pauseOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-2xl">⏸️</div>
+      <div class="space-y-1">
+        <h3 class="text-xl font-black text-white tracking-tight">Tạm Dừng</h3>
+        <p id="pauseStageLabel" class="text-xs sm:text-sm text-emerald-300 font-bold">Level 1 - Màn 1</p>
+        <p class="text-xs text-slate-400">Tiến trình màn chơi sẽ được lưu lại nếu bạn thoát ra ngoài.</p>
+      </div>
+      <div class="flex flex-col gap-2.5 w-full pt-1">
+        <button id="pauseResumeBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/25">▶ Tiếp tục chơi</button>
+        <button id="pauseExitBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-extrabold transition">🏠 Thoát ra ngoài (Lưu tạm)</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
