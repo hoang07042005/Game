@@ -1,28 +1,41 @@
 (function () {
   // Điền URL và Anon Key từ Supabase Project Settings -> API
-  const SUPABASE_URL = window.SUPABASE_URL || 'https://tbehcuhseqffekgsgmod.supabase.co';
-  const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'sb_publishable_HOyUfI181TvBFbq0Iabx_g_cZMaotli';
+  const SUPABASE_URL =
+    window.SUPABASE_URL || "https://tbehcuhseqffekgsgmod.supabase.co";
+  const SUPABASE_ANON_KEY =
+    window.SUPABASE_ANON_KEY ||
+    "sb_publishable_HOyUfI181TvBFbq0Iabx_g_cZMaotli";
 
   let sb = null;
   let currentUser = null;
   let isAdminUser = false;
-  let cfg = { gameId: null, storageKeys: [], getProgressScore: null, onCloudLoaded: null, onAuthChange: null };
+  let cfg = {
+    gameId: null,
+    storageKeys: [],
+    getProgressScore: null,
+    onCloudLoaded: null,
+    onAuthChange: null,
+  };
   let saveTimer = null;
   let pendingSync = false;
+  let lastSyncError = null;
 
-  const isConfigured = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+  const isConfigured = () =>
+    Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
 
-  function setStatus(text, tone = 'slate') {
-    const el = document.getElementById('csStatusBadge');
+  function setStatus(text, tone = "slate") {
+    const el = document.getElementById("csStatusBadge");
     if (!el) return;
     el.textContent = text;
     const tones = {
-      slate: 'bg-slate-800/85 text-slate-200 border-slate-600/60',
-      ok: 'bg-emerald-950/90 text-emerald-300 border-emerald-500/40',
-      warn: 'bg-amber-950/90 text-amber-300 border-amber-500/40',
-      err: 'bg-rose-950/90 text-rose-300 border-rose-500/40'
+      slate: "bg-slate-800/85 text-slate-200 border-slate-600/60",
+      ok: "bg-emerald-950/90 text-emerald-300 border-emerald-500/40",
+      warn: "bg-amber-950/90 text-amber-300 border-amber-500/40",
+      err: "bg-rose-950/90 text-rose-300 border-rose-500/40",
     };
     el.className = `px-2.5 py-1 rounded-full text-[11px] font-bold border ${tones[tone] || tones.slate}`;
+    el.style.cursor = (tone === 'err' && isAdminUser && lastSyncError) ? 'pointer' : 'default';
+    el.title = (tone === 'err' && isAdminUser && lastSyncError) ? 'Bấm để xem chi tiết lỗi (Admin)' : '';
   }
 
   function readLocalPayload() {
@@ -31,14 +44,17 @@
       const raw = localStorage.getItem(k);
       if (raw !== null) keys[k] = raw;
     }
-    const score = typeof cfg.getProgressScore === 'function' ? cfg.getProgressScore(keys) : Object.keys(keys).length;
+    const score =
+      typeof cfg.getProgressScore === "function"
+        ? cfg.getProgressScore(keys)
+        : Object.keys(keys).length;
     return { keys, progressScore: score, updatedAt: Date.now() };
   }
 
   function writeLocalPayload(payload) {
     if (!payload || !payload.keys) return;
     for (const [k, v] of Object.entries(payload.keys)) {
-      if (typeof v === 'string') localStorage.setItem(k, v);
+      if (typeof v === "string") localStorage.setItem(k, v);
     }
   }
 
@@ -46,11 +62,11 @@
     if (!sb || !currentUser) return false;
     try {
       const { data, error } = await sb
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', currentUser.id)
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", currentUser.id)
         .maybeSingle();
-      isAdminUser = !error && data?.role === 'admin';
+      isAdminUser = !error && data?.role === "admin";
     } catch {
       isAdminUser = false;
     }
@@ -59,18 +75,18 @@
 
   async function syncFromCloudOnLogin() {
     if (!sb || !currentUser) return;
-    const tag = (currentUser.email || '').split('@')[0] || 'Cloud';
-    if (!cfg.gameId || cfg.gameId === 'hub') {
-      setStatus(`☁️ ${tag}`, 'ok');
+    const tag = (currentUser.email || "").split("@")[0] || "Cloud";
+    if (!cfg.gameId || cfg.gameId === "hub") {
+      setStatus(`☁️ ${tag}`, "ok");
       return;
     }
-    setStatus('⏳ Đang đồng bộ...', 'warn');
+    setStatus("⏳ Đang đồng bộ...", "warn");
     try {
       const { data: row, error } = await sb
-        .from('game_saves')
-        .select('data, updated_at')
-        .eq('user_id', currentUser.id)
-        .eq('game_id', cfg.gameId)
+        .from("game_saves")
+        .select("data, updated_at")
+        .eq("user_id", currentUser.id)
+        .eq("game_id", cfg.gameId)
         .maybeSingle();
       if (error) throw error;
 
@@ -79,58 +95,89 @@
       const cloudScore = cloud?.progressScore ?? -1;
       const cloudTs = row?.updated_at ? Date.parse(row.updated_at) : 0;
 
-      if (cloud && (cloudScore > local.progressScore || (cloudScore === local.progressScore && cloudTs > local.updatedAt))) {
+      if (
+        cloud &&
+        (cloudScore > local.progressScore ||
+          (cloudScore === local.progressScore && cloudTs > local.updatedAt))
+      ) {
         writeLocalPayload(cloud);
-        if (typeof cfg.onCloudLoaded === 'function') cfg.onCloudLoaded(cloud);
+        if (typeof cfg.onCloudLoaded === "function") cfg.onCloudLoaded(cloud);
       } else if (Object.keys(local.keys).length > 0) {
         await pushToCloud();
       }
-      setStatus(`☁️ ${tag} • Đã đồng bộ`, 'ok');
-    } catch {
-      setStatus('⚠️ Lỗi đồng bộ', 'err');
+      lastSyncError = null;
+      setStatus(`☁️ ${tag} • Đã đồng bộ`, "ok");
+    } catch (err) {
+      lastSyncError = {
+        phase: 'syncFromCloudOnLogin',
+        gameId: cfg.gameId,
+        message: err?.message || String(err),
+        code: err?.code || '',
+        details: err?.details || '',
+        hint: err?.hint || '',
+        time: new Date().toLocaleTimeString()
+      };
+      setStatus("⚠️ Lỗi đồng bộ", "err");
     }
   }
 
   async function pushToCloud() {
-    if (!sb || !currentUser || !cfg.gameId || cfg.gameId === 'hub') return;
+    if (!sb || !currentUser || !cfg.gameId || cfg.gameId === "hub") return;
     pendingSync = false;
-    setStatus('⏳ Đang lưu...', 'warn');
+    setStatus("⏳ Đang lưu...", "warn");
     const payload = readLocalPayload();
     try {
-      const { error } = await sb.from('game_saves').upsert(
-        { user_id: currentUser.id, game_id: cfg.gameId, data: payload, updated_at: new Date().toISOString() },
-        { onConflict: 'user_id,game_id' }
+      const { error } = await sb.from("game_saves").upsert(
+        {
+          user_id: currentUser.id,
+          game_id: cfg.gameId,
+          data: payload,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,game_id" },
       );
       if (error) throw error;
-      const tag = (currentUser.email || '').split('@')[0] || 'Cloud';
-      setStatus(`☁️ ${tag} • Đã đồng bộ`, 'ok');
-    } catch {
-      setStatus('⚠️ Lưu cloud lỗi', 'err');
+      lastSyncError = null;
+      const tag = (currentUser.email || "").split("@")[0] || "Cloud";
+      setStatus(`☁️ ${tag} • Đã đồng bộ`, "ok");
+    } catch (err) {
+      lastSyncError = {
+        phase: 'pushToCloud',
+        gameId: cfg.gameId,
+        message: err?.message || String(err),
+        code: err?.code || '',
+        details: err?.details || '',
+        hint: err?.hint || '',
+        time: new Date().toLocaleTimeString()
+      };
+      setStatus("⚠️ Lưu cloud lỗi", "err");
     }
   }
 
   function scheduleSave() {
-    if (!sb || !currentUser || !cfg.gameId || cfg.gameId === 'hub') return;
+    if (!sb || !currentUser || !cfg.gameId || cfg.gameId === "hub") return;
     pendingSync = true;
-    setStatus('⏳ Chờ lưu...', 'warn');
+    setStatus("⏳ Chờ lưu...", "warn");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(pushToCloud, 2500);
   }
 
   function injectUI() {
-    if (document.getElementById('csFloatingBar')) return;
-    const bar = document.createElement('div');
-    bar.id = 'csFloatingBar';
-    bar.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;';
+    if (document.getElementById("csFloatingBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "csFloatingBar";
+    bar.style.cssText =
+      "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
     bar.innerHTML = `
       <span id="csStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60">💾 Lưu máy</span>
       <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;">Đăng nhập</button>
     `;
     document.body.appendChild(bar);
 
-    const modal = document.createElement('div');
-    modal.id = 'csAuthModal';
-    modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,0.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
+    const modal = document.createElement("div");
+    modal.id = "csAuthModal";
+    modal.style.cssText =
+      "display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,0.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;";
     modal.innerHTML = `
       <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -152,56 +199,91 @@
     `;
     document.body.appendChild(modal);
 
-    const authBtn = document.getElementById('csAuthBtn');
-    const msgEl = document.getElementById('csModalMsg');
+    const authBtn = document.getElementById("csAuthBtn");
+    const msgEl = document.getElementById("csModalMsg");
     authBtn.onclick = async () => {
       if (currentUser && sb) {
         await sb.auth.signOut();
         return;
       }
-      document.getElementById('csConfigWarn').style.display = isConfigured() ? 'none' : 'block';
-      msgEl.textContent = '';
-      modal.style.display = 'flex';
+      document.getElementById("csConfigWarn").style.display = isConfigured()
+        ? "none"
+        : "block";
+      msgEl.textContent = "";
+      modal.style.display = "flex";
     };
-    document.getElementById('csCloseModal').onclick = () => { modal.style.display = 'none'; };
-    modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+    document.getElementById("csCloseModal").onclick = () => {
+      modal.style.display = "none";
+    };
+    modal.onclick = (e) => {
+      if (e.target === modal) modal.style.display = "none";
+    };
 
-    document.getElementById('csEmailForm').onsubmit = async (e) => {
+    document.getElementById("csEmailForm").onsubmit = async (e) => {
       e.preventDefault();
       if (!sb) return;
-      msgEl.textContent = 'Đang đăng nhập...';
+      msgEl.textContent = "Đang đăng nhập...";
       const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById('csEmailInput').value.trim(),
-        password: document.getElementById('csPassInput').value
+        email: document.getElementById("csEmailInput").value.trim(),
+        password: document.getElementById("csPassInput").value,
       });
-      if (error) { msgEl.textContent = error.message; return; }
-      modal.style.display = 'none';
+      if (error) {
+        msgEl.textContent = error.message;
+        return;
+      }
+      modal.style.display = "none";
     };
-    document.getElementById('csSignupBtn').onclick = async () => {
+    document.getElementById("csSignupBtn").onclick = async () => {
       if (!sb) return;
-      msgEl.textContent = 'Đang tạo tài khoản...';
+      msgEl.textContent = "Đang tạo tài khoản...";
       const { error } = await sb.auth.signUp({
-        email: document.getElementById('csEmailInput').value.trim(),
-        password: document.getElementById('csPassInput').value
+        email: document.getElementById("csEmailInput").value.trim(),
+        password: document.getElementById("csPassInput").value,
       });
-      msgEl.textContent = error ? error.message : 'Đăng ký thành công! Kiểm tra email hoặc đăng nhập ngay.';
+      msgEl.textContent = error
+        ? error.message
+        : "Đăng ký thành công! Kiểm tra email hoặc đăng nhập ngay.";
     };
-    document.getElementById('csGoogleBtn').onclick = async () => {
+    document.getElementById("csGoogleBtn").onclick = async () => {
       if (!sb) return;
-      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+      await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.href },
+      });
+    };
+
+    const errModal = document.createElement('div');
+    errModal.id = 'csErrModal';
+    errModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:10001;background:rgba(2,6,23,0.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
+    errModal.innerHTML = `
+      <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(244,63,94,0.45);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:15px;color:#fda4af;">⚠️ Chi Tiết Lỗi Đồng Bộ (Admin)</strong>
+          <button id="csCloseErrModal" type="button" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <pre id="csErrDetailPre" style="margin:0;padding:10px;border-radius:10px;background:#020617;color:#e2e8f0;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:55vh;overflow:auto;"></pre>
+      </div>
+    `;
+    document.body.appendChild(errModal);
+    document.getElementById('csCloseErrModal').onclick = () => { errModal.style.display = 'none'; };
+    errModal.onclick = (e) => { if (e.target === errModal) errModal.style.display = 'none'; };
+    document.getElementById('csStatusBadge').onclick = () => {
+      if (!isAdminUser || !lastSyncError) return;
+      document.getElementById('csErrDetailPre').textContent = JSON.stringify(lastSyncError, null, 2);
+      errModal.style.display = 'flex';
     };
   }
 
   function refreshAuthButton() {
-    const btn = document.getElementById('csAuthBtn');
+    const btn = document.getElementById("csAuthBtn");
     if (!btn) return;
     if (currentUser) {
-      btn.textContent = 'Đăng xuất';
-      btn.style.background = '#475569';
+      btn.textContent = "Đăng xuất";
+      btn.style.background = "#475569";
     } else {
-      btn.textContent = 'Đăng nhập';
-      btn.style.background = '#10b981';
-      setStatus(isConfigured() ? '💾 Lưu máy' : '💾 Offline', 'slate');
+      btn.textContent = "Đăng nhập";
+      btn.style.background = "#10b981";
+      setStatus(isConfigured() ? "💾 Lưu máy" : "💾 Offline", "slate");
     }
   }
 
@@ -210,7 +292,8 @@
     isAdminUser = currentUser ? await checkAdminRole() : false;
     refreshAuthButton();
     if (currentUser) await syncFromCloudOnLogin();
-    if (typeof cfg.onAuthChange === 'function') cfg.onAuthChange(currentUser, isAdminUser);
+    if (typeof cfg.onAuthChange === "function")
+      cfg.onAuthChange(currentUser, isAdminUser);
   }
 
   function wrapLocalStorage() {
@@ -228,19 +311,25 @@
 
     if (isConfigured()) {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: { storageKey: 'gamehub_supabase_auth', persistSession: true, autoRefreshToken: true }
+        auth: {
+          storageKey: "gamehub_supabase_auth",
+          persistSession: true,
+          autoRefreshToken: true,
+        },
       });
       const { data } = await sb.auth.getSession();
       await handleSession(data?.session || null);
-      sb.auth.onAuthStateChange((_evt, session) => { handleSession(session); });
+      sb.auth.onAuthStateChange((_evt, session) => {
+        handleSession(session);
+      });
     } else {
       refreshAuthButton();
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && pendingSync) pushToCloud();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && pendingSync) pushToCloud();
     });
-    window.addEventListener('beforeunload', () => {
+    window.addEventListener("beforeunload", () => {
       if (pendingSync) pushToCloud();
     });
   }
@@ -253,6 +342,9 @@
     isConfigured,
     getUser: () => currentUser,
     isAdmin: () => isAdminUser,
-    signInWithEmail: async (email, password) => sb ? sb.auth.signInWithPassword({ email, password }) : { error: { message: 'Chưa cấu hình Supabase' } }
+    signInWithEmail: async (email, password) =>
+      sb
+        ? sb.auth.signInWithPassword({ email, password })
+        : { error: { message: "Chưa cấu hình Supabase" } },
   };
 })();
