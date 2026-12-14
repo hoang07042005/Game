@@ -698,8 +698,8 @@ function buildLevelData(lvl) {
     const masks = ['FULL_8x8', 'CHAMFERED', 'CROSS', 'HOURGLASS', 'DIAMOND'];
     const maskKey = lvl <= 2 ? 'FULL_8x8' : masks[(lvl * 2) % masks.length];
     const isHard = lvl % 10 === 9 || lvl % 25 === 0;
-    const moves = Math.max(12, Math.min(28, 15 + Math.floor(lvl / 65) - (isHard ? 3 : 0)));
-    const targetScore = 1800 + lvl * 260 + (isHard ? 2200 : 0);
+    const moves = Math.max(15, Math.min(30, 17 + Math.floor(lvl / 120) - (isHard ? 2 : 0)));
+    const targetScore = 1200 + Math.min(8500, Math.round(lvl * 3.5)) + (isHard ? 800 : 0);
 
     let mode = 'ORDER';
     let jellyPattern = 'NONE';
@@ -714,7 +714,7 @@ function buildLevelData(lvl) {
         mode = 'ORDER';
         const c1 = (lvl * 3) % 6;
         const c2 = (lvl * 3 + 2) % 6;
-        const count = Math.min(75, 16 + Math.floor(lvl / 6));
+        const count = Math.min(34, 12 + Math.floor(lvl / 90));
         orders = lvl < 5 ? [{ type: c1, count }] : [{ type: c1, count }, { type: c2, count: Math.max(10, count - 4) }];
     }
 
@@ -1788,19 +1788,97 @@ function renderCandyPiece(candy, t) {
         ctx.scale(s, s);
     }
 
-    // Color Bomb (Chocolate sphere with colorful sprinkles)
-    if (candy.special === SPECIAL.COLOR_BOMB) {
-        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.05);
+const candySpriteCache = new Map();
+function getCandySprite(type, special, r) {
+    const rKey = Math.max(8, Math.round(r));
+    const key = `${type}|${special}|${rKey}`;
+    if (candySpriteCache.has(key)) return candySpriteCache.get(key);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pad = Math.ceil(rKey * 1.35);
+    const side = pad * 2;
+    const off = document.createElement('canvas');
+    off.width = Math.round(side * dpr);
+    off.height = Math.round(side * dpr);
+    const sctx = off.getContext('2d');
+    sctx.setTransform(dpr, 0, 0, dpr, pad * dpr, pad * dpr);
+
+    if (special === SPECIAL.COLOR_BOMB) {
+        const g = sctx.createRadialGradient(-rKey * 0.3, -rKey * 0.3, rKey * 0.1, 0, 0, rKey * 1.05);
         g.addColorStop(0, '#795548');
         g.addColorStop(0.6, '#3e2723');
         g.addColorStop(1, '#1b0000');
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2);
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#ffd54f';
-        ctx.stroke();
+        sctx.beginPath();
+        sctx.arc(0, 0, rKey * 1.02, 0, Math.PI * 2);
+        sctx.fillStyle = g;
+        sctx.fill();
+        sctx.lineWidth = 2;
+        sctx.strokeStyle = '#ffd54f';
+        sctx.stroke();
+    } else {
+        const info = CANDY_CATALOG[type];
+        const grad = sctx.createRadialGradient(-rKey * 0.3, -rKey * 0.35, rKey * 0.1, 0, 0, rKey * 1.15);
+        grad.addColorStop(0, info.light);
+        grad.addColorStop(0.55, info.fill);
+        grad.addColorStop(1, info.dark);
+        sctx.fillStyle = grad;
+        sctx.shadowColor = 'rgba(0,0,0,0.35)';
+        sctx.shadowBlur = 4;
+        sctx.shadowOffsetY = 3;
+
+        sctx.beginPath();
+        switch (info.shape) {
+            case 'bean': sctx.ellipse(0, 0, rKey * 0.98, rKey * 0.74, -0.25, 0, Math.PI * 2); break;
+            case 'lozenge':
+                sctx.moveTo(0, -rKey * 1.02); sctx.quadraticCurveTo(rKey * 0.65, -rKey * 0.45, rKey * 0.9, 0);
+                sctx.quadraticCurveTo(rKey * 0.65, rKey * 0.45, 0, rKey * 1.02); sctx.quadraticCurveTo(-rKey * 0.65, rKey * 0.45, -rKey * 0.9, 0);
+                sctx.quadraticCurveTo(-rKey * 0.65, -rKey * 0.45, 0, -rKey * 1.02); break;
+            case 'lemon':
+                sctx.moveTo(0, -rKey * 1.02); sctx.bezierCurveTo(rKey * 0.95, -rKey * 0.35, rKey * 0.95, rKey * 0.85, 0, rKey * 0.95);
+                sctx.bezierCurveTo(-rKey * 0.95, rKey * 0.85, -rKey * 0.95, -rKey * 0.35, 0, -rKey * 1.02); break;
+            case 'gumdrop': sctx.roundRect(-rKey * 0.86, -rKey * 0.86, rKey * 1.72, rKey * 1.72, rKey * 0.42); break;
+            case 'sphere': sctx.arc(0, 0, rKey * 0.92, 0, Math.PI * 2); break;
+            case 'cluster':
+                for (let i = 0; i < 6; i++) {
+                    const a = (i * Math.PI) / 3, px = Math.cos(a) * rKey * 0.46, py = Math.sin(a) * rKey * 0.46;
+                    sctx.moveTo(px + rKey * 0.48, py); sctx.arc(px, py, rKey * 0.48, 0, Math.PI * 2);
+                }
+                break;
+        }
+        sctx.fill();
+        sctx.shadowColor = 'transparent';
+        sctx.shadowBlur = 0;
+
+        if (special === SPECIAL.STRIPED_H || special === SPECIAL.STRIPED_V) {
+            sctx.save();
+            sctx.clip();
+            sctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            if (special === SPECIAL.STRIPED_H) {
+                sctx.fillRect(-rKey * 1.2, -rKey * 0.52, rKey * 2.4, rKey * 0.22);
+                sctx.fillRect(-rKey * 1.2, -rKey * 0.11, rKey * 2.4, rKey * 0.22);
+                sctx.fillRect(-rKey * 1.2, rKey * 0.30, rKey * 2.4, rKey * 0.22);
+            } else {
+                sctx.fillRect(-rKey * 0.52, -rKey * 1.2, rKey * 0.22, rKey * 2.4);
+                sctx.fillRect(-rKey * 0.11, -rKey * 1.2, rKey * 0.22, rKey * 2.4);
+                sctx.fillRect(rKey * 0.30, -rKey * 1.2, rKey * 0.22, rKey * 2.4);
+            }
+            sctx.restore();
+        }
+        sctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+        sctx.beginPath();
+        sctx.ellipse(-rKey * 0.28, -rKey * 0.34, rKey * 0.32, rKey * 0.15, -0.5, 0, Math.PI * 2);
+        sctx.fill();
+    }
+
+    const entry = { canvas: off, side, pad };
+    candySpriteCache.set(key, entry);
+    return entry;
+}
+
+    // Color Bomb (cached base sphere + rotating sprinkles)
+    if (candy.special === SPECIAL.COLOR_BOMB) {
+        const sp = getCandySprite(-1, SPECIAL.COLOR_BOMB, r);
+        ctx.drawImage(sp.canvas, -sp.pad, -sp.pad, sp.side, sp.side);
 
         const cols = ['#ff1744', '#ffea00', '#00e676', '#00b0ff', '#ffffff', '#ff9100'];
         for (let i = 0; i < 12; i++) {
@@ -1836,75 +1914,8 @@ function renderCandyPiece(candy, t) {
         ctx.restore();
     }
 
-    const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.15);
-    grad.addColorStop(0, info.light);
-    grad.addColorStop(0.55, info.fill);
-    grad.addColorStop(1, info.dark);
-
-    ctx.fillStyle = grad;
-    ctx.shadowColor = 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetY = 3;
-
-    ctx.beginPath();
-    switch (info.shape) {
-        case 'bean': // Red Jelly Bean
-            ctx.ellipse(0, 0, r * 0.98, r * 0.74, -0.25, 0, Math.PI * 2);
-            break;
-        case 'lozenge': // Orange Oval Lozenge
-            ctx.moveTo(0, -r * 1.02);
-            ctx.quadraticCurveTo(r * 0.65, -r * 0.45, r * 0.9, 0);
-            ctx.quadraticCurveTo(r * 0.65, r * 0.45, 0, r * 1.02);
-            ctx.quadraticCurveTo(-r * 0.65, r * 0.45, -r * 0.9, 0);
-            ctx.quadraticCurveTo(-r * 0.65, -r * 0.45, 0, -r * 1.02);
-            break;
-        case 'lemon': // Yellow Lemon Drop
-            ctx.moveTo(0, -r * 1.02);
-            ctx.bezierCurveTo(r * 0.95, -r * 0.35, r * 0.95, r * 0.85, 0, r * 0.95);
-            ctx.bezierCurveTo(-r * 0.95, r * 0.85, -r * 0.95, -r * 0.35, 0, -r * 1.02);
-            break;
-        case 'gumdrop': // Green Square Gumdrop
-            ctx.roundRect(-r * 0.86, -r * 0.86, r * 1.72, r * 1.72, r * 0.42);
-            break;
-        case 'sphere': // Blue Lollipop Sphere
-            ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
-            break;
-        case 'cluster': // Purple Grape Cluster
-            for (let i = 0; i < 6; i++) {
-                const a = (i * Math.PI) / 3;
-                const px = Math.cos(a) * r * 0.46;
-                const py = Math.sin(a) * r * 0.46;
-                ctx.moveTo(px + r * 0.48, py);
-                ctx.arc(px, py, r * 0.48, 0, Math.PI * 2);
-            }
-            break;
-    }
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-
-    // Striped Candy white stripes
-    if (candy.special === SPECIAL.STRIPED_H || candy.special === SPECIAL.STRIPED_V) {
-        ctx.save();
-        ctx.clip();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-        if (candy.special === SPECIAL.STRIPED_H) {
-            ctx.fillRect(-r * 1.2, -r * 0.52, r * 2.4, r * 0.22);
-            ctx.fillRect(-r * 1.2, -r * 0.11, r * 2.4, r * 0.22);
-            ctx.fillRect(-r * 1.2, r * 0.30, r * 2.4, r * 0.22);
-        } else {
-            ctx.fillRect(-r * 0.52, -r * 1.2, r * 0.22, r * 2.4);
-            ctx.fillRect(-r * 0.11, -r * 1.2, r * 0.22, r * 2.4);
-            ctx.fillRect(r * 0.30, -r * 1.2, r * 0.22, r * 2.4);
-        }
-        ctx.restore();
-    }
-
-    // Glossy 3D Highlight
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.28, -r * 0.34, r * 0.32, r * 0.15, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-
+    const sp = getCandySprite(candy.type, candy.special, r);
+    ctx.drawImage(sp.canvas, -sp.pad, -sp.pad, sp.side, sp.side);
     ctx.restore();
 }
 
@@ -2040,7 +2051,7 @@ function drawFrame(dt, tSec) {
         if (c.life <= 0) { callouts.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = Math.min(1, c.life * 1.6);
-        ctx.font = `900 ${c.size}px 'Fredoka One', cursive`;
+        ctx.font = `900 ${c.size}px 'Outfit', 'Plus Jakarta Sans', sans-serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 5;
         ctx.strokeStyle = '#4a001f';

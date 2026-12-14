@@ -137,7 +137,11 @@ test('candy-kingdom.html: 2000-level generator, booster shop, JSON backup, and c
   assert.equal(l1.mode, 'SCORE');
   assert.equal(l2.mode, 'JELLY');
   assert.ok(l1.moves >= 12 && l2000.moves >= 12);
-  assert.ok(l2000.targetScore > l1.targetScore, 'Level 2000 targetScore must exceed Level 1');
+  assert.ok(html.includes('candySpriteCache'), 'candy-kingdom.html must cache candy sprites offscreen');
+  assert.ok(!html.includes('Fredoka One'), 'candy-kingdom.html should use loaded fonts instead of Fredoka One');
+  assert.ok(l2000.targetScore > l1.targetScore && l2000.targetScore <= 15000, 'Level 2000 targetScore must scale reasonably');
+  const l355 = sandbox.buildLevelData(355);
+  assert.ok(l355.orders.every(o => o.count <= 34), 'Order counts must remain achievable');
 });
 
 test('classic-animal-matching-game.html: 1000-level grid config, timer pause, and guide/pause controls', () => {
