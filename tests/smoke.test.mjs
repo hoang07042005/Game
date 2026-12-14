@@ -27,6 +27,8 @@ for (const file of HTML_FILES) {
     assert.match(html, /<meta\s+name="viewport"/i, `${file}: missing viewport meta`);
     assert.match(html, /<title>.+<\/title>/is, `${file}: missing <title>`);
     assert.match(html, /<\/html>\s*$/i, `${file}: missing closing </html>`);
+    assert.ok(!html.includes('cdn.tailwindcss.com'), `${file}: must use static styles/tailwind.css instead of CDN`);
+    assert.ok(html.includes('styles/tailwind.css'), `${file}: missing styles/tailwind.css link`);
 
     const openTags = (html.match(/<script\b/g) || []).length;
     const closeTags = (html.match(/<\/script>/g) || []).length;
