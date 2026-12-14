@@ -96,12 +96,12 @@ test('arrow-escape.html: difficulty scaling, solvable level generation, and pinc
   const sandbox = { Math, Set, Map, Array, Object, Number, console };
   vm.runInNewContext(`${fnBlock}\n${diffBlock}`, sandbox);
 
+  assert.ok(html.includes('dotCacheCanvas') && html.includes('markSimDirty'), 'arrow-escape.html must cache dot grid and use dirty rendering');
   const p1 = sandbox.getDifficultyParams(1, 1);
-  const p2 = sandbox.getDifficultyParams(1, 2);
-  const pTier2 = sandbox.getDifficultyParams(2, 1);
-  assert.equal(p1.targetArrows, 45);
-  assert.equal(p2.targetArrows, 59);
-  assert.equal(pTier2.targetArrows, 61);
+  const p2 = sandbox.getDifficultyParams(1, 20);
+  const pMax = sandbox.getDifficultyParams(100, 20);
+  assert.ok(p1.targetArrows >= 20 && p2.targetArrows > p1.targetArrows && pMax.targetArrows > p2.targetArrows, 'Difficulty must scale realistically');
+  assert.ok(pMax.size >= 40, 'High level grid size must scale up');
 
   const lv1 = sandbox.generateLevel(1, 1);
   assert.ok(lv1 && lv1.arrows.length > 0, 'generateLevel(1,1) failed');

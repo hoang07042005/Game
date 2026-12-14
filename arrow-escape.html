@@ -1864,12 +1864,13 @@ git push -u origin main</pre>
       });
 
       function getDifficultyParams(tier, stage) {
-        const targetArrows = 45 + (tier - 1) * 16 + (stage - 1) * 14;
-        const size = Math.max(13, Math.min(38, Math.round(Math.sqrt(targetArrows * 4.5))));
+        const progress = Math.max(0, Math.min(1, ((tier - 1) * 20 + (stage - 1)) / 1999));
+        const size = Math.round(13 + Math.sqrt(progress) * 31);
+        const targetArrows = Math.round(size * size * 0.145);
         const targetFill = 0.94;
         const minLen = 3;
-        const maxLen = Math.min(20, Math.max(12, Math.round(size * 0.82)));
-        const bendProb = Math.min(0.96, 0.88 + ((tier - 1) * 0.008 + (stage - 1) * 0.003));
+        const maxLen = Math.min(20, Math.max(10, Math.round(size * 0.72)));
+        const bendProb = Math.min(0.95, 0.84 + progress * 0.11);
 
         return { size, minLen, maxLen, bendProb, targetFill, targetArrows };
       }
@@ -2659,6 +2660,7 @@ git push -u origin main</pre>
       }
 
       function updateSimUI() {
+        if (typeof markSimDirty === "function") markSimDirty();
         const livesLeft = Math.max(0, MAX_ERRORS - simErrCount);
         const sceneMeta = getLevelSceneMeta(simTier);
         document.getElementById("gameHeaderTitle").textContent = `Level ${simTier} - Màn ${simStage}`;
@@ -2717,6 +2719,7 @@ git push -u origin main</pre>
         const W = simLevel ? simLevel.W : 13;
         simPadPx = Math.max(6, Math.round(side * 0.018));
         simCellPx = (side - simPadPx * 2) / W;
+        if (typeof markSimDirty === "function") markSimDirty();
         const baseCellPx = (baseSide - Math.max(6, Math.round(baseSide * 0.018)) * 2) / W;
         if (simZoomWarning && simLevel) {
           const needWarn = simLevel.W >= 18 || baseCellPx < 24;
@@ -2728,22 +2731,27 @@ git push -u origin main</pre>
       }
 
       let lastHomeGridCols = window.innerWidth < 640 ? 4 : 5;
+      let resizeDebounceTimer = null;
       window.addEventListener("resize", () => {
-        resizeSimCanvas();
-        if (currentView === "home") {
-          const cols = window.innerWidth < 640 ? 4 : 5;
-          if (cols !== lastHomeGridCols) {
-            lastHomeGridCols = cols;
-            renderHomeView();
-            return;
+        clearTimeout(resizeDebounceTimer);
+        resizeDebounceTimer = setTimeout(() => {
+          resizeSimCanvas();
+          if (typeof markSimDirty === "function") markSimDirty();
+          if (currentView === "home") {
+            const cols = window.innerWidth < 640 ? 4 : 5;
+            if (cols !== lastHomeGridCols) {
+              lastHomeGridCols = cols;
+              renderHomeView();
+              return;
+            }
+            requestAnimationFrame(() => {
+              drawLevelBackdrop("homeSceneCanvas", selectedHomeLevel);
+              drawStagePath();
+            });
+          } else {
+            requestAnimationFrame(() => drawLevelBackdrop("gameSceneCanvas", simTier));
           }
-          requestAnimationFrame(() => {
-            drawLevelBackdrop("homeSceneCanvas", selectedHomeLevel);
-            drawStagePath();
-          });
-        } else {
-          requestAnimationFrame(() => drawLevelBackdrop("gameSceneCanvas", simTier));
-        }
+        }, 120);
       });
 
       function startSimStage(tier, stage) {
@@ -2940,6 +2948,7 @@ git push -u origin main</pre>
           simErrors.delete(aid);
           simExiting.push({ arrow, startTime: now, duration: 280, totalSlide: arrow.pts.length + W + 2 });
           updateSimUI();
+          markSimDirty();
 
           if (simRem.size === 0) {
             handleStageVictory();
@@ -2955,6 +2964,7 @@ git push -u origin main</pre>
             blockerCell: st.blockerCell
           });
           updateSimUI();
+          markSimDirty();
 
           if (simErrCount >= MAX_ERRORS) {
             isGameOver = true;
@@ -3065,40 +3075,70 @@ git push -u origin main</pre>
         return palette[arrow.id % palette.length];
       }
 
-      function renderSim(now) {
-        requestAnimationFrame(renderSim);
-        if (!simLevel || currentView !== "game") return;
-        simCtx.clearRect(0, 0, simViewSize, simViewSize);
-        const W = simLevel.W;
-        simCtx.fillStyle = "rgba(203, 213, 225, 0.42)";
+      let dotCacheCanvas = null;
+      let dotCacheKey = "";
+      let simDirty = true;
+      let simRafId = 0;
+
+      function markSimDirty() {
+        simDirty = true;
+        if (!simRafId) simRafId = requestAnimationFrame(renderSim);
+      }
+
+      function ensureDotCache(W) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const key = `${W}|${simViewSize}|${dpr}|${simTier}|${simStage}`;
+        if (dotCacheCanvas && dotCacheKey === key) return;
+        if (!dotCacheCanvas) dotCacheCanvas = document.createElement("canvas");
+        dotCacheCanvas.width = Math.round(simViewSize * dpr);
+        dotCacheCanvas.height = Math.round(simViewSize * dpr);
+        const dctx = dotCacheCanvas.getContext("2d");
+        dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        dctx.fillStyle = "rgba(203, 213, 225, 0.42)";
         const dotR = Math.max(1.3, simCellPx * 0.048);
         for (let y = 0; y < W; y++) {
           for (let x = 0; x < W; x++) {
             if (simLevel.mask && !simLevel.mask[y * W + x]) continue;
             const p = gridToSim(x, y);
-            simCtx.beginPath();
-            simCtx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
-            simCtx.fill();
+            dctx.beginPath();
+            dctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+            dctx.fill();
           }
         }
+        dotCacheKey = key;
+      }
+
+      function renderSim(now) {
+        simRafId = 0;
+        if (!simLevel || currentView !== "game") return;
+        for (const [aid, until] of simRedUntil) {
+          if (now >= until) simRedUntil.delete(aid);
+        }
+        if (simHint !== null && (now > simHint.expiresAt || !simRem.has(simHint.aid))) simHint = null;
+
+        const hasAnim = simExiting.length > 0 || simErrors.size > 0 || simRedUntil.size > 0 || simHint !== null;
+        if (!simDirty && !hasAnim) return;
+        simDirty = false;
+
+        simCtx.clearRect(0, 0, simViewSize, simViewSize);
+        const W = simLevel.W;
+        ensureDotCache(W);
+        simCtx.drawImage(dotCacheCanvas, 0, 0, simViewSize, simViewSize);
 
         if (simHint !== null) {
-          if (now > simHint.expiresAt || !simRem.has(simHint.aid)) simHint = null;
-          else {
-            const ha = simLevel.arrows[simHint.aid];
-            const head = gridToSim(ha.pts[ha.pts.length - 1].x, ha.pts[ha.pts.length - 1].y);
-            const [dx, dy] = DIRS[ha.dir];
-            const edge = gridToSim(ha.pts[ha.pts.length - 1].x + dx * (W + 0.2), ha.pts[ha.pts.length - 1].y + dy * (W + 0.2));
-            simCtx.save();
-            simCtx.setLineDash([4, 4]);
-            simCtx.strokeStyle = isDarkMode ? "rgba(52, 211, 153, 0.95)" : "rgba(5, 150, 105, 0.95)";
-            simCtx.lineWidth = Math.max(1.4, simCellPx * 0.065);
-            simCtx.beginPath();
-            simCtx.moveTo(head.x, head.y);
-            simCtx.lineTo(edge.x, edge.y);
-            simCtx.stroke();
-            simCtx.restore();
-          }
+          const ha = simLevel.arrows[simHint.aid];
+          const head = gridToSim(ha.pts[ha.pts.length - 1].x, ha.pts[ha.pts.length - 1].y);
+          const [dx, dy] = DIRS[ha.dir];
+          const edge = gridToSim(ha.pts[ha.pts.length - 1].x + dx * (W + 0.2), ha.pts[ha.pts.length - 1].y + dy * (W + 0.2));
+          simCtx.save();
+          simCtx.setLineDash([4, 4]);
+          simCtx.strokeStyle = isDarkMode ? "rgba(52, 211, 153, 0.95)" : "rgba(5, 150, 105, 0.95)";
+          simCtx.lineWidth = Math.max(1.4, simCellPx * 0.065);
+          simCtx.beginPath();
+          simCtx.moveTo(head.x, head.y);
+          simCtx.lineTo(edge.x, edge.y);
+          simCtx.stroke();
+          simCtx.restore();
         }
 
         for (const aid of simRem) {
@@ -3139,6 +3179,10 @@ git push -u origin main</pre>
           const t = (now - ex.startTime) / ex.duration;
           if (t >= 1) { simExiting.splice(i, 1); continue; }
           drawSimArrow(ex.arrow, ex.totalSlide * t * t, getArrowColor(ex.arrow), Math.max(0, 1 - Math.max(0, (t - 0.5) / 0.5)), false, false);
+        }
+
+        if (simDirty || simExiting.length > 0 || simErrors.size > 0 || simRedUntil.size > 0 || simHint !== null) {
+          simRafId = requestAnimationFrame(renderSim);
         }
       }
 
