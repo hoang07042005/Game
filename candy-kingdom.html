@@ -814,7 +814,7 @@ function buildSagaMap(autoCenter = true) {
     }
     const pageEnd = Math.min(TOTAL_MAP_LEVELS, mapPageStart + MAP_PAGE_SIZE - 1);
     const count = pageEnd - mapPageStart + 1;
-    const mapHeight = Math.max(680, count * 66 + 130);
+    const mapHeight = Math.max(600, count * 54 + 120);
 
     const wrapper = document.getElementById('sagaMapCanvasWrapper');
     const svg = document.getElementById('sagaMapSvg');
@@ -829,12 +829,12 @@ function buildSagaMap(autoCenter = true) {
     if (nextBtn) nextBtn.disabled = pageEnd >= TOTAL_MAP_LEVELS;
 
     const coords = [];
-    const startY = mapHeight - 70;
-    const stepY = count > 1 ? (mapHeight - 145) / (count - 1) : 0;
+    const startY = mapHeight - 65;
+    const stepY = count > 1 ? (mapHeight - 135) / (count - 1) : 0;
     for (let i = 0; i < count; i++) {
         const lvl = mapPageStart + i;
         const y = startY - i * stepY;
-        const x = 220 + Math.sin((lvl - 1) * 1.35) * 125;
+        const x = 220 + Math.sin((lvl - 1) * 0.68) * 68;
         coords.push({ level: lvl, x, y });
     }
 
