@@ -160,10 +160,12 @@ test('classic-animal-matching-game.html: 1000-level grid config, timer pause, an
   };
   vm.runInNewContext(fnBlock, sandbox);
 
+  assert.ok(html.includes('new Int8Array(totalStates)'), 'findPathMax4Turns must use flat Int8Array');
   for (const lvl of [1, 5, 25, 100, 1000]) {
     const cfg = sandbox.getLevelConfig(lvl);
     assert.equal(cfg.totalTiles % 2, 0, `Level ${lvl}: totalTiles must be even`);
+    assert.ok(cfg.totalTiles <= 320, `Level ${lvl}: totalTiles (${cfg.totalTiles}) must be capped <= 320`);
     assert.equal(cfg.rows * cfg.cols, cfg.totalTiles, `Level ${lvl}: rows * cols must equal totalTiles`);
-    assert.ok(cfg.totalTime > 0 && cfg.speciesCount >= 14, `Level ${lvl}: invalid time/species`);
+    assert.ok(cfg.totalTime > 0 && cfg.totalTime <= 400 && cfg.speciesCount >= 14, `Level ${lvl}: invalid time/species`);
   }
 });

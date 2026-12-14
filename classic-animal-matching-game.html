@@ -845,15 +845,15 @@
      * ============================================================================
      */
     function getLevelConfig(level) {
-      // Công thức: Level 1 = 48 con, mỗi level tăng thêm 24 con
-      const totalTiles = 48 + (level - 1) * 24;
+      // Công thức: Level 1 = 48 con, tăng +16/level và trần tối đa 320 con
+      const totalTiles = Math.min(320, 48 + (level - 1) * 16);
 
       // Cơ chế trọng lực luân phiên theo level
       // Level 1: Đứng yên, Level 2: Lên, Level 3: Xuống, Level 4: Trái, Level 5: Phải...
       const gravity = GRAVITY_MODES[(level - 1) % GRAVITY_MODES.length];
 
       // Độ đa dạng loài thú tăng dần từ 14 loại lên tối đa 48 loại
-      const speciesCount = Math.min(getActiveCreatures().length, 14 + Math.floor((level - 1) * 2));
+      const speciesCount = Math.min(getActiveCreatures().length, 14 + Math.floor((level - 1) * 1.2));
 
       // Tính kích thước lưới (rows x cols = totalTiles) cân đối tỷ lệ khung hình
       const isMobile = window.innerWidth < 640;
@@ -878,9 +878,9 @@
         }
       }
 
-      // Quỹ thời gian: Siết chặt hơn để tăng tính thử thách
+      // Quỹ thời gian: Siết chặt theo level, không kéo dài quá mức ở level cao
       const pairs = totalTiles / 2;
-      const totalTime = Math.round(38 + pairs * 1.85);
+      const totalTime = Math.max(45, Math.round(36 + pairs * 1.65 - Math.min(45, (level - 1) * 0.45)));
 
       return {
         level,
@@ -1139,15 +1139,38 @@
 
       const R = gameState.rows + 2;
       const C = gameState.cols + 2;
-      const minTurns = Array.from({ length: R }, () => Array.from({ length: C }, () => [99, 99, 99, 99]));
-      const deque = [];
+      const totalStates = R * C * 4;
+      const minTurns = new Int8Array(totalStates).fill(99);
+      const parentState = new Int32Array(totalStates).fill(-1);
+      const deque = new Int32Array(totalStates * 2 + 16);
+      let qHead = totalStates;
+      let qTail = totalStates;
 
-      const enqueuePortal = (pr, pc, dir, turns, path) => {
+      const buildPath = (endState, endR, endC) => {
+        const rev = [{ r: endR, c: endC }];
+        let cur = endState;
+        while (cur >= 0) {
+          const pos = cur >> 2;
+          const cr = (pos / C) | 0;
+          const cc = pos % C;
+          const prev = parentState[cur];
+          if (rev.length === 1 || prev < 0 || (prev & 3) !== (cur & 3) || Math.abs(cr - rev[rev.length - 1].r) + Math.abs(cc - rev[rev.length - 1].c) > 1) {
+            rev.push({ r: cr, c: cc });
+          }
+          cur = prev;
+        }
+        rev.push({ r: r1, c: c1 });
+        return rev.reverse();
+      };
+
+      const enqueuePortal = (pr, pc, dir, turns, fromState) => {
         if (gameState.portals.length !== 2) return;
         const other = (gameState.portals[0].r === pr && gameState.portals[0].c === pc) ? gameState.portals[1] : gameState.portals[0];
-        if (turns < minTurns[other.r][other.c][dir]) {
-          minTurns[other.r][other.c][dir] = turns;
-          deque.unshift({ r: other.r, c: other.c, dir, turns, path: [...path, { r: other.r, c: other.c }] });
+        const oState = ((other.r * C + other.c) << 2) | dir;
+        if (turns < minTurns[oState]) {
+          minTurns[oState] = turns;
+          parentState[oState] = fromState;
+          deque[--qHead] = oState;
         }
       };
 
@@ -1158,35 +1181,40 @@
         if (nr === r2 && nc === c2) return [{ r: r1, c: c1 }, { r: r2, c: c2 }];
         const cellVal = gameState.board[nr][nc];
         if (cellVal === 0 || cellVal === PORTAL_VAL) {
-          minTurns[nr][nc][d] = 0;
-          const p = [{ r: r1, c: c1 }, { r: nr, c: nc }];
-          deque.push({ r: nr, c: nc, dir: d, turns: 0, path: p });
-          if (cellVal === PORTAL_VAL) enqueuePortal(nr, nc, d, 0, p);
+          const st = ((nr * C + nc) << 2) | d;
+          minTurns[st] = 0;
+          parentState[st] = -1;
+          deque[qTail++] = st;
+          if (cellVal === PORTAL_VAL) enqueuePortal(nr, nc, d, 0, st);
         }
       }
 
-      while (deque.length > 0) {
-        const { r, c, dir, turns, path } = deque.shift();
-        if (turns > minTurns[r][c][dir]) continue;
+      while (qHead < qTail) {
+        const st = deque[qHead++];
+        const turns = minTurns[st];
+        const dir = st & 3;
+        const pos = st >> 2;
+        const r = (pos / C) | 0;
+        const c = pos % C;
 
         for (let nd = 0; nd < 4; nd++) {
-          if ((dir === 0 && nd === 1) || (dir === 1 && nd === 0) || (dir === 2 && nd === 3) || (dir === 3 && nd === 2)) continue;
+          if ((dir ^ 1) === nd) continue;
           const nextTurns = nd === dir ? turns : turns + 1;
           if (nextTurns > MAX_TURNS) continue;
           const nr = r + DIRS[nd].dr;
           const nc = c + DIRS[nd].dc;
           if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
-          if (nr === r2 && nc === c2) {
-            return nd === dir ? [...path.slice(0, -1), { r: r2, c: c2 }] : [...path, { r: r2, c: c2 }];
-          }
+          if (nr === r2 && nc === c2) return buildPath(st, r2, c2);
           const cellVal = gameState.board[nr][nc];
-          if ((cellVal === 0 || cellVal === PORTAL_VAL) && nextTurns < minTurns[nr][nc][nd]) {
-            minTurns[nr][nc][nd] = nextTurns;
-            const nextPath = nd === dir ? [...path.slice(0, -1), { r: nr, c: nc }] : [...path, { r: nr, c: nc }];
-            const node = { r: nr, c: nc, dir: nd, turns: nextTurns, path: nextPath };
-            if (nd === dir) deque.unshift(node);
-            else deque.push(node);
-            if (cellVal === PORTAL_VAL) enqueuePortal(nr, nc, nd, nextTurns, nextPath);
+          if (cellVal === 0 || cellVal === PORTAL_VAL) {
+            const nst = ((nr * C + nc) << 2) | nd;
+            if (nextTurns < minTurns[nst]) {
+              minTurns[nst] = nextTurns;
+              parentState[nst] = st;
+              if (nd === dir) deque[--qHead] = nst;
+              else deque[qTail++] = nst;
+              if (cellVal === PORTAL_VAL) enqueuePortal(nr, nc, nd, nextTurns, nst);
+            }
           }
         }
       }
@@ -1430,15 +1458,62 @@
     /**
      * Vẽ lại toàn bộ lưới ô thú
      */
-    function renderBoard(animateShift = false) {
+    function syncCellElement(cell, r, c, size, borderPx, totalRows, totalCols, animateShift) {
+      const val = gameState.board[r][c];
+      const isIce = gameState.iceGrid[r]?.[c];
+      const cellW = (c === 0 || c === totalCols - 1) ? borderPx : size;
+      const cellH = (r === 0 || r === totalRows - 1) ? borderPx : size;
+      cell.style.width = `${cellW}px`;
+      cell.style.height = `${cellH}px`;
+      if (val === 0) {
+        cell.className = 'rounded-lg pointer-events-none';
+        cell.textContent = '';
+        cell.onclick = null;
+      } else if (val === STONE_VAL) {
+        cell.className = 'rounded-xl flex items-center justify-center border-2 tile-stone text-slate-200 pointer-events-none';
+        cell.style.fontSize = `${Math.round(size * 0.5)}px`;
+        cell.textContent = '🪨';
+        cell.onclick = null;
+      } else if (val === PORTAL_VAL) {
+        cell.className = 'rounded-full flex items-center justify-center border-2 tile-portal text-white pointer-events-none';
+        cell.style.fontSize = `${Math.round(size * 0.5)}px`;
+        cell.textContent = '🌀';
+        cell.onclick = null;
+      } else {
+        const isSelected = gameState.selected && gameState.selected.r === r && gameState.selected.c === c;
+        cell.className = `pika-tile relative rounded-xl flex items-center justify-center border-2
+          ${isIce ? 'tile-ice cursor-not-allowed' : 'cursor-pointer bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500'}
+          ${isSelected ? 'tile-selected' : ''}
+          ${animateShift ? 'tile-shifted' : ''}`;
+        cell.style.fontSize = `${Math.round(size * 0.62)}px`;
+        cell.textContent = getActiveCreatures()[val - 1];
+        if (isIce) {
+          const iceIcon = document.createElement('span');
+          iceIcon.className = 'absolute top-0.5 right-0.5 text-[10px] leading-none';
+          iceIcon.textContent = '❄️';
+          cell.appendChild(iceIcon);
+        }
+        cell.onclick = () => handleTileClick(r, c);
+      }
+    }
+
+    function renderBoard(animateShift = false, dirtyCells = null) {
       const grid = document.getElementById('game-grid');
       const size = Math.round(gameState.tileSize * gameState.zoomScale);
       const hasBorderObj = (gameState.portals && gameState.portals.length > 0) || (gameState.level >= 15 && gameState.level % 5 === 0);
       const borderPx = hasBorderObj ? Math.max(18, Math.round(size * 0.55)) : Math.max(10, Math.round(size * 0.32));
       const gap = size >= 36 ? 3 : 2;
-
       const totalCols = gameState.cols + 2;
       const totalRows = gameState.rows + 2;
+
+      if (dirtyCells && grid.children.length === totalRows * totalCols) {
+        for (const pt of dirtyCells) {
+          const cell = grid.children[pt.r * totalCols + pt.c];
+          if (cell) syncCellElement(cell, pt.r, pt.c, size, borderPx, totalRows, totalCols, false);
+        }
+        clearSvgPath();
+        return;
+      }
 
       grid.style.gridTemplateColumns = `${borderPx}px repeat(${gameState.cols}, ${size}px) ${borderPx}px`;
       grid.style.gridTemplateRows = `${borderPx}px repeat(${gameState.rows}, ${size}px) ${borderPx}px`;
@@ -1446,56 +1521,23 @@
 
       grid.innerHTML = '';
       const frag = document.createDocumentFragment();
-
       for (let r = 0; r < totalRows; r++) {
         for (let c = 0; c < totalCols; c++) {
-          const val = gameState.board[r][c];
-          const isIce = gameState.iceGrid[r]?.[c];
-          const cellW = (c === 0 || c === totalCols - 1) ? borderPx : size;
-          const cellH = (r === 0 || r === totalRows - 1) ? borderPx : size;
           const cell = document.createElement('div');
           cell.dataset.r = r;
           cell.dataset.c = c;
-          cell.style.width = `${cellW}px`;
-          cell.style.height = `${cellH}px`;
-
-          if (val === 0) {
-            cell.className = 'rounded-lg pointer-events-none';
-          } else if (val === STONE_VAL) {
-            cell.className = 'rounded-xl flex items-center justify-center border-2 tile-stone text-slate-200 pointer-events-none';
-            cell.style.fontSize = `${Math.round(size * 0.5)}px`;
-            cell.textContent = '🪨';
-          } else if (val === PORTAL_VAL) {
-            cell.className = 'rounded-full flex items-center justify-center border-2 tile-portal text-white pointer-events-none';
-            cell.style.fontSize = `${Math.round(size * 0.5)}px`;
-            cell.textContent = '🌀';
-          } else {
-            const isSelected = gameState.selected && gameState.selected.r === r && gameState.selected.c === c;
-            cell.className = `pika-tile relative rounded-xl flex items-center justify-center border-2
-              ${isIce ? 'tile-ice cursor-not-allowed' : 'cursor-pointer bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500'}
-              ${isSelected ? 'tile-selected' : ''}
-              ${animateShift ? 'tile-shifted' : ''}`;
-            cell.style.fontSize = `${Math.round(size * 0.62)}px`;
-            cell.textContent = getActiveCreatures()[val - 1];
-            if (isIce) {
-              const iceIcon = document.createElement('span');
-              iceIcon.className = 'absolute top-0.5 right-0.5 text-[10px] leading-none';
-              iceIcon.textContent = '❄️';
-              cell.appendChild(iceIcon);
-            }
-            cell.onclick = () => handleTileClick(r, c);
-          }
-
+          syncCellElement(cell, r, c, size, borderPx, totalRows, totalCols, animateShift);
           frag.appendChild(cell);
         }
       }
-
       grid.appendChild(frag);
       clearSvgPath();
     }
 
     function getCellElement(r, c) {
-      return document.querySelector(`#game-grid > div[data-r="${r}"][data-c="${c}"]`);
+      const grid = document.getElementById('game-grid');
+      const totalCols = gameState.cols + 2;
+      return grid?.children[r * totalCols + c] || document.querySelector(`#game-grid > div[data-r="${r}"][data-c="${c}"]`);
     }
 
     /**
@@ -1601,16 +1643,21 @@
 
         // Phá băng các ô kề cạnh p1 hoặc p2
         let brokeIce = false;
+        const dirtyCells = [p1, p2];
         [p1, p2].forEach(pt => {
           DIRS.forEach(d => {
             const nr = pt.r + d.dr, nc = pt.c + d.dc;
-            if (gameState.iceGrid[nr]?.[nc]) { gameState.iceGrid[nr][nc] = false; brokeIce = true; }
+            if (gameState.iceGrid[nr]?.[nc]) {
+              gameState.iceGrid[nr][nc] = false;
+              brokeIce = true;
+              dirtyCells.push({ r: nr, c: nc });
+            }
           });
         });
         if (brokeIce) { AudioFX.iceBreak(); showToast('❄️ Đã phá băng ô thú lân cận!'); }
 
         if (gameState.remainingTiles <= 0) {
-          renderBoard(false);
+          renderBoard(false, dirtyCells);
           gameState.isBusy = false;
           handleLevelVictory();
           return;
@@ -1632,7 +1679,7 @@
         }
 
         const shifted = applyGravity();
-        renderBoard(shifted);
+        renderBoard(shifted, shifted ? null : dirtyCells);
         ensurePlayableBoard(true);
         gameState.isBusy = false;
       });
