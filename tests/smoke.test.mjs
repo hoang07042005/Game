@@ -29,6 +29,7 @@ for (const file of HTML_FILES) {
     assert.match(html, /<\/html>\s*$/i, `${file}: missing closing </html>`);
     assert.ok(!html.includes('cdn.tailwindcss.com'), `${file}: must use static styles/tailwind.css instead of CDN`);
     assert.ok(html.includes('styles/tailwind.css'), `${file}: missing styles/tailwind.css link`);
+    assert.ok(html.includes('cloud-save.js'), `${file}: missing cloud-save.js`);
 
     const openTags = (html.match(/<script\b/g) || []).length;
     const closeTags = (html.match(/<\/script>/g) || []).length;
@@ -99,6 +100,8 @@ test('arrow-escape.html: difficulty scaling, solvable level generation, and pinc
   vm.runInNewContext(`${fnBlock}\n${diffBlock}`, sandbox);
 
   assert.ok(html.includes('dotCacheCanvas') && html.includes('markSimDirty'), 'arrow-escape.html must cache dot grid and use dirty rendering');
+  assert.ok(!html.includes('Admin!@#123'), 'arrow-escape.html must not contain hardcoded admin password');
+  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'cloud-save.js'), 'utf8')), 'cloud-save.js syntax error');
   const p1 = sandbox.getDifficultyParams(1, 1);
   const p2 = sandbox.getDifficultyParams(1, 20);
   const pMax = sandbox.getDifficultyParams(100, 20);

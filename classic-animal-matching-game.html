@@ -2219,5 +2219,19 @@
       syncGameBtns();
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="cloud-save.js"></script>
+  <script>
+    if (window.CloudSave) {
+      CloudSave.init({
+        gameId: 'classic-animal',
+        storageKeys: ['pikachu_1000_save_v1'],
+        getProgressScore: (keys) => {
+          try { const d = JSON.parse(keys.pikachu_1000_save_v1 || '{}'); return (d.unlockedLevel || 1) * 1000 + Object.keys(d.stars || {}).length; } catch { return 0; }
+        },
+        onCloudLoaded: () => { if (typeof loadProgress === 'function') loadProgress(); if (typeof renderHomeMap === 'function') renderHomeMap(); }
+      });
+    }
+  </script>
 </body>
 </html>
