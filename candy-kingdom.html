@@ -147,9 +147,8 @@
             position: relative;
             padding: clamp(8px, 1.5vw, 14px);
             border-radius: 32px;
-            background: rgba(255, 255, 255, 0.32);
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.44);
+            border: 2px solid rgba(255, 255, 255, 0.85);
             box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255,255,255,0.5);
         }
 
@@ -2018,8 +2017,6 @@ function drawFrame(dt, tSec) {
         ctx.strokeStyle = b.color;
         ctx.lineWidth = (b.thick ? cellPx * 0.5 : 5) * b.life;
         ctx.lineCap = 'round';
-        ctx.shadowColor = b.color;
-        ctx.shadowBlur = 14;
         ctx.beginPath();
         ctx.moveTo(b.x1, b.y1);
         ctx.lineTo(b.x2, b.y2);
@@ -2113,7 +2110,7 @@ function handleMove(e) {
     const cy = e.touches ? e.touches[0].clientY : e.clientY;
     const dx = (cx - rect.left) - dragOrigin.x;
     const dy = (cy - rect.top) - dragOrigin.y;
-    const thresh = cellPx * 0.34;
+    const thresh = cellPx * 0.24;
 
     if (Math.abs(dx) > thresh || Math.abs(dy) > thresh) {
         let tr = dragOrigin.r;

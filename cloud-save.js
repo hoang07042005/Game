@@ -177,7 +177,7 @@
     const bar = document.createElement("div");
     bar.id = "csFloatingBar";
     bar.style.cssText =
-      "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
+      "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
     bar.innerHTML = `
       <button id="csStatusBadge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60" style="background:transparent;">💾 Lưu máy</button>
       <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;">Đăng nhập</button>

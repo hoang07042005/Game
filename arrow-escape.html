@@ -2916,7 +2916,7 @@ git push -u origin main</pre>
       });
       simCanvas.addEventListener("pointermove", (ev) => {
         if (activePointers.size >= 2) { didPinchOrDrag = true; return; }
-        if (downPos && ev.pointerId === downPos.id && Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y) > 10) didPinchOrDrag = true;
+        if (downPos && ev.pointerId === downPos.id && Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y) > 18) didPinchOrDrag = true;
       });
       simCanvas.addEventListener("pointercancel", (ev) => {
         activePointers.delete(ev.pointerId);
@@ -2936,8 +2936,20 @@ git push -u origin main</pre>
         const cx = Math.round(gx);
         const cy = Math.round(gy);
         const W = simLevel.W;
-        if (cx < 0 || cx >= W || cy < 0 || cy >= W) return;
-        const aid = simOwner[cy * W + cx];
+        let aid = (cx >= 0 && cx < W && cy >= 0 && cy < W) ? simOwner[cy * W + cx] : -1;
+        if (aid === -1 || !simRem.has(aid)) {
+          let bestD2 = 0.62 * 0.62;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = cx + dx, ny = cy + dy;
+              if (nx < 0 || nx >= W || ny < 0 || ny >= W) continue;
+              const cand = simOwner[ny * W + nx];
+              if (cand === -1 || !simRem.has(cand)) continue;
+              const d2 = (gx - nx) * (gx - nx) + (gy - ny) * (gy - ny);
+              if (d2 < bestD2) { bestD2 = d2; aid = cand; }
+            }
+          }
+        }
         if (aid === -1 || !simRem.has(aid)) return;
 
         const arrow = simLevel.arrows[aid];
