@@ -19,6 +19,7 @@
   let saveTimer = null;
   let pendingSync = false;
   let lastSyncError = null;
+  let adminCheckError = null;
 
   const isConfigured = () =>
     Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
@@ -34,8 +35,9 @@
       err: "bg-rose-950/90 text-rose-300 border-rose-500/40",
     };
     el.className = `px-2.5 py-1 rounded-full text-[11px] font-bold border ${tones[tone] || tones.slate}`;
-    el.style.cursor = (tone === 'err' && isAdminUser && lastSyncError) ? 'pointer' : 'default';
-    el.title = (tone === 'err' && isAdminUser && lastSyncError) ? 'Bấm để xem chi tiết lỗi (Admin)' : '';
+    const canInspect = tone === "err" && (isAdminUser || adminCheckError) && (lastSyncError || adminCheckError);
+    el.style.cursor = canInspect ? "pointer" : "default";
+    el.title = canInspect ? "Bấm để xem chi tiết lỗi (Admin)" : "";
   }
 
   function readLocalPayload() {
@@ -60,15 +62,20 @@
 
   async function checkAdminRole() {
     if (!sb || !currentUser) return false;
+    adminCheckError = null;
     try {
       const { data, error } = await sb
         .from("user_roles")
         .select("role")
         .eq("user_id", currentUser.id)
         .maybeSingle();
-      if (error) console.warn("[CloudSave] user_roles check error:", error.message);
+      if (error) {
+        adminCheckError = { phase: "checkAdminRole", message: error.message, code: error.code || "", details: error.details || "", hint: error.hint || "" };
+        console.warn("[CloudSave] user_roles check error:", error.message);
+      }
       isAdminUser = (!error && data?.role === "admin") || currentUser.app_metadata?.role === "admin";
-    } catch {
+    } catch (err) {
+      adminCheckError = { phase: "checkAdminRole", message: err?.message || String(err) };
       isAdminUser = false;
     }
     return isAdminUser;
@@ -119,7 +126,7 @@
         time: new Date().toLocaleTimeString()
       };
       console.error("[CloudSave] sync error:", lastSyncError);
-      setStatus(isAdminUser ? "⚠️ Lỗi đồng bộ (Xem)" : "⚠️ Lỗi đồng bộ", "err");
+      setStatus((isAdminUser || adminCheckError) ? "⚠️ Lỗi đồng bộ (Xem)" : "⚠️ Lỗi đồng bộ", "err");
     }
   }
 
@@ -153,7 +160,7 @@
         time: new Date().toLocaleTimeString()
       };
       console.error("[CloudSave] push error:", lastSyncError);
-      setStatus(isAdminUser ? "⚠️ Lưu cloud lỗi (Xem)" : "⚠️ Lưu cloud lỗi", "err");
+      setStatus((isAdminUser || adminCheckError) ? "⚠️ Lưu cloud lỗi (Xem)" : "⚠️ Lưu cloud lỗi", "err");
     }
   }
 
@@ -172,7 +179,7 @@
     bar.style.cssText =
       "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
     bar.innerHTML = `
-      <span id="csStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60">💾 Lưu máy</span>
+      <button id="csStatusBadge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60" style="background:transparent;">💾 Lưu máy</button>
       <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;">Đăng nhập</button>
     `;
     document.body.appendChild(bar);
@@ -271,8 +278,8 @@
     document.getElementById('csCloseErrModal').onclick = () => { errModal.style.display = 'none'; };
     errModal.onclick = (e) => { if (e.target === errModal) errModal.style.display = 'none'; };
     document.getElementById('csStatusBadge').onclick = () => {
-      if (!isAdminUser || !lastSyncError) return;
-      document.getElementById('csErrDetailPre').textContent = JSON.stringify(lastSyncError, null, 2);
+      if (!(isAdminUser || adminCheckError) || !(lastSyncError || adminCheckError)) return;
+      document.getElementById('csErrDetailPre').textContent = JSON.stringify({ lastSyncError, adminCheckError }, null, 2);
       errModal.style.display = 'flex';
     };
   }
