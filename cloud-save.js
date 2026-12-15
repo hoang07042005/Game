@@ -66,7 +66,8 @@
         .select("role")
         .eq("user_id", currentUser.id)
         .maybeSingle();
-      isAdminUser = !error && data?.role === "admin";
+      if (error) console.warn("[CloudSave] user_roles check error:", error.message);
+      isAdminUser = (!error && data?.role === "admin") || currentUser.app_metadata?.role === "admin";
     } catch {
       isAdminUser = false;
     }
@@ -117,7 +118,8 @@
         hint: err?.hint || '',
         time: new Date().toLocaleTimeString()
       };
-      setStatus("⚠️ Lỗi đồng bộ", "err");
+      console.error("[CloudSave] sync error:", lastSyncError);
+      setStatus(isAdminUser ? "⚠️ Lỗi đồng bộ (Xem)" : "⚠️ Lỗi đồng bộ", "err");
     }
   }
 
@@ -150,7 +152,8 @@
         hint: err?.hint || '',
         time: new Date().toLocaleTimeString()
       };
-      setStatus("⚠️ Lưu cloud lỗi", "err");
+      console.error("[CloudSave] push error:", lastSyncError);
+      setStatus(isAdminUser ? "⚠️ Lưu cloud lỗi (Xem)" : "⚠️ Lưu cloud lỗi", "err");
     }
   }
 
@@ -287,7 +290,11 @@
     }
   }
 
+  let lastSessionUid = "__init__";
   async function handleSession(session) {
+    const uid = session?.user?.id || null;
+    if (uid === lastSessionUid && currentUser?.id === uid) return;
+    lastSessionUid = uid;
     currentUser = session?.user || null;
     isAdminUser = currentUser ? await checkAdminRole() : false;
     refreshAuthButton();
