@@ -38,6 +38,20 @@
     const canInspect = tone === "err" && (isAdminUser || adminCheckError) && (lastSyncError || adminCheckError);
     el.style.cursor = canInspect ? "pointer" : "default";
     el.title = canInspect ? "Bấm để xem chi tiết lỗi (Admin)" : "";
+    const tog = document.getElementById("csToggleBtn");
+    if (tog) {
+      const cfgMap = {
+        ok: { icon: "☁️", border: "rgba(16,185,129,0.65)", bg: "rgba(6,78,59,0.92)" },
+        warn: { icon: "⏳", border: "rgba(245,158,11,0.65)", bg: "rgba(120,53,15,0.92)" },
+        err: { icon: "⚠️", border: "rgba(244,63,94,0.75)", bg: "rgba(136,19,55,0.92)" },
+        slate: { icon: "💾", border: "rgba(148,163,184,0.35)", bg: "rgba(15,23,42,0.88)" },
+      };
+      const st = cfgMap[tone] || cfgMap.slate;
+      tog.textContent = st.icon;
+      tog.style.borderColor = st.border;
+      tog.style.background = st.bg;
+      tog.title = `Đồng bộ tài khoản: ${text}`;
+    }
   }
 
   function readLocalPayload() {
@@ -174,15 +188,34 @@
 
   function injectUI() {
     if (document.getElementById("csFloatingBar")) return;
+    const isCompact = cfg.gameId !== "hub";
     const bar = document.createElement("div");
     bar.id = "csFloatingBar";
-    bar.style.cssText =
-      "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
-    bar.innerHTML = `
-      <button id="csStatusBadge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60" style="background:transparent;">💾 Lưu máy</button>
-      <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;">Đăng nhập</button>
-    `;
+    if (isCompact) {
+      bar.style.cssText =
+        "position:fixed;bottom:10px;right:10px;z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:system-ui,sans-serif;";
+      bar.innerHTML = `
+        <div id="csPopover" style="display:none;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(15,23,42,0.95);border:1px solid rgba(255,255,255,0.18);box-shadow:0 10px 28px rgba(0,0,0,0.35);">
+          <button id="csStatusBadge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60" style="background:transparent;white-space:nowrap;">💾 Lưu máy</button>
+          <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;white-space:nowrap;">Đăng nhập</button>
+        </div>
+        <button id="csToggleBtn" type="button" aria-label="Đồng bộ tài khoản" title="Đồng bộ tài khoản" style="width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.35);box-shadow:0 4px 14px rgba(0,0,0,0.28);font-size:15px;cursor:pointer;padding:0;line-height:1;">💾</button>
+      `;
+    } else {
+      bar.style.cssText =
+        "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
+      bar.innerHTML = `
+        <button id="csStatusBadge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60" style="background:transparent;">💾 Lưu máy</button>
+        <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;">Đăng nhập</button>
+      `;
+    }
     document.body.appendChild(bar);
+    if (isCompact) {
+      const togBtn = document.getElementById("csToggleBtn");
+      const pop = document.getElementById("csPopover");
+      togBtn.onclick = (e) => { e.stopPropagation(); pop.style.display = pop.style.display === "flex" ? "none" : "flex"; };
+      document.addEventListener("click", (e) => { if (!bar.contains(e.target)) pop.style.display = "none"; });
+    }
 
     const modal = document.createElement("div");
     modal.id = "csAuthModal";
