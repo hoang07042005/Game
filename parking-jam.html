@@ -3,41 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Mở Khóa Bãi Đỗ Xe - Parking Jam 3D Top-Down 50 màn chơi giải đố kẹt xe với Gợi ý, Cần cẩu và lưu tiến độ đám mây.">
+    <meta name="description" content="Mở Khóa Bãi Đỗ Xe - Parking Jam 3D Top-Down 50 màn chơi với 12 loại xe 3D, cột trụ, người đi bộ, Gợi ý và Cần cẩu.">
     <link rel="icon" type="image/svg+xml" href="images/logo-parking-jam.svg">
-    <title>Parking Jam — Mở Khóa Bãi Đỗ Xe</title>
+    <title>Parking Jam 3D — Mở Khóa Bãi Đỗ Xe</title>
     <link rel="stylesheet" href="styles/tailwind.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-page: #f8fafc;
-            --surface: #ffffff;
-            --surface-muted: #f1f5f9;
-            --line: #e2e8f0;
-            --asphalt: #334155;
+            --bg-street: #0e1525;
+            --panel-bg: #172033;
+            --panel-soft: #1f2b42;
+            --panel-line: #2c3b59;
+            --asphalt: #293548;
             --asphalt-line: rgba(255, 255, 255, 0.14);
-            --road-outer: #64748b;
-            --text-1: #0f172a;
-            --text-2: #64748b;
-        }
-        .dark {
-            --bg-page: #0b1120;
-            --surface: #131c31;
-            --surface-muted: #1e293b;
-            --line: #23304a;
-            --asphalt: #1e293b;
-            --asphalt-line: rgba(255, 255, 255, 0.08);
-            --road-outer: #0f172a;
+            --road-outer: #111927;
             --text-1: #f8fafc;
             --text-2: #94a3b8;
+        }
+        .light-road {
+            --bg-street: #e2e8f0;
+            --panel-bg: #ffffff;
+            --panel-soft: #f1f5f9;
+            --panel-line: #cbd5e1;
+            --asphalt: #334155;
+            --asphalt-line: rgba(255, 255, 255, 0.16);
+            --road-outer: #475569;
+            --text-1: #0f172a;
+            --text-2: #475569;
         }
         * {
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Inter', system-ui, sans-serif;
         }
+        .font-sign { font-family: 'Space Grotesk', 'Inter', sans-serif; }
         button, a { touch-action: manipulation; }
         html, body {
             margin: 0;
@@ -45,14 +46,12 @@
             width: 100%;
             height: 100dvh;
             overflow: hidden;
-            background: var(--bg-page);
+            background: var(--bg-street);
             color: var(--text-1);
             transition: background-color 0.2s ease, color 0.2s ease;
         }
-        .ios-card {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        .hazard-strip {
+            background: repeating-linear-gradient(-45deg, #facc15, #facc15 10px, #111827 10px, #111827 20px);
         }
         .curb-barrier {
             background: repeating-linear-gradient(45deg, #fbbf24, #fbbf24 7px, #1e293b 7px, #1e293b 14px);
@@ -77,20 +76,9 @@
             background: linear-gradient(135deg, #7dd3fc 0%, #1e293b 38%, #020617 100%);
             box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.35);
         }
-        .car-roof {
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7);
-        }
-        .car-tire {
-            position: absolute;
-            background: #0f172a;
-            border-radius: 3px;
-            box-shadow: 0 2px 3px rgba(0,0,0,0.5);
-        }
-        .car-entity.exiting {
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.36s ease;
-            z-index: 35;
-            pointer-events: none;
-        }
+        .car-roof { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7); }
+        .car-tire { position: absolute; background: #0f172a; border-radius: 3px; box-shadow: 0 2px 3px rgba(0,0,0,0.5); }
+        .car-entity.exiting { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.36s ease; z-index: 35; pointer-events: none; }
         @keyframes carBumpShake {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
             20% { transform: translate(var(--bx), var(--by)) rotate(-2deg); }
@@ -126,183 +114,181 @@
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden">
 
-    <!-- MINIMAL IOS TOP BAR -->
-    <header class="w-full max-w-[480px] mx-auto px-4 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
-        <div class="flex items-center gap-1.5">
-            <a href="index.html" class="h-9 px-3 rounded-full ios-card hover:bg-[var(--surface-muted)] text-xs font-bold flex items-center gap-1 transition" title="Quay về GameHub">← Hub</a>
-            <button id="btn-home" onclick="goHome()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Về màn chính">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </button>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-            <div class="h-9 px-3 rounded-full ios-card flex items-center gap-1.5">
-                <span class="text-sm leading-none">🪙</span>
-                <span id="coin-display" class="text-xs font-extrabold tabular-nums">250</span>
+    <!-- HIGHWAY SIGN TOP BAR -->
+    <header class="w-full shrink-0 bg-[var(--panel-bg)] border-b-2 border-[var(--panel-line)] z-30">
+        <div class="h-1.5 w-full hazard-strip"></div>
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <a href="index.html" class="shrink-0 h-9 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
+                <button id="btn-home" onclick="goHome()" class="hidden shrink-0 h-9 px-2.5 rounded-lg bg-[var(--panel-soft)] border border-[var(--panel-line)] text-xs font-bold flex items-center gap-1 cursor-pointer" title="Về bảng bãi đỗ">🅿️ Bãi đỗ</button>
+                <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="goHome()">
+                    <img src="images/logo-parking-jam.svg" alt="Parking Jam" class="w-8 h-8 rounded-lg shadow shrink-0" />
+                    <div class="leading-tight min-w-0">
+                        <span class="font-sign block text-sm sm:text-base font-bold tracking-tight truncate">PARKING JAM <span class="text-amber-400">3D</span></span>
+                        <span class="hidden sm:block text-[10px] font-semibold text-[var(--text-2)] uppercase tracking-wider">Trạm Điều Phối 50 Bãi Đỗ</span>
+                    </div>
+                </div>
             </div>
-            <button id="btn-nav-restart" onclick="restartLevel()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Chơi lại">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            </button>
-            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Sáng / Tối">
-                <svg id="icon-sun" class="w-4 h-4 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                <svg id="icon-moon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-            </button>
-            <button onclick="toggleSound()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Âm thanh">
-                <svg id="icon-sound-on" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                <svg id="icon-sound-off" class="w-4 h-4 text-rose-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
-            </button>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div class="h-9 px-3 rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center gap-1.5">
+                    <span class="text-sm">🪙</span>
+                    <span id="coin-display" class="font-sign text-sm font-bold text-amber-400 tabular-nums">250</span>
+                </div>
+                <button onclick="toggleTheme()" class="w-9 h-9 rounded-lg bg-[var(--panel-soft)] border border-[var(--panel-line)] flex items-center justify-center cursor-pointer" title="Đổi ánh sáng đường">
+                    <span id="icon-sun" class="text-sm">☀️</span>
+                    <span id="icon-moon" class="hidden text-sm">🌙</span>
+                </button>
+                <button onclick="toggleSound()" class="w-9 h-9 rounded-lg bg-[var(--panel-soft)] border border-[var(--panel-line)] flex items-center justify-center cursor-pointer" title="Âm thanh">
+                    <span id="icon-sound-on" class="text-sm">🔊</span>
+                    <span id="icon-sound-off" class="hidden text-sm">🔇</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- ==================== VIEW 1: CLEAN IOS HOME ==================== -->
-    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-[440px] mx-auto px-5 py-4 flex flex-col justify-between overflow-hidden">
-        <div class="my-auto flex flex-col items-center text-center">
-            <img src="images/logo-parking-jam.svg" alt="Parking Jam" class="w-20 h-20 rounded-[22px] shadow-md mb-4" />
-            <h1 class="text-3xl font-black tracking-tight">Parking Jam</h1>
-            <p class="text-xs font-semibold text-[var(--text-2)] mt-1">Mở Khóa Bãi Đỗ Xe • 50 Bãi Đỗ Thử Thách</p>
-
-            <!-- Progress Pill -->
-            <div class="mt-6 flex items-center gap-3 px-5 py-2.5 rounded-full ios-card">
-                <div class="flex items-center gap-1.5">
-                    <span class="text-sm">🚦</span>
-                    <span id="home-progress-text" class="text-sm font-black tabular-nums">1/50</span>
-                </div>
-                <div class="h-4 w-[1px] bg-[var(--line)]"></div>
-                <div class="flex items-center gap-1">
-                    <span class="text-amber-500 text-sm">★</span>
-                    <span id="total-stars-badge" class="text-sm font-black tabular-nums">0/150</span>
-                </div>
-            </div>
-
-            <!-- Primary & Secondary Actions -->
-            <div class="w-full mt-8 space-y-3">
-                <button onclick="playLatestLevel()" class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-amber-500/25 transition cursor-pointer">
-                    <span id="btn-continue-title">Chơi Màn 1</span>
-                </button>
-
-                <button onclick="openLevelsView()" class="w-full p-4 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-[0.98] transition flex items-center justify-between text-left cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-xl bg-slate-500/12 text-slate-700 dark:text-slate-300 flex items-center justify-center text-lg">🅿️</div>
-                        <div>
-                            <div class="text-sm font-extrabold">Danh Sách 50 Bãi Đỗ</div>
-                            <div class="text-xs text-[var(--text-2)] font-medium mt-0.5">Giải tỏa hết xe nhận +10 xu/màn</div>
-                        </div>
+    <!-- ==================== VIEW 1: TRAFFIC CONTROL LOBBY (INTEGRATED MAP, NO EXTRA SCREEN) ==================== -->
+    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 overflow-hidden">
+        <!-- Split Street Hero -->
+        <section class="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-3 shrink-0">
+            <!-- Left: Highway Exit Mission Card -->
+            <div class="rounded-2xl bg-[var(--panel-bg)] border-2 border-amber-500/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg relative overflow-hidden">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[11px] font-extrabold uppercase tracking-wider">
+                        🚦 Nhiệm Vụ Kế Tiếp
                     </div>
-                    <svg class="w-5 h-5 text-[var(--text-2)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    <h1 id="btn-continue-title" class="font-sign text-2xl sm:text-3xl font-bold tracking-tight">Bãi Đỗ Màn 1</h1>
+                    <p class="text-xs text-[var(--text-2)] font-medium">Chạm hoặc vuốt 12 loại xe 3D theo hướng mũi tên để giải tỏa kẹt xe.</p>
+                </div>
+                <button onclick="playLatestLevel()" class="shrink-0 px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-sign font-bold text-base shadow-lg shadow-amber-500/25 transition cursor-pointer">
+                    ▶ CHẠY NGAY
                 </button>
             </div>
-        </div>
 
-        <p class="text-center text-[11px] font-medium text-[var(--text-2)] pb-1">
-            Chạm hoặc vuốt xe theo mũi tên để thoát bãi an toàn
-        </p>
-    </main>
-
-    <!-- ==================== VIEW 2: 50-LEVEL SHEET ==================== -->
-    <main id="screen-levels" class="hidden flex-1 min-h-0 w-full max-w-[480px] mx-auto px-4 pt-2 pb-4 flex flex-col gap-3 overflow-hidden">
-        <div class="flex items-center justify-between px-1 shrink-0">
-            <div>
-                <h2 class="text-xl font-black tracking-tight">50 Bãi Đỗ Xe</h2>
-                <p class="text-xs text-[var(--text-2)] font-medium">Màn 6+ có người đi bộ • Màn 8+ có cột trụ • Màn 16+ lưới 7×7</p>
-            </div>
-            <span id="levels-stars-pill" class="px-3 py-1 rounded-full ios-card text-xs font-extrabold text-amber-500 shrink-0">★ 0/150</span>
-        </div>
-
-        <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-0.5"></div>
-
-        <div class="flex-1 min-h-0 rounded-3xl ios-card p-3.5 overflow-y-auto no-scrollbar">
-            <div id="levels-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
-        </div>
-    </main>
-
-    <!-- ==================== VIEW 3: CLEAN IOS GAMEPLAY STAGE ==================== -->
-    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-[460px] mx-auto px-3.5 pb-4 pt-1 flex flex-col justify-between items-center gap-2.5 overflow-hidden">
-        <!-- Minimalist Top HUD -->
-        <div class="w-full max-w-[410px] flex items-center justify-between px-1 shrink-0">
-            <div>
-                <span id="game-level-label" class="text-xl font-black tracking-tight leading-none block">Màn 1</span>
-                <div id="hearts-container" class="flex items-center gap-1 mt-1"></div>
-            </div>
-            <div class="flex items-center gap-2">
-                <div class="px-3 py-1.5 rounded-2xl ios-card text-center min-w-[68px]">
-                    <div class="text-[9px] font-bold uppercase text-[var(--text-2)] leading-none">Lượt đi</div>
-                    <div id="moves-display" class="text-base font-black tabular-nums mt-0.5 leading-none">0</div>
+            <!-- Right: Telemetry Stats Strip -->
+            <div class="rounded-2xl bg-[var(--panel-bg)] border border-[var(--panel-line)] p-4 grid grid-cols-3 gap-2 items-center text-center">
+                <div class="rounded-xl bg-[var(--panel-soft)] p-2.5">
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Đã mở</div>
+                    <div id="home-progress-text" class="font-sign text-xl font-bold text-emerald-400 mt-0.5 tabular-nums">1/50</div>
                 </div>
-                <div class="px-3 py-1.5 rounded-2xl ios-card text-center min-w-[68px]">
-                    <div class="text-[9px] font-bold uppercase text-[var(--text-2)] leading-none">Còn lại</div>
-                    <div id="cars-left-display" class="text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5 leading-none">0</div>
+                <div class="rounded-xl bg-[var(--panel-soft)] p-2.5">
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Tổng sao</div>
+                    <div id="total-stars-badge" class="font-sign text-xl font-bold text-amber-400 mt-0.5 tabular-nums">0/150</div>
+                </div>
+                <div class="rounded-xl bg-[var(--panel-soft)] p-2.5">
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Đội xe 3D</div>
+                    <div class="font-sign text-xl font-bold text-sky-400 mt-0.5">12 loại</div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Parking Lot & Surrounding Street -->
-        <div class="flex-1 min-h-0 w-full flex items-center justify-center relative">
-            <div id="lot-outer-frame" class="relative aspect-square w-full max-w-[410px] max-h-full rounded-3xl bg-[var(--road-outer)] p-5 sm:p-6 flex items-center justify-center shadow-xl border-2 border-[var(--line)] overflow-hidden">
-                <div class="absolute inset-2.5 rounded-2xl border-2 border-dashed border-white/25 pointer-events-none"></div>
+        <!-- Bottom: Direct 5-Zone Parking Lot Map -->
+        <section class="flex-1 min-h-0 rounded-2xl bg-[var(--panel-bg)] border border-[var(--panel-line)] p-3.5 sm:p-4 flex flex-col gap-3 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <h2 class="font-sign text-sm sm:text-base font-bold uppercase tracking-wide">Bản Đồ 50 Bãi Đỗ</h2>
+                </div>
+                <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+            </div>
+            <div id="levels-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto no-scrollbar pb-1"></div>
+        </section>
+    </main>
+
+    <!-- ==================== VIEW 2: 2-COLUMN TRAFFIC COMMAND DECK (DESKTOP) / STREET STACK (MOBILE) ==================== -->
+    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center gap-3 lg:gap-6 overflow-hidden">
+        <!-- Center/Left: 3D Asphalt Parking Lot -->
+        <div class="order-2 lg:order-1 flex-1 min-h-0 w-full h-full flex items-center justify-center relative">
+            <div id="lot-outer-frame" class="relative aspect-square w-full max-w-[395px] lg:max-w-[500px] max-h-full rounded-3xl bg-[var(--road-outer)] p-5 sm:p-6 flex items-center justify-center shadow-2xl border-2 border-[var(--panel-line)] overflow-hidden">
+                <div class="absolute inset-2.5 rounded-2xl border-2 border-dashed border-amber-300/25 pointer-events-none"></div>
                 <div id="pedestrian-layer" class="absolute inset-0 pointer-events-none z-30"></div>
                 <div id="parking-lot-box" class="relative w-full h-full rounded-xl bg-[var(--asphalt)] shadow-inner">
                     <div id="parking-grid-lines" class="w-full h-full grid"></div>
                     <div id="barriers-layer" class="absolute inset-0 pointer-events-none z-10"></div>
                     <div id="vehicles-layer" class="absolute inset-0 z-20"></div>
                 </div>
-                <div id="crane-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold shadow-lg whitespace-nowrap z-40">
-                    🏗️ Chạm vào chiếc xe muốn nhấc bổng
+                <div id="crane-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black shadow-lg whitespace-nowrap z-40">
+                    🏗️ CHẠM VÀO XE MUỐN NHẤC BỔNG
                 </div>
             </div>
         </div>
 
-        <!-- Clean iOS Booster Bar -->
-        <div class="w-full max-w-[410px] grid grid-cols-3 gap-2.5 shrink-0">
-            <button id="btn-hint" onclick="useHintBooster()" class="h-12 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-95 flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <span class="text-sm">💡</span>
-                <span class="text-xs font-bold">Gợi ý</span>
-                <span class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">100</span>
-            </button>
-            <button id="btn-crane" onclick="toggleCraneBooster()" class="h-12 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-95 flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <span class="text-sm">🏗️</span>
-                <span class="text-xs font-bold">Cần cẩu</span>
-                <span class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">150</span>
-            </button>
-            <button onclick="restartLevel()" class="h-12 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-95 flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <span class="text-sm">↻</span>
-                <span class="text-xs font-bold">Đặt lại</span>
-            </button>
-        </div>
+        <!-- Right: Traffic Control Panel (Desktop) / Top LED + Bottom Controls (Mobile via contents) -->
+        <aside class="contents lg:flex lg:flex-col lg:gap-3 lg:order-2">
+            <!-- LED Telemetry Card -->
+            <div class="order-1 rounded-2xl bg-[var(--panel-bg)] border border-[var(--panel-line)] p-3 sm:p-4 flex lg:flex-col items-center lg:items-stretch justify-between gap-3 shrink-0">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-2)]">Khu vực</div>
+                        <div id="game-level-label" class="font-sign text-xl font-bold text-amber-400 leading-tight">Màn 1</div>
+                    </div>
+                    <div id="hearts-container" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--panel-soft)]"></div>
+                </div>
+                <div class="flex lg:grid lg:grid-cols-2 gap-2">
+                    <div class="px-3 py-1.5 rounded-xl bg-[var(--panel-soft)] text-center min-w-[68px]">
+                        <div class="text-[9px] font-bold uppercase text-[var(--text-2)]">Bước</div>
+                        <div id="moves-display" class="font-sign text-lg font-bold tabular-nums leading-tight">0</div>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-[var(--panel-soft)] text-center min-w-[68px]">
+                        <div class="text-[9px] font-bold uppercase text-[var(--text-2)]">Còn lại</div>
+                        <div id="cars-left-display" class="font-sign text-lg font-bold text-emerald-400 tabular-nums leading-tight">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Street Action Boosters -->
+            <div class="order-3 grid grid-cols-3 lg:grid-cols-1 gap-2 shrink-0">
+                <button id="btn-hint" onclick="useHintBooster()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs flex items-center justify-center lg:justify-between gap-1.5 shadow transition cursor-pointer">
+                    <span>💡 Gợi ý xe thoát</span>
+                    <span class="px-2 py-0.5 rounded-md bg-black/25 text-amber-300 text-[10px] font-black">100🪙</span>
+                </button>
+                <button id="btn-crane" onclick="toggleCraneBooster()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center justify-center lg:justify-between gap-1.5 shadow transition cursor-pointer">
+                    <span>🏗️ Cần cẩu nhấc xe</span>
+                    <span class="px-2 py-0.5 rounded-md bg-black/15 text-slate-950 text-[10px] font-black">150🪙</span>
+                </button>
+                <button onclick="restartLevel()" class="py-2.5 px-3 rounded-xl bg-[var(--panel-bg)] hover:bg-[var(--panel-soft)] border border-[var(--panel-line)] active:scale-95 font-bold text-xs flex items-center justify-center lg:justify-between gap-1.5 transition cursor-pointer">
+                    <span>↻ Đặt lại bãi đỗ</span>
+                    <span class="hidden lg:inline text-[10px] text-[var(--text-2)]">Miễn phí</span>
+                </button>
+            </div>
+        </aside>
     </main>
 
     <!-- TOAST -->
-    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg z-50 whitespace-nowrap"></div>
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-black shadow-xl z-50 whitespace-nowrap"></div>
 
-    <!-- CLEAN IOS END MODAL -->
-    <div id="modal-end" class="hidden fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-40 flex items-center justify-center p-5">
-        <div class="w-full max-w-[330px] rounded-3xl ios-card p-6 text-center shadow-2xl">
-            <div id="end-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2"></div>
-            <h2 id="end-title" class="text-2xl font-black tracking-tight mb-1"></h2>
-            <p id="end-subtitle" class="text-xs text-[var(--text-2)] font-medium mb-3"></p>
-            <div id="end-stars" class="hidden flex items-center justify-center gap-2 my-2">
-                <span class="star-icon text-4xl">★</span>
-                <span class="star-icon text-5xl -mt-2">★</span>
-                <span class="star-icon text-4xl">★</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 bg-[var(--surface-muted)] p-3.5 rounded-2xl my-4">
-                <div>
-                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Số bước đi</div>
-                    <div id="end-moves" class="text-lg font-black tabular-nums">0</div>
+    <!-- END MODAL -->
+    <div id="modal-end" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40 flex items-center justify-center p-5">
+        <div class="w-full max-w-[350px] rounded-2xl bg-[var(--panel-bg)] border-2 border-amber-400/50 overflow-hidden shadow-2xl">
+            <div class="h-2 w-full hazard-strip"></div>
+            <div class="p-6 text-center">
+                <div id="end-badge" class="inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider mb-2"></div>
+                <h2 id="end-title" class="font-sign text-2xl font-bold mb-1"></h2>
+                <p id="end-subtitle" class="text-xs text-[var(--text-2)] font-medium mb-3"></p>
+                <div id="end-stars" class="hidden flex items-center justify-center gap-2 my-2">
+                    <span class="star-icon text-4xl">★</span>
+                    <span class="star-icon text-5xl -mt-2">★</span>
+                    <span class="star-icon text-4xl">★</span>
                 </div>
-                <div>
-                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Va chạm</div>
-                    <div id="end-crashes" class="text-lg font-black tabular-nums">0/3</div>
+                <div class="grid grid-cols-2 gap-2.5 bg-[var(--panel-soft)] p-3.5 rounded-xl my-4">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Số bước đi</div>
+                        <div id="end-moves" class="font-sign text-lg font-bold tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Va chạm</div>
+                        <div id="end-crashes" class="font-sign text-lg font-bold tabular-nums">0/3</div>
+                    </div>
+                    <div id="end-reward-row" class="col-span-2 pt-2 border-t border-[var(--panel-line)] flex items-center justify-center gap-1.5 text-amber-400 font-extrabold text-xs">
+                        <span>Thưởng:</span><span id="end-reward">+10 xu vàng</span>
+                    </div>
                 </div>
-                <div id="end-reward-row" class="col-span-2 pt-2 border-t border-[var(--line)] flex items-center justify-center gap-1.5 text-amber-600 dark:text-amber-400 font-extrabold text-xs">
-                    <span>Phần thưởng:</span>
-                    <span id="end-reward">+10 xu vàng</span>
-                </div>
-            </div>
-            <div class="flex flex-col gap-2">
-                <button id="btn-end-next" onclick="handleNextLevel()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-white font-extrabold text-sm transition cursor-pointer">Màn Tiếp Theo</button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="restartLevel()" class="py-3 rounded-2xl bg-[var(--surface-muted)] hover:opacity-90 font-bold text-xs transition cursor-pointer">Chơi lại</button>
-                    <button onclick="goHome()" class="py-3 rounded-2xl bg-[var(--surface-muted)] hover:opacity-90 font-bold text-xs transition cursor-pointer">Trang chủ</button>
+                <div class="flex flex-col gap-2">
+                    <button id="btn-end-next" onclick="handleNextLevel()" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-sign font-bold text-sm transition cursor-pointer">MÀN TIẾP THEO</button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="restartLevel()" class="py-2.5 rounded-xl bg-[var(--panel-soft)] font-bold text-xs cursor-pointer">Chơi lại</button>
+                        <button onclick="goHome()" class="py-2.5 rounded-xl bg-[var(--panel-soft)] font-bold text-xs cursor-pointer">Bản đồ bãi</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -342,15 +328,14 @@
         const sfx = new ParkingSound();
 
         const CHAPTERS = [
-            { id: 0, label: '1–10', start: 1, end: 10 },
-            { id: 1, label: '11–20', start: 11, end: 20 },
-            { id: 2, label: '21–30', start: 21, end: 30 },
-            { id: 3, label: '31–40', start: 31, end: 40 },
-            { id: 4, label: '41–50', start: 41, end: 50 }
+            { id: 0, label: 'Khu A (1–10)', start: 1, end: 10 },
+            { id: 1, label: 'Khu B (11–20)', start: 11, end: 20 },
+            { id: 2, label: 'Khu C (21–30)', start: 21, end: 30 },
+            { id: 3, label: 'Khu D (31–40)', start: 31, end: 40 },
+            { id: 4, label: 'Khu E (41–50)', start: 41, end: 50 }
         ];
 
         const CAR_STYLES = [
-            // Length 2 (8 types)
             { kind: 'taxi',      len: 2, name: 'Taxi Vàng',     hi: '#fef08a', body: '#f59e0b', lo: '#b45309', roof: '#fef3c7', border: '#92400e' },
             { kind: 'police',    len: 2, name: 'Xe Cảnh Sát',   hi: '#f8fafc', body: '#1e293b', lo: '#0f172a', roof: '#ffffff', border: '#020617' },
             { kind: 'ambulance', len: 2, name: 'Xe Cứu Thương', hi: '#ffffff', body: '#f1f5f9', lo: '#cbd5e1', roof: '#ffffff', border: '#94a3b8' },
@@ -359,7 +344,6 @@
             { kind: 'pickup',    len: 2, name: 'Xe Bán Tải',    hi: '#6ee7b7', body: '#10b981', lo: '#047857', roof: '#d1fae5', border: '#064e3b' },
             { kind: 'suv',       len: 2, name: 'SUV Cam',       hi: '#fdba74', body: '#f97316', lo: '#c2410c', roof: '#ffedd5', border: '#7c2d12' },
             { kind: 'van',       len: 2, name: 'Xe Van Bạc Hà', hi: '#67e8f9', body: '#06b6d4', lo: '#0e7490', roof: '#cffafe', border: '#164e63' },
-            // Length 3 (4 heavy types)
             { kind: 'firetruck', len: 3, name: 'Xe Cứu Hỏa',    hi: '#fca5a5', body: '#dc2626', lo: '#7f1d1d', roof: '#fecaca', border: '#450a0a' },
             { kind: 'bus',       len: 3, name: 'Xe Buýt',       hi: '#d8b4fe', body: '#8b5cf6', lo: '#5b21b6', roof: '#ede9fe', border: '#4c1d95' },
             { kind: 'truck',     len: 3, name: 'Xe Tải Hàng',   hi: '#e2e8f0', body: '#94a3b8', lo: '#475569', roof: '#f8fafc', border: '#334155' },
@@ -369,7 +353,7 @@
         const STYLES_LEN3 = CAR_STYLES.map((s, i) => s.len === 3 ? i : -1).filter(i => i >= 0);
 
         const STORAGE_KEY = 'parking_jam_hub_save_v1';
-        let saveData = { coins: 250, unlockedLevel: 1, levelStars: {}, darkMode: false, soundOn: true };
+        let saveData = { coins: 250, unlockedLevel: 1, levelStars: {}, darkMode: true, soundOn: true };
         let activeChapter = 0;
 
         let game = {
@@ -388,7 +372,7 @@
         }
         function persistSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} }
         function applyTheme() {
-            document.documentElement.classList.toggle('dark', saveData.darkMode);
+            document.documentElement.classList.toggle('light-road', !saveData.darkMode);
             document.getElementById('icon-sun').classList.toggle('hidden', !saveData.darkMode);
             document.getElementById('icon-moon').classList.toggle('hidden', saveData.darkMode);
         }
@@ -417,16 +401,13 @@
             const gridSize = levelNum <= 15 ? 6 : 7;
             const targetCars = Math.min(4 + Math.floor(levelNum * 0.36), gridSize === 6 ? 13 : 18);
             const pillarCount = levelNum >= 8 ? Math.min(Math.floor((levelNum - 4) / 7), 4) : 0;
-
-            const exits = [];
-            const numExitsPerSide = gridSize === 6 ? 3 : 4;
+            const exits = [], numExitsPerSide = gridSize === 6 ? 3 : 4;
             const candidateIndices = Array.from({ length: gridSize }, (_, i) => i);
             ['TOP', 'BOTTOM', 'LEFT', 'RIGHT'].forEach(side => {
                 const shuffled = [...candidateIndices].sort(() => rand() - 0.5);
                 for (let i = 0; i < numExitsPerSide; i++) exits.push({ side, index: shuffled[i] });
             });
             const hasExit = (side, index) => exits.some(e => e.side === side && e.index === index);
-
             const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
             const pillars = [];
             let pAttempts = 0;
@@ -435,7 +416,6 @@
                 const r = 1 + Math.floor(rand() * (gridSize - 2)), c = 1 + Math.floor(rand() * (gridSize - 2));
                 if (occ[r][c] === null) { occ[r][c] = 'PILLAR'; pillars.push({ r, c }); }
             }
-
             const generatedCars = [];
             let carId = 1, attempts = 0;
             while (generatedCars.length < targetCars && attempts < 350) {
@@ -452,8 +432,7 @@
                 }
                 let bodyFree = true;
                 for (let k = 0; k < len; k++) {
-                    const rr = (dir === 'U' || dir === 'D') ? r + k : r;
-                    const cc = (dir === 'L' || dir === 'R') ? c + k : c;
+                    const rr = (dir === 'U' || dir === 'D') ? r + k : r, cc = (dir === 'L' || dir === 'R') ? c + k : c;
                     if (occ[rr][cc] !== null) { bodyFree = false; break; }
                 }
                 if (!bodyFree) continue;
@@ -463,18 +442,14 @@
                 else if (dir === 'L') { for (let cc = c - 1; cc >= 0; cc--) if (occ[r][cc] !== null) pathClear = false; }
                 else { for (let cc = c + len; cc < gridSize; cc++) if (occ[r][cc] !== null) pathClear = false; }
                 if (!pathClear) continue;
-
                 for (let k = 0; k < len; k++) {
-                    const rr = (dir === 'U' || dir === 'D') ? r + k : r;
-                    const cc = (dir === 'L' || dir === 'R') ? c + k : c;
+                    const rr = (dir === 'U' || dir === 'D') ? r + k : r, cc = (dir === 'L' || dir === 'R') ? c + k : c;
                     occ[rr][cc] = carId;
                 }
                 const pool = len === 3 ? STYLES_LEN3 : STYLES_LEN2;
                 generatedCars.push({ id: carId++, r, c, len, dir, styleIdx: pool[Math.floor(rand() * pool.length)], exited: false });
             }
-
-            const pedestrians = [];
-            const pedCount = levelNum >= 6 ? Math.min(1 + Math.floor((levelNum - 5) / 12), 3) : 0;
+            const pedestrians = [], pedCount = levelNum >= 6 ? Math.min(1 + Math.floor((levelNum - 5) / 12), 3) : 0;
             const sides = ['TOP', 'BOTTOM', 'LEFT', 'RIGHT'];
             for (let i = 0; i < pedCount; i++) {
                 pedestrians.push({ id: i + 1, side: sides[i % 4], pos: (i * 0.35 + 0.15) % 0.85, speed: 0.16 + (levelNum % 5) * 0.02, dir: i % 2 === 0 ? 1 : -1, icon: i % 2 === 0 ? '🚶' : '🏃' });
@@ -487,62 +462,43 @@
             game.craneMode = false;
             document.getElementById('modal-end').classList.add('hidden');
             document.getElementById('screen-game').classList.add('hidden');
-            document.getElementById('screen-levels').classList.add('hidden');
             document.getElementById('screen-home').classList.remove('hidden');
             document.getElementById('btn-home').classList.add('hidden');
-            document.getElementById('btn-nav-restart').classList.add('hidden');
             renderHome();
-        }
-
-        function openLevelsView() {
-            sfx.hint();
-            document.getElementById('screen-home').classList.add('hidden');
-            document.getElementById('screen-game').classList.add('hidden');
-            document.getElementById('screen-levels').classList.remove('hidden');
-            document.getElementById('btn-home').classList.remove('hidden');
-            document.getElementById('btn-nav-restart').classList.add('hidden');
-            renderLevelsView();
         }
 
         function renderHome() {
             document.getElementById('home-progress-text').textContent = `${saveData.unlockedLevel}/50`;
-            document.getElementById('btn-continue-title').textContent = `Chơi Màn ${saveData.unlockedLevel}`;
+            document.getElementById('btn-continue-title').textContent = `Bãi Đỗ Màn ${saveData.unlockedLevel}`;
             const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
             document.getElementById('total-stars-badge').textContent = `${totalStars}/150`;
-        }
 
-        function renderLevelsView() {
-            const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
-            document.getElementById('levels-stars-pill').textContent = `★ ${totalStars}/150`;
             document.getElementById('chapter-tabs').innerHTML = CHAPTERS.map(ch => {
                 const active = ch.id === activeChapter;
-                return `<button type="button" onclick="activeChapter=${ch.id};renderLevelsView()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${active ? 'bg-amber-500 text-white shadow-xs' : 'ios-card text-[var(--text-2)] hover:text-[var(--text-1)]'}">Màn ${ch.label}</button>`;
+                return `<button type="button" onclick="activeChapter=${ch.id};renderHome()" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${active ? 'bg-amber-400 text-slate-950' : 'bg-[var(--panel-soft)] text-[var(--text-2)] hover:text-[var(--text-1)]'}">${ch.label}</button>`;
             }).join('');
 
-            const ch = CHAPTERS[activeChapter];
-            const grid = document.getElementById('levels-grid');
+            const ch = CHAPTERS[activeChapter], grid = document.getElementById('levels-grid');
             grid.innerHTML = '';
             for (let lvl = ch.start; lvl <= ch.end; lvl++) {
-                const unlocked = lvl <= saveData.unlockedLevel;
-                const isCurrent = lvl === saveData.unlockedLevel;
-                const stars = saveData.levelStars[lvl] || 0;
+                const unlocked = lvl <= saveData.unlockedLevel, isCurrent = lvl === saveData.unlockedLevel, stars = saveData.levelStars[lvl] || 0;
                 const btn = document.createElement('button');
-                btn.className = `rounded-2xl p-3 border flex flex-col items-center justify-center gap-1 transition active:scale-95 ${
+                btn.className = `rounded-xl p-3 border flex items-center justify-between sm:flex-col sm:justify-center gap-1.5 transition active:scale-95 ${
                     isCurrent
-                        ? 'bg-amber-500 border-amber-400 text-white shadow-md cursor-pointer'
+                        ? 'bg-amber-400 border-amber-300 text-slate-950 shadow-md cursor-pointer'
                         : unlocked
-                            ? 'bg-[var(--surface-muted)] border-[var(--line)] hover:border-amber-500 cursor-pointer'
-                            : 'bg-[var(--surface-muted)]/50 border-transparent opacity-45 cursor-not-allowed'
+                            ? 'bg-[var(--panel-soft)] border-[var(--panel-line)] hover:border-amber-400 cursor-pointer'
+                            : 'bg-[var(--panel-soft)]/45 border-transparent opacity-45 cursor-not-allowed'
                 }`;
                 if (unlocked) {
                     btn.onclick = () => startLevel(lvl);
                     const tag = lvl >= 16 ? '7×7 🚶' : lvl >= 6 ? '6×6 🚶' : '6×6';
-                    let starsHtml = '<div class="flex gap-0.5 text-[11px]">';
-                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-yellow-100' : 'text-amber-500') : (isCurrent ? 'text-white/35' : 'text-slate-400/40')}">★</span>`;
+                    let starsHtml = '<div class="flex gap-0.5 text-xs">';
+                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-slate-950' : 'text-amber-400') : (isCurrent ? 'text-slate-950/30' : 'text-slate-500/40')}">★</span>`;
                     starsHtml += '</div>';
-                    btn.innerHTML = `<span class="text-base font-black leading-none">${lvl}</span><span class="text-[10px] font-semibold ${isCurrent ? 'text-amber-100' : 'text-[var(--text-2)]'}">${tag}</span>${starsHtml}`;
+                    btn.innerHTML = `<div class="text-left sm:text-center"><div class="font-sign text-base font-bold leading-none">Bãi ${lvl}</div><div class="text-[10px] font-semibold mt-0.5 ${isCurrent ? 'text-slate-800' : 'text-[var(--text-2)]'}">${tag}</div></div>${starsHtml}`;
                 } else {
-                    btn.innerHTML = `<span class="text-xs font-bold text-[var(--text-2)]">${lvl}</span><span class="text-base">🔒</span>`;
+                    btn.innerHTML = `<span class="font-sign text-sm font-bold text-[var(--text-2)]">Bãi ${lvl}</span><span>🔒</span>`;
                 }
                 grid.appendChild(btn);
             }
@@ -565,10 +521,8 @@
                 hintCarId: null, craneMode: false, isOver: false, animatingCarIds: new Set()
             };
             document.getElementById('screen-home').classList.add('hidden');
-            document.getElementById('screen-levels').classList.add('hidden');
             document.getElementById('screen-game').classList.remove('hidden');
             document.getElementById('btn-home').classList.remove('hidden');
-            document.getElementById('btn-nav-restart').classList.remove('hidden');
             document.getElementById('modal-end').classList.add('hidden');
             document.getElementById('crane-banner').classList.add('hidden');
             document.getElementById('lot-outer-frame').classList.remove('crane-active-board');
@@ -589,19 +543,16 @@
         }
 
         function updateGameHeader() {
-            document.getElementById('game-level-label').textContent = `Màn ${game.level}`;
+            document.getElementById('game-level-label').textContent = `Bãi ${game.level}`;
             document.getElementById('moves-display').textContent = game.moves;
             document.getElementById('cars-left-display').textContent = game.cars.filter(c => !c.exited).length;
             const heartsBox = document.getElementById('hearts-container');
             heartsBox.innerHTML = '';
-            for (let i = 1; i <= 3; i++) {
-                heartsBox.innerHTML += `<span class="text-sm transition-transform ${i <= game.lives ? 'text-rose-500 scale-100' : 'text-slate-400/35 scale-90'}">♥</span>`;
-            }
+            for (let i = 1; i <= 3; i++) heartsBox.innerHTML += `<span class="text-sm ${i <= game.lives ? 'text-rose-500' : 'text-slate-500/35'}">♥</span>`;
         }
 
         function buildParkingGridAndBarriers() {
-            const N = game.gridSize;
-            const gridLines = document.getElementById('parking-grid-lines');
+            const N = game.gridSize, gridLines = document.getElementById('parking-grid-lines');
             gridLines.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
             gridLines.style.gridTemplateRows = `repeat(${N}, 1fr)`;
             gridLines.innerHTML = '';
@@ -615,22 +566,13 @@
             }
             const barriers = document.getElementById('barriers-layer');
             barriers.innerHTML = '';
-            const stepPct = 100 / N;
-            const hasExit = (side, idx) => game.exits.some(e => e.side === side && e.index === idx);
+            const stepPct = 100 / N, hasExit = (side, idx) => game.exits.some(e => e.side === side && e.index === idx);
             for (let i = 0; i < N; i++) {
                 const posPct = i * stepPct;
-                barriers.innerHTML += !hasExit('TOP', i)
-                    ? `<div class="curb-barrier absolute -top-[7px] h-[7px] rounded-xs" style="left:${posPct}%; width:${stepPct}%"></div>`
-                    : `<div class="absolute -top-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="left:${posPct}%; width:${stepPct}%">▲</div>`;
-                barriers.innerHTML += !hasExit('BOTTOM', i)
-                    ? `<div class="curb-barrier absolute -bottom-[7px] h-[7px] rounded-xs" style="left:${posPct}%; width:${stepPct}%"></div>`
-                    : `<div class="absolute -bottom-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="left:${posPct}%; width:${stepPct}%">▼</div>`;
-                barriers.innerHTML += !hasExit('LEFT', i)
-                    ? `<div class="curb-barrier absolute -left-[7px] w-[7px] rounded-xs" style="top:${posPct}%; height:${stepPct}%"></div>`
-                    : `<div class="absolute -left-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="top:${posPct}%; height:${stepPct}%">◀</div>`;
-                barriers.innerHTML += !hasExit('RIGHT', i)
-                    ? `<div class="curb-barrier absolute -right-[7px] w-[7px] rounded-xs" style="top:${posPct}%; height:${stepPct}%"></div>`
-                    : `<div class="absolute -right-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="top:${posPct}%; height:${stepPct}%">▶</div>`;
+                barriers.innerHTML += !hasExit('TOP', i) ? `<div class="curb-barrier absolute -top-[7px] h-[7px] rounded-xs" style="left:${posPct}%; width:${stepPct}%"></div>` : `<div class="absolute -top-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="left:${posPct}%; width:${stepPct}%">▲</div>`;
+                barriers.innerHTML += !hasExit('BOTTOM', i) ? `<div class="curb-barrier absolute -bottom-[7px] h-[7px] rounded-xs" style="left:${posPct}%; width:${stepPct}%"></div>` : `<div class="absolute -bottom-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="left:${posPct}%; width:${stepPct}%">▼</div>`;
+                barriers.innerHTML += !hasExit('LEFT', i) ? `<div class="curb-barrier absolute -left-[7px] w-[7px] rounded-xs" style="top:${posPct}%; height:${stepPct}%"></div>` : `<div class="absolute -left-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="top:${posPct}%; height:${stepPct}%">◀</div>`;
+                barriers.innerHTML += !hasExit('RIGHT', i) ? `<div class="curb-barrier absolute -right-[7px] w-[7px] rounded-xs" style="top:${posPct}%; height:${stepPct}%"></div>` : `<div class="absolute -right-[11px] flex justify-center items-center text-[9px] text-emerald-400 font-black" style="top:${posPct}%; height:${stepPct}%">▶</div>`;
             }
         }
 
@@ -640,91 +582,33 @@
             const N = game.gridSize, cellPct = 100 / N, padPct = 1.1;
             game.cars.forEach(car => {
                 if (car.exited) return;
-                const isVert = car.dir === 'U' || car.dir === 'D';
-                const style = CAR_STYLES[car.styleIdx];
+                const isVert = car.dir === 'U' || car.dir === 'D', style = CAR_STYLES[car.styleIdx];
                 const el = document.createElement('div');
                 el.id = `car-${car.id}`;
                 el.style.cssText = `left:${car.c * cellPct + padPct}%;top:${car.r * cellPct + padPct}%;width:${(isVert ? 1 : car.len) * cellPct - padPct * 2}%;height:${(isVert ? car.len : 1) * cellPct - padPct * 2}%;`;
                 el.className = `car-entity ${game.hintCarId === car.id ? 'car-hinted rounded-[14px]' : ''}`;
-
-                const arrowMap = { U: '▲', D: '▼', L: '◀', R: '▶' };
-                const gradDir = isVert ? '180deg' : '90deg';
-                const frontPos = {
-                    U: 'top-1 left-2 right-2 flex-row justify-between',
-                    D: 'bottom-1 left-2 right-2 flex-row justify-between',
-                    L: 'left-1 top-2 bottom-2 flex-col justify-between',
-                    R: 'right-1 top-2 bottom-2 flex-col justify-between'
-                }[car.dir];
-                const rearPos = {
-                    U: 'bottom-1 left-2.5 right-2.5 flex-row justify-between',
-                    D: 'top-1 left-2.5 right-2.5 flex-row justify-between',
-                    L: 'right-1 top-2.5 bottom-2.5 flex-col justify-between',
-                    R: 'left-1 top-2.5 bottom-2.5 flex-col justify-between'
-                }[car.dir];
+                const arrowMap = { U: '▲', D: '▼', L: '◀', R: '▶' }, gradDir = isVert ? '180deg' : '90deg';
+                const frontPos = { U: 'top-1 left-2 right-2 flex-row justify-between', D: 'bottom-1 left-2 right-2 flex-row justify-between', L: 'left-1 top-2 bottom-2 flex-col justify-between', R: 'right-1 top-2 bottom-2 flex-col justify-between' }[car.dir];
+                const rearPos = { U: 'bottom-1 left-2.5 right-2.5 flex-row justify-between', D: 'top-1 left-2.5 right-2.5 flex-row justify-between', L: 'right-1 top-2.5 bottom-2.5 flex-col justify-between', R: 'left-1 top-2.5 bottom-2.5 flex-col justify-between' }[car.dir];
                 const tiresHtml = isVert
-                    ? (car.len === 3
-                        ? `<span class="car-tire -left-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] bottom-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] bottom-[10%] w-[4px] h-[14%]"></span>`
-                        : `<span class="car-tire -left-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -left-[3px] bottom-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] bottom-[14%] w-[4px] h-[20%]"></span>`)
-                    : (car.len === 3
-                        ? `<span class="car-tire -top-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] right-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] right-[10%] h-[4px] w-[14%]"></span>`
-                        : `<span class="car-tire -top-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -top-[3px] right-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] right-[14%] h-[4px] w-[20%]"></span>`);
-
-                const glassBox = isVert ? 'w-[78%] h-[62%]' : 'w-[62%] h-[78%]';
-                const roofBox = isVert ? 'w-[80%] h-[58%]' : 'w-[58%] h-[80%]';
+                    ? (car.len === 3 ? `<span class="car-tire -left-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] bottom-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] bottom-[10%] w-[4px] h-[14%]"></span>` : `<span class="car-tire -left-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -left-[3px] bottom-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] bottom-[14%] w-[4px] h-[20%]"></span>`)
+                    : (car.len === 3 ? `<span class="car-tire -top-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] right-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] right-[10%] h-[4px] w-[14%]"></span>` : `<span class="car-tire -top-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -top-[3px] right-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] right-[14%] h-[4px] w-[20%]"></span>`);
+                const glassBox = isVert ? 'w-[78%] h-[62%]' : 'w-[62%] h-[78%]', roofBox = isVert ? 'w-[80%] h-[58%]' : 'w-[58%] h-[80%]';
                 const arrowColor = style.kind === 'limo' ? '#fbbf24' : style.kind === 'ambulance' ? '#dc2626' : style.border;
 
                 let extraDetail = '';
-                if (style.kind === 'police') {
-                    extraDetail = `<div class="absolute ${isVert ? 'top-[22%] left-1/2 -translate-x-1/2 flex-row' : 'left-[22%] top-1/2 -translate-y-1/2 flex-col'} flex gap-0.5 z-10 pointer-events-none"><span class="w-2.5 h-1.5 rounded-xs bg-red-500 shadow-[0_0_6px_#ef4444]"></span><span class="w-2.5 h-1.5 rounded-xs bg-blue-500 shadow-[0_0_6px_#3b82f6]"></span></div>`;
-                } else if (style.kind === 'taxi') {
-                    extraDetail = `<div class="absolute ${isVert ? 'top-[18%] left-1/2 -translate-x-1/2 w-5 h-2' : 'left-[18%] top-1/2 -translate-y-1/2 w-2 h-5'} rounded-xs bg-slate-900 border border-amber-300 z-10 pointer-events-none"></div>`;
-                } else if (style.kind === 'ambulance') {
-                    extraDetail = `<span class="absolute ${isVert ? 'bottom-[15%]' : 'right-[15%]'} text-[10px] font-black text-red-600 leading-none z-10 pointer-events-none">✚</span>`;
-                } else if (style.kind === 'sports') {
-                    extraDetail = isVert
-                        ? `<div class="absolute inset-y-1 left-1/2 -translate-x-1/2 flex gap-1 opacity-55 pointer-events-none"><span class="w-[2px] h-full bg-white"></span><span class="w-[2px] h-full bg-white"></span></div>`
-                        : `<div class="absolute inset-x-1 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-55 pointer-events-none"><span class="h-[2px] w-full bg-white"></span><span class="h-[2px] w-full bg-white"></span></div>`;
-                } else if (style.kind === 'pickup') {
-                    const bedPos = { U: 'bottom-1.5 inset-x-2 h-[32%]', D: 'top-1.5 inset-x-2 h-[32%]', L: 'right-1.5 inset-y-2 w-[32%]', R: 'left-1.5 inset-y-2 w-[32%]' }[car.dir];
-                    extraDetail = `<div class="absolute ${bedPos} rounded-md bg-slate-900/75 border border-emerald-200/35 shadow-inner pointer-events-none"></div>`;
-                } else if (style.kind === 'suv') {
-                    extraDetail = isVert
-                        ? `<div class="absolute inset-y-[22%] left-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-y-[22%] right-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`
-                        : `<div class="absolute inset-x-[22%] top-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-x-[22%] bottom-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`;
-                } else if (style.kind === 'firetruck') {
-                    extraDetail = isVert
-                        ? `<div class="absolute inset-y-[14%] left-1/2 -translate-x-1/2 w-2.5 border-x-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(180deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`
-                        : `<div class="absolute inset-x-[14%] top-1/2 -translate-y-1/2 h-2.5 border-y-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(90deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`;
-                } else if (style.kind === 'truck') {
-                    const trailerPos = { U: 'bottom-1.5 inset-x-1.5 h-[68%]', D: 'top-1.5 inset-x-1.5 h-[68%]', L: 'right-1.5 inset-y-1.5 w-[68%]', R: 'left-1.5 inset-y-1.5 w-[68%]' }[car.dir];
-                    extraDetail = `<div class="absolute ${trailerPos} rounded-lg bg-gradient-to-br from-white to-slate-200 border border-slate-300 shadow-inner pointer-events-none"></div>`;
-                } else if (style.kind === 'bus') {
-                    extraDetail = isVert
-                        ? `<div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div>`
-                        : `<div class="absolute left-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute right-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div>`;
-                } else if (style.kind === 'limo') {
-                    extraDetail = `<div class="absolute inset-1 rounded-[10px] border border-amber-400/55 pointer-events-none"></div>`;
-                }
+                if (style.kind === 'police') extraDetail = `<div class="absolute ${isVert ? 'top-[22%] left-1/2 -translate-x-1/2 flex-row' : 'left-[22%] top-1/2 -translate-y-1/2 flex-col'} flex gap-0.5 z-10 pointer-events-none"><span class="w-2.5 h-1.5 rounded-xs bg-red-500 shadow-[0_0_6px_#ef4444]"></span><span class="w-2.5 h-1.5 rounded-xs bg-blue-500 shadow-[0_0_6px_#3b82f6]"></span></div>`;
+                else if (style.kind === 'taxi') extraDetail = `<div class="absolute ${isVert ? 'top-[18%] left-1/2 -translate-x-1/2 w-5 h-2' : 'left-[18%] top-1/2 -translate-y-1/2 w-2 h-5'} rounded-xs bg-slate-900 border border-amber-300 z-10 pointer-events-none"></div>`;
+                else if (style.kind === 'ambulance') extraDetail = `<span class="absolute ${isVert ? 'bottom-[15%]' : 'right-[15%]'} text-[10px] font-black text-red-600 leading-none z-10 pointer-events-none">✚</span>`;
+                else if (style.kind === 'sports') extraDetail = isVert ? `<div class="absolute inset-y-1 left-1/2 -translate-x-1/2 flex gap-1 opacity-55 pointer-events-none"><span class="w-[2px] h-full bg-white"></span><span class="w-[2px] h-full bg-white"></span></div>` : `<div class="absolute inset-x-1 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-55 pointer-events-none"><span class="h-[2px] w-full bg-white"></span><span class="h-[2px] w-full bg-white"></span></div>`;
+                else if (style.kind === 'pickup') { const bedPos = { U: 'bottom-1.5 inset-x-2 h-[32%]', D: 'top-1.5 inset-x-2 h-[32%]', L: 'right-1.5 inset-y-2 w-[32%]', R: 'left-1.5 inset-y-2 w-[32%]' }[car.dir]; extraDetail = `<div class="absolute ${bedPos} rounded-md bg-slate-900/75 border border-emerald-200/35 shadow-inner pointer-events-none"></div>`; }
+                else if (style.kind === 'suv') extraDetail = isVert ? `<div class="absolute inset-y-[22%] left-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-y-[22%] right-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>` : `<div class="absolute inset-x-[22%] top-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-x-[22%] bottom-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`;
+                else if (style.kind === 'firetruck') extraDetail = isVert ? `<div class="absolute inset-y-[14%] left-1/2 -translate-x-1/2 w-2.5 border-x-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(180deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>` : `<div class="absolute inset-x-[14%] top-1/2 -translate-y-1/2 h-2.5 border-y-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(90deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`;
+                else if (style.kind === 'truck') { const trailerPos = { U: 'bottom-1.5 inset-x-1.5 h-[68%]', D: 'top-1.5 inset-x-1.5 h-[68%]', L: 'right-1.5 inset-y-1.5 w-[68%]', R: 'left-1.5 inset-y-1.5 w-[68%]' }[car.dir]; extraDetail = `<div class="absolute ${trailerPos} rounded-lg bg-gradient-to-br from-white to-slate-200 border border-slate-300 shadow-inner pointer-events-none"></div>`; }
+                else if (style.kind === 'bus') extraDetail = isVert ? `<div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div>` : `<div class="absolute left-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute right-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div>`;
+                else if (style.kind === 'limo') extraDetail = `<div class="absolute inset-1 rounded-[10px] border border-amber-400/55 pointer-events-none"></div>`;
 
-                el.innerHTML = `
-                    ${tiresHtml}
-                    <div class="car-3d-body flex items-center justify-center overflow-hidden" style="--car-edge:${style.border};background:linear-gradient(${gradDir},${style.hi} 0%,${style.body} 48%,${style.lo} 100%);">
-                        <div class="absolute ${frontPos} flex pointer-events-none z-10">
-                            <span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span>
-                            <span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span>
-                        </div>
-                        <div class="absolute ${rearPos} flex pointer-events-none z-10">
-                            <span class="w-1.5 h-1 rounded-full bg-rose-400"></span>
-                            <span class="w-1.5 h-1 rounded-full bg-rose-400"></span>
-                        </div>
-                        ${extraDetail}
-                        <div class="car-glass ${glassBox} rounded-lg flex items-center justify-center relative overflow-hidden">
-                            <div class="car-roof ${roofBox} rounded-md flex items-center justify-center" style="background:linear-gradient(145deg,${style.kind === 'limo' ? '#475569' : '#ffffff'} 0%,${style.roof} 100%);">
-                                <span class="text-xs sm:text-sm font-black leading-none relative z-10" style="color:${arrowColor}">${arrowMap[car.dir]}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                el.innerHTML = `${tiresHtml}<div class="car-3d-body flex items-center justify-center overflow-hidden" style="--car-edge:${style.border};background:linear-gradient(${gradDir},${style.hi} 0%,${style.body} 48%,${style.lo} 100%);"><div class="absolute ${frontPos} flex pointer-events-none z-10"><span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span><span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span></div><div class="absolute ${rearPos} flex pointer-events-none z-10"><span class="w-1.5 h-1 rounded-full bg-rose-400"></span><span class="w-1.5 h-1 rounded-full bg-rose-400"></span></div>${extraDetail}<div class="car-glass ${glassBox} rounded-lg flex items-center justify-center relative overflow-hidden"><div class="car-roof ${roofBox} rounded-md flex items-center justify-center" style="background:linear-gradient(145deg,${style.kind === 'limo' ? '#475569' : '#ffffff'} 0%,${style.roof} 100%);"><span class="text-xs sm:text-sm font-black leading-none relative z-10" style="color:${arrowColor}">${arrowMap[car.dir]}</span></div></div></div>`;
                 attachCarInteraction(el, car);
                 layer.appendChild(el);
             });
@@ -742,7 +626,6 @@
             });
             updatePedestrianPositions();
         }
-
         function updatePedestrianPositions() {
             game.pedestrians.forEach(ped => {
                 const el = document.getElementById(`ped-${ped.id}`);
@@ -754,7 +637,6 @@
                 else { el.style.left = '95.5%'; el.style.top = `${pct}%`; }
             });
         }
-
         function startPedestrianLoop() {
             stopPedestrianLoop();
             lastPedTime = performance.now();
@@ -784,24 +666,16 @@
                 if (game.craneMode) { executeCraneLift(car); return; }
                 const dx = e.clientX - startX, dy = e.clientY - startY;
                 if (Math.hypot(dx, dy) < 14) tryDriveCar(car);
-                else {
-                    const isVert = car.dir === 'U' || car.dir === 'D';
-                    if ((isVert && Math.abs(dy) >= Math.abs(dx)) || (!isVert && Math.abs(dx) >= Math.abs(dy))) tryDriveCar(car);
-                }
+                else { const isVert = car.dir === 'U' || car.dir === 'D'; if ((isVert && Math.abs(dy) >= Math.abs(dx)) || (!isVert && Math.abs(dx) >= Math.abs(dy))) tryDriveCar(car); }
             });
         }
 
         function checkCarPath(car) {
-            const N = game.gridSize;
-            const occ = Array.from({ length: N }, () => Array(N).fill(null));
+            const N = game.gridSize, occ = Array.from({ length: N }, () => Array(N).fill(null));
             game.pillars.forEach(p => { occ[p.r][p.c] = 'PILLAR'; });
             game.cars.forEach(other => {
                 if (other.exited || other.id === car.id) return;
-                for (let k = 0; k < other.len; k++) {
-                    const rr = (other.dir === 'U' || other.dir === 'D') ? other.r + k : other.r;
-                    const cc = (other.dir === 'L' || other.dir === 'R') ? other.c + k : other.c;
-                    occ[rr][cc] = other.id;
-                }
+                for (let k = 0; k < other.len; k++) occ[(other.dir === 'U' || other.dir === 'D') ? other.r + k : other.r][(other.dir === 'L' || other.dir === 'R') ? other.c + k : other.c] = other.id;
             });
             let steps = 0;
             if (car.dir === 'U') {
@@ -823,24 +697,19 @@
             }
             return { clear: true };
         }
-
         function isPedestrianBlocking(side, gridIndex) {
             const gateNorm = (gridIndex + 0.5) / game.gridSize;
             return game.pedestrians.some(ped => ped.side === side && Math.abs((0.12 + ped.pos * 0.76) - gateNorm) < 0.11);
         }
 
         function tryDriveCar(car) {
-            const res = checkCarPath(car);
-            const carEl = document.getElementById(`car-${car.id}`);
+            const res = checkCarPath(car), carEl = document.getElementById(`car-${car.id}`);
             if (!carEl) return;
             game.moves++;
             if (game.hintCarId === car.id) game.hintCarId = null;
-
             if (res.clear) {
-                sfx.carExit();
-                game.animatingCarIds.add(car.id);
-                carEl.classList.remove('car-hinted');
-                carEl.classList.add('exiting');
+                sfx.carExit(); game.animatingCarIds.add(car.id);
+                carEl.classList.remove('car-hinted'); carEl.classList.add('exiting');
                 const flyDist = 340;
                 carEl.style.transform = `translate(${car.dir === 'L' ? -flyDist : car.dir === 'R' ? flyDist : 0}px, ${car.dir === 'U' ? -flyDist : car.dir === 'D' ? flyDist : 0}px)`;
                 carEl.style.opacity = '0';
@@ -849,8 +718,7 @@
                 game.animatingCarIds.add(car.id);
                 const cellPx = document.getElementById('parking-lot-box').clientWidth / game.gridSize;
                 const travelPx = res.stepsToHit * cellPx + 10;
-                const bx = car.dir === 'L' ? -travelPx : car.dir === 'R' ? travelPx : 0;
-                const by = car.dir === 'U' ? -travelPx : car.dir === 'D' ? travelPx : 0;
+                const bx = car.dir === 'L' ? -travelPx : car.dir === 'R' ? travelPx : 0, by = car.dir === 'U' ? -travelPx : car.dir === 'D' ? travelPx : 0;
                 carEl.style.transform = `translate(${bx}px, ${by}px)`;
                 setTimeout(() => {
                     if (res.reason.includes('người đi bộ')) sfx.horn(); else sfx.carCrash();
@@ -860,26 +728,17 @@
                     carEl.style.setProperty('--bx', `${bx > 0 ? -8 : bx < 0 ? 8 : 0}px`);
                     carEl.style.setProperty('--by', `${by > 0 ? -8 : by < 0 ? 8 : 0}px`);
                     carEl.classList.add('car-bump');
-                    game.lives = Math.max(0, game.lives - 1);
-                    game.crashes++;
-                    updateGameHeader();
-                    showToast(`${res.reason} (-1 mạng)`);
-                    setTimeout(() => {
-                        carEl.classList.remove('car-bump');
-                        game.animatingCarIds.delete(car.id);
-                        if (game.lives <= 0) handleLevelFail();
-                    }, 320);
+                    game.lives = Math.max(0, game.lives - 1); game.crashes++;
+                    updateGameHeader(); showToast(`${res.reason} (-1 mạng)`);
+                    setTimeout(() => { carEl.classList.remove('car-bump'); game.animatingCarIds.delete(car.id); if (game.lives <= 0) handleLevelFail(); }, 320);
                 }, 145);
             }
             updateGameHeader();
         }
-
         function spawnImpactSpark(x, y) {
             const el = document.createElement('div');
-            el.className = 'impact-spark';
-            el.style.left = `${x}px`; el.style.top = `${y}px`; el.textContent = '💥';
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 460);
+            el.className = 'impact-spark'; el.style.left = `${x}px`; el.style.top = `${y}px`; el.textContent = '💥';
+            document.body.appendChild(el); setTimeout(() => el.remove(), 460);
         }
 
         function useHintBooster() {
@@ -888,25 +747,17 @@
             const solvableCar = game.cars.find(c => !c.exited && checkCarPath(c).clear);
             if (!solvableCar) { showToast('Hãy dùng Cần cẩu hoặc chờ người đi bộ qua!'); return; }
             saveData.coins -= 100; updateCoinDisplay(); persistSave(); sfx.hint();
-            game.hintCarId = solvableCar.id;
-            renderVehicles();
+            game.hintCarId = solvableCar.id; renderVehicles();
             showToast('Xe phát sáng màu xanh có thể thoát ngay!');
         }
-
         function toggleCraneBooster() {
             if (game.isOver) return;
-            if (game.craneMode) {
-                game.craneMode = false;
-                document.getElementById('crane-banner').classList.add('hidden');
-                document.getElementById('lot-outer-frame').classList.remove('crane-active-board');
-                return;
-            }
+            if (game.craneMode) { game.craneMode = false; document.getElementById('crane-banner').classList.add('hidden'); document.getElementById('lot-outer-frame').classList.remove('crane-active-board'); return; }
             if (saveData.coins < 150) { sfx.carCrash(); showToast('Không đủ 150 xu vàng!'); return; }
             sfx.hint(); game.craneMode = true;
             document.getElementById('crane-banner').classList.remove('hidden');
             document.getElementById('lot-outer-frame').classList.add('crane-active-board');
         }
-
         function executeCraneLift(car) {
             saveData.coins -= 150; updateCoinDisplay(); persistSave(); sfx.crane();
             game.craneMode = false;
@@ -927,29 +778,28 @@
             saveData.coins += 10; updateCoinDisplay(); persistSave();
 
             const modal = document.getElementById('modal-end');
-            document.getElementById('end-badge').textContent = `MÀN ${game.level}`;
-            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-            document.getElementById('end-title').textContent = 'Giải Tỏa Xong!';
-            document.getElementById('end-subtitle').textContent = 'Tất cả xe đã rời bãi an toàn';
+            document.getElementById('end-badge').textContent = `BÃI ${game.level}`;
+            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-emerald-500/20 text-emerald-400';
+            document.getElementById('end-title').textContent = 'GIẢI TỎA XONG!';
+            document.getElementById('end-subtitle').textContent = 'Toàn bộ phương tiện đã rời bãi an toàn';
             const starsBox = document.getElementById('end-stars');
             starsBox.classList.remove('hidden');
-            starsBox.querySelectorAll('.star-icon').forEach((el, idx) => { el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'text-slate-400/35'}`; });
+            starsBox.querySelectorAll('.star-icon').forEach((el, idx) => { el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'text-slate-500/35'}`; });
             document.getElementById('end-moves').textContent = `${game.moves} bước`;
             document.getElementById('end-crashes').textContent = `${game.crashes}/3`;
             document.getElementById('end-reward-row').classList.remove('hidden');
             document.getElementById('end-reward').textContent = '+10 xu vàng';
             const btnNext = document.getElementById('btn-end-next');
-            if (game.level < 50) { btnNext.classList.remove('hidden'); btnNext.textContent = `Chơi Màn ${game.level + 1}`; }
+            if (game.level < 50) { btnNext.classList.remove('hidden'); btnNext.textContent = `CHƠI BÃI ${game.level + 1}`; }
             else btnNext.classList.add('hidden');
             modal.classList.remove('hidden');
         }
-
         function handleLevelFail() {
             game.isOver = true; sfx.lose();
             const modal = document.getElementById('modal-end');
-            document.getElementById('end-badge').textContent = `MÀN ${game.level}`;
-            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-rose-500/15 text-rose-600 dark:text-rose-400';
-            document.getElementById('end-title').textContent = 'Hết Mạng An Toàn';
+            document.getElementById('end-badge').textContent = `BÃI ${game.level}`;
+            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-rose-500/20 text-rose-400';
+            document.getElementById('end-title').textContent = 'HẾT MẠNG AN TOÀN';
             document.getElementById('end-subtitle').textContent = 'Bạn đã để xảy ra 3 lần va chạm';
             document.getElementById('end-stars').classList.add('hidden');
             document.getElementById('end-moves').textContent = `${game.moves} bước`;
@@ -958,7 +808,6 @@
             document.getElementById('btn-end-next').classList.add('hidden');
             modal.classList.remove('hidden');
         }
-
         function handleNextLevel() { if (game.level < 50) startLevel(game.level + 1); }
 
         window.addEventListener('DOMContentLoaded', () => { loadSave(); renderHome(); });
