@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="78%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="78%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="cork" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#92400e"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="b1"><path d="M0 0 H76 V210 A38 38 0 0 1 0 210 Z"/></clipPath>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <!-- Soft studio bokeh -->
+  <circle cx="150" cy="100" r="110" fill="#38bdf8" opacity="0.14"/>
+  <circle cx="660" cy="110" r="120" fill="#a855f7" opacity="0.14"/>
+  <circle cx="420" cy="390" r="140" fill="#10b981" opacity="0.12"/>
+  <!-- Glass shelf -->
+  <ellipse cx="400" cy="392" rx="310" ry="22" fill="#38bdf8" opacity="0.12"/>
+
+  <!-- Tube 1: Completed Ruby Red with 3D Cork -->
+  <g transform="translate(122,126)" filter="url(#sh)">
+    <rect x="12" y="-22" width="52" height="24" rx="7" fill="url(#cork)" stroke="#fef3c7" stroke-opacity="0.4" stroke-width="1.5"/>
+    <g clip-path="url(#b1)">
+      <rect x="0" y="24" width="76" height="230" fill="#ef4444"/>
+      <ellipse cx="38" cy="24" rx="38" ry="8" fill="#fca5a5"/>
+    </g>
+    <path d="M0 0 H76 V210 A38 38 0 0 1 0 210 Z" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.78" stroke-width="3.5"/>
+    <rect x="-7" y="-6" width="90" height="12" rx="6" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="12" y="16" width="9" height="186" rx="4.5" fill="#ffffff" opacity="0.45"/>
+  </g>
+
+  <!-- Pouring Cyan Stream from Tube 2 into Tube 3 -->
+  <path d="M352 104 Q395 108 402 152 V298" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M352 104 Q395 108 402 152 V298" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Tube 2: Tilted Pouring Tube -->
+  <g transform="translate(248,66) rotate(44 38 95)" filter="url(#sh)">
+    <g clip-path="url(#b1)">
+      <rect x="0" y="150" width="76" height="110" fill="#8b5cf6"/>
+      <rect x="0" y="88" width="76" height="64" fill="#38bdf8"/>
+      <ellipse cx="38" cy="88" rx="38" ry="8" fill="#bae6fd"/>
+    </g>
+    <path d="M0 0 H76 V210 A38 38 0 0 1 0 210 Z" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3.5"/>
+    <rect x="-7" y="-6" width="90" height="12" rx="6" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="12" y="16" width="9" height="186" rx="4.5" fill="#ffffff" opacity="0.5"/>
+  </g>
+
+  <!-- Tube 3: Receiving Multi-Layer Tube -->
+  <g transform="translate(364,126)" filter="url(#sh)">
+    <g clip-path="url(#b1)">
+      <rect x="0" y="182" width="76" height="72" fill="#f59e0b"/>
+      <rect x="0" y="120" width="76" height="64" fill="#10b981"/>
+      <rect x="0" y="64" width="76" height="58" fill="#38bdf8"/>
+      <ellipse cx="38" cy="64" rx="38" ry="8" fill="#bae6fd"/>
+    </g>
+    <path d="M0 0 H76 V210 A38 38 0 0 1 0 210 Z" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3.5"/>
+    <rect x="-7" y="-6" width="90" height="12" rx="6" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="12" y="16" width="9" height="186" rx="4.5" fill="#ffffff" opacity="0.48"/>
+  </g>
+
+  <!-- Tube 4: Purple & Amber Tube -->
+  <g transform="translate(486,126)" filter="url(#sh)">
+    <g clip-path="url(#b1)">
+      <rect x="0" y="182" width="76" height="72" fill="#ec4899"/>
+      <rect x="0" y="122" width="76" height="62" fill="#8b5cf6"/>
+      <rect x="0" y="62" width="76" height="62" fill="#f59e0b"/>
+      <ellipse cx="38" cy="62" rx="38" ry="8" fill="#fde68a"/>
+    </g>
+    <path d="M0 0 H76 V210 A38 38 0 0 1 0 210 Z" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.8" stroke-width="3.5"/>
+    <rect x="-7" y="-6" width="90" height="12" rx="6" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="12" y="16" width="9" height="186" rx="4.5" fill="#ffffff" opacity="0.45"/>
+  </g>
+
+  <!-- Tube 5: Completed Emerald Tube with Cork -->
+  <g transform="translate(604,126)" filter="url(#sh)">
+    <rect x="12" y="-22" width="52" height="24" rx="7" fill="url(#cork)" stroke="#fef3c7" stroke-opacity="0.4" stroke-width="1.5"/>
+    <g clip-path="url(#b1)">
+      <rect x="0" y="24" width="76" height="230" fill="#10b981"/>
+      <ellipse cx="38" cy="24" rx="38" ry="8" fill="#a7f3d0"/>
+    </g>
+    <path d="M0 0 H76 V210 A38 38 0 0 1 0 210 Z" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.8" stroke-width="3.5"/>
+    <rect x="-7" y="-6" width="90" height="12" rx="6" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="12" y="16" width="9" height="186" rx="4.5" fill="#ffffff" opacity="0.45"/>
+  </g>
+
+  <!-- Sparkle stars -->
+  <g fill="#fef08a" filter="url(#glow)">
+    <path d="M160 72 L164 82 L174 86 L164 90 L160 100 L156 90 L146 86 L156 82 Z"/>
+    <path d="M642 74 L645 82 L653 85 L645 88 L642 96 L639 88 L631 85 L639 82 Z"/>
+  </g>
+</svg>

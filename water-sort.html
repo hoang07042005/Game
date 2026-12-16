@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Đổ Nước Phân Loại Màu - Water Sort Puzzle 300 cấp độ với ống nghiệm thủy tinh 3D, màn Bí Ẩn (?), Hoàn tác, Thêm ống và lưu tiến độ đám mây.">
+    <link rel="icon" type="image/svg+xml" href="images/logo-water-sort.svg">
+    <title>Water Sort — Đổ Nước Phân Loại Màu</title>
+    <link rel="stylesheet" href="styles/tailwind.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --surface: #ffffff;
+            --surface-muted: #f1f5f9;
+            --line: #e2e8f0;
+            --text-1: #0f172a;
+            --text-2: #64748b;
+            --tube-glass: linear-gradient(90deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.18) 38%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0.48) 100%);
+            --tube-border: rgba(148, 163, 184, 0.8);
+            --tube-rim: #ffffff;
+            --tube-shadow: rgba(15, 23, 42, 0.16);
+        }
+        .dark {
+            --bg-page: #0b1120;
+            --surface: #131c31;
+            --surface-muted: #1e293b;
+            --line: #23304a;
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --tube-glass: linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 38%, rgba(255,255,255,0.02) 76%, rgba(255,255,255,0.15) 100%);
+            --tube-border: rgba(148, 163, 184, 0.48);
+            --tube-rim: rgba(226, 232, 240, 0.65);
+            --tube-shadow: rgba(0, 0, 0, 0.55);
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        button, a { touch-action: manipulation; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: var(--bg-page);
+            color: var(--text-1);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .ios-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 3D Glass Tube */
+        .tube-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+            will-change: transform;
+        }
+        .tube-wrapper.selected {
+            transform: translateY(-20px);
+            filter: drop-shadow(0 14px 18px rgba(37, 99, 235, 0.35));
+            z-index: 25;
+        }
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(-20px); }
+            50% { transform: translateY(-25px); }
+        }
+        .tube-wrapper.selected:not(.pouring) { animation: gentleBob 1.3s ease-in-out infinite; }
+        @keyframes invalidShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px) rotate(-3deg); }
+            40% { transform: translateX(7px) rotate(3deg); }
+            60% { transform: translateX(-5px) rotate(-2deg); }
+            80% { transform: translateX(5px) rotate(2deg); }
+        }
+        .tube-invalid { animation: invalidShake 0.34s ease-in-out !important; }
+        @keyframes hintPulse {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.85)); }
+            50% { filter: drop-shadow(0 0 18px rgba(52, 211, 153, 1)); }
+        }
+        .tube-hint-src .tube-body { border-color: #10b981 !important; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45); }
+        .tube-hint-dst .tube-body { border-color: #38bdf8 !important; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45); }
+        .tube-hint-src, .tube-hint-dst { animation: hintPulse 1.1s infinite; }
+
+        .tube-rim {
+            width: 116%;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--tube-rim), var(--tube-border));
+            border: 1.5px solid var(--tube-border);
+            z-index: 12;
+            box-shadow: 0 3px 4px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+        .tube-body {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            margin-top: -1px;
+            background: var(--tube-glass);
+            border: 2.4px solid var(--tube-border);
+            border-top: none;
+            border-bottom-left-radius: 999px;
+            border-bottom-right-radius: 999px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column-reverse;
+            box-shadow: inset 0 -6px 10px rgba(255,255,255,0.28), inset 3px 0 6px rgba(255,255,255,0.22), 0 10px 16px var(--tube-shadow);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        /* Dual 3D Glass Reflections */
+        .tube-body::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            bottom: 16px;
+            left: 14%;
+            width: 17%;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.14) 100%);
+            pointer-events: none;
+            z-index: 15;
+        }
+        .tube-body::after {
+            content: '';
+            position: absolute;
+            top: 14px;
+            bottom: 22px;
+            right: 12%;
+            width: 7%;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.05) 100%);
+            pointer-events: none;
+            z-index: 15;
+        }
+        .liquid-layer {
+            width: 100%;
+            height: 25%;
+            position: relative;
+            transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.14);
+        }
+        .liquid-layer.top-surface::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 50%;
+        }
+        .liquid-mystery {
+            background: repeating-linear-gradient(-45deg, #475569, #475569 6px, #334155 6px, #334155 12px) !important;
+            color: #f8fafc;
+            font-weight: 900;
+            font-size: 13px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+        @keyframes corkPopIn {
+            0% { transform: translateY(-28px) scale(0.5); opacity: 0; }
+            65% { transform: translateY(3px) scale(1.08); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .tube-cork {
+            position: absolute;
+            top: -12px;
+            width: 78%;
+            height: 14px;
+            border-radius: 5px 5px 2px 2px;
+            background: linear-gradient(90deg, #92400e 0%, #f59e0b 45%, #78350f 100%);
+            border: 1.5px solid #78350f;
+            z-index: 20;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.35), inset 0 2px 2px rgba(255,255,255,0.45);
+            animation: corkPopIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        #pour-stream {
+            position: fixed;
+            width: 7px;
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 40;
+            transform-origin: top center;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+        }
+        @keyframes confettiBurst {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(320deg); opacity: 0; }
+        }
+        .sparkle-particle {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 60;
+            animation: confettiBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- MINIMAL IOS TOP BAR -->
+    <header class="w-full max-w-[480px] mx-auto px-4 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
+        <div class="flex items-center gap-1.5">
+            <a href="index.html" class="h-9 px-3 rounded-full ios-card hover:bg-[var(--surface-muted)] text-xs font-bold flex items-center gap-1 transition" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Về màn chính">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+            <div class="h-9 px-3 rounded-full ios-card flex items-center gap-1.5">
+                <span class="text-sm leading-none">🪙</span>
+                <span id="coin-display" class="text-xs font-extrabold tabular-nums">200</span>
+            </div>
+            <button id="btn-nav-restart" onclick="restartLevel()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Chơi lại">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Sáng / Tối">
+                <svg id="icon-sun" class="w-4 h-4 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                <svg id="icon-moon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+            <button onclick="toggleSound()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Âm thanh">
+                <svg id="icon-sound-on" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                <svg id="icon-sound-off" class="w-4 h-4 text-rose-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: CLEAN IOS HOME ==================== -->
+    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-[440px] mx-auto px-5 py-4 flex flex-col justify-between overflow-hidden">
+        <div class="my-auto flex flex-col items-center text-center">
+            <img src="images/logo-water-sort.svg" alt="Water Sort" class="w-20 h-20 rounded-[22px] shadow-md mb-4" />
+            <h1 class="text-3xl font-black tracking-tight">Water Sort</h1>
+            <p class="text-xs font-semibold text-[var(--text-2)] mt-1">Đổ Nước Phân Loại Màu • 300 Cấp Độ</p>
+
+            <!-- Progress Pill -->
+            <div class="mt-6 flex items-center gap-3 px-5 py-2.5 rounded-full ios-card">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-sm">🧪</span>
+                    <span id="home-progress-text" class="text-sm font-black tabular-nums">1/300</span>
+                </div>
+                <div class="h-4 w-[1px] bg-[var(--line)]"></div>
+                <div class="flex items-center gap-1">
+                    <span class="text-amber-500 text-sm">★</span>
+                    <span id="total-stars-badge" class="text-sm font-black tabular-nums">0/900</span>
+                </div>
+            </div>
+
+            <!-- Primary & Secondary Actions -->
+            <div class="w-full mt-8 space-y-3">
+                <button onclick="continueLatestLevel()" class="w-full py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-sky-500/25 transition cursor-pointer">
+                    <span id="btn-continue-label">Chơi Màn 1</span>
+                </button>
+
+                <button onclick="openLevelsView()" class="w-full p-4 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-[0.98] transition flex items-center justify-between text-left cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg">💧</div>
+                        <div>
+                            <div class="text-sm font-extrabold">Hành Trình 300 Màn</div>
+                            <div class="text-xs text-[var(--text-2)] font-medium mt-0.5">Qua màn nhận +10 xu • Có màn Bí Ẩn (?)</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-[var(--text-2)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <p class="text-center text-[11px] font-medium text-[var(--text-2)] pb-1">
+            Gom đủ 4 lớp chất lỏng cùng màu vào mỗi ống nghiệm thủy tinh
+        </p>
+    </main>
+
+    <!-- ==================== VIEW 2: 300-LEVEL SHEET ==================== -->
+    <main id="screen-levels" class="hidden flex-1 min-h-0 w-full max-w-[480px] mx-auto px-4 pt-2 pb-4 flex flex-col gap-3 overflow-hidden">
+        <div class="flex items-center justify-between px-1 shrink-0">
+            <div>
+                <h2 class="text-xl font-black tracking-tight">300 Cấp Độ</h2>
+                <p class="text-xs text-[var(--text-2)] font-medium">Hoàn thành mỗi màn nhận +10 xu • <span class="text-purple-500 font-bold">?</span> Màn Bí Ẩn</p>
+            </div>
+            <span id="levels-stars-pill" class="px-3 py-1 rounded-full ios-card text-xs font-extrabold text-amber-500 shrink-0">★ 0/900</span>
+        </div>
+
+        <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-0.5"></div>
+
+        <div class="flex-1 min-h-0 rounded-3xl ios-card p-3.5 overflow-y-auto no-scrollbar">
+            <div id="levels-grid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW 3: CLEAN IOS GAMEPLAY STAGE ==================== -->
+    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-[480px] mx-auto px-3.5 pb-4 pt-1 flex flex-col justify-between items-center gap-2 overflow-hidden">
+        <!-- Minimalist Top HUD -->
+        <div class="w-full flex items-center justify-between px-1 shrink-0">
+            <div class="flex items-center gap-2">
+                <span id="header-level-pill" class="text-xl font-black tracking-tight leading-none">Màn 1</span>
+                <span id="mystery-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 text-[10px] font-extrabold">🔮 Bí Ẩn</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="px-3 py-1.5 rounded-2xl ios-card text-center min-w-[66px]">
+                    <div class="text-[9px] font-bold uppercase text-[var(--text-2)] leading-none">Bước</div>
+                    <div id="moves-display" class="text-base font-black tabular-nums mt-0.5 leading-none">0</div>
+                </div>
+                <div class="px-3 py-1.5 rounded-2xl ios-card text-center min-w-[66px]">
+                    <div class="text-[9px] font-bold uppercase text-[var(--text-2)] leading-none">Xong</div>
+                    <div id="tubes-done-display" class="text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5 leading-none">0/0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Glass Tubes Arena -->
+        <div id="tubes-arena" class="flex-1 w-full flex flex-col items-center justify-center gap-7 my-2 min-h-0 relative"></div>
+
+        <!-- Clean 4-Button iOS Booster Bar -->
+        <div class="w-full grid grid-cols-4 gap-2 shrink-0">
+            <button id="btn-undo" onclick="useUndo()" class="relative h-14 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-95 flex flex-col items-center justify-center transition cursor-pointer">
+                <span id="undo-badge" class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-black shadow">3</span>
+                <span class="text-sm leading-none">↩️</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-none">Hoàn tác</span>
+                <span id="undo-cost-label" class="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 leading-none">Miễn phí</span>
+            </button>
+            <button id="btn-add-tube" onclick="useAddTube()" class="relative h-14 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-95 flex flex-col items-center justify-center transition cursor-pointer">
+                <span id="add-tube-badge" class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow">+2</span>
+                <span class="text-sm leading-none">🧪</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-none">Thêm ống</span>
+                <span class="text-[9px] font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 leading-none">100 xu</span>
+            </button>
+            <button id="btn-hint" onclick="useHint()" class="h-14 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-95 flex flex-col items-center justify-center transition cursor-pointer">
+                <span class="text-sm leading-none">💡</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-none">Gợi ý</span>
+                <span class="text-[9px] font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 leading-none">80 xu</span>
+            </button>
+            <button onclick="restartLevel()" class="h-14 rounded-2xl ios-card hover:bg-[var(--surface-muted)] active:scale-95 flex flex-col items-center justify-center transition cursor-pointer">
+                <span class="text-sm leading-none">↻</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-none">Chơi lại</span>
+                <span class="text-[9px] font-semibold text-[var(--text-2)] mt-0.5 leading-none">Đặt lại</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- POUR STREAM & TOAST -->
+    <div id="pour-stream" class="hidden"></div>
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg z-50 whitespace-nowrap"></div>
+
+    <!-- CLEAN IOS WIN MODAL -->
+    <div id="modal-win" class="hidden fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-40 flex items-center justify-center p-5">
+        <div class="w-full max-w-[330px] rounded-3xl ios-card p-6 text-center shadow-2xl">
+            <div id="win-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-sky-500/15 text-sky-600 dark:text-sky-400">MÀN 1</div>
+            <h2 class="text-2xl font-black tracking-tight mb-1">Xuất Sắc!</h2>
+            <p class="text-xs text-[var(--text-2)] font-medium mb-3">Tất cả màu sắc đã được phân loại hoàn hảo</p>
+            <div id="win-stars" class="flex items-center justify-center gap-2 my-2">
+                <span class="star-icon text-4xl">★</span>
+                <span class="star-icon text-5xl -mt-2">★</span>
+                <span class="star-icon text-4xl">★</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 bg-[var(--surface-muted)] p-3.5 rounded-2xl my-4">
+                <div>
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Số bước rót</div>
+                    <div id="win-moves" class="text-lg font-black tabular-nums">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Phần thưởng</div>
+                    <div class="text-lg font-black text-amber-600 dark:text-amber-400">+10 xu</div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2">
+                <button id="btn-next-level" onclick="handleNextLevel()" class="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-white font-extrabold text-sm transition cursor-pointer">Màn Tiếp Theo</button>
+                <button onclick="goHome()" class="w-full py-3 rounded-2xl bg-[var(--surface-muted)] hover:opacity-90 font-bold text-xs transition cursor-pointer">Trang chủ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const LIQUID_COLORS = [
+            { id: 0,  hex: '#ef4444', grad: 'linear-gradient(180deg, #f87171, #dc2626)' },
+            { id: 1,  hex: '#3b82f6', grad: 'linear-gradient(180deg, #60a5fa, #2563eb)' },
+            { id: 2,  hex: '#10b981', grad: 'linear-gradient(180deg, #34d399, #059669)' },
+            { id: 3,  hex: '#f59e0b', grad: 'linear-gradient(180deg, #fbbf24, #d97706)' },
+            { id: 4,  hex: '#8b5cf6', grad: 'linear-gradient(180deg, #a78bfa, #7c3aed)' },
+            { id: 5,  hex: '#f97316', grad: 'linear-gradient(180deg, #fb923c, #ea580c)' },
+            { id: 6,  hex: '#ec4899', grad: 'linear-gradient(180deg, #f472b6, #db2777)' },
+            { id: 7,  hex: '#06b6d4', grad: 'linear-gradient(180deg, #22d3ee, #0891b2)' },
+            { id: 8,  hex: '#84cc16', grad: 'linear-gradient(180deg, #a3e635, #65a30d)' },
+            { id: 9,  hex: '#a16207', grad: 'linear-gradient(180deg, #ca8a04, #854d0e)' },
+            { id: 10, hex: '#6366f1', grad: 'linear-gradient(180deg, #818cf8, #4f46e5)' },
+            { id: 11, hex: '#14b8a6', grad: 'linear-gradient(180deg, #2dd4bf, #0d9488)' }
+        ];
+
+        const CHAPTERS = [
+            { id: 0, label: '1–50', start: 1, end: 50 },
+            { id: 1, label: '51–100', start: 51, end: 100 },
+            { id: 2, label: '101–150', start: 101, end: 150 },
+            { id: 3, label: '151–200', start: 151, end: 200 },
+            { id: 4, label: '201–250', start: 201, end: 250 },
+            { id: 5, label: '251–300', start: 251, end: 300 }
+        ];
+
+        class WaterSoundFX {
+            constructor() { this.ctx = null; this.enabled = true; }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            tone(freq, type, dur, vol = 0.14, endFreq = null) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + dur);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + dur);
+            }
+            clink() { this.tone(1180, 'sine', 0.09, 0.14, 1450); }
+            pour(layersCount = 1) {
+                const steps = 3 + layersCount * 2;
+                for (let i = 0; i < steps; i++) {
+                    setTimeout(() => { const f = 320 + i * 55 + Math.random() * 35; this.tone(f, 'sine', 0.08, 0.12, f * 1.28); }, i * 55);
+                }
+            }
+            corkPop() {
+                this.tone(420, 'triangle', 0.08, 0.2, 840);
+                setTimeout(() => this.tone(783.99, 'sine', 0.22, 0.16), 75);
+                setTimeout(() => this.tone(1046.5, 'sine', 0.28, 0.16), 150);
+            }
+            invalid() { this.tone(175, 'sawtooth', 0.13, 0.09, 120); }
+            win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.25, 0.18), i * 105)); }
+        }
+        const sfx = new WaterSoundFX();
+
+        const STORAGE_KEY = 'water_sort_hub_save_v1';
+        let saveData = { coins: 200, unlockedLevel: 1, levelStars: {}, darkMode: false, soundOn: true };
+        let activeChapter = 0;
+
+        let game = {
+            level: 1, isMysteryLevel: false, initialTubes: [], tubes: [],
+            selectedIndex: -1, isPouring: false, moves: 0, parMoves: 10,
+            freeUndosLeft: 3, extraTubesAdded: 0, history: [], hintPair: null
+        };
+
+        function loadSave() {
+            try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...saveData, ...JSON.parse(raw) }; } catch {}
+            activeChapter = Math.min(5, Math.floor((saveData.unlockedLevel - 1) / 50));
+            applyTheme(); applySoundUI(); updateCoinsUI();
+        }
+        function persistSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} }
+        function applyTheme() {
+            document.documentElement.classList.toggle('dark', saveData.darkMode);
+            document.getElementById('icon-sun').classList.toggle('hidden', !saveData.darkMode);
+            document.getElementById('icon-moon').classList.toggle('hidden', saveData.darkMode);
+        }
+        function toggleTheme() { saveData.darkMode = !saveData.darkMode; applyTheme(); persistSave(); sfx.clink(); }
+        function applySoundUI() {
+            sfx.enabled = saveData.soundOn;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !saveData.soundOn);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', saveData.soundOn);
+        }
+        function toggleSound() { saveData.soundOn = !saveData.soundOn; applySoundUI(); persistSave(); if (saveData.soundOn) sfx.clink(); }
+        function updateCoinsUI() { document.getElementById('coin-display').textContent = saveData.coins; }
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg; box.classList.remove('hidden');
+            clearTimeout(box._t); box._t = setTimeout(() => box.classList.add('hidden'), 1800);
+        }
+
+        function seededRandom(seed) {
+            let s = seed % 2147483647;
+            if (s <= 0) s += 2147483646;
+            return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        }
+        function isMysteryStage(levelNum) { return levelNum >= 15 && levelNum % 4 === 3; }
+
+        function generateWaterSortLevel(levelNum) {
+            const rand = seededRandom(levelNum * 9973 + 131071);
+            let numColors = 3;
+            if (levelNum <= 2) numColors = 3;
+            else if (levelNum <= 5) numColors = 4;
+            else if (levelNum <= 12) numColors = 5;
+            else if (levelNum <= 20) numColors = 6;
+            else if (levelNum <= 25) numColors = 7;
+            else if (levelNum <= 45) numColors = 8;
+            else if (levelNum <= 65) numColors = 9;
+            else if (levelNum <= 80) numColors = 10;
+            else if (levelNum <= 180) numColors = 11;
+            else numColors = 12;
+
+            const colorPool = Array.from({ length: LIQUID_COLORS.length }, (_, i) => i).sort(() => rand() - 0.5).slice(0, numColors);
+            const allLiquids = [];
+            colorPool.forEach(cid => { allLiquids.push(cid, cid, cid, cid); });
+
+            let cleanTubes = [];
+            for (let attempt = 0; attempt < 25; attempt++) {
+                const shuffled = [...allLiquids].sort(() => rand() - 0.5);
+                cleanTubes = [];
+                let hasPreSolved = false;
+                for (let i = 0; i < numColors; i++) {
+                    const chunk = shuffled.slice(i * 4, i * 4 + 4);
+                    if (chunk.length === 4 && chunk.every(c => c === chunk[0])) { hasPreSolved = true; break; }
+                    cleanTubes.push(chunk);
+                }
+                if (!hasPreSolved) break;
+            }
+            cleanTubes.push([], []);
+
+            const mystery = isMysteryStage(levelNum);
+            const structuredTubes = cleanTubes.map(colArr => colArr.map((colorId, idx) => ({ colorId, hidden: mystery && idx < colArr.length - 1 })));
+            return { tubes: structuredTubes, isMysteryLevel: mystery, parMoves: numColors * 3 + 2 };
+        }
+
+        function goHome() {
+            if (game.isPouring) return;
+            document.getElementById('modal-win').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-levels').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('btn-nav-restart').classList.add('hidden');
+            renderHome();
+        }
+
+        function openLevelsView() {
+            sfx.clink();
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-levels').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('btn-nav-restart').classList.add('hidden');
+            renderLevelsView();
+        }
+
+        function renderHome() {
+            document.getElementById('home-progress-text').textContent = `${saveData.unlockedLevel}/300`;
+            document.getElementById('btn-continue-label').textContent = `Chơi Màn ${saveData.unlockedLevel}`;
+            const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
+            document.getElementById('total-stars-badge').textContent = `${totalStars}/900`;
+        }
+
+        function renderLevelsView() {
+            const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
+            document.getElementById('levels-stars-pill').textContent = `★ ${totalStars}/900`;
+            document.getElementById('chapter-tabs').innerHTML = CHAPTERS.map(ch => {
+                const active = ch.id === activeChapter;
+                return `<button type="button" onclick="activeChapter=${ch.id};renderLevelsView()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${active ? 'bg-sky-500 text-white shadow-xs' : 'ios-card text-[var(--text-2)] hover:text-[var(--text-1)]'}">${ch.label}</button>`;
+            }).join('');
+
+            const ch = CHAPTERS[activeChapter];
+            const grid = document.getElementById('levels-grid');
+            grid.innerHTML = '';
+            for (let lvl = ch.start; lvl <= ch.end; lvl++) {
+                const unlocked = lvl <= saveData.unlockedLevel;
+                const isCurrent = lvl === saveData.unlockedLevel;
+                const stars = saveData.levelStars[lvl] || 0;
+                const mystery = isMysteryStage(lvl);
+                const btn = document.createElement('button');
+                btn.className = `relative aspect-square rounded-2xl border flex flex-col items-center justify-center transition active:scale-95 ${
+                    isCurrent
+                        ? 'bg-sky-500 border-sky-400 text-white shadow-md cursor-pointer'
+                        : unlocked
+                            ? 'bg-[var(--surface-muted)] border-[var(--line)] hover:border-sky-500 cursor-pointer'
+                            : 'bg-[var(--surface-muted)]/50 border-transparent opacity-45 cursor-not-allowed'
+                }`;
+                if (unlocked) {
+                    btn.onclick = () => startLevel(lvl);
+                    const mysteryBadge = mystery ? `<span class="absolute top-0.5 right-1.5 text-[9px] font-black ${isCurrent ? 'text-yellow-200' : 'text-purple-500'}">?</span>` : '';
+                    let starsHtml = '<div class="flex gap-[1px] text-[9px] mt-0.5">';
+                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-amber-200' : 'text-amber-500') : (isCurrent ? 'text-white/35' : 'text-slate-400/40')}">★</span>`;
+                    starsHtml += '</div>';
+                    btn.innerHTML = `${mysteryBadge}<span class="text-sm font-black leading-none">${lvl}</span>${starsHtml}`;
+                } else {
+                    btn.innerHTML = `<span class="text-xs font-bold text-[var(--text-2)]">${lvl}</span><span class="text-xs">🔒</span>`;
+                }
+                grid.appendChild(btn);
+            }
+        }
+
+        function continueLatestLevel() { startLevel(saveData.unlockedLevel); }
+        function cloneTubes(tubes) { return tubes.map(tube => tube.map(layer => ({ ...layer }))); }
+
+        function startLevel(levelNum) {
+            sfx.clink();
+            const generated = generateWaterSortLevel(levelNum);
+            game = {
+                level: levelNum, isMysteryLevel: generated.isMysteryLevel,
+                initialTubes: cloneTubes(generated.tubes), tubes: cloneTubes(generated.tubes),
+                selectedIndex: -1, isPouring: false, moves: 0, parMoves: generated.parMoves,
+                freeUndosLeft: 3, extraTubesAdded: 0, history: [], hintPair: null
+            };
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-levels').classList.add('hidden');
+            document.getElementById('modal-win').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('btn-nav-restart').classList.remove('hidden');
+            document.getElementById('header-level-pill').textContent = `Màn ${levelNum}`;
+            document.getElementById('mystery-badge').classList.toggle('hidden', !game.isMysteryLevel);
+            renderTubesArena(); updateGameUI();
+        }
+
+        function restartLevel() {
+            if (game.isPouring) return;
+            sfx.clink();
+            game.tubes = cloneTubes(game.initialTubes);
+            game.selectedIndex = -1; game.moves = 0; game.freeUndosLeft = 3;
+            game.extraTubesAdded = 0; game.history = []; game.hintPair = null;
+            renderTubesArena(); updateGameUI();
+            showToast('Đã đặt lại màn chơi!');
+        }
+
+        function updateGameUI() {
+            document.getElementById('moves-display').textContent = game.moves;
+            const totalColorTubes = game.initialTubes.filter(t => t.length > 0).length;
+            const solvedCount = game.tubes.filter(t => isTubeSolved(t)).length;
+            document.getElementById('tubes-done-display').textContent = `${solvedCount}/${totalColorTubes}`;
+
+            const undoBadge = document.getElementById('undo-badge'), undoCostLabel = document.getElementById('undo-cost-label');
+            if (game.freeUndosLeft > 0) {
+                undoBadge.textContent = game.freeUndosLeft; undoBadge.classList.remove('hidden');
+                undoCostLabel.textContent = 'Miễn phí';
+                undoCostLabel.className = 'text-[9px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 leading-none';
+            } else {
+                undoBadge.classList.add('hidden');
+                undoCostLabel.textContent = '30 xu';
+                undoCostLabel.className = 'text-[9px] font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 leading-none';
+            }
+            const remainExtra = 2 - game.extraTubesAdded;
+            document.getElementById('add-tube-badge').textContent = `+${remainExtra}`;
+            document.getElementById('btn-add-tube').style.opacity = remainExtra > 0 ? '1' : '0.45';
+        }
+
+        function isTubeSolved(tube) {
+            if (tube.length !== 4) return false;
+            const firstColor = tube[0].colorId;
+            return tube.every(layer => !layer.hidden && layer.colorId === firstColor);
+        }
+
+        function renderTubesArena() {
+            const arena = document.getElementById('tubes-arena');
+            arena.innerHTML = '';
+            const count = game.tubes.length;
+            const rows = count <= 5
+                ? [Array.from({ length: count }, (_, i) => i)]
+                : [Array.from({ length: Math.ceil(count / 2) }, (_, i) => i), Array.from({ length: Math.floor(count / 2) }, (_, i) => Math.ceil(count / 2) + i)];
+            const maxCols = Math.max(...rows.map(r => r.length));
+            const tubeWidth = maxCols <= 5 ? 46 : (maxCols === 6 ? 41 : 36);
+            const tubeHeight = rows.length === 1 ? 198 : 168;
+
+            rows.forEach(rowIndices => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex items-center justify-center gap-3 sm:gap-4 w-full';
+                rowIndices.forEach(idx => {
+                    const tube = game.tubes[idx], solved = isTubeSolved(tube);
+                    const isSelected = game.selectedIndex === idx;
+                    const isHintSrc = game.hintPair && game.hintPair[0] === idx;
+                    const isHintDst = game.hintPair && game.hintPair[1] === idx;
+                    const wrapper = document.createElement('div');
+                    wrapper.id = `tube-wrap-${idx}`;
+                    wrapper.style.width = `${tubeWidth}px`;
+                    wrapper.style.height = `${tubeHeight}px`;
+                    wrapper.className = `tube-wrapper ${isSelected ? 'selected' : ''} ${isHintSrc ? 'tube-hint-src' : ''} ${isHintDst ? 'tube-hint-dst' : ''}`;
+                    wrapper.onclick = () => onTubeClicked(idx);
+
+                    let layersHtml = '';
+                    tube.forEach((layer, layerIdx) => {
+                        const isTop = layerIdx === tube.length - 1;
+                        if (layer.hidden) layersHtml += `<div class="liquid-layer liquid-mystery ${isTop ? 'top-surface' : ''}">?</div>`;
+                        else layersHtml += `<div class="liquid-layer ${isTop ? 'top-surface' : ''}" style="background:${LIQUID_COLORS[layer.colorId].grad};"></div>`;
+                    });
+                    wrapper.innerHTML = `${solved ? '<div class="tube-cork"></div>' : ''}<div class="tube-rim"></div><div id="tube-body-${idx}" class="tube-body">${layersHtml}</div>`;
+                    rowDiv.appendChild(wrapper);
+                });
+                arena.appendChild(rowDiv);
+            });
+        }
+
+        function canPour(srcTube, dstTube) {
+            if (srcTube.length === 0 || isTubeSolved(srcTube) || dstTube.length >= 4) return false;
+            if (dstTube.length === 0) return true;
+            const srcTop = srcTube[srcTube.length - 1], dstTop = dstTube[dstTube.length - 1];
+            return !srcTop.hidden && !dstTop.hidden && srcTop.colorId === dstTop.colorId;
+        }
+        function getContiguousTopCount(tube) {
+            if (tube.length === 0) return 0;
+            const topLayer = tube[tube.length - 1];
+            if (topLayer.hidden) return 1;
+            let count = 0;
+            for (let i = tube.length - 1; i >= 0; i--) { if (!tube[i].hidden && tube[i].colorId === topLayer.colorId) count++; else break; }
+            return count;
+        }
+
+        function onTubeClicked(idx) {
+            if (game.isPouring) return;
+            game.hintPair = null;
+            if (game.selectedIndex === -1) {
+                const clickedTube = game.tubes[idx];
+                if (clickedTube.length === 0 || isTubeSolved(clickedTube)) { sfx.invalid(); triggerInvalidShake(idx); return; }
+                sfx.clink(); game.selectedIndex = idx; renderTubesArena(); return;
+            }
+            if (game.selectedIndex === idx) { sfx.clink(); game.selectedIndex = -1; renderTubesArena(); return; }
+            const srcIdx = game.selectedIndex, dstIdx = idx;
+            if (!canPour(game.tubes[srcIdx], game.tubes[dstIdx])) {
+                sfx.invalid(); triggerInvalidShake(dstIdx); game.selectedIndex = -1;
+                setTimeout(() => renderTubesArena(), 320); return;
+            }
+            executePourAnimation(srcIdx, dstIdx);
+        }
+
+        function triggerInvalidShake(idx) {
+            const el = document.getElementById(`tube-wrap-${idx}`);
+            if (!el) return;
+            el.classList.remove('tube-invalid'); void el.offsetWidth; el.classList.add('tube-invalid');
+        }
+
+        function executePourAnimation(srcIdx, dstIdx) {
+            game.isPouring = true;
+            const srcTube = game.tubes[srcIdx], dstTube = game.tubes[dstIdx];
+            game.history.push(cloneTubes(game.tubes));
+            const pourCount = Math.min(getContiguousTopCount(srcTube), 4 - dstTube.length);
+            const pourColorId = srcTube[srcTube.length - 1].colorId;
+            const colorHex = LIQUID_COLORS[pourColorId].hex;
+
+            const srcEl = document.getElementById(`tube-wrap-${srcIdx}`);
+            const dstEl = document.getElementById(`tube-wrap-${dstIdx}`);
+            const streamEl = document.getElementById('pour-stream');
+            const srcRect = srcEl.getBoundingClientRect(), dstRect = dstEl.getBoundingClientRect();
+            const pourRight = dstRect.left >= srcRect.left;
+            const moveX = (dstRect.left + dstRect.width / 2 + (pourRight ? -1 : 1) * (srcRect.height * 0.36)) - (srcRect.left + srcRect.width / 2);
+            const moveY = (dstRect.top - 18) - (srcRect.top + srcRect.height / 2);
+
+            srcEl.classList.add('pouring');
+            srcEl.style.zIndex = '45';
+            srcEl.style.transform = `translate(${moveX}px, ${moveY}px) rotate(${pourRight ? 62 : -62}deg)`;
+            sfx.pour(pourCount);
+
+            setTimeout(() => {
+                const uRect = srcEl.getBoundingClientRect();
+                const mouthX = pourRight ? uRect.right - 6 : uRect.left + 6;
+                const mouthY = uRect.top + uRect.height * 0.42;
+                const destBottomY = dstRect.bottom - 14 - (dstTube.length * (dstRect.height * 0.21));
+                streamEl.style.backgroundColor = colorHex;
+                streamEl.style.left = `${mouthX - 3.5}px`;
+                streamEl.style.top = `${mouthY}px`;
+                streamEl.style.height = `${Math.max(24, destBottomY - mouthY)}px`;
+                streamEl.classList.remove('hidden');
+
+                for (let k = 0; k < pourCount; k++) dstTube.push({ colorId: srcTube.pop().colorId, hidden: false });
+                if (srcTube.length > 0 && srcTube[srcTube.length - 1].hidden) srcTube[srcTube.length - 1].hidden = false;
+
+                const srcBody = document.getElementById(`tube-body-${srcIdx}`);
+                if (srcBody) {
+                    const layers = srcBody.querySelectorAll('.liquid-layer');
+                    for (let i = 0; i < pourCount; i++) if (layers[layers.length - 1 - i]) layers[layers.length - 1 - i].style.height = '0%';
+                }
+                const dstBody = document.getElementById(`tube-body-${dstIdx}`);
+                if (dstBody) {
+                    for (let k = 0; k < pourCount; k++) {
+                        const newDiv = document.createElement('div');
+                        newDiv.className = 'liquid-layer top-surface';
+                        newDiv.style.background = LIQUID_COLORS[pourColorId].grad;
+                        newDiv.style.height = '0%';
+                        dstBody.appendChild(newDiv);
+                        requestAnimationFrame(() => { newDiv.style.height = '25%'; });
+                    }
+                }
+            }, 170);
+
+            setTimeout(() => { streamEl.classList.add('hidden'); srcEl.style.transform = ''; srcEl.classList.remove('pouring'); }, 440);
+            setTimeout(() => {
+                game.selectedIndex = -1; game.isPouring = false; game.moves++;
+                const dstCompleted = isTubeSolved(dstTube);
+                renderTubesArena(); updateGameUI();
+                if (dstCompleted) { sfx.corkPop(); spawnTubeSparkles(dstIdx, colorHex); }
+                checkWinCondition();
+            }, 610);
+        }
+
+        function spawnTubeSparkles(tubeIdx, mainColor) {
+            const el = document.getElementById(`tube-wrap-${tubeIdx}`);
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2, cy = rect.top + 16;
+            const palette = [mainColor, '#fbbf24', '#34d399', '#38bdf8', '#f472b6'];
+            for (let i = 0; i < 16; i++) {
+                const p = document.createElement('div');
+                p.className = 'sparkle-particle';
+                p.style.backgroundColor = palette[i % palette.length];
+                p.style.left = `${cx}px`; p.style.top = `${cy}px`;
+                const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35, dist = 34 + Math.random() * 44;
+                p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 680);
+            }
+        }
+
+        function useUndo() {
+            if (game.isPouring) return;
+            if (game.history.length === 0) { sfx.invalid(); showToast('Chưa có bước rót nào để hoàn tác!'); return; }
+            if (game.freeUndosLeft > 0) game.freeUndosLeft--;
+            else {
+                if (saveData.coins < 30) { sfx.invalid(); showToast('Không đủ 30 xu vàng!'); return; }
+                saveData.coins -= 30; updateCoinsUI(); persistSave();
+            }
+            sfx.clink();
+            game.tubes = game.history.pop();
+            game.selectedIndex = -1; game.hintPair = null;
+            renderTubesArena(); updateGameUI();
+            showToast('Đã hoàn tác 1 bước!');
+        }
+
+        function useAddTube() {
+            if (game.isPouring) return;
+            if (game.extraTubesAdded >= 2) { sfx.invalid(); showToast('Đã thêm tối đa +2 ống rỗng cho màn này!'); return; }
+            if (saveData.coins < 100) { sfx.invalid(); showToast('Không đủ 100 xu vàng!'); return; }
+            saveData.coins -= 100; updateCoinsUI(); persistSave(); sfx.corkPop();
+            game.extraTubesAdded++; game.tubes.push([]); game.selectedIndex = -1; game.hintPair = null;
+            renderTubesArena(); updateGameUI();
+            showToast('Đã thêm +1 ống nghiệm rỗng!');
+        }
+
+        function useHint() {
+            if (game.isPouring) return;
+            if (saveData.coins < 80) { sfx.invalid(); showToast('Không đủ 80 xu vàng!'); return; }
+            const bestMove = findBestHintMove();
+            if (!bestMove) { sfx.invalid(); showToast('Không còn nước đi hữu ích, hãy dùng Hoàn tác hoặc Thêm ống!'); return; }
+            saveData.coins -= 80; updateCoinsUI(); persistSave(); sfx.clink();
+            game.selectedIndex = -1; game.hintPair = bestMove;
+            renderTubesArena();
+            showToast('Rót từ ống viền xanh lá sang ống viền xanh dương!');
+        }
+
+        function findBestHintMove() {
+            const n = game.tubes.length;
+            let fallback = null;
+            for (let src = 0; src < n; src++) {
+                const sTube = game.tubes[src];
+                if (sTube.length === 0 || isTubeSolved(sTube)) continue;
+                const moveCount = getContiguousTopCount(sTube);
+                const isUniform = sTube.every(l => !l.hidden && l.colorId === sTube[0].colorId);
+                for (let dst = 0; dst < n; dst++) {
+                    if (src === dst) continue;
+                    const dTube = game.tubes[dst];
+                    if (!canPour(sTube, dTube)) continue;
+                    if (dTube.length === 0 && isUniform) continue;
+                    if (dTube.length > 0 && (4 - dTube.length) >= moveCount) return [src, dst];
+                    if (!fallback) fallback = [src, dst];
+                }
+            }
+            return fallback;
+        }
+
+        function checkWinCondition() {
+            if (!game.tubes.every(t => t.length === 0 || isTubeSolved(t))) return;
+            sfx.win();
+            const stars = game.moves > game.parMoves + 6 ? 1 : game.moves > game.parMoves + 2 ? 2 : 3;
+            if (stars > (saveData.levelStars[game.level] || 0)) saveData.levelStars[game.level] = stars;
+            if (game.level >= saveData.unlockedLevel && game.level < 300) saveData.unlockedLevel = game.level + 1;
+            saveData.coins += 10; updateCoinsUI(); persistSave();
+
+            const modal = document.getElementById('modal-win');
+            document.getElementById('win-badge').textContent = `MÀN ${game.level}`;
+            document.getElementById('win-moves').textContent = `${game.moves} bước`;
+            document.getElementById('win-stars').querySelectorAll('.star-icon').forEach((el, idx) => {
+                el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'text-slate-400/35'}`;
+            });
+            const btnNext = document.getElementById('btn-next-level');
+            if (game.level < 300) { btnNext.classList.remove('hidden'); btnNext.textContent = `Chơi Màn ${game.level + 1}`; }
+            else btnNext.classList.add('hidden');
+            modal.classList.remove('hidden');
+        }
+
+        function handleNextLevel() { if (game.level < 300) startLevel(game.level + 1); }
+
+        window.addEventListener('DOMContentLoaded', () => { loadSave(); renderHome(); });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="cloud-save.js"></script>
+    <script>
+        if (window.CloudSave) {
+            CloudSave.init({
+                gameId: 'water-sort',
+                storageKeys: ['water_sort_hub_save_v1'],
+                getProgressScore: (keys) => {
+                    try { const d = JSON.parse(keys.water_sort_hub_save_v1 || '{}'); return (d.unlockedLevel || 1) * 1000 + Object.keys(d.levelStars || {}).length; } catch { return 0; }
+                },
+                onCloudLoaded: () => { loadSave(); renderHome(); }
+            });
+        }
+    </script>
+</body>
+</html>

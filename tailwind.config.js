@@ -1,6 +1,6 @@
 module.exports = {
   darkMode: 'class',
-  content: ['./index.html', './arrow-escape.html', './candy-kingdom.html', './classic-animal-matching-game.html', './blockudoku.html', './parking-jam.html'],
+  content: ['./index.html', './arrow-escape.html', './candy-kingdom.html', './classic-animal-matching-game.html', './blockudoku.html', './parking-jam.html', './water-sort.html'],
   theme: {
     extend: {
       fontFamily: {
