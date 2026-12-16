@@ -157,17 +157,6 @@
             box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255,255,255,0.5);
         }
 
-        #boardContainer::before {
-            content: '';
-            position: absolute;
-            inset: -1px;
-            z-index: -1;
-            border-radius: inherit;
-            background: linear-gradient(135deg, rgba(244,63,94,.75), rgba(56,189,248,.38), rgba(251,191,36,.42));
-            filter: blur(16px);
-            opacity: .4;
-        }
-
         #gameCanvas {
             border: 1px solid rgba(255, 255, 255, .12);
             box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
@@ -993,6 +982,9 @@ let orderRemaining = {};
 let comboChain = 0;
 
 let playState = 'IDLE'; // 'IDLE' | 'BUSY' | 'ENDED'
+let queuedSwap = null;
+let boardBgDirty = true;
+let boardBgCanvas = null;
 let selectedPos = null;
 let dragOrigin = null;
 let activeInGameBooster = null; // null | 'hammer' | 'switch'
@@ -1099,9 +1091,16 @@ function startLevelGameplay(lvlNum) {
     document.getElementById('gameScreen').classList.remove('hidden');
 
     fitBoardCanvas();
+    boardBgDirty = true;
+    queuedSwap = null;
     updateGameplayHUD();
     updateInGameBoosterBadges();
     playState = 'IDLE';
+    if (queuedSwap) {
+        const next = queuedSwap;
+        queuedSwap = null;
+        performSwap(next.r1, next.c1, next.r2, next.c2);
+    }
 }
 
 function getRemainingJellyCount() {
@@ -1471,6 +1470,7 @@ async function cascadeMatches(priorityCells) {
             for (const sp of newSpecials) {
                 if (jellyGrid[sp.r][sp.c] > 0) {
                     jellyGrid[sp.r][sp.c] = 0;
+                    boardBgDirty = true;
                     audio.jellyCrack();
                 }
                 board[sp.r][sp.c] = makeCandy(sp.type, sp.r, sp.c, sp.special, 0);
@@ -1556,6 +1556,7 @@ async function clearCells(initialList, mult = 1) {
         // Break Jelly under this tile!
         if (jellyGrid[r][c] > 0) {
             jellyGrid[r][c] = 0;
+            boardBgDirty = true;
             audio.jellyCrack();
             addParticles(c, r, '#80deea', 8);
             score += 100;
@@ -1725,6 +1726,11 @@ async function evaluateEndGame() {
     }
 
     playState = 'IDLE';
+    if (queuedSwap) {
+        const next = queuedSwap;
+        queuedSwap = null;
+        performSwap(next.r1, next.c1, next.r2, next.c2);
+    }
 }
 
 // -------------------- 9. CANVAS RENDERING (6 CANDY SHAPES, JELLY, EFFECTS) --------------------
@@ -1735,13 +1741,14 @@ function fitBoardCanvas() {
     const cap = 576;
     const boardPx = Math.max(256, Math.floor(Math.min(maxW, maxH, cap) / BOARD_DIM) * BOARD_DIM);
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = boardPx + 'px';
     canvas.style.height = boardPx + 'px';
     canvas.width = boardPx * dpr;
     canvas.height = boardPx * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cellPx = boardPx / BOARD_DIM;
+    boardBgDirty = true;
 }
 
 function addParticles(gx, gy, color, count = 8) {
@@ -1959,35 +1966,42 @@ function drawFrame(dt, tSec) {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw Candy Crush translucent blue grid tiles & Jelly layers
-    for (let r = 0; r < BOARD_DIM; r++) {
-        for (let c = 0; c < BOARD_DIM; c++) {
-            if (!maskGrid[r][c]) continue;
-            const x = c * cellPx + 1.5;
-            const y = r * cellPx + 1.5;
-            const w = cellPx - 3;
-
-            // Translucent frosted tile so the scenic background shows through softly
-            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(15, 23, 42, 0.26)' : 'rgba(15, 23, 42, 0.17)';
-            ctx.beginPath();
-            ctx.roundRect(x, y, w, w, 8);
-            ctx.fill();
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-            ctx.stroke();
-
-            // Blue Translucent Jelly Overlay
-            if (jellyGrid[r][c] > 0) {
-                ctx.fillStyle = 'rgba(128, 222, 234, 0.58)';
-                ctx.beginPath();
-                ctx.roundRect(x + 2, y + 2, w - 4, w - 4, 7);
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#e0f7fa';
-                ctx.stroke();
+    // Draw cached board grid tiles & Jelly layers (rebuilt only when resized or jelly breaks)
+    const boardPx = cellPx * BOARD_DIM;
+    if (boardBgDirty || !boardBgCanvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (!boardBgCanvas) boardBgCanvas = document.createElement('canvas');
+        boardBgCanvas.width = Math.round(boardPx * dpr);
+        boardBgCanvas.height = Math.round(boardPx * dpr);
+        const bctx = boardBgCanvas.getContext('2d');
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        for (let r = 0; r < BOARD_DIM; r++) {
+            for (let c = 0; c < BOARD_DIM; c++) {
+                if (!maskGrid[r][c]) continue;
+                const x = c * cellPx + 1.5;
+                const y = r * cellPx + 1.5;
+                const w = cellPx - 3;
+                bctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(15, 23, 42, 0.26)' : 'rgba(15, 23, 42, 0.17)';
+                bctx.beginPath();
+                bctx.roundRect(x, y, w, w, 8);
+                bctx.fill();
+                bctx.lineWidth = 1;
+                bctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                bctx.stroke();
+                if (jellyGrid[r][c] > 0) {
+                    bctx.fillStyle = 'rgba(128, 222, 234, 0.58)';
+                    bctx.beginPath();
+                    bctx.roundRect(x + 2, y + 2, w - 4, w - 4, 7);
+                    bctx.fill();
+                    bctx.lineWidth = 2;
+                    bctx.strokeStyle = '#e0f7fa';
+                    bctx.stroke();
+                }
             }
         }
+        boardBgDirty = false;
     }
+    ctx.drawImage(boardBgCanvas, 0, 0, boardPx, boardPx);
 
     // Selected Cell Glow
     if (selectedPos) {
@@ -2087,10 +2101,15 @@ function cellFromPointer(e) {
 }
 
 function handleDown(e) {
-    if (playState !== 'IDLE') return;
+    if (playState === 'ENDED') return;
     audio.unlock();
     const hit = cellFromPointer(e);
     if (!hit) return;
+
+    if (playState === 'BUSY') {
+        if (!activeInGameBooster) dragOrigin = hit;
+        return;
+    }
 
     if (activeInGameBooster) {
         useInGameBoosterAt(hit.r, hit.c);
@@ -2113,7 +2132,7 @@ function handleDown(e) {
 }
 
 function handleMove(e) {
-    if (!dragOrigin || playState !== 'IDLE' || activeInGameBooster) return;
+    if (!dragOrigin || playState === 'ENDED' || activeInGameBooster) return;
     const rect = canvas.getBoundingClientRect();
     const cx = e.touches ? e.touches[0].clientX : e.clientX;
     const cy = e.touches ? e.touches[0].clientY : e.clientY;
@@ -2130,7 +2149,8 @@ function handleMove(e) {
         const sr = dragOrigin.r, sc = dragOrigin.c;
         dragOrigin = null;
         if (tr >= 0 && tr < BOARD_DIM && tc >= 0 && tc < BOARD_DIM && maskGrid[tr][tc]) {
-            performSwap(sr, sc, tr, tc);
+            if (playState === 'IDLE') performSwap(sr, sc, tr, tc);
+            else queuedSwap = { r1: sr, c1: sc, r2: tr, c2: tc };
         }
     }
 }
