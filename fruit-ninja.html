@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chém Hoa Quả - Fruit Slash Dojo</title>
+    <link rel="stylesheet" href="styles/tailwind.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sheet-bg: rgba(30, 18, 12, 0.96);
+            --sheet-text: #fef3c7;
+            --sheet-border: rgba(251, 191, 36, 0.25);
+            --home-shade: linear-gradient(180deg, rgba(20, 11, 6, 0.25) 0%, rgba(20, 11, 6, 0.18) 45%, rgba(16, 8, 4, 0.62) 100%);
+        }
+        .light-dojo {
+            --sheet-bg: rgba(15, 23, 42, 0.96);
+            --sheet-text: #f8fafc;
+            --sheet-border: rgba(56, 189, 248, 0.28);
+            --home-shade: linear-gradient(180deg, rgba(8, 12, 24, 0.72) 0%, rgba(10, 15, 30, 0.62) 50%, rgba(6, 9, 18, 0.88) 100%);
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: 'Be Vietnam Pro', sans-serif; }
+        .font-dojo { font-family: 'Outfit', 'Be Vietnam Pro', sans-serif; }
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #1c0f08; color: #ffffff; }
+
+        .home-backdrop {
+            background-image: var(--home-shade), url('images/bg-dojo-home.svg');
+            background-size: cover;
+            background-position: center;
+        }
+        .glass-pill { background: rgba(34, 20, 13, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); }
+        .dojo-dark-card { background: rgba(34, 20, 14, 0.86); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(10px); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34); }
+        .crimson-card { background: linear-gradient(160deg, #f43f5e 0%, #e11d48 52%, #be123c 100%); box-shadow: 0 14px 30px rgba(190, 18, 60, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35); }
+        .sheet-panel { background: var(--sheet-bg); color: var(--sheet-text); border: 1.5px solid var(--sheet-border); }
+
+        @keyframes floatHero { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .hero-bob { animation: floatHero 3.2s ease-in-out infinite; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+        @keyframes frostPulse {
+            0%, 100% { box-shadow: inset 0 0 42px rgba(56, 189, 248, 0.8); }
+            50% { box-shadow: inset 0 0 70px rgba(125, 211, 252, 0.98); }
+        }
+        .frost-overlay { pointer-events: none; animation: frostPulse 1.1s ease-in-out infinite; border: 4px solid rgba(125, 211, 252, 0.85); }
+    </style>
+</head>
+<body class="home-backdrop relative w-full h-full overflow-hidden">
+
+    <!-- ==================== FLOATING TOP PILL BAR (TRANSPARENT OVERLAY) ==================== -->
+    <header class="fixed top-0 inset-x-0 z-30 pointer-events-none">
+        <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <a href="index.html" class="glass-pill h-9 px-3.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1 hover:bg-black/60 transition active:scale-95">← Hub</a>
+                <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-md active:scale-95 transition">✕ Thoát</button>
+                <div class="h-9 px-3.5 rounded-full bg-gradient-to-r from-amber-600 to-orange-600 border border-amber-300/40 text-white font-black text-xs tabular-nums flex items-center gap-1.5 shadow-md">
+                    <span>🪙</span><span id="coin-display">200</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button onclick="toggleTheme()" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition" title="Đổi nền Sáng / Đêm">
+                    <span id="icon-sun" class="text-sm hidden">☀️</span>
+                    <span id="icon-moon" class="text-sm">🌙</span>
+                </button>
+                <button onclick="toggleSound()" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition" title="Âm thanh">
+                    <span id="icon-sound-on" class="text-sm">🔊</span>
+                    <span id="icon-sound-off" class="text-sm hidden">🔇</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: DOJO COURTYARD BENTO HOME (MOBILE + DESKTOP) ==================== -->
+    <main id="screen-home" class="relative z-10 w-full h-full max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-4 flex flex-col justify-between lg:justify-center overflow-hidden">
+        <div class="flex-1 lg:flex-none flex flex-col justify-between lg:grid lg:grid-cols-[1fr_430px] lg:items-center lg:gap-10 min-h-0">
+            <!-- Hero Crest & Title Plaque -->
+            <section class="flex flex-col items-center text-center my-auto lg:my-0 pt-2 lg:pt-0">
+                <div class="relative mb-3">
+                    <img src="images/logo-fruit-ninja.svg" alt="Chém Hoa Quả" class="hero-bob w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full border-2 border-amber-300/80 shadow-2xl">
+                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-[10px] uppercase tracking-wider shadow-lg">ARCADE 3D</span>
+                </div>
+                <div class="dojo-dark-card rounded-2xl px-6 py-2.5 sm:px-7 sm:py-3 mt-1">
+                    <h1 class="font-dojo text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight uppercase text-white leading-tight">CHÉM HOA QUẢ</h1>
+                    <p class="text-[10px] sm:text-xs font-extrabold text-amber-300 tracking-wider uppercase mt-0.5">VUỐT CHÉM CỰC ĐÃ • COMBO BÙNG NỔ</p>
+                </div>
+            </section>
+
+            <!-- Right / Bottom Stack: Asymmetric Bento Mode Grid + Bottom Dock -->
+            <div class="w-full max-w-[430px] mx-auto flex flex-col gap-3.5 sm:gap-4 mt-3 lg:mt-0">
+                <!-- Asymmetric 2-Column Bento Grid -->
+                <section class="grid grid-cols-2 gap-3">
+                    <!-- Left Tall Crimson Card: Chơi Cổ Điển -->
+                    <button onclick="startMode('classic')" class="crimson-card row-span-2 rounded-[24px] p-4 flex flex-col justify-between text-left transition hover:brightness-105 active:scale-[0.98] cursor-pointer min-h-[205px] sm:min-h-[225px]">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-9 h-9 rounded-full bg-black/25 flex items-center justify-center text-base">⚔️</span>
+                            <span class="px-2.5 py-1 rounded-full bg-black/25 text-white text-[10px] font-black">3 mạng</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="font-dojo text-lg sm:text-xl font-black leading-tight text-white">CHƠI CỔ ĐIỂN</div>
+                            <div class="text-xs font-bold text-rose-100 mt-1">Kỷ lục: <span id="best-classic">0</span></div>
+                        </div>
+                        <div class="w-full rounded-full bg-white text-rose-600 px-3.5 py-2 flex items-center justify-between font-black text-xs shadow">
+                            <span>Bắt đầu</span><span>▶</span>
+                        </div>
+                    </button>
+
+                    <!-- Right Top Dark Glass Card: Tính Giờ 60s -->
+                    <button onclick="startMode('arcade')" class="dojo-dark-card rounded-[22px] p-3.5 flex flex-col justify-between text-left transition hover:border-sky-400/50 active:scale-[0.97] cursor-pointer">
+                        <div class="flex items-center justify-between w-full mb-2">
+                            <span class="w-8 h-8 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-300 flex items-center justify-center text-sm">⏱️</span>
+                            <span class="text-[10px] font-black text-amber-300 tracking-wide">60 GIÂY</span>
+                        </div>
+                        <div>
+                            <div class="font-dojo text-sm sm:text-base font-black text-white leading-tight">TÍNH GIỜ</div>
+                            <div class="text-[11px] font-bold text-amber-100/75 mt-0.5">Kỷ lục: <span id="best-arcade">0</span></div>
+                        </div>
+                    </button>
+
+                    <!-- Right Bottom Dark Glass Card: 50 Thử Thách -->
+                    <button onclick="openStagesModal()" class="dojo-dark-card rounded-[22px] p-3.5 flex flex-col justify-between text-left transition hover:border-emerald-400/50 active:scale-[0.97] cursor-pointer">
+                        <div class="flex items-center justify-between w-full mb-2">
+                            <span class="w-8 h-8 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-sm">🏆</span>
+                            <span id="total-stars-badge" class="text-[10px] font-black text-emerald-300">★ 0/150</span>
+                        </div>
+                        <div>
+                            <div class="font-dojo text-sm sm:text-base font-black text-white leading-tight">50 THỬ THÁCH</div>
+                            <div id="home-stage-progress" class="text-[11px] font-bold text-amber-100/75 mt-0.5">Màn 1 / 50</div>
+                        </div>
+                    </button>
+                </section>
+
+                <!-- Bottom Floating 3-Column Dark Glass Dock -->
+                <section class="dojo-dark-card rounded-2xl p-1.5 grid grid-cols-3 divide-x divide-white/10">
+                    <button onclick="openShopModal()" class="py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer">
+                        <div class="flex items-center gap-1 text-[11px] font-extrabold text-white">
+                            <span id="home-blade-glow" class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#ffffff;box-shadow:0 0 8px #94a3b8"></span>
+                            <span>Kho Kiếm</span>
+                        </div>
+                        <span id="home-active-blade" class="text-[10px] font-bold text-amber-300 truncate max-w-full">Thép Cổ Điển</span>
+                    </button>
+
+                    <button id="toggle-shield-btn" onclick="toggleEquipShield()" class="py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer">
+                        <div class="flex items-center gap-1 text-[11px] font-extrabold text-white"><span>🛡️</span><span>Khiên Bom</span></div>
+                        <span id="shield-status-pill" class="text-[10px] font-bold text-amber-100/75">TẮT • 80xu</span>
+                    </button>
+
+                    <button id="toggle-magnet-btn" onclick="toggleEquipMagnet()" class="py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer">
+                        <div class="flex items-center gap-1 text-[11px] font-extrabold text-white"><span>🧲</span><span>Nam Châm</span></div>
+                        <span id="magnet-status-pill" class="text-[10px] font-bold text-amber-100/75">TẮT • x2</span>
+                    </button>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL: 50 THỬ THÁCH (SLIDE-UP SHEET) ==================== -->
+    <div id="modal-stages" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="sheet-panel w-full max-w-lg rounded-t-[30px] sm:rounded-[30px] p-5 shadow-2xl flex flex-col max-h-[84vh]">
+            <div class="flex items-center justify-between mb-3 shrink-0">
+                <div>
+                    <div class="text-[10px] font-black uppercase tracking-widest text-emerald-400">HÀNH TRÌNH CHÉM QUẢ</div>
+                    <h3 class="font-dojo text-xl font-black">50 Màn Thử Thách</h3>
+                </div>
+                <button onclick="closeStagesModal()" class="w-9 h-9 rounded-full bg-white/10 font-black text-sm active:scale-95">✕</button>
+            </div>
+            <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3 shrink-0"></div>
+            <div id="stages-grid" class="grid grid-cols-5 gap-2.5 overflow-y-auto no-scrollbar pb-2"></div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: FULL-BLEED WOODEN DOJO SLASH ARENA ==================== -->
+    <main id="screen-game" class="hidden fixed inset-0 w-full h-full overflow-hidden z-20">
+        <canvas id="game-canvas"></canvas>
+        <div id="frost-border" class="hidden absolute inset-0 frost-overlay z-10"></div>
+
+        <!-- Floating Compact Pill HUD (Right below Top Bar) -->
+        <div class="absolute top-14 left-3.5 right-3.5 max-w-5xl mx-auto flex items-start justify-between pointer-events-none z-20">
+            <div class="flex flex-col items-start gap-1.5">
+                <div class="glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
+                    <span class="text-base leading-none">🍉</span>
+                    <span id="hud-score" class="font-dojo text-base sm:text-lg font-black text-amber-300 tabular-nums leading-none">0</span>
+                    <span id="hud-sub-info" class="text-[11px] font-bold text-amber-100/85">Kỷ lục: 0</span>
+                </div>
+                <div id="hud-stage-goal" class="hidden glass-pill px-3 py-1 rounded-full text-xs font-black text-emerald-300 flex items-center gap-1.5 shadow">
+                    <span id="hud-goal-icon">🍉</span>
+                    <span id="hud-goal-text">0/10</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5">
+                <div id="hud-right-box" class="glass-pill px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5"></div>
+                <div id="hud-shield-active" class="hidden px-3 py-1 rounded-full bg-sky-500 text-white text-[11px] font-black shadow flex items-center gap-1">
+                    <span>🛡️</span><span>Khiên Sẵn Sàng</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="swipe-hint-overlay" class="glass-pill absolute bottom-6 left-1/2 -translate-x-1/2 px-5 py-2 rounded-full text-amber-100 text-xs font-extrabold pointer-events-none z-20 transition-opacity duration-500 whitespace-nowrap shadow-lg">
+            ⚔️ Vuốt nhanh qua màn hình để chém hoa quả!
+        </div>
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-950/95 border border-amber-400/40 text-amber-100 text-xs font-extrabold shadow-xl z-50 whitespace-nowrap"></div>
+
+    <!-- ==================== MODAL: KHO KIẾM (BLADE ARMORY) ==================== -->
+    <div id="modal-shop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="sheet-panel w-full max-w-md rounded-t-[30px] sm:rounded-[30px] p-5 shadow-2xl flex flex-col max-h-[84vh]">
+            <div class="flex items-center justify-between mb-3 shrink-0">
+                <div>
+                    <div class="text-[10px] font-black uppercase tracking-widest text-orange-500">KHO VŨ KHÍ</div>
+                    <h3 class="font-dojo text-xl font-black">Kho Lưỡi Kiếm</h3>
+                </div>
+                <button onclick="closeShopModal()" class="w-9 h-9 rounded-full bg-slate-500/15 font-black text-sm active:scale-95">✕</button>
+            </div>
+            <div id="blades-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2.5 pr-0.5"></div>
+            <button onclick="closeShopModal()" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-xs uppercase tracking-wider shadow active:scale-95 transition shrink-0">XONG</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KẾT THÚC VÁN ==================== -->
+    <div id="modal-end" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="sheet-panel w-full max-w-sm rounded-[30px] p-6 text-center shadow-2xl">
+            <div id="end-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2"></div>
+            <h2 id="end-title" class="font-dojo text-2xl font-black mb-1"></h2>
+            <p id="end-subtitle" class="text-xs opacity-80 mb-3"></p>
+
+            <div id="end-stars" class="hidden flex items-center justify-center gap-2 my-2">
+                <span class="star-icon text-4xl">★</span>
+                <span class="star-icon text-5xl -mt-2">★</span>
+                <span class="star-icon text-4xl">★</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 bg-black/25 p-3.5 rounded-2xl border border-amber-400/25 my-4">
+                <div>
+                    <div class="text-[10px] font-bold uppercase opacity-75">Điểm số</div>
+                    <div id="end-score" class="font-dojo text-xl font-black text-amber-400">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-bold uppercase opacity-75">Combo cao nhất</div>
+                    <div id="end-combo" class="font-dojo text-xl font-black text-rose-400">×0</div>
+                </div>
+                <div class="col-span-2 pt-2 border-t border-amber-400/20 flex items-center justify-center gap-1.5 text-amber-300 font-extrabold text-sm">
+                    <span>Xu nhận được:</span><span id="end-reward">+0 xu</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <button id="btn-end-next" onclick="handleNextStage()" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm shadow-md active:scale-95 transition">MÀN TIẾP THEO</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="restartCurrentRun()" class="py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xs shadow active:scale-95 transition">⚔️ Chơi lại</button>
+                    <button onclick="goHome()" class="py-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/35 font-extrabold text-xs active:scale-95 transition">🏯 Võ Đường</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="cloud-save.js"></script>
+    <script>
+        /* ==================== 1. WEB AUDIO API (KATANA, JUICE, COMBO, BOMB) ==================== */
+        class DojoAudio {
+            constructor() { this.ctx = null; this.enabled = true; this.lastWhooshTime = 0; }
+            init() {
+                if (!this.ctx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) this.ctx = new Ctx(); }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            whoosh() {
+                if (!this.enabled) return;
+                const now = performance.now();
+                if (now - this.lastWhooshTime < 130) return;
+                this.lastWhooshTime = now;
+                this.init();
+                if (!this.ctx) return;
+                const dur = 0.13, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(540, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, this.ctx.currentTime + dur);
+                gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + dur);
+            }
+            slice(combo = 1) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const base = 360 + Math.min(combo, 7) * 55, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(base, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(base * 1.48, this.ctx.currentTime + 0.11);
+                gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.12);
+            }
+            combo(count) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const notes = [587.33, 739.99, 880, 1174.66], f = notes[Math.min(count - 3, notes.length - 1)];
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.32);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.32);
+            }
+            freeze() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                [1046.5, 1318.5, 1567.98].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.06);
+                    gain.gain.setValueAtTime(0.14, this.ctx.currentTime + i * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.06 + 0.25);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + i * 0.06); osc.stop(this.ctx.currentTime + i * 0.06 + 0.25);
+                });
+            }
+            explosion() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const dur = 0.55, bufferSize = this.ctx.sampleRate * dur;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate), data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.14));
+                const noise = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+                noise.buffer = buffer;
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(320, this.ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(45, this.ctx.currentTime + dur);
+                gain.gain.setValueAtTime(0.45, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+                noise.start();
+            }
+            shieldBlock() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(920, this.ctx.currentTime + 0.22);
+                gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.24);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.24);
+            }
+            win() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.1);
+                    gain.gain.setValueAtTime(0.18, this.ctx.currentTime + i * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.1 + 0.26);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + i * 0.1); osc.stop(this.ctx.currentTime + i * 0.1 + 0.26);
+                });
+            }
+        }
+        const sfx = new DojoAudio();
+
+        /* ==================== 2. FRUITS, BLADES & 50 TRIALS ==================== */
+        const FRUIT_TYPES = {
+            watermelon: { id: 'watermelon', name: 'Dưa Hấu',    icon: '🍉', radius: 38, points: 10, juice: '#e11d48', rind: '#15803d', inner: '#f43f5e' },
+            orange:     { id: 'orange',     name: 'Cam Tươi',   icon: '🍊', radius: 31, points: 10, juice: '#f97316', rind: '#ea580c', inner: '#fb923c' },
+            apple:      { id: 'apple',      name: 'Táo Đỏ',     icon: '🍎', radius: 30, points: 10, juice: '#f5c26b', rind: '#dc2626', inner: '#fef3c7' },
+            strawberry: { id: 'strawberry', name: 'Dâu Tây',    icon: '🍓', radius: 27, points: 15, juice: '#dc2626', rind: '#be123c', inner: '#fb7185' },
+            banana:     { id: 'banana',     name: 'Chuối Vàng', icon: '🍌', radius: 34, points: 12, juice: '#fef08a', rind: '#eab308', inner: '#fef9c3' },
+            pineapple:  { id: 'pineapple',  name: 'Dứa Thơm',   icon: '🍍', radius: 36, points: 15, juice: '#facc15', rind: '#b45309', inner: '#fde047' },
+            coconut:    { id: 'coconut',    name: 'Dừa Xiêm',   icon: '🥥', radius: 32, points: 12, juice: '#f8fafc', rind: '#5c3a21', inner: '#ffffff' },
+            peach:      { id: 'peach',      name: 'Đào Tiên',   icon: '🍑', radius: 30, points: 12, juice: '#fb923c', rind: '#f43f5e', inner: '#fed7aa' },
+            dragon:     { id: 'dragon',     name: 'Thanh Long Vàng', icon: '🐉', radius: 35, points: 30, juice: '#fbbf24', rind: '#d97706', inner: '#fef08a', special: 'dragon' },
+            iceberry:   { id: 'iceberry',   name: 'Dâu Băng Giá',    icon: '❄️', radius: 30, points: 20, juice: '#38bdf8', rind: '#0284c7', inner: '#bae6fd', special: 'ice' },
+            frenzy:     { id: 'frenzy',     name: 'Lựu Bùng Nổ',     icon: '💥', radius: 35, points: 25, juice: '#be123c', rind: '#881337', inner: '#f43f5e', special: 'frenzy' }
+        };
+        const REGULAR_FRUIT_KEYS = ['watermelon', 'orange', 'apple', 'strawberry', 'banana', 'pineapple', 'coconut', 'peach'];
+
+        const BLADE_SKINS = [
+            { id: 'steel',  name: 'Thép Cổ Điển',   price: 0,   core: '#ffffff', glow: '#94a3b8', desc: 'Lưỡi kiếm võ sĩ đạo cân bằng, sắc bén' },
+            { id: 'sakura', name: 'Hoa Anh Đào',    price: 120, core: '#ffe4e6', glow: '#f43f5e', desc: 'Vệt chém hồng rực rỡ kèm cánh hoa bay' },
+            { id: 'jade',   name: 'Thanh Long Ngọc',price: 200, core: '#d1fae5', glow: '#10b981', desc: 'Ánh sáng lục bảo thuần khiết của rừng sâu' },
+            { id: 'sun',    name: 'Thái Dương Kiếm',price: 300, core: '#fef9c3', glow: '#f59e0b', desc: 'Tia nắng vàng chói lòa rực lửa' },
+            { id: 'cyber',  name: 'Lazer Tương Lai',price: 450, core: '#e0f2fe', glow: '#06b6d4', desc: 'Lưỡi kiếm năng lượng neon siêu tốc' }
+        ];
+
+        const STAGES_DATA = Array.from({ length: 50 }, (_, i) => {
+            const stage = i + 1, pattern = stage % 3;
+            if (pattern === 1) {
+                const targetScore = 120 + stage * 45;
+                return { stage, type: 'score', target: targetScore, bombsAllowed: stage >= 4, icon: '★', title: `Đạt ${targetScore} điểm` };
+            }
+            if (pattern === 2) {
+                const targetKey = REGULAR_FRUIT_KEYS[stage % REGULAR_FRUIT_KEYS.length], fruitObj = FRUIT_TYPES[targetKey];
+                const count = 5 + Math.min(Math.floor(stage * 0.45), 22);
+                return { stage, type: 'fruit', fruitKey: targetKey, target: count, bombsAllowed: stage >= 3, icon: fruitObj.icon, title: `Chém ${count} ${fruitObj.name}` };
+            }
+            const totalSlices = 14 + Math.min(stage * 2, 75);
+            return { stage, type: 'total', target: totalSlices, bombsAllowed: true, icon: '⚔️', title: `Chém ${totalSlices} quả` };
+        });
+
+        /* ==================== 3. SAVE & STATE ==================== */
+        const STORAGE_KEY = 'fruit_ninja_hub_save_v1';
+        let saveData = {
+            coins: 200, bestClassic: 0, bestArcade: 0, unlockedStage: 1, stageStars: {},
+            unlockedBlades: ['steel'], equippedBlade: 'steel', equipShield: false, equipMagnet: false,
+            lightDojo: false, soundOn: true
+        };
+        let activeChapter = 0;
+
+        let game = {
+            active: false, mode: 'classic', stageNum: 1, score: 0, lives: 3, timeLeft: 60,
+            goalType: 'score', goalFruitKey: 'watermelon', goalTarget: 100, goalProgress: 0,
+            maxCombo: 0, coinsEarnedThisRun: 0, hasShield: false, hasMagnet: false,
+            freezeTimer: 0, frenzyTimer: 0, frenzySpawnCooldown: 0, spawnTimer: 0.6, waveCount: 0,
+            flashAlpha: 0, flashColor: '#ffffff', shakeTimer: 0,
+            entities: [], halves: [], splatters: [], particles: [], slashFlashes: [], floatingTexts: [], bladePoints: []
+        };
+
+        let canvas, ctx, viewW = 0, viewH = 0, dpr = 1;
+        let lastFrameTime = 0, isPointerDown = false, currentSwipeHits = [], swipeResetTimer = 0;
+
+        function loadSave() {
+            try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...saveData, ...JSON.parse(raw) }; } catch (e) {}
+            activeChapter = Math.min(4, Math.floor((Math.max(1, saveData.unlockedStage) - 1) / 10));
+            applyTheme(); applySoundUI(); updateCoinsUI();
+        }
+        function persistSave() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {}
+            if (window.CloudSave) CloudSave.scheduleSave();
+        }
+        function applyTheme() {
+            document.documentElement.classList.toggle('light-dojo', Boolean(saveData.lightDojo));
+            document.getElementById('icon-sun').classList.toggle('hidden', !saveData.lightDojo);
+            document.getElementById('icon-moon').classList.toggle('hidden', Boolean(saveData.lightDojo));
+        }
+        function toggleTheme() { saveData.lightDojo = !saveData.lightDojo; applyTheme(); persistSave(); sfx.whoosh(); }
+        function applySoundUI() {
+            sfx.enabled = saveData.soundOn;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !saveData.soundOn);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', saveData.soundOn);
+        }
+        function toggleSound() { saveData.soundOn = !saveData.soundOn; applySoundUI(); persistSave(); if (saveData.soundOn) sfx.whoosh(); }
+        function updateCoinsUI() { document.getElementById('coin-display').textContent = saveData.coins; }
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg; box.classList.remove('hidden');
+            clearTimeout(box._t); box._t = setTimeout(() => box.classList.add('hidden'), 1800);
+        }
+
+        /* ==================== 4. HOME, SCROLL MAP & BLADE ARMORY ==================== */
+        function goHome() {
+            game.active = false;
+            document.getElementById('modal-end').classList.add('hidden');
+            document.getElementById('modal-stages').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            renderHome();
+        }
+        function openStagesModal() { renderHome(); document.getElementById('modal-stages').classList.remove('hidden'); }
+        function closeStagesModal() { document.getElementById('modal-stages').classList.add('hidden'); }
+
+        function renderHome() {
+            document.getElementById('best-classic').textContent = saveData.bestClassic.toLocaleString('vi-VN');
+            document.getElementById('best-arcade').textContent = saveData.bestArcade.toLocaleString('vi-VN');
+            document.getElementById('home-stage-progress').textContent = `Màn ${saveData.unlockedStage} / 50`;
+            const activeBlade = BLADE_SKINS.find(b => b.id === saveData.equippedBlade) || BLADE_SKINS[0];
+            document.getElementById('home-active-blade').textContent = activeBlade.name;
+            const glowDot = document.getElementById('home-blade-glow');
+            glowDot.style.background = activeBlade.core;
+            glowDot.style.boxShadow = `0 0 10px 2px ${activeBlade.glow}`;
+
+            const shieldBtn = document.getElementById('toggle-shield-btn'), shieldPill = document.getElementById('shield-status-pill');
+            if (saveData.equipShield) {
+                shieldBtn.className = 'py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl bg-sky-500/20 transition active:scale-95 cursor-pointer';
+                shieldPill.textContent = 'BẬT • 80xu'; shieldPill.className = 'text-[10px] font-black text-sky-300';
+            } else {
+                shieldBtn.className = 'py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer';
+                shieldPill.textContent = 'TẮT • 80xu'; shieldPill.className = 'text-[10px] font-bold text-amber-100/75';
+            }
+
+            const magBtn = document.getElementById('toggle-magnet-btn'), magPill = document.getElementById('magnet-status-pill');
+            if (saveData.equipMagnet) {
+                magBtn.className = 'py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl bg-emerald-500/20 transition active:scale-95 cursor-pointer';
+                magPill.textContent = 'BẬT • x2'; magPill.className = 'text-[10px] font-black text-emerald-300';
+            } else {
+                magBtn.className = 'py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer';
+                magPill.textContent = 'TẮT • x2'; magPill.className = 'text-[10px] font-bold text-amber-100/75';
+            }
+
+            let totalStars = 0;
+            Object.values(saveData.stageStars).forEach(s => totalStars += s);
+            document.getElementById('total-stars-badge').textContent = `★ ${totalStars}/150`;
+
+            const tabs = document.getElementById('chapter-tabs');
+            tabs.innerHTML = '';
+            for (let c = 0; c < 5; c++) {
+                const start = c * 10 + 1, end = start + 9;
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-full text-xs font-black shrink-0 transition ${c === activeChapter ? 'bg-emerald-500 text-white shadow' : 'bg-slate-500/15 hover:bg-slate-500/25'}`;
+                btn.textContent = `Màn ${start}–${end}`;
+                btn.onclick = () => { activeChapter = c; renderHome(); };
+                tabs.appendChild(btn);
+            }
+
+            const grid = document.getElementById('stages-grid');
+            grid.innerHTML = '';
+            const startIdx = activeChapter * 10;
+            STAGES_DATA.slice(startIdx, startIdx + 10).forEach(st => {
+                const unlocked = st.stage <= saveData.unlockedStage, stars = saveData.stageStars[st.stage] || 0;
+                const btn = document.createElement('button');
+                btn.title = st.title;
+                btn.className = `aspect-square rounded-2xl border-2 flex flex-col items-center justify-center gap-0.5 transition active:scale-90 ${
+                    unlocked
+                        ? (stars > 0
+                            ? 'bg-amber-400/20 border-amber-400 font-black shadow-xs'
+                            : 'bg-emerald-500/10 border-emerald-500/40 hover:border-orange-500 font-black')
+                        : 'bg-slate-500/10 border-slate-500/15 opacity-45 cursor-not-allowed'
+                }`;
+                if (unlocked) {
+                    btn.onclick = () => { closeStagesModal(); startStageMode(st.stage); };
+                    let starsHtml = '<div class="flex gap-[1px] text-[9px] leading-none">';
+                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? 'text-amber-500' : 'opacity-25'}">★</span>`;
+                    starsHtml += '</div>';
+                    btn.innerHTML = `<span class="text-xs leading-none">${st.icon}</span><span class="font-dojo text-sm font-black leading-none">${st.stage}</span>${starsHtml}`;
+                } else {
+                    btn.innerHTML = `<span class="text-sm opacity-60">🔒</span><span class="text-[10px] font-bold opacity-60">${st.stage}</span>`;
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleEquipShield() {
+            if (!saveData.equipShield && saveData.coins < 80) { showToast('Cần ít nhất 80 xu để trang bị Khiên Bom!'); return; }
+            saveData.equipShield = !saveData.equipShield;
+            persistSave(); renderHome(); sfx.whoosh();
+        }
+        function toggleEquipMagnet() {
+            saveData.equipMagnet = !saveData.equipMagnet;
+            persistSave(); renderHome(); sfx.whoosh();
+            if (saveData.equipMagnet) showToast('Đã bật Nam Châm Xu (Nhân đôi xu từ Thanh Long Vàng)!');
+        }
+        function openShopModal() { renderBladesShop(); document.getElementById('modal-shop').classList.remove('hidden'); }
+        function closeShopModal() { document.getElementById('modal-shop').classList.add('hidden'); renderHome(); }
+
+        function renderBladesShop() {
+            const list = document.getElementById('blades-list');
+            list.innerHTML = '';
+            BLADE_SKINS.forEach(blade => {
+                const owned = saveData.unlockedBlades.includes(blade.id), equipped = saveData.equippedBlade === blade.id;
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-2xl border-2 flex items-center justify-between gap-3 ${equipped ? 'border-orange-500 bg-orange-500/12' : 'border-slate-500/15 bg-slate-500/5'}`;
+                const actionBtn = equipped
+                    ? `<span class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">ĐANG DÙNG</span>`
+                    : (owned ? `<button onclick="equipBlade('${blade.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white font-extrabold text-xs active:scale-95">Trang bị</button>`
+                             : `<button onclick="buyBlade('${blade.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500 text-white font-extrabold text-xs active:scale-95">${blade.price} xu</button>`);
+                row.innerHTML = `<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden"><div class="w-9 h-1.5 rounded-full -rotate-45" style="background:${blade.core};box-shadow:0 0 12px 3px ${blade.glow};"></div></div><div><div class="font-extrabold text-xs">${blade.name}</div><div class="text-[10px] opacity-75 mt-0.5">${blade.desc}</div></div></div><div class="shrink-0">${actionBtn}</div>`;
+                list.appendChild(row);
+            });
+        }
+        function buyBlade(bladeId) {
+            const blade = BLADE_SKINS.find(b => b.id === bladeId);
+            if (!blade) return;
+            if (saveData.coins < blade.price) { showToast(`Bạn cần ${blade.price} xu để mở khóa kiếm này!`); return; }
+            saveData.coins -= blade.price;
+            saveData.unlockedBlades.push(blade.id);
+            saveData.equippedBlade = blade.id;
+            updateCoinsUI(); persistSave(); sfx.win(); renderBladesShop();
+            showToast(`Đã mở khóa ${blade.name}!`);
+        }
+        function equipBlade(bladeId) { saveData.equippedBlade = bladeId; persistSave(); sfx.whoosh(); renderBladesShop(); }
+
+        /* ==================== 5. START RUNS & HUD ==================== */
+        function prepareNewRun(mode, stageNum = 1) {
+            let activeShield = false;
+            if (saveData.equipShield) {
+                if (saveData.coins >= 80) { saveData.coins -= 80; activeShield = true; updateCoinsUI(); persistSave(); }
+                else { saveData.equipShield = false; persistSave(); showToast('Không đủ 80 xu nên Khiên Bom đã tự tắt!'); }
+            }
+            const stageCfg = mode === 'stage' ? STAGES_DATA[stageNum - 1] : null;
+            game = {
+                active: true, mode, stageNum, score: 0, lives: 3, timeLeft: 60,
+                goalType: stageCfg ? stageCfg.type : 'score',
+                goalFruitKey: stageCfg ? stageCfg.fruitKey : 'watermelon',
+                goalTarget: stageCfg ? stageCfg.target : 0,
+                goalProgress: 0, maxCombo: 0, coinsEarnedThisRun: 0,
+                hasShield: activeShield, hasMagnet: saveData.equipMagnet,
+                freezeTimer: 0, frenzyTimer: 0, frenzySpawnCooldown: 0,
+                spawnTimer: 0.4, waveCount: 0, flashAlpha: 0, flashColor: '#ffffff', shakeTimer: 0,
+                entities: [], halves: [], splatters: [], particles: [], slashFlashes: [], floatingTexts: [], bladePoints: []
+            };
+            currentSwipeHits = [];
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('modal-end').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('frost-border').classList.add('hidden');
+            document.getElementById('hud-shield-active').classList.toggle('hidden', !game.hasShield);
+
+            const hintEl = document.getElementById('swipe-hint-overlay');
+            hintEl.style.opacity = '1';
+            clearTimeout(hintEl._t);
+            hintEl._t = setTimeout(() => { hintEl.style.opacity = '0'; }, 2400);
+
+            resizeCanvas(); updateGameHUD();
+        }
+        function startMode(mode) { sfx.whoosh(); prepareNewRun(mode, 1); }
+        function startStageMode(stageNum) { sfx.whoosh(); prepareNewRun('stage', stageNum); }
+        function restartCurrentRun() { document.getElementById('modal-end').classList.add('hidden'); prepareNewRun(game.mode, game.stageNum); }
+
+        function updateGameHUD() {
+            document.getElementById('hud-score').textContent = game.score.toLocaleString('vi-VN');
+            const subInfo = document.getElementById('hud-sub-info'), stageGoalBox = document.getElementById('hud-stage-goal'), rightBox = document.getElementById('hud-right-box');
+            const renderHearts = () => [1, 2, 3].map(i => `<span class="text-lg leading-none ${i <= game.lives ? 'text-rose-500 drop-shadow' : 'text-white/25'}">♥</span>`).join('');
+
+            if (game.mode === 'classic') {
+                subInfo.textContent = `Kỷ lục: ${saveData.bestClassic}`;
+                stageGoalBox.classList.add('hidden');
+                rightBox.innerHTML = renderHearts();
+            } else if (game.mode === 'arcade') {
+                subInfo.textContent = `Kỷ lục: ${saveData.bestArcade}`;
+                stageGoalBox.classList.add('hidden');
+                const sec = Math.ceil(game.timeLeft);
+                rightBox.innerHTML = `<span class="font-dojo text-base font-black tabular-nums ${sec <= 10 ? 'text-rose-400 animate-pulse' : 'text-sky-300'}">⏱ ${sec}s</span>`;
+            } else {
+                subInfo.textContent = `Màn ${game.stageNum}`;
+                stageGoalBox.classList.remove('hidden');
+                const goalIcon = document.getElementById('hud-goal-icon'), goalText = document.getElementById('hud-goal-text');
+                if (game.goalType === 'score') { goalIcon.textContent = '★'; goalText.textContent = `${Math.min(game.score, game.goalTarget)}/${game.goalTarget}`; }
+                else if (game.goalType === 'fruit') { goalIcon.textContent = FRUIT_TYPES[game.goalFruitKey].icon; goalText.textContent = `${Math.min(game.goalProgress, game.goalTarget)}/${game.goalTarget}`; }
+                else { goalIcon.textContent = '⚔️'; goalText.textContent = `${Math.min(game.goalProgress, game.goalTarget)}/${game.goalTarget}`; }
+                rightBox.innerHTML = renderHearts();
+            }
+        }
+
+        /* ==================== 6. PHYSICS & WAVE SPAWNER ==================== */
+        function spawnWave() {
+            if (!viewW || !viewH) return;
+            game.waveCount++;
+            const maxInWave = game.mode === 'arcade' ? 3 + Math.floor(Math.random() * 3) : Math.min(2 + Math.floor(game.waveCount / 5), 5);
+            const count = 1 + Math.floor(Math.random() * maxInWave);
+            const allowBombs = game.mode !== 'stage' || STAGES_DATA[game.stageNum - 1].bombsAllowed;
+            const scaleR = viewW > 640 ? 1.12 : 1;
+
+            for (let i = 0; i < count; i++) {
+                const isBomb = allowBombs && game.waveCount > 1 && Math.random() < 0.18;
+                let fruitType = null;
+                if (!isBomb) {
+                    const r = Math.random(), specialRate = game.mode === 'arcade' ? 0.16 : 0.08;
+                    if (r < specialRate) fruitType = FRUIT_TYPES[['dragon', 'iceberry', 'frenzy'][Math.floor(Math.random() * 3)]];
+                    else if (game.mode === 'stage' && game.goalType === 'fruit' && Math.random() < 0.42) fruitType = FRUIT_TYPES[game.goalFruitKey];
+                    else fruitType = FRUIT_TYPES[REGULAR_FRUIT_KEYS[Math.floor(Math.random() * REGULAR_FRUIT_KEYS.length)]];
+                }
+                const spawnX = viewW * (0.14 + Math.random() * 0.72), spawnY = viewH + 44;
+                const targetPeakY = viewH * (0.14 + Math.random() * 0.25), gravity = Math.max(760, viewH * 1.15);
+                const vy = -Math.sqrt(2 * gravity * (spawnY - targetPeakY));
+                const vx = (viewW * 0.5 - spawnX) * (0.32 + Math.random() * 0.34) + (Math.random() - 0.5) * 95;
+                game.entities.push({
+                    isBomb, fruit: fruitType, x: spawnX, y: spawnY, vx, vy, gravity,
+                    radius: Math.round((isBomb ? 30 : fruitType.radius) * scaleR),
+                    angle: Math.random() * Math.PI * 2, vAngle: (Math.random() - 0.5) * 5.2,
+                    sliced: false, hasEnteredScreen: false
+                });
+            }
+        }
+
+        function spawnFrenzyVolley() {
+            if (!viewW || !viewH) return;
+            const fruitType = FRUIT_TYPES[REGULAR_FRUIT_KEYS[Math.floor(Math.random() * REGULAR_FRUIT_KEYS.length)]];
+            const fromLeft = Math.random() < 0.5;
+            game.entities.push({
+                isBomb: false, fruit: fruitType,
+                x: fromLeft ? -25 : viewW + 25, y: viewH * (0.35 + Math.random() * 0.35),
+                vx: fromLeft ? (280 + Math.random() * 170) : -(280 + Math.random() * 170),
+                vy: -(400 + Math.random() * 170), gravity: 700,
+                radius: Math.round(fruitType.radius * (viewW > 640 ? 1.12 : 1)),
+                angle: Math.random() * Math.PI * 2, vAngle: (Math.random() - 0.5) * 6,
+                sliced: false, hasEnteredScreen: true
+            });
+        }
+
+        function updateSimulation(dt) {
+            if (!game.active) return;
+            const timeScale = game.freezeTimer > 0 ? 0.42 : 1.0;
+            if (game.freezeTimer > 0) {
+                game.freezeTimer -= dt;
+                if (game.freezeTimer <= 0) { game.freezeTimer = 0; document.getElementById('frost-border').classList.add('hidden'); }
+            }
+            if (game.frenzyTimer > 0) {
+                game.frenzyTimer -= dt; game.frenzySpawnCooldown -= dt;
+                if (game.frenzySpawnCooldown <= 0) { spawnFrenzyVolley(); game.frenzySpawnCooldown = 0.16; }
+            }
+            if (game.mode === 'arcade') {
+                game.timeLeft -= dt;
+                if (game.timeLeft <= 0) { game.timeLeft = 0; updateGameHUD(); finishRun(true, 'HẾT GIỜ 60 GIÂY!'); return; }
+                updateGameHUD();
+            }
+            game.spawnTimer -= dt * timeScale;
+            if (game.spawnTimer <= 0 && game.frenzyTimer <= 0) {
+                spawnWave();
+                game.spawnTimer = game.mode === 'arcade' ? (1.05 + Math.random() * 0.48) : (1.4 + Math.random() * 0.6);
+            }
+
+            for (let i = game.entities.length - 1; i >= 0; i--) {
+                const ent = game.entities[i];
+                ent.x += ent.vx * dt * timeScale; ent.y += ent.vy * dt * timeScale;
+                ent.vy += ent.gravity * dt * timeScale; ent.angle += ent.vAngle * dt * timeScale;
+                if (ent.y < viewH - 20) ent.hasEnteredScreen = true;
+                if (ent.hasEnteredScreen && ent.y > viewH + 70) {
+                    if (!ent.isBomb && !ent.fruit.special && (game.mode === 'classic' || game.mode === 'stage')) {
+                        game.lives = Math.max(0, game.lives - 1);
+                        spawnFloatingText(Math.min(Math.max(ent.x, 55), viewW - 55), viewH - 45, 'RƠI MẤT! -1 ♥', '#f43f5e');
+                        updateGameHUD();
+                        if (game.lives <= 0) { finishRun(false, 'Bạn đã để rơi 3 quả!'); return; }
+                    }
+                    game.entities.splice(i, 1);
+                }
+            }
+            for (let i = game.halves.length - 1; i >= 0; i--) {
+                const h = game.halves[i];
+                h.x += h.vx * dt * timeScale; h.y += h.vy * dt * timeScale;
+                h.vy += 860 * dt * timeScale; h.spinOffset += h.vAngle * dt * timeScale;
+                if (h.y > viewH + 95) game.halves.splice(i, 1);
+            }
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const p = game.particles[i];
+                p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.grav || 540) * dt; p.life -= dt;
+                if (p.life <= 0) game.particles.splice(i, 1);
+            }
+            for (let i = game.slashFlashes.length - 1; i >= 0; i--) {
+                game.slashFlashes[i].life -= dt;
+                if (game.slashFlashes[i].life <= 0) game.slashFlashes.splice(i, 1);
+            }
+            for (let i = game.splatters.length - 1; i >= 0; i--) {
+                const sp = game.splatters[i];
+                sp.age += dt;
+                if (sp.age >= sp.maxLife) game.splatters.splice(i, 1);
+            }
+            for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+                game.floatingTexts[i].y -= 55 * dt; game.floatingTexts[i].life -= dt;
+                if (game.floatingTexts[i].life <= 0) game.floatingTexts.splice(i, 1);
+            }
+            const now = performance.now();
+            game.bladePoints = game.bladePoints.filter(pt => now - pt.t < 150);
+            if (swipeResetTimer > 0) { swipeResetTimer -= dt; if (swipeResetTimer <= 0) flushCombo(); }
+            if (game.flashAlpha > 0) game.flashAlpha = Math.max(0, game.flashAlpha - dt * 2.2);
+            if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+        }
+
+        /* ==================== 7. SLICE DETECTION & COMBO ==================== */
+        function segmentCircleIntersect(x1, y1, x2, y2, cx, cy, r) {
+            const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+            if (lenSq === 0) return Math.hypot(cx - x1, cy - y1) <= r;
+            const t = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / lenSq));
+            return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= r;
+        }
+
+        function checkBladeSlices(x1, y1, x2, y2) {
+            if (!game.active) return;
+            const cutAngle = Math.atan2(y2 - y1, x2 - x1);
+            for (let i = game.entities.length - 1; i >= 0; i--) {
+                const ent = game.entities[i];
+                if (ent.sliced) continue;
+                if (segmentCircleIntersect(x1, y1, x2, y2, ent.x, ent.y, ent.radius * 1.1)) {
+                    ent.sliced = true;
+                    game.entities.splice(i, 1);
+                    if (ent.isBomb) { handleBombHit(ent); return; }
+                    handleFruitSliced(ent, cutAngle);
+                }
+            }
+        }
+
+        function handleFruitSliced(ent, cutAngle) {
+            const f = ent.fruit;
+            currentSwipeHits.push({ x: ent.x, y: ent.y, points: f.points });
+            swipeResetTimer = 0.14;
+            sfx.slice(currentSwipeHits.length);
+            game.score += f.points;
+
+            if (f.special === 'dragon') {
+                const coinGain = game.hasMagnet ? 30 : 15;
+                saveData.coins += coinGain; game.coinsEarnedThisRun += coinGain;
+                updateCoinsUI(); persistSave();
+                spawnFloatingText(ent.x, ent.y - 18, `+${coinGain} XU VÀNG!`, '#fbbf24', true);
+            } else if (f.special === 'ice') {
+                game.freezeTimer = 4.0; sfx.freeze();
+                document.getElementById('frost-border').classList.remove('hidden');
+                spawnFloatingText(ent.x, ent.y - 18, 'ĐÓNG BĂNG 4S!', '#38bdf8', true);
+            } else if (f.special === 'frenzy') {
+                game.frenzyTimer = 2.0; game.frenzySpawnCooldown = 0;
+                spawnFloatingText(ent.x, ent.y - 18, 'MƯA HOA QUẢ!', '#e879f9', true);
+            } else {
+                spawnFloatingText(ent.x, ent.y - 12, `+${f.points}`, '#ffffff');
+            }
+
+            const perpAngle = cutAngle + Math.PI / 2, splitSpeed = 155;
+            [-1, 1].forEach(side => {
+                game.halves.push({
+                    fruit: f, radius: ent.radius, side,
+                    x: ent.x + Math.cos(perpAngle) * side * 9, y: ent.y + Math.sin(perpAngle) * side * 9,
+                    vx: ent.vx * 0.62 + Math.cos(perpAngle) * side * splitSpeed,
+                    vy: ent.vy * 0.58 - 85 + Math.sin(perpAngle) * side * splitSpeed,
+                    cutAngle, spinOffset: 0, vAngle: side * (3.8 + Math.random() * 2.8)
+                });
+            });
+
+            // Tia chém lóe sáng ngay vết cắt
+            game.slashFlashes.push({ x: ent.x, y: ent.y, angle: cutAngle, len: ent.radius * 2.8, color: f.juice, life: 0.22, maxLife: 0.22 });
+
+            // Vết nước ép in lên nền gỗ/đá, tồn tại 5 giây rồi mờ dần biến mất
+            game.splatters.push({
+                x: ent.x, y: ent.y, color: f.juice, radius: ent.radius * (1.05 + Math.random() * 0.35),
+                age: 0, maxLife: 5.0, baseAlpha: 0.72,
+                lobes: Array.from({ length: 7 }, (_, idx) => {
+                    const ang = (idx / 7) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+                    const dist = ent.radius * (0.28 + Math.random() * 0.38);
+                    return { dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist, r: ent.radius * (0.22 + Math.random() * 0.24) };
+                }),
+                streaks: Array.from({ length: 5 }, () => {
+                    const ang = cutAngle + (Math.random() - 0.5) * 2.4;
+                    const d1 = ent.radius * (0.35 + Math.random() * 0.25), d2 = ent.radius * (0.9 + Math.random() * 0.85);
+                    return { x1: Math.cos(ang) * d1, y1: Math.sin(ang) * d1, x2: Math.cos(ang) * d2, y2: Math.sin(ang) * d2, w: 3 + Math.random() * 5 };
+                }),
+                drops: Array.from({ length: 10 }, () => {
+                    const ang = Math.random() * Math.PI * 2, dist = ent.radius * (0.75 + Math.random() * 1.15);
+                    return { dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist, r: 2.2 + Math.random() * 6.5 };
+                })
+            });
+
+            // Nước văng mạnh theo hướng lưỡi kiếm + tia nước nhỏ bắn tung tóe
+            for (let k = 0; k < 24; k++) {
+                const alongBlade = k < 10;
+                const a = alongBlade ? (cutAngle + (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.55) : Math.random() * Math.PI * 2;
+                const spd = alongBlade ? (220 + Math.random() * 260) : (95 + Math.random() * 230);
+                game.particles.push({
+                    x: ent.x, y: ent.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 65,
+                    radius: alongBlade ? (2.5 + Math.random() * 3.5) : (3 + Math.random() * 4.8),
+                    streak: alongBlade, color: f.juice, life: 0.42 + Math.random() * 0.34, maxLife: 0.76, grav: 580
+                });
+            }
+
+            if (game.mode === 'stage') {
+                if (game.goalType === 'fruit' && f.id === game.goalFruitKey) game.goalProgress++;
+                else if (game.goalType === 'total') game.goalProgress++;
+                const done = (game.goalType === 'score' && game.score >= game.goalTarget) || (game.goalType !== 'score' && game.goalProgress >= game.goalTarget);
+                if (done) { updateGameHUD(); finishRun(true, 'HOÀN THÀNH MỤC TIÊU!'); return; }
+            }
+            updateGameHUD();
+        }
+
+        function flushCombo() {
+            if (currentSwipeHits.length >= 3) {
+                const count = currentSwipeHits.length, bonus = count * 10;
+                game.score += bonus;
+                if (count > game.maxCombo) game.maxCombo = count;
+                const lastHit = currentSwipeHits[currentSwipeHits.length - 1];
+                sfx.combo(count);
+                spawnFloatingText(lastHit.x, lastHit.y - 40, `COMBO ×${count}! +${bonus}`, '#fbbf24', true);
+                updateGameHUD();
+            }
+            currentSwipeHits = [];
+        }
+
+        function handleBombHit(bombEnt) {
+            flushCombo();
+            game.shakeTimer = 0.45; game.flashAlpha = 0.9; game.flashColor = '#ffffff';
+            if (game.hasShield) {
+                game.hasShield = false; sfx.shieldBlock();
+                document.getElementById('hud-shield-active').classList.add('hidden');
+                spawnFloatingText(bombEnt.x, bombEnt.y - 20, 'KHIÊN ĐỠ BOM!', '#38bdf8', true);
+                return;
+            }
+            sfx.explosion();
+            if (game.mode === 'arcade') {
+                game.score = Math.max(0, game.score - 10);
+                spawnFloatingText(bombEnt.x, bombEnt.y - 20, 'NỔ BOM! -10 ĐIỂM', '#ef4444', true);
+                updateGameHUD();
+            } else {
+                finishRun(false, 'Bạn đã chém trúng Bom!');
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color = '#ffffff', big = false) {
+            game.floatingTexts.push({ x, y, text, color, big, life: 0.95 });
+        }
+
+        /* ==================== 8. DOJO CANVAS RENDERER ==================== */
+        function renderCanvas() {
+            if (!ctx || !viewW || !viewH) return;
+            ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (game.shakeTimer > 0) {
+                const mag = game.shakeTimer * 24;
+                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+            }
+
+            drawDojoBackground(viewW, viewH);
+
+            // 1. Vết nước ép in lên nền gỗ/đá (giữ rõ lúc đầu, mờ dần và biến mất đúng 5 giây)
+            game.splatters.forEach(sp => {
+                const fade = sp.age < 1.5 ? 1 : Math.max(0, 1 - (sp.age - 1.5) / (sp.maxLife - 1.5));
+                ctx.save();
+                ctx.translate(sp.x, sp.y);
+                ctx.globalAlpha = sp.baseAlpha * fade;
+                ctx.fillStyle = sp.color;
+                ctx.beginPath(); ctx.arc(0, 0, sp.radius * 0.48, 0, Math.PI * 2); ctx.fill();
+                sp.lobes.forEach(b => { ctx.beginPath(); ctx.arc(b.dx, b.dy, b.r, 0, Math.PI * 2); ctx.fill(); });
+                ctx.strokeStyle = sp.color; ctx.lineCap = 'round';
+                sp.streaks.forEach(st => { ctx.lineWidth = st.w; ctx.beginPath(); ctx.moveTo(st.x1, st.y1); ctx.lineTo(st.x2, st.y2); ctx.stroke(); });
+                sp.drops.forEach(d => { ctx.beginPath(); ctx.arc(d.dx, d.dy, d.r, 0, Math.PI * 2); ctx.fill(); });
+                ctx.restore();
+            });
+
+            // 2. Hai nửa quả thật tách rời xoay rơi xuống sau khi bị chém
+            game.halves.forEach(h => drawFruitHalf(h));
+
+            // 3. Hoa quả nguyên vẹn & Bom 3D
+            game.entities.forEach(ent => {
+                ctx.save(); ctx.translate(ent.x, ent.y); ctx.rotate(ent.angle);
+                if (ent.isBomb) drawBombEntity(ent.radius);
+                else drawFruitEntity(ent.fruit, ent.radius);
+                ctx.restore();
+            });
+
+            // 4. Giọt nước & tia nước ép văng tung tóe khi chém
+            game.particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / (p.maxLife * 0.65)));
+                ctx.fillStyle = p.color;
+                if (p.streak) {
+                    const ang = Math.atan2(p.vy, p.vx);
+                    ctx.translate(p.x, p.y); ctx.rotate(ang);
+                    ctx.beginPath(); ctx.ellipse(0, 0, p.radius * 2.8, p.radius * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+            });
+
+            // 5. Tia chém lóe sáng ngay lúc cắt trúng quả
+            game.slashFlashes.forEach(fl => {
+                const ratio = fl.life / fl.maxLife;
+                ctx.save(); ctx.translate(fl.x, fl.y); ctx.rotate(fl.angle);
+                ctx.globalAlpha = ratio;
+                ctx.strokeStyle = fl.color; ctx.lineWidth = 8 * ratio; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(-fl.len * 0.5, 0); ctx.lineTo(fl.len * 0.5, 0); ctx.stroke();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2 * ratio;
+                ctx.beginPath(); ctx.moveTo(-fl.len * 0.42, 0); ctx.lineTo(fl.len * 0.42, 0); ctx.stroke();
+                ctx.restore();
+            });
+
+            drawBladeTrail();
+
+            game.floatingTexts.forEach(ft => {
+                ctx.save(); ctx.globalAlpha = Math.min(1, ft.life * 1.6);
+                ctx.font = ft.big ? '900 23px Outfit, sans-serif' : '800 17px Be Vietnam Pro, sans-serif';
+                ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            if (game.flashAlpha > 0) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${game.flashAlpha})`;
+                ctx.fillRect(0, 0, viewW, viewH);
+            }
+            ctx.restore();
+        }
+
+        /* Nền ván gỗ dọc có nắng xiên + sàn gỗ phối cảnh 3D (khớp màn chơi mẫu) */
+        function drawDojoBackground(W, H) {
+            const floorY = H * 0.82;
+            const isNight = Boolean(saveData.lightDojo);
+            // 1. Tường ván gỗ dọc
+            const wallGrad = ctx.createLinearGradient(0, 0, W, floorY);
+            if (isNight) { wallGrad.addColorStop(0, '#2a1810'); wallGrad.addColorStop(0.5, '#1d100a'); wallGrad.addColorStop(1, '#120905'); }
+            else { wallGrad.addColorStop(0, '#eab974'); wallGrad.addColorStop(0.45, '#cfa062'); wallGrad.addColorStop(1, '#9d6b39'); }
+            ctx.fillStyle = wallGrad; ctx.fillRect(0, 0, W, floorY);
+
+            const plankW = Math.max(54, Math.round(W / (W > 700 ? 14 : 7)));
+            for (let x = 0; x < W; x += plankW) {
+                ctx.fillStyle = isNight ? 'rgba(0,0,0,0.18)' : 'rgba(110,58,18,0.08)';
+                ctx.fillRect(x, 0, plankW * 0.45, floorY);
+                ctx.strokeStyle = isNight ? 'rgba(0,0,0,0.45)' : 'rgba(92,48,14,0.28)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, floorY); ctx.stroke();
+            }
+
+            // 2. Tia nắng ấm xiên nhẹ trên tường gỗ
+            if (!isNight) {
+                const sunGrad = ctx.createLinearGradient(0, 0, W * 0.7, floorY);
+                sunGrad.addColorStop(0, 'rgba(255, 248, 220, 0.36)');
+                sunGrad.addColorStop(0.55, 'rgba(255, 232, 175, 0.14)');
+                sunGrad.addColorStop(1, 'rgba(255, 220, 140, 0)');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.72, 0); ctx.lineTo(W * 0.42, floorY); ctx.lineTo(0, floorY); ctx.closePath(); ctx.fill();
+            }
+
+            // 3. Sàn gỗ phối cảnh 3D phía dưới
+            const floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
+            if (isNight) { floorGrad.addColorStop(0, '#1a0e08'); floorGrad.addColorStop(1, '#0d0603'); }
+            else { floorGrad.addColorStop(0, '#b98349'); floorGrad.addColorStop(0.45, '#d9aa6b'); floorGrad.addColorStop(1, '#9c6835'); }
+            ctx.fillStyle = floorGrad; ctx.fillRect(0, floorY, W, H - floorY);
+
+            // Đường chân tường & khe ván sàn phối cảnh
+            ctx.strokeStyle = isNight ? 'rgba(0,0,0,0.75)' : 'rgba(78,40,12,0.48)';
+            ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
+            ctx.lineWidth = 1.6;
+            const cols = W > 700 ? 12 : 6;
+            for (let i = 1; i < cols; i++) {
+                const topX = (W / cols) * i, botX = W * 0.5 + (topX - W * 0.5) * 1.48;
+                ctx.beginPath(); ctx.moveTo(topX, floorY); ctx.lineTo(botX, H); ctx.stroke();
+            }
+        }
+
+        /* Vẽ hình dáng hoa quả thật bằng Vector Canvas (Không dùng Emoji) */
+        function traceFruitSilhouette(id, r) {
+            ctx.beginPath();
+            if (id === 'watermelon') {
+                ctx.ellipse(0, 0, r * 1.08, r * 0.94, 0, 0, Math.PI * 2);
+            } else if (id === 'apple') {
+                ctx.moveTo(0, -r * 0.72);
+                ctx.bezierCurveTo(r * 0.52, -r * 1.12, r * 1.12, -r * 0.45, r * 0.88, r * 0.4);
+                ctx.bezierCurveTo(r * 0.72, r * 0.98, r * 0.22, r * 1.02, 0, r * 0.84);
+                ctx.bezierCurveTo(-r * 0.22, r * 1.02, -r * 0.72, r * 0.98, -r * 0.88, r * 0.4);
+                ctx.bezierCurveTo(-r * 1.12, -r * 0.45, -r * 0.52, -r * 1.12, 0, -r * 0.72);
+            } else if (id === 'strawberry' || id === 'iceberry') {
+                ctx.moveTo(0, r * 1.04);
+                ctx.bezierCurveTo(r * 0.78, r * 0.62, r * 1.02, -r * 0.28, r * 0.68, -r * 0.74);
+                ctx.bezierCurveTo(r * 0.36, -r * 0.98, -r * 0.36, -r * 0.98, -r * 0.68, -r * 0.74);
+                ctx.bezierCurveTo(-r * 1.02, -r * 0.28, -r * 0.78, r * 0.62, 0, r * 1.04);
+            } else if (id === 'banana') {
+                ctx.moveTo(-r * 0.98, -r * 0.32);
+                ctx.quadraticCurveTo(-r * 0.08, r * 1.22, r * 1.04, -r * 0.16);
+                ctx.quadraticCurveTo(r * 0.96, -r * 0.44, r * 0.78, -r * 0.34);
+                ctx.quadraticCurveTo(-r * 0.05, r * 0.46, -r * 0.78, -r * 0.48);
+                ctx.closePath();
+            } else if (id === 'pineapple') {
+                ctx.ellipse(0, r * 0.14, r * 0.78, r * 0.96, 0, 0, Math.PI * 2);
+            } else if (id === 'peach') {
+                ctx.moveTo(0, -r * 0.86);
+                ctx.bezierCurveTo(r * 0.88, -r * 1.0, r * 1.12, r * 0.22, 0, r * 1.02);
+                ctx.bezierCurveTo(-r * 1.12, r * 0.22, -r * 0.88, -r * 1.0, 0, -r * 0.86);
+            } else if (id === 'dragon') {
+                ctx.ellipse(0, 0, r * 0.86, r * 1.04, 0, 0, Math.PI * 2);
+            } else {
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+            }
+        }
+
+        function drawFruitEntity(fruit, r) {
+            const id = fruit.id;
+            if (fruit.special) {
+                ctx.save(); ctx.shadowColor = fruit.juice; ctx.shadowBlur = 22;
+                ctx.strokeStyle = fruit.juice; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Bóng đổ nhẹ giúp quả nổi khối 3D
+            ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.34)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+
+            if (id === 'pineapple') {
+                // Cụm lá dứa xanh nhọn phía trên
+                ctx.fillStyle = '#15803d';
+                [[-0.36, -1.28, -0.1], [0, -1.48, 0], [0.36, -1.28, 0.1], [-0.54, -1.04, -0.2], [0.54, -1.04, 0.2]].forEach(([tx, ty, bx]) => {
+                    ctx.beginPath(); ctx.moveTo(r * bx, -r * 0.65); ctx.lineTo(r * tx, r * ty); ctx.lineTo(r * (bx + 0.18), -r * 0.58); ctx.closePath(); ctx.fill();
+                });
+            }
+
+            traceFruitSilhouette(id, r);
+            const g = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.08, 0, 0, r * 1.15);
+            if (id === 'watermelon') { g.addColorStop(0, '#4ade80'); g.addColorStop(0.55, '#16a34a'); g.addColorStop(1, '#14532d'); }
+            else if (id === 'orange') { g.addColorStop(0, '#fde047'); g.addColorStop(0.35, '#fb923c'); g.addColorStop(1, '#c2410c'); }
+            else if (id === 'apple') { g.addColorStop(0, '#fca5a5'); g.addColorStop(0.38, '#ef4444'); g.addColorStop(1, '#7f1d1d'); }
+            else if (id === 'strawberry') { g.addColorStop(0, '#fb7185'); g.addColorStop(0.45, '#e11d48'); g.addColorStop(1, '#881337'); }
+            else if (id === 'banana') { g.addColorStop(0, '#fef9c3'); g.addColorStop(0.55, '#facc15'); g.addColorStop(1, '#a16207'); }
+            else if (id === 'pineapple') { g.addColorStop(0, '#fde047'); g.addColorStop(0.55, '#d97706'); g.addColorStop(1, '#78350f'); }
+            else if (id === 'coconut') { g.addColorStop(0, '#9a6b48'); g.addColorStop(0.55, '#5c3a21'); g.addColorStop(1, '#2d1a0d'); }
+            else if (id === 'peach') { g.addColorStop(0, '#fef08a'); g.addColorStop(0.45, '#fb923c'); g.addColorStop(1, '#e11d48'); }
+            else if (id === 'dragon') { g.addColorStop(0, '#fef08a'); g.addColorStop(0.5, '#f59e0b'); g.addColorStop(1, '#92400e'); }
+            else if (id === 'iceberry') { g.addColorStop(0, '#e0f2fe'); g.addColorStop(0.5, '#38bdf8'); g.addColorStop(1, '#0369a1'); }
+            else { g.addColorStop(0, '#fda4af'); g.addColorStop(0.5, '#be123c'); g.addColorStop(1, '#4c0519'); }
+            ctx.fillStyle = g; ctx.fill();
+            ctx.restore();
+
+            // Chi tiết vân vỏ thật cho từng loại quả
+            ctx.save(); traceFruitSilhouette(id, r); ctx.clip();
+            if (id === 'watermelon') {
+                ctx.strokeStyle = '#064e3b'; ctx.lineWidth = r * 0.14;
+                [-0.62, -0.22, 0.22, 0.62].forEach(ox => {
+                    ctx.beginPath(); ctx.moveTo(r * ox, -r);
+                    ctx.bezierCurveTo(r * (ox - 0.14), -r * 0.3, r * (ox + 0.14), r * 0.3, r * ox, r);
+                    ctx.stroke();
+                });
+            } else if (id === 'orange') {
+                ctx.fillStyle = 'rgba(154,52,18,0.28)';
+                for (let k = 0; k < 14; k++) {
+                    const ang = k * 2.399, dist = Math.sqrt(k / 14) * r * 0.8;
+                    ctx.beginPath(); ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, 1.5, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (id === 'strawberry') {
+                ctx.fillStyle = '#fde047';
+                [[-0.36, -0.24], [0, -0.2], [0.36, -0.24], [-0.46, 0.14], [-0.14, 0.18], [0.18, 0.18], [0.46, 0.14], [-0.24, 0.54], [0.18, 0.54], [0, 0.78]].forEach(([sx, sy]) => {
+                    ctx.beginPath(); ctx.ellipse(r * sx, r * sy, 1.5, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (id === 'pineapple') {
+                ctx.strokeStyle = 'rgba(120, 53, 15, 0.48)'; ctx.lineWidth = 1.6;
+                for (let d = -r * 1.4; d <= r * 1.4; d += r * 0.36) {
+                    ctx.beginPath(); ctx.moveTo(d, -r); ctx.lineTo(d + r * 1.2, r * 1.3); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(d, -r); ctx.lineTo(d - r * 1.2, r * 1.3); ctx.stroke();
+                }
+            } else if (id === 'coconut') {
+                ctx.fillStyle = '#261409';
+                [[-0.22, -0.22], [0.18, -0.18], [0, 0.12]].forEach(([cx, cy]) => {
+                    ctx.beginPath(); ctx.ellipse(r * cx, r * cy, r * 0.13, r * 0.16, 0.2, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (id === 'peach') {
+                ctx.strokeStyle = 'rgba(190, 18, 60, 0.35)'; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(0, -r * 0.8); ctx.quadraticCurveTo(r * 0.22, 0, 0, r * 0.92); ctx.stroke();
+            } else if (id === 'dragon') {
+                ctx.strokeStyle = '#65a30d'; ctx.lineWidth = 2.6;
+                [[-0.45, -0.35], [0.45, -0.35], [-0.52, 0.22], [0.52, 0.22], [0, -0.05]].forEach(([dx, dy]) => {
+                    ctx.beginPath(); ctx.moveTo(r * dx, r * (dy + 0.22)); ctx.quadraticCurveTo(r * (dx * 1.25), r * dy, r * (dx * 1.35), r * (dy - 0.18)); ctx.stroke();
+                });
+            } else if (id === 'iceberry') {
+                ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.moveTo(0, -r * 0.55); ctx.lineTo(0, r * 0.55); ctx.moveTo(-r * 0.45, 0); ctx.lineTo(r * 0.45, 0); ctx.stroke();
+            }
+            ctx.restore();
+
+            // Cuống & lá xanh đặc trưng
+            if (id === 'apple' || id === 'peach' || id === 'orange') {
+                ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(0, -r * 0.72); ctx.quadraticCurveTo(r * 0.08, -r * 1.05, r * 0.16, -r * 1.12); ctx.stroke();
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath(); ctx.ellipse(r * 0.28, -r * 0.94, r * 0.26, r * 0.13, -0.45, 0, Math.PI * 2); ctx.fill();
+            } else if (id === 'strawberry' || id === 'iceberry') {
+                ctx.fillStyle = id === 'iceberry' ? '#bae6fd' : '#16a34a';
+                for (let k = -2; k <= 2; k++) {
+                    ctx.beginPath(); ctx.moveTo(0, -r * 0.85); ctx.lineTo(r * k * 0.28, -r * 0.55); ctx.lineTo(r * (k * 0.24), -r * 1.06); ctx.closePath(); ctx.fill();
+                }
+            } else if (id === 'banana') {
+                ctx.fillStyle = '#451a03';
+                ctx.beginPath(); ctx.arc(-r * 0.94, -r * 0.36, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(r * 0.96, -r * 0.22, 3.2, 0, Math.PI * 2); ctx.fill();
+            } else if (id === 'frenzy') {
+                ctx.fillStyle = '#881337';
+                ctx.beginPath(); ctx.moveTo(-r * 0.22, -r * 0.92); ctx.lineTo(-r * 0.12, -r * 1.18); ctx.lineTo(0, -r * 0.98); ctx.lineTo(r * 0.12, -r * 1.18); ctx.lineTo(r * 0.22, -r * 0.92); ctx.closePath(); ctx.fill();
+            }
+
+            // Ánh bóng mượt tự nhiên trên vỏ quả
+            ctx.fillStyle = 'rgba(255,255,255,0.34)';
+            ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.32, r * 0.26, r * 0.12, -0.55, 0, Math.PI * 2); ctx.fill();
+        }
+
+        /* Vẽ nửa quả cắt đôi lộ rõ ruột, hạt, múi & mép nước bóng */
+        function drawFruitHalf(h) {
+            const f = h.fruit, r = h.radius || f.radius, id = f.id;
+            ctx.save();
+            ctx.translate(h.x, h.y);
+            ctx.rotate(h.cutAngle + h.spinOffset);
+
+            // Cắt đúng nửa trên hoặc nửa dưới theo đường chém
+            ctx.beginPath();
+            if (h.side === -1) ctx.rect(-r * 1.4, -r * 1.4, r * 2.8, r * 1.4);
+            else ctx.rect(-r * 1.4, 0, r * 2.8, r * 1.4);
+            ctx.clip();
+
+            // 1. Vỏ ngoài của nửa quả
+            traceFruitSilhouette(id, r);
+            ctx.fillStyle = f.rind; ctx.fill();
+
+            // 2. Lớp cùi trắng (cho dưa hấu, cam, dừa)
+            if (id === 'watermelon' || id === 'orange' || id === 'coconut') {
+                ctx.save(); ctx.scale(0.88, 0.88);
+                traceFruitSilhouette(id, r);
+                ctx.fillStyle = id === 'coconut' ? '#ffffff' : (id === 'watermelon' ? '#dcfce7' : '#ffedd5');
+                ctx.fill(); ctx.restore();
+            }
+
+            // 3. Lớp ruột quả bên trong
+            const innerScale = id === 'coconut' ? 0.56 : (id === 'watermelon' || id === 'orange' ? 0.8 : 0.86);
+            ctx.save(); ctx.scale(innerScale, innerScale);
+            traceFruitSilhouette(id, r);
+            ctx.fillStyle = id === 'coconut' ? '#e0f2fe' : f.inner;
+            ctx.fill(); ctx.restore();
+
+            // 4. Chi tiết ruột quả thật (hạt, múi, lõi)
+            const sy = h.side;
+            if (id === 'watermelon') {
+                ctx.fillStyle = '#1e293b';
+                [[-0.42, 0.28], [-0.15, 0.44], [0.16, 0.42], [0.42, 0.26], [0, 0.18]].forEach(([ox, oy]) => {
+                    ctx.beginPath(); ctx.ellipse(r * ox, r * oy * sy, 2.2, 3.8, ox * sy, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (id === 'orange') {
+                ctx.strokeStyle = '#ffedd5'; ctx.lineWidth = 2.2;
+                for (let k = 0; k < 8; k++) {
+                    const ang = (k / 8) * Math.PI * 2;
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ang) * r * 0.72, Math.sin(ang) * r * 0.72); ctx.stroke();
+                }
+                ctx.fillStyle = '#ffedd5'; ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2); ctx.fill();
+            } else if (id === 'apple') {
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath(); ctx.ellipse(-r * 0.14, r * 0.24 * sy, 2.2, 4, -0.3 * sy, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(r * 0.14, r * 0.24 * sy, 2.2, 4, 0.3 * sy, 0, Math.PI * 2); ctx.fill();
+            } else if (id === 'peach') {
+                ctx.fillStyle = '#9a3412';
+                ctx.beginPath(); ctx.ellipse(0, r * 0.16 * sy, r * 0.24, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+            } else if (id === 'dragon') {
+                ctx.fillStyle = '#1e293b';
+                [[-0.3, 0.2], [0.28, 0.22], [0, 0.38], [-0.14, 0.52], [0.16, 0.5]].forEach(([ox, oy]) => {
+                    ctx.beginPath(); ctx.arc(r * ox, r * oy * sy, 1.8, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (id === 'frenzy') {
+                ctx.fillStyle = '#881337';
+                [[-0.36, 0.24], [-0.14, 0.38], [0.14, 0.36], [0.36, 0.22], [0, 0.16], [-0.24, 0.52], [0.22, 0.5]].forEach(([ox, oy]) => {
+                    ctx.beginPath(); ctx.arc(r * ox, r * oy * sy, 3.2, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (id === 'strawberry') {
+                ctx.fillStyle = '#ffe4e6';
+                ctx.beginPath(); ctx.ellipse(0, r * 0.22 * sy, r * 0.32, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // 5. Đường cắt ướt bóng dọc mép chém
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(-r * 1.05, 0); ctx.lineTo(r * 1.05, 0); ctx.stroke();
+            ctx.restore();
+        }
+
+        /* Vẽ Bom sắt 3D có ngòi cháy phát tia lửa (Không dùng Emoji) */
+        function drawBombEntity(r) {
+            ctx.save(); ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 18;
+            const g = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.08, 0, 0, r);
+            g.addColorStop(0, '#64748b'); g.addColorStop(0.45, '#1e293b'); g.addColorStop(1, '#020617');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+            // Ánh sáng phản chiếu kim loại
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.32, r * 0.24, r * 0.12, -0.5, 0, Math.PI * 2); ctx.fill();
+            // Dấu X đỏ cảnh báo sơn trên thân bom
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-r * 0.34, -r * 0.34); ctx.lineTo(r * 0.34, r * 0.34);
+            ctx.moveTo(r * 0.34, -r * 0.34); ctx.lineTo(-r * 0.34, r * 0.34); ctx.stroke();
+            // Cổ bom & dây ngòi cong cháy sáng
+            ctx.fillStyle = '#475569'; ctx.fillRect(-8, -r - 7, 16, 8);
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(0, -r - 7); ctx.quadraticCurveTo(10, -r - 22, 20, -r - 16); ctx.stroke();
+            const sparkR = 5.5 + Math.sin(performance.now() * 0.04) * 2.5;
+            ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(21, -r - 16, sparkR, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(21, -r - 16, sparkR * 0.52, 0, Math.PI * 2); ctx.fill();
+        }
+
+        function drawBladeTrail() {
+            const pts = game.bladePoints;
+            if (pts.length < 2) return;
+            const skin = BLADE_SKINS.find(b => b.id === saveData.equippedBlade) || BLADE_SKINS[0];
+            ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            for (let i = 1; i < pts.length; i++) {
+                const ratio = i / pts.length, p0 = pts[i - 1], p1 = pts[i];
+                ctx.strokeStyle = skin.glow; ctx.lineWidth = ratio * 18; ctx.globalAlpha = ratio * 0.55;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                ctx.strokeStyle = skin.core; ctx.lineWidth = ratio * 6.5; ctx.globalAlpha = ratio * 0.96;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /* ==================== 9. FINISH RUN ==================== */
+        function finishRun(isWin, subtitleText) {
+            if (!game.active) return;
+            game.active = false;
+            flushCombo();
+            document.getElementById('frost-border').classList.add('hidden');
+            const modal = document.getElementById('modal-end'), badge = document.getElementById('end-badge');
+            const title = document.getElementById('end-title'), subtitle = document.getElementById('end-subtitle');
+            const starsBox = document.getElementById('end-stars'), btnNext = document.getElementById('btn-end-next');
+            let bonusCoins = game.coinsEarnedThisRun;
+
+            if (game.mode === 'classic') {
+                if (game.score > saveData.bestClassic) saveData.bestClassic = game.score;
+                badge.textContent = 'CỔ ĐIỂN'; badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2 bg-rose-500/20 text-rose-300';
+                title.textContent = 'KẾT THÚC!'; starsBox.classList.add('hidden'); btnNext.classList.add('hidden');
+            } else if (game.mode === 'arcade') {
+                if (game.score > saveData.bestArcade) saveData.bestArcade = game.score;
+                badge.textContent = 'TÍNH GIỜ 60S'; badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2 bg-sky-500/20 text-sky-300';
+                title.textContent = 'HẾT GIỜ!'; starsBox.classList.add('hidden'); btnNext.classList.add('hidden');
+            } else {
+                badge.textContent = `MÀN ${game.stageNum}`;
+                if (isWin) {
+                    sfx.win();
+                    badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2 bg-emerald-500/20 text-emerald-300';
+                    title.textContent = 'HOÀN THÀNH!';
+                    const stars = game.lives === 3 ? 3 : (game.lives === 2 ? 2 : 1);
+                    if (stars > (saveData.stageStars[game.stageNum] || 0)) saveData.stageStars[game.stageNum] = stars;
+                    if (game.stageNum >= saveData.unlockedStage && game.stageNum < 50) saveData.unlockedStage = game.stageNum + 1;
+                    saveData.coins += 10; bonusCoins += 10; updateCoinsUI();
+                    starsBox.classList.remove('hidden');
+                    starsBox.querySelectorAll('.star-icon').forEach((el, idx) => {
+                        el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'text-white/25'}`;
+                    });
+                    if (game.stageNum < 50) { btnNext.classList.remove('hidden'); btnNext.textContent = `MÀN TIẾP THEO (${game.stageNum + 1})`; }
+                    else btnNext.classList.add('hidden');
+                } else {
+                    badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2 bg-rose-500/20 text-rose-300';
+                    title.textContent = 'THẤT BẠI!'; starsBox.classList.add('hidden'); btnNext.classList.add('hidden');
+                }
+            }
+            persistSave();
+            subtitle.textContent = subtitleText;
+            document.getElementById('end-score').textContent = game.score.toLocaleString('vi-VN');
+            document.getElementById('end-combo').textContent = `×${game.maxCombo}`;
+            document.getElementById('end-reward').textContent = `+${bonusCoins} xu vàng`;
+            modal.classList.remove('hidden');
+        }
+        function handleNextStage() { if (game.stageNum < 50) startStageMode(game.stageNum + 1); }
+
+        /* ==================== 10. HIGH-DPI CANVAS & POINTER EVENTS ==================== */
+        function resizeCanvas() {
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            viewW = parent.clientWidth; viewH = parent.clientHeight;
+            canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
+        }
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+        function initCanvasEvents() {
+            canvas = document.getElementById('game-canvas');
+            ctx = canvas.getContext('2d');
+            window.addEventListener('resize', resizeCanvas);
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!game.active) return;
+                isPointerDown = true;
+                const pt = getCanvasCoords(e.clientX, e.clientY);
+                game.bladePoints = [{ x: pt.x, y: pt.y, t: performance.now() }];
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (!game.active || !isPointerDown) return;
+                const pt = getCanvasCoords(e.clientX, e.clientY), now = performance.now();
+                const prev = game.bladePoints[game.bladePoints.length - 1];
+                game.bladePoints.push({ x: pt.x, y: pt.y, t: now });
+                if (game.bladePoints.length > 18) game.bladePoints.shift();
+                if (prev) {
+                    if (Math.hypot(pt.x - prev.x, pt.y - prev.y) > 14) sfx.whoosh();
+                    checkBladeSlices(prev.x, prev.y, pt.x, pt.y);
+                }
+            });
+            const endSwipe = () => { if (!isPointerDown) return; isPointerDown = false; flushCombo(); };
+            canvas.addEventListener('pointerup', endSwipe);
+            canvas.addEventListener('pointercancel', endSwipe);
+        }
+        function mainLoop(timestamp) {
+            const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = timestamp;
+            updateSimulation(dt);
+            if (!document.getElementById('screen-game').classList.contains('hidden')) renderCanvas();
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('load', () => {
+            loadSave(); initCanvasEvents(); renderHome();
+            lastFrameTime = performance.now();
+            requestAnimationFrame(mainLoop);
+            if (window.CloudSave) {
+                CloudSave.init({
+                    gameId: 'fruit-ninja',
+                    storageKeys: [STORAGE_KEY],
+                    getProgressScore: (d) => {
+                        try {
+                            const s = JSON.parse(d[STORAGE_KEY] || '{}');
+                            return (s.unlockedStage || 1) * 1000 + (s.bestClassic || 0) + (s.bestArcade || 0) + (s.coins || 0);
+                        } catch { return 0; }
+                    },
+                    onCloudLoaded: () => { loadSave(); renderHome(); }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e2915"/>
+      <stop offset="50%" stop-color="#361b0d"/>
+      <stop offset="100%" stop-color="#1e0d06"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="katana" x1="90" y1="300" x2="560" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#fbbf24"/>
+      <stop offset="65%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#wood)"/>
+  <g stroke="#000" stroke-opacity=".22" stroke-width="3">
+    <line x1="0" y1="72" x2="640" y2="72"/>
+    <line x1="0" y1="144" x2="640" y2="144"/>
+    <line x1="0" y1="216" x2="640" y2="216"/>
+    <line x1="0" y1="288" x2="640" y2="288"/>
+  </g>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <circle cx="315" cy="175" r="95" fill="#f43f5e" opacity=".16"/>
+  <circle cx="170" cy="120" r="36" fill="#f97316" opacity=".2"/>
+  <circle cx="485" cy="235" r="42" fill="#eab308" opacity=".18"/>
+  <!-- Sliced Watermelon Center -->
+  <g transform="translate(275,148) rotate(-14)">
+    <path d="M-64 12 A64 64 0 0 1 64 12 Z" fill="#15803d"/>
+    <path d="M-54 12 A54 54 0 0 1 54 12 Z" fill="#dcfce7"/>
+    <path d="M-48 12 A48 48 0 0 1 48 12 Z" fill="#f43f5e"/>
+    <ellipse cx="-20" cy="-10" rx="3.5" ry="6" fill="#1e293b"/>
+    <ellipse cx="0" cy="-18" rx="3.5" ry="6" fill="#1e293b"/>
+    <ellipse cx="22" cy="-9" rx="3.5" ry="6" fill="#1e293b"/>
+  </g>
+  <g transform="translate(330,204) rotate(-14)">
+    <path d="M-64 -12 A64 64 0 0 0 64 -12 Z" fill="#15803d"/>
+    <path d="M-54 -12 A54 54 0 0 0 54 -12 Z" fill="#dcfce7"/>
+    <path d="M-48 -12 A48 48 0 0 0 48 -12 Z" fill="#e11d48"/>
+    <ellipse cx="-18" cy="12" rx="3.5" ry="6" fill="#1e293b"/>
+    <ellipse cx="8" cy="16" rx="3.5" ry="6" fill="#1e293b"/>
+  </g>
+  <!-- Flying Orange Left -->
+  <g transform="translate(135,112)">
+    <circle r="38" fill="#ea580c"/>
+    <circle r="32" fill="#fb923c"/>
+    <circle r="27" fill="#fed7aa"/>
+    <path d="M-24 0H24M0-24V24M-17-17L17 17M17-17L-17 17" stroke="#f97316" stroke-width="2.5"/>
+  </g>
+  <!-- Flying Bomb Right -->
+  <g transform="translate(500,115)">
+    <circle r="34" fill="#1e293b" stroke="#64748b" stroke-width="4"/>
+    <rect x="-8" y="-42" width="16" height="10" rx="3" fill="#475569"/>
+    <path d="M0-42 Q12-58 24-52" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="25" cy="-52" r="8" fill="#f59e0b"/>
+    <circle cx="25" cy="-52" r="4" fill="#fef08a"/>
+    <path d="M-11-11L11 11M11-11L-11 11" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Flying Golden Dragon Fruit Bottom Left -->
+  <g transform="translate(155,260)">
+    <circle r="30" fill="#d97706" stroke="#fde047" stroke-width="3"/>
+    <circle r="23" fill="#fef08a"/>
+    <circle cx="-7" cy="-5" r="2.2" fill="#92400e"/>
+    <circle cx="6" cy="-7" r="2.2" fill="#92400e"/>
+    <circle cx="0" cy="6" r="2.2" fill="#92400e"/>
+  </g>
+  <!-- Katana Slash Arc -->
+  <path d="M84 306 Q315 162 568 56 Q332 188 104 322 Z" fill="url(#katana)"/>
+  <!-- Juice Droplets -->
+  <circle cx="235" cy="95" r="7" fill="#f43f5e"/>
+  <circle cx="385" cy="110" r="5" fill="#fb7185"/>
+  <circle cx="430" cy="245" r="8" fill="#fbbf24"/>
+  <circle cx="245" cy="255" r="5" fill="#4ade80"/>
+</svg>
