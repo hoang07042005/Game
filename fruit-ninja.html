@@ -24,7 +24,7 @@
         html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #1c0f08; color: #ffffff; }
 
         .home-backdrop {
-            background-image: var(--home-shade), url('images/bg-dojo-home.svg');
+            background-image: var(--home-shade), url('images/bg-fruit-ninja-home.webp');
             background-size: cover;
             background-position: center;
         }
@@ -73,86 +73,84 @@
     </header>
 
     <!-- ==================== VIEW 1: DOJO COURTYARD BENTO HOME (MOBILE + DESKTOP) ==================== -->
-    <main id="screen-home" class="relative z-10 w-full h-full max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-4 flex flex-col justify-between lg:justify-center overflow-hidden">
-        <div class="flex-1 lg:flex-none flex flex-col justify-between lg:grid lg:grid-cols-[1fr_430px] lg:items-center lg:gap-10 min-h-0">
+    <main id="screen-home" class="relative z-10 w-full h-full max-w-[440px] mx-auto px-4 pt-16 pb-4 flex flex-col justify-between overflow-hidden">
+        <!-- Center Unified Block: Hero Crest + Title Plaque + Asymmetric Bento Grid -->
+        <div class="my-auto flex flex-col items-center gap-3 w-full">
             <!-- Hero Crest & Title Plaque -->
-            <section class="flex flex-col items-center text-center my-auto lg:my-0 pt-2 lg:pt-0">
-                <div class="relative mb-3">
-                    <img src="images/logo-fruit-ninja.svg" alt="Chém Hoa Quả" class="hero-bob w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full border-2 border-amber-300/80 shadow-2xl">
+            <section class="flex flex-col items-center text-center w-full">
+                <div class="relative mb-2">
+                    <img src="images/logo-fruit-ninja.svg" alt="Chém Hoa Quả" class="hero-bob w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-full border-2 border-amber-300/80 shadow-2xl">
                     <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-[10px] uppercase tracking-wider shadow-lg">ARCADE 3D</span>
                 </div>
-                <div class="dojo-dark-card rounded-2xl px-6 py-2.5 sm:px-7 sm:py-3 mt-1">
-                    <h1 class="font-dojo text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight uppercase text-white leading-tight">CHÉM HOA QUẢ</h1>
-                    <p class="text-[10px] sm:text-xs font-extrabold text-amber-300 tracking-wider uppercase mt-0.5">VUỐT CHÉM CỰC ĐÃ • COMBO BÙNG NỔ</p>
+                <div class="dojo-dark-card rounded-2xl px-5 py-2 sm:px-7 sm:py-2.5 mt-1 w-full max-w-[340px]">
+                    <h1 class="font-dojo text-2xl sm:text-3xl font-black tracking-tight uppercase text-white leading-tight">CHÉM HOA QUẢ</h1>
+                    <p class="text-[10px] sm:text-[11px] font-extrabold text-amber-300 tracking-wider uppercase mt-0.5">VUỐT CHÉM CỰC ĐÃ • COMBO BÙNG NỔ</p>
                 </div>
             </section>
 
-            <!-- Right / Bottom Stack: Asymmetric Bento Mode Grid + Bottom Dock -->
-            <div class="w-full max-w-[430px] mx-auto flex flex-col gap-3.5 sm:gap-4 mt-3 lg:mt-0">
-                <!-- Asymmetric 2-Column Bento Grid -->
-                <section class="grid grid-cols-2 gap-3">
-                    <!-- Left Tall Crimson Card: Chơi Cổ Điển -->
-                    <button onclick="startMode('classic')" class="crimson-card row-span-2 rounded-[24px] p-4 flex flex-col justify-between text-left transition hover:brightness-105 active:scale-[0.98] cursor-pointer min-h-[205px] sm:min-h-[225px]">
-                        <div class="flex items-center justify-between w-full">
-                            <span class="w-9 h-9 rounded-full bg-black/25 flex items-center justify-center text-base">⚔️</span>
-                            <span class="px-2.5 py-1 rounded-full bg-black/25 text-white text-[10px] font-black">3 mạng</span>
-                        </div>
-                        <div class="my-2">
-                            <div class="font-dojo text-lg sm:text-xl font-black leading-tight text-white">CHƠI CỔ ĐIỂN</div>
-                            <div class="text-xs font-bold text-rose-100 mt-1">Kỷ lục: <span id="best-classic">0</span></div>
-                        </div>
-                        <div class="w-full rounded-full bg-white text-rose-600 px-3.5 py-2 flex items-center justify-between font-black text-xs shadow">
-                            <span>Bắt đầu</span><span>▶</span>
-                        </div>
-                    </button>
+            <!-- Asymmetric 2-Column Bento Grid -->
+            <section class="w-full grid grid-cols-2 gap-3">
+                <!-- Left Tall Crimson Card: Chơi Cổ Điển -->
+                <button onclick="startMode('classic')" class="crimson-card row-span-2 rounded-[24px] p-3.5 sm:p-4 flex flex-col justify-between text-left transition hover:brightness-105 active:scale-[0.98] cursor-pointer min-h-[196px] sm:min-h-[214px]">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/25 flex items-center justify-center text-sm sm:text-base">⚔️</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-white text-[10px] font-black">3 mạng</span>
+                    </div>
+                    <div class="my-1.5">
+                        <div class="font-dojo text-lg sm:text-xl font-black leading-tight text-white">CHƠI CỔ ĐIỂN</div>
+                        <div class="text-xs font-bold text-rose-100 mt-1">Kỷ lục: <span id="best-classic">0</span></div>
+                    </div>
+                    <div class="w-full rounded-full bg-white text-rose-600 px-3.5 py-2 flex items-center justify-between font-black text-xs shadow">
+                        <span>Bắt đầu</span><span>▶</span>
+                    </div>
+                </button>
 
-                    <!-- Right Top Dark Glass Card: Tính Giờ 60s -->
-                    <button onclick="startMode('arcade')" class="dojo-dark-card rounded-[22px] p-3.5 flex flex-col justify-between text-left transition hover:border-sky-400/50 active:scale-[0.97] cursor-pointer">
-                        <div class="flex items-center justify-between w-full mb-2">
-                            <span class="w-8 h-8 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-300 flex items-center justify-center text-sm">⏱️</span>
-                            <span class="text-[10px] font-black text-amber-300 tracking-wide">60 GIÂY</span>
-                        </div>
-                        <div>
-                            <div class="font-dojo text-sm sm:text-base font-black text-white leading-tight">TÍNH GIỜ</div>
-                            <div class="text-[11px] font-bold text-amber-100/75 mt-0.5">Kỷ lục: <span id="best-arcade">0</span></div>
-                        </div>
-                    </button>
+                <!-- Right Top Dark Glass Card: Tính Giờ 60s -->
+                <button onclick="startMode('arcade')" class="dojo-dark-card rounded-[22px] p-3 sm:p-3.5 flex flex-col justify-between text-left transition hover:border-sky-400/50 active:scale-[0.97] cursor-pointer">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="w-8 h-8 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-300 flex items-center justify-center text-sm">⏱️</span>
+                        <span class="text-[10px] font-black text-amber-300 tracking-wide">60 GIÂY</span>
+                    </div>
+                    <div>
+                        <div class="font-dojo text-sm sm:text-base font-black text-white leading-tight">TÍNH GIỜ</div>
+                        <div class="text-[11px] font-bold text-amber-100/75 mt-0.5">Kỷ lục: <span id="best-arcade">0</span></div>
+                    </div>
+                </button>
 
-                    <!-- Right Bottom Dark Glass Card: 50 Thử Thách -->
-                    <button onclick="openStagesModal()" class="dojo-dark-card rounded-[22px] p-3.5 flex flex-col justify-between text-left transition hover:border-emerald-400/50 active:scale-[0.97] cursor-pointer">
-                        <div class="flex items-center justify-between w-full mb-2">
-                            <span class="w-8 h-8 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-sm">🏆</span>
-                            <span id="total-stars-badge" class="text-[10px] font-black text-emerald-300">★ 0/150</span>
-                        </div>
-                        <div>
-                            <div class="font-dojo text-sm sm:text-base font-black text-white leading-tight">50 THỬ THÁCH</div>
-                            <div id="home-stage-progress" class="text-[11px] font-bold text-amber-100/75 mt-0.5">Màn 1 / 50</div>
-                        </div>
-                    </button>
-                </section>
-
-                <!-- Bottom Floating 3-Column Dark Glass Dock -->
-                <section class="dojo-dark-card rounded-2xl p-1.5 grid grid-cols-3 divide-x divide-white/10">
-                    <button onclick="openShopModal()" class="py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer">
-                        <div class="flex items-center gap-1 text-[11px] font-extrabold text-white">
-                            <span id="home-blade-glow" class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#ffffff;box-shadow:0 0 8px #94a3b8"></span>
-                            <span>Kho Kiếm</span>
-                        </div>
-                        <span id="home-active-blade" class="text-[10px] font-bold text-amber-300 truncate max-w-full">Thép Cổ Điển</span>
-                    </button>
-
-                    <button id="toggle-shield-btn" onclick="toggleEquipShield()" class="py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer">
-                        <div class="flex items-center gap-1 text-[11px] font-extrabold text-white"><span>🛡️</span><span>Khiên Bom</span></div>
-                        <span id="shield-status-pill" class="text-[10px] font-bold text-amber-100/75">TẮT • 80xu</span>
-                    </button>
-
-                    <button id="toggle-magnet-btn" onclick="toggleEquipMagnet()" class="py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer">
-                        <div class="flex items-center gap-1 text-[11px] font-extrabold text-white"><span>🧲</span><span>Nam Châm</span></div>
-                        <span id="magnet-status-pill" class="text-[10px] font-bold text-amber-100/75">TẮT • x2</span>
-                    </button>
-                </section>
-            </div>
+                <!-- Right Bottom Dark Glass Card: 50 Thử Thách -->
+                <button onclick="openStagesModal()" class="dojo-dark-card rounded-[22px] p-3 sm:p-3.5 flex flex-col justify-between text-left transition hover:border-emerald-400/50 active:scale-[0.97] cursor-pointer">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="w-8 h-8 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-sm">🏆</span>
+                        <span id="total-stars-badge" class="text-[10px] font-black text-emerald-300">★ 0/150</span>
+                    </div>
+                    <div>
+                        <div class="font-dojo text-sm sm:text-base font-black text-white leading-tight">50 THỬ THÁCH</div>
+                        <div id="home-stage-progress" class="text-[11px] font-bold text-amber-100/75 mt-0.5">Màn 1 / 50</div>
+                    </div>
+                </button>
+            </section>
         </div>
+
+        <!-- Bottom Floating 3-Column Dark Glass Dock (Pinned Cleanly on Veranda Floor) -->
+        <section class="dojo-dark-card rounded-2xl p-1.5 grid grid-cols-3 divide-x divide-white/10 shrink-0 w-full">
+            <button onclick="openShopModal()" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer min-w-0">
+                <div class="flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">
+                    <span id="home-blade-glow" class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#ffffff;box-shadow:0 0 8px #94a3b8"></span>
+                    <span>Kho Kiếm</span>
+                </div>
+                <span id="home-active-blade" class="text-[10px] font-bold text-amber-300 truncate max-w-full">Thép Cổ Điển</span>
+            </button>
+
+            <button id="toggle-shield-btn" onclick="toggleEquipShield()" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer min-w-0">
+                <div class="flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap"><span>🛡️</span><span>Khiên Bom</span></div>
+                <span id="shield-status-pill" class="text-[10px] font-bold text-amber-100/75 whitespace-nowrap">TẮT • 80xu</span>
+            </button>
+
+            <button id="toggle-magnet-btn" onclick="toggleEquipMagnet()" class="py-2 px-1 flex flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-white/5 transition active:scale-95 cursor-pointer min-w-0">
+                <div class="flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap"><span>🧲</span><span>Nam Châm</span></div>
+                <span id="magnet-status-pill" class="text-[10px] font-bold text-amber-100/75 whitespace-nowrap">TẮT • x2</span>
+            </button>
+        </section>
     </main>
 
     <!-- ==================== MODAL: 50 THỬ THÁCH (SLIDE-UP SHEET) ==================== -->
@@ -340,6 +338,25 @@
                 noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
                 noise.start();
             }
+            bombHiss(dur = 0.9) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const bufferSize = Math.floor(this.ctx.sampleRate * dur);
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate), data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                const noise = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+                noise.buffer = buffer;
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1400, this.ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(3800, this.ctx.currentTime + dur);
+                filter.Q.value = 1.6;
+                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.28, this.ctx.currentTime + dur * 0.85);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+                noise.start();
+            }
             shieldBlock() {
                 if (!this.enabled) return;
                 this.init();
@@ -424,7 +441,7 @@
             maxCombo: 0, coinsEarnedThisRun: 0, hasShield: false, hasMagnet: false,
             freezeTimer: 0, frenzyTimer: 0, frenzySpawnCooldown: 0, spawnTimer: 0.6, waveCount: 0,
             flashAlpha: 0, flashColor: '#ffffff', shakeTimer: 0,
-            entities: [], halves: [], splatters: [], particles: [], slashFlashes: [], floatingTexts: [], bladePoints: []
+            entities: [], halves: [], splatters: [], particles: [], slashFlashes: [], explosions: [], smokeClouds: [], smokeVeilAlpha: 0, bombExploding: false, bombEndTimer: 0, floatingTexts: [], bladePoints: []
         };
 
         let canvas, ctx, viewW = 0, viewH = 0, dpr = 1;
@@ -598,7 +615,7 @@
                 hasShield: activeShield, hasMagnet: saveData.equipMagnet,
                 freezeTimer: 0, frenzyTimer: 0, frenzySpawnCooldown: 0,
                 spawnTimer: 0.4, waveCount: 0, flashAlpha: 0, flashColor: '#ffffff', shakeTimer: 0,
-                entities: [], halves: [], splatters: [], particles: [], slashFlashes: [], floatingTexts: [], bladePoints: []
+                entities: [], halves: [], splatters: [], particles: [], slashFlashes: [], explosions: [], smokeClouds: [], smokeVeilAlpha: 0, bombExploding: false, bombEndTimer: 0, floatingTexts: [], bladePoints: []
             };
             currentSwipeHits = [];
             document.getElementById('screen-home').classList.add('hidden');
@@ -706,8 +723,8 @@
                 if (game.timeLeft <= 0) { game.timeLeft = 0; updateGameHUD(); finishRun(true, 'HẾT GIỜ 60 GIÂY!'); return; }
                 updateGameHUD();
             }
-            game.spawnTimer -= dt * timeScale;
-            if (game.spawnTimer <= 0 && game.frenzyTimer <= 0) {
+            if (!game.bombExploding) game.spawnTimer -= dt * timeScale;
+            if (!game.bombExploding && game.spawnTimer <= 0 && game.frenzyTimer <= 0) {
                 spawnWave();
                 game.spawnTimer = game.mode === 'arcade' ? (1.05 + Math.random() * 0.48) : (1.4 + Math.random() * 0.6);
             }
@@ -742,6 +759,55 @@
                 game.slashFlashes[i].life -= dt;
                 if (game.slashFlashes[i].life <= 0) game.slashFlashes.splice(i, 1);
             }
+            for (let i = game.explosions.length - 1; i >= 0; i--) {
+                const ex = game.explosions[i];
+                ex.age += dt;
+                if (ex.phase === 'hiss') {
+                    // Giai đoạn 1: Xì khói trắng dày đặc lan dần phủ kín màn hình
+                    const hp = Math.min(1, ex.age / ex.hissDur);
+                    ex.smokeEmitTimer -= dt;
+                    if (ex.smokeEmitTimer <= 0) {
+                        ex.smokeEmitTimer = 0.032;
+                        const bursts = ex.isArcade ? 3 : 4;
+                        for (let s = 0; s < bursts; s++) {
+                            const ang = Math.random() * Math.PI * 2;
+                            const spd = (90 + Math.random() * 340) * (0.45 + hp * 0.9);
+                            game.smokeClouds.push({
+                                x: ex.x + (Math.random() - 0.5) * 18, y: ex.y + (Math.random() - 0.5) * 18,
+                                vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20,
+                                r: 22 + Math.random() * 26, grow: 115 + Math.random() * 145,
+                                alpha: 0.42 + Math.random() * 0.3, life: 0.95 + Math.random() * 0.45, maxLife: 1.4,
+                                dark: false
+                            });
+                        }
+                    }
+                    game.smokeVeilAlpha = Math.max(game.smokeVeilAlpha, hp * (ex.isArcade ? 0.55 : 0.84));
+                    game.shakeTimer = Math.max(game.shakeTimer, 0.08 + hp * 0.22);
+                    if (ex.age >= ex.hissDur) {
+                        // Giai đoạn 2: Khi khói trắng đã phủ mờ màn -> BÙNG NỔ DỮ DỘI!
+                        ex.phase = 'blast';
+                        ex.blastAge = 0;
+                        triggerBombDetonation(ex);
+                    }
+                } else {
+                    ex.blastAge += dt;
+                    if (ex.blastAge >= ex.blastDur) {
+                        const fatal = ex.fatal;
+                        game.explosions.splice(i, 1);
+                        if (fatal) { game.bombExploding = false; finishRun(false, 'Bạn đã chém trúng Bom!'); return; }
+                    }
+                }
+            }
+            for (let i = game.smokeClouds.length - 1; i >= 0; i--) {
+                const sm = game.smokeClouds[i];
+                sm.x += sm.vx * dt; sm.y += sm.vy * dt;
+                sm.vx *= Math.pow(0.18, dt); sm.vy *= Math.pow(0.18, dt);
+                sm.r += sm.grow * dt; sm.life -= dt;
+                if (sm.life <= 0) game.smokeClouds.splice(i, 1);
+            }
+            if (!game.explosions.some(e => e.phase === 'hiss') && game.smokeVeilAlpha > 0) {
+                game.smokeVeilAlpha = Math.max(0, game.smokeVeilAlpha - dt * 1.35);
+            }
             for (let i = game.splatters.length - 1; i >= 0; i--) {
                 const sp = game.splatters[i];
                 sp.age += dt;
@@ -754,7 +820,7 @@
             const now = performance.now();
             game.bladePoints = game.bladePoints.filter(pt => now - pt.t < 150);
             if (swipeResetTimer > 0) { swipeResetTimer -= dt; if (swipeResetTimer <= 0) flushCombo(); }
-            if (game.flashAlpha > 0) game.flashAlpha = Math.max(0, game.flashAlpha - dt * 2.2);
+            if (game.flashAlpha > 0) game.flashAlpha = Math.max(0, game.flashAlpha - dt * 1.8);
             if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
         }
 
@@ -767,7 +833,7 @@
         }
 
         function checkBladeSlices(x1, y1, x2, y2) {
-            if (!game.active) return;
+            if (!game.active || game.bombExploding) return;
             const cutAngle = Math.atan2(y2 - y1, x2 - x1);
             for (let i = game.entities.length - 1; i >= 0; i--) {
                 const ent = game.entities[i];
@@ -872,22 +938,74 @@
             currentSwipeHits = [];
         }
 
+        function triggerBombDetonation(ex) {
+            const { x, y, shielded, isArcade } = ex;
+            game.shakeTimer = shielded ? 0.35 : 0.65;
+            game.flashAlpha = shielded ? 0.65 : 0.95;
+            game.flashColor = shielded ? '#e0f2fe' : '#fff7ed';
+
+            if (!shielded) {
+                sfx.explosion();
+                // Quét bớt khói trắng và tạo quầng khói lửa cuộn dày quanh tâm nổ
+                game.smokeVeilAlpha = Math.min(game.smokeVeilAlpha, 0.32);
+                ex.plumes = Array.from({ length: 14 }, (_, i) => {
+                    const ang = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+                    return { ang, dist: 0.35 + Math.random() * 0.55, size: 0.28 + Math.random() * 0.24, warm: i % 3 !== 0 };
+                });
+                for (let s = 0; s < 14; s++) {
+                    const ang = Math.random() * Math.PI * 2, spd = 120 + Math.random() * 240;
+                    game.smokeClouds.push({
+                        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35,
+                        r: 26 + Math.random() * 24, grow: 90 + Math.random() * 110,
+                        alpha: 0.55, life: 0.75 + Math.random() * 0.35, maxLife: 1.1, dark: true
+                    });
+                }
+                if (isArcade) {
+                    game.timeLeft = Math.max(0, game.timeLeft - 10);
+                    spawnFloatingText(x, y - 28, 'NỔ BOM! -10 GIÂY', '#ef4444', true);
+                    updateGameHUD();
+                } else {
+                    spawnFloatingText(x, y - 34, 'BÙM!!', '#fbbf24', true);
+                }
+            }
+
+            // Tia lửa nóng & tàn tro bắn tung tóe
+            const sparkCount = shielded ? 24 : 52;
+            for (let k = 0; k < sparkCount; k++) {
+                const ang = Math.random() * Math.PI * 2, spd = 180 + Math.random() * 440;
+                const colors = shielded ? ['#38bdf8', '#bae6fd', '#ffffff'] : ['#ffffff', '#fef08a', '#fb923c', '#ef4444'];
+                game.particles.push({
+                    x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 80,
+                    radius: 2.2 + Math.random() * 4.2, streak: true,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 0.36 + Math.random() * 0.48, maxLife: 0.85, grav: 520
+                });
+            }
+        }
+
         function handleBombHit(bombEnt) {
             flushCombo();
-            game.shakeTimer = 0.45; game.flashAlpha = 0.9; game.flashColor = '#ffffff';
             if (game.hasShield) {
                 game.hasShield = false; sfx.shieldBlock();
+                const ex = { x: bombEnt.x, y: bombEnt.y, r: bombEnt.radius, phase: 'blast', age: 0, hissDur: 0, blastAge: 0, blastDur: 0.48, maxR: 130, shielded: true, fatal: false, isArcade: false, plumes: [] };
+                game.explosions.push(ex);
+                triggerBombDetonation(ex);
                 document.getElementById('hud-shield-active').classList.add('hidden');
-                spawnFloatingText(bombEnt.x, bombEnt.y - 20, 'KHIÊN ĐỠ BOM!', '#38bdf8', true);
+                spawnFloatingText(bombEnt.x, bombEnt.y - 24, 'KHIÊN ĐỠ BOM!', '#38bdf8', true);
                 return;
             }
-            sfx.explosion();
-            if (game.mode === 'arcade') {
-                game.score = Math.max(0, game.score - 10);
-                spawnFloatingText(bombEnt.x, bombEnt.y - 20, 'NỔ BOM! -10 ĐIỂM', '#ef4444', true);
-                updateGameHUD();
-            } else {
-                finishRun(false, 'Bạn đã chém trúng Bom!');
+            const isArcade = game.mode === 'arcade';
+            const hissDur = isArcade ? 0.55 : 0.95;
+            sfx.bombHiss(hissDur);
+            game.explosions.push({
+                x: bombEnt.x, y: bombEnt.y, r: bombEnt.radius,
+                phase: 'hiss', age: 0, hissDur, blastAge: 0, blastDur: isArcade ? 0.65 : 0.95,
+                maxR: Math.max(viewW, viewH) * (isArcade ? 0.28 : 0.42),
+                smokeEmitTimer: 0, shielded: false, fatal: !isArcade, isArcade, plumes: []
+            });
+            if (!isArcade) {
+                game.bombExploding = true;
+                game.entities = [];
             }
         }
 
@@ -960,6 +1078,94 @@
                 ctx.restore();
             });
 
+            // 5b. Giai đoạn 1: Khói trắng cuộn dày lan tỏa & lớp sương khói bao phủ màn hình
+            game.smokeClouds.forEach(sm => {
+                const ratio = Math.max(0, sm.life / sm.maxLife);
+                ctx.save();
+                const sg = ctx.createRadialGradient(sm.x, sm.y, sm.r * 0.1, sm.x, sm.y, sm.r);
+                if (sm.dark) {
+                    sg.addColorStop(0, `rgba(30, 27, 24, ${sm.alpha * ratio})`);
+                    sg.addColorStop(0.55, `rgba(68, 64, 60, ${sm.alpha * ratio * 0.55})`);
+                    sg.addColorStop(1, 'rgba(28, 25, 23, 0)');
+                } else {
+                    sg.addColorStop(0, `rgba(255, 255, 255, ${sm.alpha * ratio})`);
+                    sg.addColorStop(0.55, `rgba(226, 232, 240, ${sm.alpha * ratio * 0.72})`);
+                    sg.addColorStop(1, 'rgba(226, 232, 240, 0)');
+                }
+                ctx.fillStyle = sg;
+                ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+            if (game.smokeVeilAlpha > 0) {
+                const vg = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, viewW * 0.08, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.8);
+                vg.addColorStop(0, `rgba(255, 255, 255, ${game.smokeVeilAlpha})`);
+                vg.addColorStop(1, `rgba(226, 232, 240, ${game.smokeVeilAlpha * 0.92})`);
+                ctx.fillStyle = vg; ctx.fillRect(0, 0, viewW, viewH);
+            }
+
+            // 5c. Bom đang rung phồng xì khói (Phase 1) & Cầu lửa cuộn nhiều lớp khi nổ (Phase 2)
+            game.explosions.forEach(ex => {
+                ctx.save(); ctx.translate(ex.x, ex.y);
+                if (ex.phase === 'hiss') {
+                    const hp = Math.min(1, ex.age / ex.hissDur);
+                    const jit = 2 + hp * 8, scale = 1 + hp * 0.38;
+                    ctx.translate((Math.random() - 0.5) * jit, (Math.random() - 0.5) * jit);
+                    ctx.scale(scale, scale);
+                    drawBombEntity(ex.r);
+                    // Vết nứt trắng-cam rực sáng dần trên quả bom sắp nổ
+                    const coreG = ctx.createRadialGradient(0, 0, 2, 0, 0, ex.r * (0.9 + hp * 0.8));
+                    coreG.addColorStop(0, `rgba(255,255,255,${0.35 + hp * 0.65})`);
+                    coreG.addColorStop(0.55, `rgba(251,146,60,${hp * 0.6})`);
+                    coreG.addColorStop(1, 'rgba(239,68,68,0)');
+                    ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(0, 0, ex.r * 1.7, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    const t = Math.min(1, ex.blastAge / ex.blastDur), ease = 1 - Math.pow(1 - t, 3), fade = Math.max(0, 1 - Math.pow(t, 1.35));
+                    if (ex.shielded) {
+                        const sr = ex.maxR * (0.25 + ease * 0.95);
+                        const sg = ctx.createRadialGradient(0, 0, 4, 0, 0, sr);
+                        sg.addColorStop(0, `rgba(255,255,255,${fade * 0.9})`);
+                        sg.addColorStop(0.55, `rgba(56,189,248,${fade * 0.5})`);
+                        sg.addColorStop(1, 'rgba(2,132,199,0)');
+                        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, sr, 0, Math.PI * 2); ctx.fill();
+                        ctx.strokeStyle = `rgba(186,230,253,${fade})`; ctx.lineWidth = Math.max(1.5, 7 * fade);
+                        ctx.beginPath(); ctx.arc(0, 0, sr * 0.95, 0, Math.PI * 2); ctx.stroke();
+                    } else {
+                        // Lớp 1: Quầng lửa cuộn nhiều thùy tự nhiên (thay cho hình tròn/tam giác thô)
+                        ex.plumes.forEach(pl => {
+                            const px = Math.cos(pl.ang) * ex.maxR * pl.dist * ease;
+                            const py = Math.sin(pl.ang) * ex.maxR * pl.dist * ease;
+                            const pr = ex.maxR * pl.size * (0.55 + ease * 0.75);
+                            const pg = ctx.createRadialGradient(px, py, pr * 0.1, px, py, pr);
+                            if (pl.warm) {
+                                pg.addColorStop(0, `rgba(254, 240, 138, ${fade * 0.85})`);
+                                pg.addColorStop(0.45, `rgba(249, 115, 22, ${fade * 0.72})`);
+                                pg.addColorStop(0.8, `rgba(185, 28, 28, ${fade * 0.42})`);
+                                pg.addColorStop(1, 'rgba(69, 10, 10, 0)');
+                            } else {
+                                pg.addColorStop(0, `rgba(120, 53, 15, ${fade * 0.7})`);
+                                pg.addColorStop(0.6, `rgba(41, 37, 36, ${fade * 0.55})`);
+                                pg.addColorStop(1, 'rgba(28, 25, 23, 0)');
+                            }
+                            ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+                        });
+                        // Lớp 2: Lõi nhiệt trắng-vàng rực rỡ ở tâm vụ nổ
+                        const coreR = ex.maxR * (0.18 + ease * 0.58);
+                        const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR);
+                        cg.addColorStop(0, `rgba(255, 255, 255, ${fade})`);
+                        cg.addColorStop(0.35, `rgba(254, 240, 138, ${fade * 0.92})`);
+                        cg.addColorStop(0.7, `rgba(234, 88, 12, ${fade * 0.55})`);
+                        cg.addColorStop(1, 'rgba(234, 88, 12, 0)');
+                        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, coreR, 0, Math.PI * 2); ctx.fill();
+                        // Lớp 3: Sóng xung kích mỏng sắc nét lan tỏa
+                        const ringR = ex.maxR * (0.25 + ease * 1.12);
+                        ctx.strokeStyle = `rgba(255, 237, 213, ${fade * 0.75})`;
+                        ctx.lineWidth = Math.max(1.5, 6 * fade);
+                        ctx.beginPath(); ctx.arc(0, 0, ringR, 0, Math.PI * 2); ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            });
+
             drawBladeTrail();
 
             game.floatingTexts.forEach(ft => {
@@ -972,56 +1178,29 @@
             });
 
             if (game.flashAlpha > 0) {
-                ctx.fillStyle = `rgba(255, 255, 255, ${game.flashAlpha})`;
-                ctx.fillRect(0, 0, viewW, viewH);
+                ctx.save(); ctx.globalAlpha = game.flashAlpha; ctx.fillStyle = game.flashColor || '#ffffff';
+                ctx.fillRect(0, 0, viewW, viewH); ctx.restore();
             }
             ctx.restore();
         }
 
-        /* Nền ván gỗ dọc có nắng xiên + sàn gỗ phối cảnh 3D (khớp màn chơi mẫu) */
+        const gameBgImg = new Image();
+        gameBgImg.src = 'images/bg-fruit-ninja-game.jpg';
+
+        /* Nền ảnh gỗ tre màn chơi (cover-fit sắc nét + phủ tối khi bật chế độ đêm) */
         function drawDojoBackground(W, H) {
-            const floorY = H * 0.82;
             const isNight = Boolean(saveData.lightDojo);
-            // 1. Tường ván gỗ dọc
-            const wallGrad = ctx.createLinearGradient(0, 0, W, floorY);
-            if (isNight) { wallGrad.addColorStop(0, '#2a1810'); wallGrad.addColorStop(0.5, '#1d100a'); wallGrad.addColorStop(1, '#120905'); }
-            else { wallGrad.addColorStop(0, '#eab974'); wallGrad.addColorStop(0.45, '#cfa062'); wallGrad.addColorStop(1, '#9d6b39'); }
-            ctx.fillStyle = wallGrad; ctx.fillRect(0, 0, W, floorY);
-
-            const plankW = Math.max(54, Math.round(W / (W > 700 ? 14 : 7)));
-            for (let x = 0; x < W; x += plankW) {
-                ctx.fillStyle = isNight ? 'rgba(0,0,0,0.18)' : 'rgba(110,58,18,0.08)';
-                ctx.fillRect(x, 0, plankW * 0.45, floorY);
-                ctx.strokeStyle = isNight ? 'rgba(0,0,0,0.45)' : 'rgba(92,48,14,0.28)';
-                ctx.lineWidth = 1.6;
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, floorY); ctx.stroke();
+            if (gameBgImg.complete && gameBgImg.naturalWidth > 0) {
+                const iw = gameBgImg.naturalWidth, ih = gameBgImg.naturalHeight;
+                const scale = Math.max(W / iw, H / ih), dw = iw * scale, dh = ih * scale;
+                ctx.drawImage(gameBgImg, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+                if (isNight) { ctx.fillStyle = 'rgba(10, 14, 28, 0.58)'; ctx.fillRect(0, 0, W, H); }
+                return;
             }
-
-            // 2. Tia nắng ấm xiên nhẹ trên tường gỗ
-            if (!isNight) {
-                const sunGrad = ctx.createLinearGradient(0, 0, W * 0.7, floorY);
-                sunGrad.addColorStop(0, 'rgba(255, 248, 220, 0.36)');
-                sunGrad.addColorStop(0.55, 'rgba(255, 232, 175, 0.14)');
-                sunGrad.addColorStop(1, 'rgba(255, 220, 140, 0)');
-                ctx.fillStyle = sunGrad;
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.72, 0); ctx.lineTo(W * 0.42, floorY); ctx.lineTo(0, floorY); ctx.closePath(); ctx.fill();
-            }
-
-            // 3. Sàn gỗ phối cảnh 3D phía dưới
-            const floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
-            if (isNight) { floorGrad.addColorStop(0, '#1a0e08'); floorGrad.addColorStop(1, '#0d0603'); }
-            else { floorGrad.addColorStop(0, '#b98349'); floorGrad.addColorStop(0.45, '#d9aa6b'); floorGrad.addColorStop(1, '#9c6835'); }
-            ctx.fillStyle = floorGrad; ctx.fillRect(0, floorY, W, H - floorY);
-
-            // Đường chân tường & khe ván sàn phối cảnh
-            ctx.strokeStyle = isNight ? 'rgba(0,0,0,0.75)' : 'rgba(78,40,12,0.48)';
-            ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
-            ctx.lineWidth = 1.6;
-            const cols = W > 700 ? 12 : 6;
-            for (let i = 1; i < cols; i++) {
-                const topX = (W / cols) * i, botX = W * 0.5 + (topX - W * 0.5) * 1.48;
-                ctx.beginPath(); ctx.moveTo(topX, floorY); ctx.lineTo(botX, H); ctx.stroke();
-            }
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            if (isNight) { grad.addColorStop(0, '#2a1810'); grad.addColorStop(1, '#120905'); }
+            else { grad.addColorStop(0, '#e5b874'); grad.addColorStop(1, '#9d6b39'); }
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
         }
 
         /* Vẽ hình dáng hoa quả thật bằng Vector Canvas (Không dùng Emoji) */
