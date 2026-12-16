@@ -206,23 +206,27 @@
       });
     }
 
-    function createFeaturedCard(game) {
-      const badge = (game.tags || [])[game.tags.length - 1] || game.category;
-      return `
+    const ACTIVE_RING = ["border-emerald-400", "ring-2", "ring-emerald-400/30"];
+    const INACTIVE_RING = ["border-slate-200/80", "dark:border-slate-800", "hover:border-emerald-300"];
+    let featEls = null;
+
+    function ensureFeaturedDom() {
+      if (featEls) return;
+      featuredContainer.innerHTML = `
         <div class="relative h-full min-h-[290px] sm:min-h-[360px] rounded-3xl overflow-hidden bg-slate-900 shadow-lg border border-slate-200/80 dark:border-slate-800">
-          <img src="${game.banner}" alt="${game.title} banner" class="w-full h-full object-cover absolute inset-0" onerror="this.style.display='none'" />
+          <img data-feat="banner" src="" alt="" class="w-full h-full object-cover absolute inset-0 transition-opacity duration-200" />
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/15"></div>
           <div class="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-full bg-amber-500/90 text-white text-[11px] font-bold shadow-xs">🔥 NỔI BẬT HÔM NAY</span>
-              <span class="px-3 py-1 rounded-full bg-white/90 text-slate-800 text-[11px] font-bold shadow-xs">${badge}</span>
+              <span data-feat="badge" class="px-3 py-1 rounded-full bg-white/90 text-slate-800 text-[11px] font-bold shadow-xs"></span>
             </div>
             <div class="mt-auto pt-16">
-              <div class="text-xs font-semibold text-emerald-300 mb-1">${game.category}</div>
-              <h3 class="text-2xl sm:text-3xl font-black text-white">${game.title}</h3>
-              <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-lg line-clamp-2">${game.description}</p>
+              <div data-feat="cat" class="text-xs font-semibold text-emerald-300 mb-1"></div>
+              <h3 data-feat="title" class="text-2xl sm:text-3xl font-black text-white"></h3>
+              <p data-feat="desc" class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-lg line-clamp-2"></p>
               <div class="flex flex-wrap items-center gap-2.5 mt-4">
-                <a href="${game.url}" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm shadow-md transition">
+                <a data-feat="play" href="#" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm shadow-md transition">
                   ▶ Chơi Ngay
                 </a>
                 <span class="px-3.5 py-2 rounded-full bg-white/15 backdrop-blur-sm text-white/90 text-xs font-semibold border border-white/15">⚡ Chơi ngay không cần tải</span>
@@ -231,14 +235,50 @@
           </div>
         </div>
       `;
+      featEls = {
+        banner: featuredContainer.querySelector('[data-feat="banner"]'),
+        badge: featuredContainer.querySelector('[data-feat="badge"]'),
+        cat: featuredContainer.querySelector('[data-feat="cat"]'),
+        title: featuredContainer.querySelector('[data-feat="title"]'),
+        desc: featuredContainer.querySelector('[data-feat="desc"]'),
+        play: featuredContainer.querySelector('[data-feat="play"]')
+      };
+    }
+
+    function updateFeaturedCard(game) {
+      ensureFeaturedDom();
+      const badge = (game.tags || [])[game.tags.length - 1] || game.category;
+      if (featEls.banner.getAttribute("src") !== game.banner) {
+        featEls.banner.style.display = "";
+        featEls.banner.src = game.banner;
+        featEls.banner.alt = `${game.title} banner`;
+      }
+      featEls.badge.textContent = badge;
+      featEls.cat.textContent = game.category;
+      featEls.title.textContent = game.title;
+      featEls.desc.textContent = game.description;
+      featEls.play.href = game.url;
+    }
+
+    function selectGame(gameId) {
+      if (selectedGameId === gameId) return;
+      const game = GAMES.find(g => g.id === gameId);
+      if (!game) return;
+      selectedGameId = game.id;
+      updateFeaturedCard(game);
+      otherGrid.querySelectorAll(".game-select-card").forEach(card => {
+        const active = card.dataset.id === selectedGameId;
+        card.classList.remove(...(active ? INACTIVE_RING : ACTIVE_RING));
+        card.classList.add(...(active ? ACTIVE_RING : INACTIVE_RING));
+      });
     }
 
     function createSmallCard(game, isSelected) {
-      const ring = isSelected ? "border-emerald-400 ring-2 ring-emerald-400/30" : "border-slate-200/80 dark:border-slate-800 hover:border-emerald-300";
+      const ring = (isSelected ? ACTIVE_RING : INACTIVE_RING).join(" ");
       const subTag = (game.tags || [])[game.tags.length - 1] || "";
       return `
         <div data-id="${game.id}" class="game-select-card cursor-pointer rounded-2xl border ${ring} bg-white dark:bg-slate-900 p-2.5 sm:p-3 shadow-xs transition flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3">
-          <img src="${game.banner}" alt="${game.title}" class="w-full lg:w-20 h-20 lg:h-16 rounded-xl object-cover shrink-0 bg-slate-800" />
+          <img src="${game.banner}" alt="${game.title}" decoding="async" class="w-full lg:w-20 h-20 lg:h-16 rounded-xl object-cover shrink-0 bg-slate-800" />
           <div class="flex-1 min-w-0 w-full text-center lg:text-left">
             <div class="hidden lg:flex items-center gap-1.5 mb-0.5">
               <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">${game.category}</span>
@@ -276,17 +316,17 @@
       selectedGameId = featured.id;
 
       featuredSection.classList.remove("hidden");
-      featuredContainer.innerHTML = createFeaturedCard(featured);
+      updateFeaturedCard(featured);
 
       otherSection.classList.remove("hidden");
       otherGrid.innerHTML = filtered.map(g => createSmallCard(g, g.id === featured.id)).join("");
       otherGrid.querySelectorAll(".game-select-card").forEach(card => {
-        card.addEventListener("click", () => {
-          selectedGameId = card.dataset.id;
-          renderGames();
-        });
+        card.addEventListener("click", () => selectGame(card.dataset.id));
       });
     }
+
+    // Preload sẵn toàn bộ ảnh banner để chuyển game tức thì không giật/nháy
+    GAMES.forEach(g => { const im = new Image(); im.src = g.banner; });
 
     document.getElementById("searchForm")?.addEventListener("submit", e => { e.preventDefault(); renderGames(); });
     document.getElementById("searchFormMobile")?.addEventListener("submit", e => { e.preventDefault(); renderGames(); });
