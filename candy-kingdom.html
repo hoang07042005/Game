@@ -2,8 +2,13 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Candy Kingdom — Game Match-3 ghép kẹo 2.000 cấp độ miễn phí trên trình duyệt với Kẹo Sọc, Kẹo Bọc, Bom Màu và lưu tiến độ đám mây.">
+    <meta property="og:title" content="Candy Kingdom — Tabletop Match-3">
+    <meta property="og:description" content="Ghép 3 viên kẹo cùng màu, tạo Kẹo Sọc, Kẹo Bọc & Bom Màu để chinh phục 2.000 màn chơi.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ec4899'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23fef08a' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M21 24 L43 40 M18 32 L46 32 M21 40 L43 24' stroke='%23ef4444' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <title>Candy Kingdom — Tabletop Match-3</title>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Candy Kingdom — Tabletop Match-3","genre":"Puzzle / Match-3","inLanguage":"vi","playMode":"SinglePlayer","applicationCategory":"Game"}</script>
     <link rel="stylesheet" href="styles/tailwind.css" />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
@@ -203,7 +208,7 @@
                     🍬 2.000 Cấp Độ • Match-3
                 </span>
                 <h1 class="font-candy text-5xl sm:text-6xl text-white drop-shadow-[0_4px_10px_rgba(190,24,93,0.55)] leading-none">
-                    CANDY<br><span class="text-amber-300">KINGDOM</span>
+                    CANDY<br><span class="text-amber-300" style="text-shadow: 0 3px 0 #92400e, 0 6px 14px rgba(0,0,0,0.35);">KINGDOM</span>
                 </h1>
             </div>
 
@@ -366,7 +371,7 @@
         <!-- Center: Candy Board -->
         <div id="boardStageWrap" class="relative z-10 flex-1 min-h-0 flex items-center justify-center w-full max-w-xl mx-auto overflow-hidden">
             <div id="boardContainer" class="relative flex items-center justify-center p-1.5 rounded-3xl shadow-2xl">
-                <canvas id="gameCanvas" class="rounded-2xl"></canvas>
+                <canvas id="gameCanvas" class="rounded-2xl" role="img" aria-label="Bảng game Match-3 8x8, chạm hoặc vuốt để đổi chỗ 2 viên kẹo"></canvas>
             </div>
         </div>
 
@@ -798,7 +803,7 @@ setInterval(refreshTopBars, 1000);
 
 // -------------------- 5. SAGA MAP BUILDER (S-CURVE PATH + TIFFI AVATAR) --------------------
 const TOTAL_MAP_LEVELS = 2000;
-const MAP_PAGE_SIZE = 50;
+const MAP_PAGE_SIZE = 20;
 let mapPageStart = 1;
 
 function changeSagaPage(delta) {
@@ -1276,7 +1281,7 @@ async function performSwap(r1, c1, r2, c2, freeMove = false) {
 
     audio.swap();
     swapCells(r1, c1, r2, c2);
-    await wait(210);
+    await wait(115);
 
     // Check Special + Special or Color Bomb swaps
     const specialTriggered = await checkSpecialSwapCombo(cA, cB);
@@ -1308,7 +1313,7 @@ async function performSwap(r1, c1, r2, c2, freeMove = false) {
         audio.invalid();
         screenShake = 0.2;
         swapCells(r1, c1, r2, c2);
-        await wait(210);
+        await wait(115);
         playState = 'IDLE';
         return;
     }
@@ -1595,7 +1600,7 @@ async function clearCells(initialList, mult = 1) {
     if (cleared > 0) {
         score += Math.round(cleared * 60 * mult);
         updateGameplayHUD();
-        await wait(165);
+        await wait(95);
     }
 }
 
@@ -1633,7 +1638,7 @@ async function dropCandies() {
             }
         }
     }
-    await wait(Math.min(320, 140 + maxDist * 26));
+    await wait(Math.min(185, 80 + maxDist * 16));
 }
 
 function isLevelObjectiveComplete() {
@@ -1994,7 +1999,7 @@ function drawFrame(dt, tSec) {
     }
 
     // Smooth Candy Movement & Render
-    const speed = Math.min(1, dt * 19);
+    const speed = Math.min(1, dt * 26);
     for (let r = 0; r < BOARD_DIM; r++) {
         for (let c = 0; c < BOARD_DIM; c++) {
             const candy = board[r][c];

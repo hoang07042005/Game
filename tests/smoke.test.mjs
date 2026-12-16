@@ -12,7 +12,7 @@ function readHtml(file) {
 }
 
 function extractInlineScripts(html) {
-  const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+  const re = /<script(?![^>]*\bsrc=)(?![^>]*\btype=["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script>/g;
   const scripts = [];
   let m;
   while ((m = re.exec(html))) scripts.push(m[1]);
