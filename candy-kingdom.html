@@ -809,7 +809,7 @@ function buildSagaMap(autoCenter = true) {
     }
     const pageEnd = Math.min(TOTAL_MAP_LEVELS, mapPageStart + MAP_PAGE_SIZE - 1);
     const count = pageEnd - mapPageStart + 1;
-    const mapHeight = Math.max(660, count * 62 + 130);
+    const mapHeight = Math.max(820, count * 88 + 160);
 
     const wrapper = document.getElementById('sagaMapCanvasWrapper');
     const svg = document.getElementById('sagaMapSvg');
@@ -824,20 +824,23 @@ function buildSagaMap(autoCenter = true) {
     if (nextBtn) nextBtn.disabled = pageEnd >= TOTAL_MAP_LEVELS;
 
     const coords = [];
-    const startY = mapHeight - 65;
-    const stepY = count > 1 ? (mapHeight - 135) / (count - 1) : 0;
+    const startY = mapHeight - 80;
+    const stepY = count > 1 ? (mapHeight - 160) / (count - 1) : 0;
     for (let i = 0; i < count; i++) {
         const lvl = mapPageStart + i;
         const y = startY - i * stepY;
-        const x = 220 + Math.sin((lvl - 1) * 0.68) * 68;
+        const t = lvl - 1;
+        const amp = 100 + 48 * Math.sin(t * 0.27);
+        const x = 220 + Math.sin(t * 0.62) * amp;
         coords.push({ level: lvl, x, y });
     }
 
-    let d = `M ${coords[0].x} ${coords[0].y}`;
+    let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
     for (let i = 0; i < coords.length - 1; i++) {
-        const p0 = coords[i], p1 = coords[i + 1];
-        const midY = (p0.y + p1.y) / 2;
-        d += ` C ${p0.x} ${midY}, ${p1.x} ${midY}, ${p1.x} ${p1.y}`;
+        const pPrev = coords[Math.max(0, i - 1)], p0 = coords[i], p1 = coords[i + 1], pNext = coords[Math.min(coords.length - 1, i + 2)];
+        const c1x = p0.x + (p1.x - pPrev.x) / 6, c1y = p0.y + (p1.y - pPrev.y) / 6;
+        const c2x = p1.x - (pNext.x - p0.x) / 6, c2y = p1.y - (pNext.y - p0.y) / 6;
+        d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
     }
     const roadBorder = document.getElementById('sagaRoadBorder');
     const roadFill = document.getElementById('sagaRoadFill');
