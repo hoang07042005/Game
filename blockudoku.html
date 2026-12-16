@@ -3,52 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Xếp Khối Gỗ - Blockudoku 9x9 giải trí với Chế độ Cổ Điển và 50 màn Thử Thách (Điểm, Băng, Ngọc), vật phẩm hỗ trợ và lưu tiến độ đám mây.">
+    <meta name="description" content="Xếp Khối Gỗ - Blockudoku 9x9 phong cách bàn gỗ thiên nhiên với Chế độ Cổ Điển và 5 Chương (50 màn Thử Thách).">
     <link rel="icon" type="image/svg+xml" href="images/logo-blockudoku.svg">
     <title>Xếp Khối Gỗ - Blockudoku</title>
     <link rel="stylesheet" href="styles/tailwind.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #fdf6e9;
-            --bg-surface: #fffdf8;
-            --bg-surface-soft: #f6ead6;
-            --bg-board-light: #efe2cc;
-            --bg-board-dark: #e2d0b4;
-            --board-frame: #8c5220;
-            --board-frame-dark: #5e3411;
-            --border-warm: #dec8a6;
-            --text-primary: #3b2412;
-            --text-secondary: #82644a;
-            --wood-main: #d4822a;
-            --wood-light: #f3ad57;
-            --wood-dark: #8e4b12;
-            --ghost-valid: rgba(217, 119, 6, 0.36);
+            --bg-top: #e4efe7;
+            --bg-bottom: #f6efe0;
+            --pill-bg: rgba(255, 255, 255, 0.88);
+            --pill-border: rgba(16, 185, 129, 0.22);
+            --card-bg: rgba(255, 253, 248, 0.94);
+            --card-border: #dfd6c3;
+            --board-light: #f3e8d2;
+            --board-dark: #e5d4b7;
+            --text-main: #1f2d24;
+            --text-sub: #64746a;
+            --wood-light: #f4b261;
+            --wood-main: #c97729;
+            --wood-dark: #7d4110;
+            --ghost-valid: rgba(16, 185, 129, 0.34);
         }
         .dark {
-            --bg-primary: #131824;
-            --bg-surface: #1d2436;
-            --bg-surface-soft: #262f45;
-            --bg-board-light: #283147;
-            --bg-board-dark: #1f2638;
-            --board-frame: #6b3f1a;
-            --board-frame-dark: #3f230d;
-            --border-warm: #36415c;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --wood-main: #dd8529;
-            --wood-light: #f6b25c;
-            --wood-dark: #944e11;
-            --ghost-valid: rgba(245, 158, 11, 0.38);
+            --bg-top: #0c1715;
+            --bg-bottom: #162320;
+            --pill-bg: rgba(20, 35, 32, 0.9);
+            --pill-border: rgba(52, 211, 153, 0.25);
+            --card-bg: rgba(22, 36, 33, 0.94);
+            --card-border: #2a423c;
+            --board-light: #223530;
+            --board-dark: #1a2a26;
+            --text-main: #eef7f3;
+            --text-sub: #8faea4;
+            --wood-light: #f6b966;
+            --wood-main: #d8832c;
+            --wood-dark: #874612;
+            --ghost-valid: rgba(52, 211, 153, 0.36);
         }
         * {
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
-            font-family: 'Inter', system-ui, sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         }
-        .font-game { font-family: 'Nunito', 'Inter', system-ui, sans-serif; }
+        .font-game { font-family: 'Nunito', system-ui, sans-serif; }
         button, a { touch-action: manipulation; }
         html, body {
             margin: 0;
@@ -56,18 +56,22 @@
             width: 100%;
             height: 100dvh;
             overflow: hidden;
-            background-color: var(--bg-primary);
-            background-image: radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.14), transparent 42%), radial-gradient(circle at 84% 88%, rgba(16, 185, 129, 0.1), transparent 45%);
-            color: var(--text-primary);
-            transition: background-color 0.25s ease, color 0.25s ease;
+            background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            color: var(--text-main);
+            transition: background 0.25s ease, color 0.25s ease;
         }
-        .wood-frame {
-            background: linear-gradient(145deg, #a86429, var(--board-frame) 55%, var(--board-frame-dark));
-            box-shadow: 0 14px 32px rgba(59, 36, 18, 0.26), inset 0 2px 2px rgba(255, 232, 198, 0.35), inset 0 -3px 5px rgba(30, 14, 4, 0.45);
+        .float-pill {
+            background: var(--pill-bg);
+            border: 1.5px solid var(--pill-border);
+            box-shadow: 0 6px 20px rgba(15, 42, 30, 0.08);
+        }
+        .walnut-stage {
+            background: linear-gradient(155deg, #8a5632 0%, #653a1d 55%, #462611 100%);
+            box-shadow: 0 18px 42px rgba(25, 18, 10, 0.28), inset 0 2px 3px rgba(255, 228, 196, 0.32), inset 0 -4px 6px rgba(20, 10, 4, 0.5);
         }
         .wood-tile {
-            background: linear-gradient(145deg, var(--wood-light) 0%, var(--wood-main) 52%, var(--wood-dark) 100%);
-            box-shadow: inset 0 2px 2px rgba(255, 245, 225, 0.55), inset 0 -2px 3px rgba(58, 25, 4, 0.45), 0 2px 4px rgba(0, 0, 0, 0.22);
+            background: linear-gradient(145deg, var(--wood-light) 0%, var(--wood-main) 54%, var(--wood-dark) 100%);
+            box-shadow: inset 0 2px 2px rgba(255, 246, 224, 0.55), inset 0 -2px 3px rgba(60, 26, 4, 0.45), 0 2px 4px rgba(0, 0, 0, 0.22);
             border-radius: 6px;
             position: relative;
         }
@@ -75,13 +79,13 @@
             content: '';
             position: absolute;
             inset: 3px;
-            border: 1px solid rgba(255, 248, 230, 0.26);
+            border: 1px solid rgba(255, 248, 232, 0.26);
             border-radius: 4px;
             pointer-events: none;
         }
         .tile-ice {
             background: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%);
-            box-shadow: inset 0 2px 3px rgba(255,255,255,0.8), inset 0 -2px 3px rgba(3, 105, 161, 0.45);
+            box-shadow: inset 0 2px 3px rgba(255,255,255,0.82), inset 0 -2px 3px rgba(3, 105, 161, 0.45);
             border-radius: 6px;
         }
         .tile-stone {
@@ -89,9 +93,9 @@
             box-shadow: inset 0 2px 2px rgba(255,255,255,0.35), inset 0 -2px 3px rgba(15, 23, 42, 0.5);
             border-radius: 6px;
         }
-        .btn-3d { transition: transform 0.1s ease, filter 0.15s ease; }
-        .btn-3d:hover { filter: brightness(1.04); }
-        .btn-3d:active { transform: translateY(2px) scale(0.98); }
+        .btn-pop { transition: transform 0.1s ease, filter 0.15s ease; }
+        .btn-pop:hover { filter: brightness(1.04); }
+        .btn-pop:active { transform: translateY(2px) scale(0.97); }
         @keyframes popClear {
             0% { transform: scale(1); opacity: 1; filter: brightness(1.6); }
             45% { transform: scale(1.18); opacity: 0.95; filter: brightness(2.1); }
@@ -113,211 +117,194 @@
             50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
         }
         .hammer-active { animation: pulseHammer 1.1s infinite; }
-        .level-scroll::-webkit-scrollbar { width: 5px; }
-        .level-scroll::-webkit-scrollbar-track { background: transparent; }
-        .level-scroll::-webkit-scrollbar-thumb { background: var(--border-warm); border-radius: 99px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         #drag-proxy {
             position: fixed; pointer-events: none; z-index: 100; transform-origin: center center;
-            will-change: transform, left, top; filter: drop-shadow(0 14px 16px rgba(45, 22, 6, 0.42));
+            will-change: transform, left, top; filter: drop-shadow(0 16px 18px rgba(25, 16, 8, 0.42));
         }
     </style>
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden">
 
-    <!-- GLOBAL TOP HEADER -->
-    <header class="w-full shrink-0 border-b border-[var(--border-warm)] bg-[var(--bg-surface)]/95 px-3 sm:px-6 py-2 z-20 shadow-xs">
-        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-                <a href="index.html" class="shrink-0 h-9 px-3 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
-                <button id="btn-home" onclick="goHome()" class="hidden shrink-0 w-9 h-9 rounded-full bg-[var(--bg-surface-soft)] border border-[var(--border-warm)] flex items-center justify-center active:scale-95 transition cursor-pointer" title="Trang chủ">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                </button>
-                <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="goHome()">
-                    <img src="images/logo-blockudoku.svg" alt="Blockudoku" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-xs shrink-0 object-cover" />
-                    <div class="leading-tight min-w-0">
-                        <span class="block font-game font-black text-sm sm:text-base tracking-tight truncate text-amber-800 dark:text-amber-300">XẾP KHỐI GỖ</span>
-                        <span class="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Blockudoku 9×9</span>
-                    </div>
+    <!-- FLOATING TOP BAR (NO BOXY HEADER) -->
+    <nav class="w-full max-w-3xl mx-auto px-3 sm:px-5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 shrink-0 z-20">
+        <!-- Left Pill: Hub & Home -->
+        <div class="float-pill rounded-full p-1 flex items-center gap-1">
+            <a href="index.html" class="h-8 px-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden w-8 h-8 rounded-full hover:bg-emerald-500/15 flex items-center justify-center transition cursor-pointer" title="Về sảnh Blockudoku">🏠</button>
+        </div>
+
+        <!-- Center Pill: Live Score Capsule (Game mode only) -->
+        <div id="nav-game-capsule" class="hidden float-pill rounded-full px-3.5 py-1 flex items-center gap-3">
+            <div class="flex items-baseline gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase text-[var(--text-sub)]">Điểm</span>
+                <span id="score-display" class="font-game text-lg sm:text-xl font-black text-emerald-700 dark:text-emerald-300 leading-none tabular-nums">0</span>
+            </div>
+            <div class="h-4 w-[1px] bg-[var(--card-border)]"></div>
+            <div id="mode-status-box" class="flex items-center gap-1.5 text-xs font-extrabold"></div>
+        </div>
+
+        <!-- Right Pill: Coins + Quick Actions -->
+        <div class="float-pill rounded-full p-1 pl-2.5 flex items-center gap-1.5">
+            <div class="flex items-center gap-1 pr-1">
+                <span class="text-sm leading-none">🪙</span>
+                <span id="coin-display" class="font-game font-black text-xs sm:text-sm text-amber-600 dark:text-amber-300 tabular-nums">250</span>
+            </div>
+            <button id="btn-nav-restart" onclick="restartCurrentGame()" class="hidden w-8 h-8 rounded-full hover:bg-emerald-500/15 flex items-center justify-center text-sm transition cursor-pointer" title="Chơi lại">↻</button>
+            <button id="btn-theme" onclick="toggleTheme()" class="w-8 h-8 rounded-full hover:bg-emerald-500/15 flex items-center justify-center transition cursor-pointer" title="Sáng / Tối">
+                <span id="icon-sun" class="hidden text-sm">☀️</span>
+                <span id="icon-moon" class="text-sm">🌙</span>
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" class="w-8 h-8 rounded-full hover:bg-emerald-500/15 flex items-center justify-center transition cursor-pointer" title="Âm thanh">
+                <span id="icon-sound-on" class="text-sm">🔊</span>
+                <span id="icon-sound-off" class="hidden text-sm">🔇</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MÀN HÌNH 1: ZEN ARCADE HUB (CENTERED TABBED STAGE) ==================== -->
+    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-2xl mx-auto px-3.5 sm:px-6 py-2 pb-5 flex flex-col items-center overflow-hidden">
+        <!-- Segmented Mode Switcher -->
+        <div class="float-pill rounded-full p-1 flex items-center gap-1 mb-4 shrink-0">
+            <button id="tab-classic" onclick="switchHomeTab('classic')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-sm transition cursor-pointer">⚡ Cổ Điển</button>
+            <button id="tab-adventure" onclick="switchHomeTab('adventure')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold text-[var(--text-sub)] hover:text-[var(--text-main)] transition cursor-pointer">🗺️ 50 Màn Thử Thách</button>
+        </div>
+
+        <!-- TAB 1: CLASSIC SHOWCASE -->
+        <section id="panel-classic" class="w-full max-w-md my-auto flex flex-col items-center text-center gap-4">
+            <div class="relative">
+                <div class="walnut-stage w-28 h-28 sm:w-32 sm:h-32 rounded-[28px] p-3 grid grid-cols-3 gap-1.5">
+                    <div class="wood-tile"></div><div class="wood-tile"></div><div class="rounded-md bg-white/15"></div>
+                    <div class="rounded-md bg-white/15"></div><div class="wood-tile"></div><div class="wood-tile"></div>
+                    <div class="rounded-md bg-white/15"></div><div class="wood-tile"></div><div class="tile-ice flex items-center justify-center text-white text-xs font-black">❄</div>
+                </div>
+                <span class="absolute -top-2 -right-3 px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 font-game font-black text-[11px] shadow-md border-2 border-white">9×9</span>
+            </div>
+
+            <div>
+                <h1 class="font-game text-3xl sm:text-4xl font-black tracking-tight">XẾP KHỐI GỖ</h1>
+                <p class="text-xs sm:text-sm font-semibold text-[var(--text-sub)] mt-1">Ghép kín hàng ngang, cột dọc hoặc ô 3×3 để ghi chuỗi Combo!</p>
+            </div>
+
+            <!-- Compact Stats Capsule -->
+            <div class="w-full grid grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] p-3 shadow-xs">
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-sub)]">Kỷ lục</div>
+                    <div id="home-best-score" class="font-game text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">0</div>
+                </div>
+                <div class="rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] p-3 shadow-xs">
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-sub)]">Tổng sao</div>
+                    <div id="total-stars-badge" class="font-game text-lg font-black text-amber-500 mt-0.5 tabular-nums">★ 0</div>
+                </div>
+                <div class="rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] p-3 shadow-xs">
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-sub)]">Đang mở</div>
+                    <div id="home-unlocked-badge" class="font-game text-lg font-black text-sky-600 dark:text-sky-400 mt-0.5 tabular-nums">Màn 1</div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 shadow-xs">
-                    <span class="text-sm leading-none">🪙</span>
-                    <span id="coin-display" class="font-game font-black text-xs sm:text-sm text-amber-700 dark:text-amber-300 tabular-nums">250</span>
+            <button onclick="startClassicMode()" class="btn-pop w-full py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 border-b-4 border-emerald-800 text-white font-game font-black text-lg shadow-lg shadow-emerald-600/25 cursor-pointer">
+                ▶ BẮT ĐẦU CỔ ĐIỂN
+            </button>
+            <button onclick="switchHomeTab('adventure')" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer">
+                Hoặc chinh phục 50 Màn Thử Thách (+10 xu/màn) →
+            </button>
+        </section>
+
+        <!-- TAB 2: 5-CHAPTER ADVENTURE SELECTOR -->
+        <section id="panel-adventure" class="hidden flex-1 min-h-0 w-full flex flex-col gap-3 overflow-hidden">
+            <!-- Chapter Filter Pills -->
+            <div id="chapter-tabs" class="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 shrink-0"></div>
+
+            <!-- Chapter Card Grid (10 levels per chapter) -->
+            <div class="flex-1 min-h-0 rounded-[28px] bg-[var(--card-bg)] border border-[var(--card-border)] p-4 shadow-sm flex flex-col overflow-hidden">
+                <div class="flex items-center justify-between mb-3 shrink-0">
+                    <div>
+                        <h2 id="chapter-title" class="font-game text-lg font-black leading-tight">Chương 1: Rừng Trúc</h2>
+                        <p class="text-[11px] font-semibold text-[var(--text-sub)]">Vượt màn nhận +10 xu vàng • Đạt 3 sao khi hoàn thành nhanh</p>
+                    </div>
+                    <span id="chapter-stars-pill" class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 font-game font-black text-xs shrink-0">★ 0/30</span>
                 </div>
-                <button id="btn-theme" onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-[var(--bg-surface-soft)] border border-[var(--border-warm)] flex items-center justify-center active:scale-95 transition cursor-pointer" title="Đổi giao diện Sáng/Tối">
-                    <svg id="icon-sun" class="w-4 h-4 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                    <svg id="icon-moon" class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                <div id="levels-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto no-scrollbar pb-1"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MÀN HÌNH 2: CENTERED TABLETOP GAMEPLAY STAGE ==================== -->
+    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-[520px] mx-auto px-3 pb-3 pt-1 flex flex-col justify-between items-center gap-2 overflow-hidden">
+        <!-- Hero Walnut 9x9 Board -->
+        <div class="flex-1 min-h-0 w-full flex items-center justify-center">
+            <div id="board-wrapper" class="walnut-stage relative aspect-square w-full max-w-[440px] max-h-full p-2 sm:p-2.5 rounded-[24px] sm:rounded-[28px]">
+                <div id="game-board" class="w-full h-full grid grid-cols-9 grid-rows-9 gap-[2px] rounded-[16px] sm:rounded-[20px] overflow-hidden bg-[#523018]/75 p-[2px]"></div>
+                <div id="hammer-banner" class="hidden absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shadow-lg whitespace-nowrap z-20 border-2 border-white">
+                    🔨 Chạm vào ô thuộc vùng 3×3 muốn phá!
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Floating Wood Tray + Compact Pill Boosters -->
+        <div class="w-full max-w-[440px] shrink-0 flex flex-col gap-2">
+            <!-- 3-Slot Tray -->
+            <div class="rounded-[22px] bg-[var(--card-bg)] border border-[var(--card-border)] p-1.5 shadow-sm grid grid-cols-3 gap-1.5 h-[88px] sm:h-[96px]">
+                <div id="tray-0" class="tray-slot relative rounded-2xl bg-[var(--bg-top)]/60 dark:bg-black/20 flex items-center justify-center p-1 touch-none cursor-grab"></div>
+                <div id="tray-1" class="tray-slot relative rounded-2xl bg-[var(--bg-top)]/60 dark:bg-black/20 flex items-center justify-center p-1 touch-none cursor-grab"></div>
+                <div id="tray-2" class="tray-slot relative rounded-2xl bg-[var(--bg-top)]/60 dark:bg-black/20 flex items-center justify-center p-1 touch-none cursor-grab"></div>
+            </div>
+
+            <!-- 3 Pill Boosters -->
+            <div class="grid grid-cols-3 gap-2">
+                <button id="boost-rotate" onclick="useRotateBooster()" class="btn-pop float-pill rounded-full py-2 px-3 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span class="text-sm">🔄</span>
+                    <span class="text-xs font-extrabold">Xoay</span>
+                    <span class="text-[10px] font-black text-amber-600 dark:text-amber-300">50🪙</span>
                 </button>
-                <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-[var(--bg-surface-soft)] border border-[var(--border-warm)] flex items-center justify-center active:scale-95 transition cursor-pointer" title="Âm thanh">
-                    <svg id="icon-sound-on" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                    <svg id="icon-sound-off" class="w-4 h-4 text-rose-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                <button id="boost-reroll" onclick="useRerollBooster()" class="btn-pop float-pill rounded-full py-2 px-3 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span class="text-sm">🎲</span>
+                    <span class="text-xs font-extrabold">Đổi</span>
+                    <span class="text-[10px] font-black text-amber-600 dark:text-amber-300">80🪙</span>
+                </button>
+                <button id="boost-hammer" onclick="toggleHammerBooster()" class="btn-pop float-pill rounded-full py-2 px-3 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span class="text-sm">🔨</span>
+                    <span class="text-xs font-extrabold">Búa</span>
+                    <span class="text-[10px] font-black text-amber-600 dark:text-amber-300">100🪙</span>
                 </button>
             </div>
         </div>
-    </header>
+    </main>
 
-    <!-- MAIN STAGE -->
-    <div id="app-shell" class="relative flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col overflow-hidden">
+    <!-- TOAST -->
+    <div id="toast-msg" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900/92 text-white text-xs font-extrabold shadow-lg z-50"></div>
 
-        <!-- ==================== MÀN HÌNH 1: SẢNH CHƠI ==================== -->
-        <main id="screen-home" class="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[350px_minmax(0,1fr)] gap-4 overflow-hidden">
-            <!-- Left Hero & Classic Play -->
-            <section class="flex flex-col gap-3 shrink-0">
-                <div class="rounded-3xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-700 p-5 text-white shadow-lg relative overflow-hidden">
-                    <div class="relative z-10 flex items-center gap-3.5 mb-4">
-                        <img src="images/logo-blockudoku.svg" alt="Blockudoku" class="w-16 h-16 rounded-2xl shadow-lg border-2 border-white/70 shrink-0" />
-                        <div>
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold uppercase tracking-wider">Giải Trí • Thư Giãn</span>
-                            <h1 class="font-game text-2xl font-black leading-tight mt-0.5">XẾP KHỐI GỖ</h1>
-                            <p class="text-xs text-amber-100 font-semibold">Hàng ngang • Cột dọc • Ô 3×3</p>
-                        </div>
-                    </div>
-
-                    <div class="relative z-10 flex items-center justify-between bg-black/20 rounded-2xl px-3.5 py-2.5 mb-3.5">
-                        <div>
-                            <div class="text-[10px] uppercase tracking-wider text-amber-100 font-bold">Kỷ lục Cổ Điển</div>
-                            <div id="home-best-score" class="font-game text-xl font-black leading-tight">0</div>
-                        </div>
-                        <span class="text-2xl">🏆</span>
-                    </div>
-
-                    <button onclick="startClassicMode()" class="btn-3d relative z-10 w-full py-3 rounded-2xl bg-white hover:bg-amber-50 text-amber-800 border-b-4 border-amber-200 font-game font-black text-base shadow-md cursor-pointer">
-                        ▶ CHƠI CỔ ĐIỂN
-                    </button>
+    <!-- MODAL KẾT THÚC -->
+    <div id="modal-end" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 flex items-center justify-center p-5">
+        <div class="w-full max-w-[340px] rounded-[28px] bg-[var(--card-bg)] border-2 border-[var(--card-border)] p-6 text-center shadow-2xl">
+            <div id="modal-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2"></div>
+            <h2 id="modal-title" class="font-game text-2xl font-black mb-1"></h2>
+            <p id="modal-subtitle" class="text-xs text-[var(--text-sub)] font-semibold mb-4"></p>
+            <div id="modal-stars" class="hidden flex items-center justify-center gap-2 my-3">
+                <span class="star-icon text-4xl">★</span>
+                <span class="star-icon text-5xl -mt-2">★</span>
+                <span class="star-icon text-4xl">★</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 bg-[var(--bg-top)]/70 dark:bg-black/25 p-3 rounded-2xl mb-5">
+                <div>
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-sub)]">Điểm số</div>
+                    <div id="modal-score" class="font-game text-lg font-black">0</div>
                 </div>
-
-                <div class="hidden lg:grid grid-cols-3 gap-2 text-center">
-                    <div class="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-warm)] p-2.5">
-                        <div class="text-lg">🪵</div>
-                        <div class="text-[11px] font-extrabold mt-0.5">34 Hình Khối</div>
-                    </div>
-                    <div class="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-warm)] p-2.5">
-                        <div class="text-lg">❄️</div>
-                        <div class="text-[11px] font-extrabold mt-0.5">Phá Băng Đá</div>
-                    </div>
-                    <div class="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-warm)] p-2.5">
-                        <div class="text-lg">💎</div>
-                        <div class="text-[11px] font-extrabold mt-0.5">Săn Ngọc Quý</div>
-                    </div>
+                <div>
+                    <div class="text-[10px] font-bold uppercase text-[var(--text-sub)]">Thời gian</div>
+                    <div id="modal-time" class="font-game text-lg font-black">00:00</div>
                 </div>
-            </section>
-
-            <!-- Right: 50 Adventure Levels -->
-            <section class="flex-1 min-h-0 flex flex-col bg-[var(--bg-surface)] rounded-3xl border-2 border-[var(--border-warm)] p-4 shadow-sm overflow-hidden">
-                <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
-                    <div>
-                        <h2 class="font-game font-black text-base sm:text-lg leading-tight">🗺️ Hành Trình 50 Màn Thử Thách</h2>
-                        <p class="text-[11px] text-[var(--text-secondary)] font-semibold">Qua mỗi màn thưởng ngay +10 xu vàng</p>
-                    </div>
-                    <span id="total-stars-badge" class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 font-game font-black text-xs shrink-0">★ 0/150</span>
-                </div>
-                <div id="levels-grid" class="grid grid-cols-5 sm:grid-cols-7 lg:grid-cols-8 gap-2 overflow-y-auto level-scroll pr-1 pb-1">
-                    <!-- 50 levels -->
-                </div>
-            </section>
-        </main>
-
-        <!-- ==================== MÀN HÌNH 2: BÀN CHƠI CHÍNH ==================== -->
-        <main id="screen-game" class="hidden flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_330px] lg:items-center gap-2.5 lg:gap-6 overflow-hidden">
-            <!-- Oak-Framed 9x9 Board -->
-            <div class="order-2 lg:order-1 flex-1 min-h-0 w-full h-full flex items-center justify-center">
-                <div id="board-wrapper" class="wood-frame relative aspect-square w-full max-w-[395px] lg:max-w-[520px] max-h-full p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl">
-                    <div id="game-board" class="w-full h-full grid grid-cols-9 grid-rows-9 gap-[2px] rounded-xl sm:rounded-2xl overflow-hidden bg-[#a67c52]/65 p-[2px]">
-                        <!-- 81 cells -->
-                    </div>
-                    <div id="hammer-banner" class="hidden absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shadow-lg whitespace-nowrap z-20 border-2 border-white">
-                        🔨 Chạm vào vùng 3×3 muốn phá!
-                    </div>
+                <div id="modal-reward-row" class="col-span-2 pt-2 border-t border-[var(--card-border)] flex items-center justify-center gap-1.5 text-amber-600 dark:text-amber-300 font-extrabold text-sm">
+                    <span>Thưởng:</span>
+                    <span id="modal-reward">+10 xu</span>
                 </div>
             </div>
-
-            <!-- Control Rail (Desktop) / Top HUD + Bottom Tray & Boosters (Mobile) -->
-            <aside class="contents lg:flex lg:flex-col lg:gap-3.5 lg:order-2">
-                <!-- Arcade Score & Target HUD -->
-                <div class="order-1 flex items-center justify-between gap-2 bg-[var(--bg-surface)] px-3.5 py-2.5 rounded-2xl border-2 border-[var(--border-warm)] shadow-xs shrink-0">
-                    <div class="flex flex-col">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">Điểm số</span>
-                        <span id="score-display" class="font-game text-2xl font-black leading-none text-amber-700 dark:text-amber-300 tabular-nums">0</span>
-                    </div>
-                    <div id="mode-status-box" class="flex items-center gap-2"></div>
-                    <button onclick="restartCurrentGame()" class="btn-3d w-9 h-9 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-warm)] flex items-center justify-center cursor-pointer shrink-0" title="Chơi lại">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    </button>
-                </div>
-
-                <!-- 3-Piece Recessed Tray -->
-                <div class="order-3 shrink-0 rounded-2xl bg-[var(--bg-surface-soft)] border-2 border-[var(--border-warm)] p-2 shadow-inner">
-                    <div class="hidden lg:block text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 px-1">Kéo khối gỗ thả vào bàn 9×9</div>
-                    <div class="grid grid-cols-3 gap-2 h-[88px] lg:h-[108px]">
-                        <div id="tray-0" class="tray-slot relative rounded-xl bg-[var(--bg-surface)] border border-[var(--border-warm)] flex items-center justify-center p-1.5 touch-none cursor-grab"></div>
-                        <div id="tray-1" class="tray-slot relative rounded-xl bg-[var(--bg-surface)] border border-[var(--border-warm)] flex items-center justify-center p-1.5 touch-none cursor-grab"></div>
-                        <div id="tray-2" class="tray-slot relative rounded-xl bg-[var(--bg-surface)] border border-[var(--border-warm)] flex items-center justify-center p-1.5 touch-none cursor-grab"></div>
-                    </div>
-                </div>
-
-                <!-- 3 Colorful Casual 3D Boosters -->
-                <div class="order-4 grid grid-cols-3 gap-2 shrink-0">
-                    <button id="boost-rotate" onclick="useRotateBooster()" class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-2xl bg-sky-500 hover:bg-sky-400 border-b-4 border-sky-700 text-white shadow-sm cursor-pointer">
-                        <span class="text-base leading-none">🔄</span>
-                        <div class="text-center sm:text-left leading-tight">
-                            <div class="text-[11px] font-extrabold">Xoay</div>
-                            <div class="text-[10px] font-bold text-sky-100">50 🪙</div>
-                        </div>
-                    </button>
-                    <button id="boost-reroll" onclick="useRerollBooster()" class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-white shadow-sm cursor-pointer">
-                        <span class="text-base leading-none">🎲</span>
-                        <div class="text-center sm:text-left leading-tight">
-                            <div class="text-[11px] font-extrabold">Đổi mới</div>
-                            <div class="text-[10px] font-bold text-emerald-100">80 🪙</div>
-                        </div>
-                    </button>
-                    <button id="boost-hammer" onclick="toggleHammerBooster()" class="btn-3d flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-2xl bg-rose-500 hover:bg-rose-400 border-b-4 border-rose-700 text-white shadow-sm cursor-pointer">
-                        <span class="text-base leading-none">🔨</span>
-                        <div class="text-center sm:text-left leading-tight">
-                            <div class="text-[11px] font-extrabold">Búa 3×3</div>
-                            <div class="text-[10px] font-bold text-rose-100">100 🪙</div>
-                        </div>
-                    </button>
-                </div>
-            </aside>
-        </main>
-
-        <!-- TOAST -->
-        <div id="toast-msg" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900/92 text-white text-xs font-extrabold shadow-lg z-50"></div>
-
-        <!-- ==================== MODAL KẾT THÚC ==================== -->
-        <div id="modal-end" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-40 flex items-center justify-center p-5">
-            <div class="w-full max-w-[340px] rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--border-warm)] p-6 text-center shadow-2xl">
-                <div id="modal-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2"></div>
-                <h2 id="modal-title" class="font-game text-2xl font-black mb-1"></h2>
-                <p id="modal-subtitle" class="text-xs text-[var(--text-secondary)] font-semibold mb-4"></p>
-                <div id="modal-stars" class="hidden flex items-center justify-center gap-2 my-3">
-                    <span class="star-icon text-4xl">★</span>
-                    <span class="star-icon text-5xl -mt-2">★</span>
-                    <span class="star-icon text-4xl">★</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5 bg-[var(--bg-surface-soft)] p-3 rounded-2xl border border-[var(--border-warm)] mb-5">
-                    <div>
-                        <div class="text-[10px] font-bold uppercase text-[var(--text-secondary)]">Điểm đạt được</div>
-                        <div id="modal-score" class="font-game text-lg font-black">0</div>
-                    </div>
-                    <div>
-                        <div class="text-[10px] font-bold uppercase text-[var(--text-secondary)]">Thời gian</div>
-                        <div id="modal-time" class="font-game text-lg font-black">00:00</div>
-                    </div>
-                    <div id="modal-reward-row" class="col-span-2 pt-2 border-t border-[var(--border-warm)] flex items-center justify-center gap-1.5 text-amber-600 dark:text-amber-400 font-extrabold text-sm">
-                        <span>Phần thưởng:</span>
-                        <span id="modal-reward">+10 xu</span>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-2.5">
-                    <button id="btn-modal-next" onclick="handleModalNext()" class="btn-3d w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-white font-game font-black text-sm shadow-md cursor-pointer">MÀN TIẾP THEO</button>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button onclick="restartCurrentGame()" class="btn-3d py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 border-b-4 border-amber-700 text-white font-extrabold text-xs cursor-pointer">Chơi lại</button>
-                        <button onclick="goHome()" class="btn-3d py-2.5 rounded-2xl bg-[var(--bg-surface-soft)] border border-[var(--border-warm)] font-extrabold text-xs cursor-pointer">Trang chủ</button>
-                    </div>
+            <div class="flex flex-col gap-2.5">
+                <button id="btn-modal-next" onclick="handleModalNext()" class="btn-pop w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 border-b-4 border-emerald-800 text-white font-game font-black text-sm shadow-md cursor-pointer">MÀN TIẾP THEO</button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="restartCurrentGame()" class="btn-pop py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 border-b-4 border-amber-700 text-white font-extrabold text-xs cursor-pointer">Chơi lại</button>
+                    <button onclick="goHome()" class="btn-pop py-2.5 rounded-full float-pill font-extrabold text-xs cursor-pointer">Về sảnh</button>
                 </div>
             </div>
         </div>
@@ -363,6 +350,14 @@
         }
         const sfx = new SoundEngine();
 
+        const CHAPTERS = [
+            { id: 0, name: 'Chương 1: Rừng Trúc', icon: '🎋', start: 1, end: 10 },
+            { id: 1, name: 'Chương 2: Suối Băng', icon: '❄️', start: 11, end: 20 },
+            { id: 2, name: 'Chương 3: Hang Ngọc', icon: '💎', start: 21, end: 30 },
+            { id: 3, name: 'Chương 4: Đỉnh Gỗ', icon: '🪵', start: 31, end: 40 },
+            { id: 4, name: 'Chương 5: Huyền Thoại', icon: '👑', start: 41, end: 50 }
+        ];
+
         const SHAPES = [
             [[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]], [[1, 1, 1, 1]], [[1], [1], [1], [1]], [[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]],
             [[1, 1], [1, 1]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
@@ -377,14 +372,16 @@
         const LEVELS_DATA = Array.from({ length: 50 }, (_, idx) => {
             const levelNum = idx + 1;
             const typeCycle = levelNum % 3;
-            if (typeCycle === 1) return { level: levelNum, type: 'score', target: 350 + levelNum * 85, obstacles: Math.min(Math.floor(levelNum / 3), 14), title: `Đạt ${350 + levelNum * 85} điểm` };
-            if (typeCycle === 2) { const count = 4 + Math.min(Math.floor(levelNum * 0.4), 18); return { level: levelNum, type: 'ice', target: count, obstacles: count, title: `Phá tan ${count} khối băng` }; }
+            if (typeCycle === 1) return { level: levelNum, type: 'score', target: 350 + levelNum * 85, obstacles: Math.min(Math.floor(levelNum / 3), 14), title: `Đạt ${350 + levelNum * 85} điểm`, badge: '★ Điểm' };
+            if (typeCycle === 2) { const count = 4 + Math.min(Math.floor(levelNum * 0.4), 18); return { level: levelNum, type: 'ice', target: count, obstacles: count, title: `Phá tan ${count} khối băng`, badge: `❄ ${count}` }; }
             const gems = 3 + Math.min(Math.floor(levelNum * 0.25), 12);
-            return { level: levelNum, type: 'gem', target: gems, obstacles: Math.min(Math.floor(levelNum / 4), 10), title: `Thu thập ${gems} viên ngọc` };
+            return { level: levelNum, type: 'gem', target: gems, obstacles: Math.min(Math.floor(levelNum / 4), 10), title: `Thu thập ${gems} viên ngọc`, badge: `💎 ${gems}` };
         });
 
         const STORAGE_KEY = 'blockudoku_hub_save_v1';
         let saveData = { coins: 250, bestScore: 0, unlockedLevel: 1, levelStars: {}, darkMode: false, soundOn: true };
+        let homeTab = 'classic';
+        let activeChapter = 0;
         let gameState = { mode: 'classic', currentLevel: 1, board: Array.from({ length: 9 }, () => Array(9).fill(null)), tray: [null, null, null], score: 0, combo: 0, goalType: 'score', goalTarget: 0, goalProgress: 0, startTime: 0, hammerMode: false, isClearing: false, isGameOver: false };
         let dragState = { active: false, trayIndex: -1, shape: null, cellSize: 36, offsetY: 0 };
 
@@ -393,14 +390,12 @@
             proxy.style.display = 'none';
             proxy.innerHTML = '';
         }
-
         function loadSave() {
             try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...saveData, ...JSON.parse(raw) }; } catch {}
+            activeChapter = Math.min(4, Math.floor((saveData.unlockedLevel - 1) / 10));
             applyTheme(); applySoundUI(); updateCoinsUI();
         }
-        function persistSave() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
-        }
+        function persistSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} }
         function applyTheme() {
             document.documentElement.classList.toggle('dark', saveData.darkMode);
             document.getElementById('icon-sun').classList.toggle('hidden', !saveData.darkMode);
@@ -420,6 +415,16 @@
             clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.add('hidden'), 1800);
         }
 
+        function switchHomeTab(tab) {
+            homeTab = tab;
+            const isClassic = tab === 'classic';
+            document.getElementById('panel-classic').classList.toggle('hidden', !isClassic);
+            document.getElementById('panel-adventure').classList.toggle('hidden', isClassic);
+            document.getElementById('tab-classic').className = `px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer ${isClassic ? 'bg-emerald-600 text-white shadow-sm' : 'text-[var(--text-sub)] hover:text-[var(--text-main)]'}`;
+            document.getElementById('tab-adventure').className = `px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer ${!isClassic ? 'bg-emerald-600 text-white shadow-sm' : 'text-[var(--text-sub)] hover:text-[var(--text-main)]'}`;
+            if (!isClassic) renderAdventureChapter();
+        }
+
         function goHome() {
             dragState.active = false;
             hideDragProxy();
@@ -432,38 +437,63 @@
             document.getElementById('screen-game').classList.add('hidden');
             document.getElementById('screen-home').classList.remove('hidden');
             document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('nav-game-capsule').classList.add('hidden');
+            document.getElementById('btn-nav-restart').classList.add('hidden');
             renderHomeScreen();
         }
 
         function renderHomeScreen() {
             document.getElementById('home-best-score').textContent = saveData.bestScore.toLocaleString('vi-VN');
+            const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
+            document.getElementById('total-stars-badge').textContent = `★ ${totalStars}`;
+            document.getElementById('home-unlocked-badge').textContent = `Màn ${saveData.unlockedLevel}`;
+            renderAdventureChapter();
+        }
+
+        function renderAdventureChapter() {
+            const tabsEl = document.getElementById('chapter-tabs');
+            tabsEl.innerHTML = CHAPTERS.map(ch => {
+                const active = ch.id === activeChapter;
+                return `<button type="button" onclick="activeChapter=${ch.id};renderAdventureChapter()" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${active ? 'bg-emerald-600 text-white shadow-xs' : 'float-pill text-[var(--text-sub)] hover:text-[var(--text-main)]'}">${ch.icon} ${ch.start}–${ch.end}</button>`;
+            }).join('');
+
+            const ch = CHAPTERS[activeChapter];
+            document.getElementById('chapter-title').textContent = `${ch.icon} ${ch.name}`;
+            let chStars = 0;
             const grid = document.getElementById('levels-grid');
             grid.innerHTML = '';
-            const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
-            document.getElementById('total-stars-badge').textContent = `★ ${totalStars}/150`;
 
-            LEVELS_DATA.forEach(lvl => {
+            for (let lvlNum = ch.start; lvlNum <= ch.end; lvlNum++) {
+                const lvl = LEVELS_DATA[lvlNum - 1];
                 const unlocked = lvl.level <= saveData.unlockedLevel;
                 const isCurrent = lvl.level === saveData.unlockedLevel;
                 const stars = saveData.levelStars[lvl.level] || 0;
-                const btn = document.createElement('button');
-                btn.className = `aspect-square rounded-2xl border-2 flex flex-col items-center justify-center transition active:scale-90 ${
+                chStars += stars;
+
+                const card = document.createElement('button');
+                card.className = `rounded-2xl p-3 border-2 flex flex-col items-center justify-between gap-1.5 transition active:scale-95 ${
                     isCurrent
-                        ? 'bg-gradient-to-b from-amber-400 to-orange-500 border-amber-200 text-white font-black shadow-md cursor-pointer'
+                        ? 'bg-gradient-to-b from-emerald-500 to-teal-600 border-emerald-200 text-white shadow-md cursor-pointer'
                         : unlocked
-                            ? (stars > 0 ? 'bg-amber-500/15 border-amber-400/60 text-[var(--text-primary)] font-extrabold cursor-pointer hover:border-amber-500' : 'bg-[var(--bg-surface-soft)] border-[var(--border-warm)] font-extrabold hover:border-amber-500 cursor-pointer')
-                            : 'bg-[var(--bg-surface-soft)]/55 border-[var(--border-warm)]/50 opacity-45 cursor-not-allowed'
+                            ? 'bg-[var(--bg-top)]/60 dark:bg-black/25 border-[var(--card-border)] hover:border-emerald-500 cursor-pointer'
+                            : 'bg-[var(--bg-top)]/30 dark:bg-black/15 border-transparent opacity-45 cursor-not-allowed'
                 }`;
                 if (unlocked) {
-                    btn.onclick = () => startLevelMode(lvl.level);
-                    let starHtml = '<div class="flex gap-[1px] text-[9px] mt-0.5">';
-                    for (let i = 1; i <= 3; i++) starHtml += `<span class="${i <= stars ? (isCurrent ? 'text-yellow-100' : 'text-amber-500') : (isCurrent ? 'text-white/40' : 'text-stone-400/45')}">★</span>`;
-                    btn.innerHTML = `<span class="font-game text-sm leading-none">${lvl.level}</span>${starHtml}</div>`;
+                    card.onclick = () => startLevelMode(lvl.level);
+                    let starHtml = '<div class="flex gap-0.5 text-xs">';
+                    for (let i = 1; i <= 3; i++) starHtml += `<span class="${i <= stars ? (isCurrent ? 'text-yellow-200' : 'text-amber-500') : (isCurrent ? 'text-white/35' : 'text-stone-400/40')}">★</span>`;
+                    starHtml += '</div>';
+                    card.innerHTML = `
+                        <span class="font-game text-lg font-black leading-none">Màn ${lvl.level}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isCurrent ? 'bg-white/20 text-white' : 'bg-[var(--card-bg)] text-[var(--text-sub)]'}">${lvl.badge}</span>
+                        ${starHtml}
+                    `;
                 } else {
-                    btn.innerHTML = `<svg class="w-4 h-4 text-[var(--text-secondary)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
+                    card.innerHTML = `<span class="font-game text-sm font-bold text-[var(--text-sub)]">Màn ${lvl.level}</span><span class="text-lg">🔒</span><span class="text-[10px] text-[var(--text-sub)]">Chưa mở</span>`;
                 }
-                grid.appendChild(btn);
-            });
+                grid.appendChild(card);
+            }
+            document.getElementById('chapter-stars-pill').textContent = `★ ${chStars}/30`;
         }
 
         function buildBoardDOM() {
@@ -474,7 +504,7 @@
                     const cell = document.createElement('div');
                     const isDarkBox = (Math.floor(r / 3) * 3 + Math.floor(c / 3)) % 2 === 1;
                     cell.dataset.r = r; cell.dataset.c = c;
-                    cell.className = `board-cell relative w-full h-full flex items-center justify-center rounded-[4px] transition-colors duration-100 ${isDarkBox ? 'bg-[var(--bg-board-dark)]' : 'bg-[var(--bg-board-light)]'}`;
+                    cell.className = `board-cell relative w-full h-full flex items-center justify-center rounded-[5px] transition-colors duration-100 ${isDarkBox ? 'bg-[var(--board-dark)]' : 'bg-[var(--board-light)]'}`;
                     cell.onclick = () => handleBoardCellClick(r, c);
                     boardEl.appendChild(cell);
                 }
@@ -519,6 +549,8 @@
             document.getElementById('screen-home').classList.add('hidden');
             document.getElementById('screen-game').classList.remove('hidden');
             document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('nav-game-capsule').classList.remove('hidden');
+            document.getElementById('btn-nav-restart').classList.remove('hidden');
             document.getElementById('modal-end').classList.add('hidden');
             buildBoardDOM(); refillTray(); renderBoard(); updateGameHeaderUI();
         }
@@ -527,11 +559,11 @@
             document.getElementById('score-display').textContent = gameState.score.toLocaleString('vi-VN');
             const box = document.getElementById('mode-status-box');
             if (gameState.mode === 'classic') {
-                box.innerHTML = `<div class="flex flex-col items-end"><span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">Kỷ lục</span><span class="font-game text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">${saveData.bestScore.toLocaleString('vi-VN')}</span></div>`;
+                box.innerHTML = `<span class="text-amber-500">🏆</span><span class="font-game font-black tabular-nums">${saveData.bestScore.toLocaleString('vi-VN')}</span>`;
             } else {
-                const iconHtml = gameState.goalType === 'score' ? `<span class="text-amber-500 font-black">★</span>` : gameState.goalType === 'ice' ? `<span class="inline-block w-3.5 h-3.5 rounded-xs tile-ice"></span>` : `<span class="text-emerald-500 text-sm">💎</span>`;
+                const iconHtml = gameState.goalType === 'score' ? `<span class="text-amber-500">★</span>` : gameState.goalType === 'ice' ? `<span class="text-sky-500">❄</span>` : `<span>💎</span>`;
                 const label = gameState.goalType === 'score' ? `${Math.min(gameState.score, gameState.goalTarget)}/${gameState.goalTarget}` : `${gameState.goalProgress}/${gameState.goalTarget}`;
-                box.innerHTML = `<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-surface-soft)] border border-[var(--border-warm)]"><span class="text-[11px] font-extrabold text-amber-700 dark:text-amber-300">Màn ${gameState.currentLevel}</span><div class="h-3.5 w-[1px] bg-[var(--border-warm)]"></div><div class="flex items-center gap-1 text-xs font-black tabular-nums">${iconHtml}<span>${label}</span></div></div>`;
+                box.innerHTML = `<span class="text-[var(--text-sub)]">M${gameState.currentLevel}</span>${iconHtml}<span class="font-game font-black tabular-nums">${label}</span>`;
             }
         }
 
@@ -562,7 +594,7 @@
                 const shape = gameState.tray[i];
                 if (!shape) continue;
                 const rows = shape.length, cols = shape[0].length;
-                const miniSize = Math.min(18, Math.floor(66 / Math.max(rows, cols)));
+                const miniSize = Math.min(17, Math.floor(64 / Math.max(rows, cols)));
                 const grid = document.createElement('div');
                 grid.style.cssText = `display:grid;grid-template-rows:repeat(${rows},${miniSize}px);grid-template-columns:repeat(${cols},${miniSize}px);gap:2px;`;
                 for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -641,7 +673,7 @@
             getClearableCellsIfPlaced(tempOccupied).forEach(key => {
                 const [r, c] = key.split(',').map(Number);
                 cells[r * 9 + c].classList.add('highlight-clear');
-                cells[r * 9 + c].style.boxShadow = 'inset 0 0 0 2.5px #f59e0b';
+                cells[r * 9 + c].style.boxShadow = 'inset 0 0 0 2.5px #10b981';
             });
         }
 
@@ -722,22 +754,15 @@
                     if (domTile) domTile.classList.add('cell-clearing');
                     gameState.board[r][c] = null;
                 });
-                setTimeout(() => {
-                    gameState.isClearing = false;
-                    renderBoard();
-                    postTurnCheck();
-                }, 230);
-            } else {
-                gameState.combo = 0;
-                postTurnCheck();
-            }
+                setTimeout(() => { gameState.isClearing = false; renderBoard(); postTurnCheck(); }, 230);
+            } else { gameState.combo = 0; postTurnCheck(); }
             if (gameState.mode === 'classic' && gameState.score > saveData.bestScore) { saveData.bestScore = gameState.score; persistSave(); }
             updateGameHeaderUI();
         }
 
         function spawnFloatingText(x, y, text) {
             const el = document.createElement('div');
-            el.className = 'floating-text text-amber-300 text-xl whitespace-nowrap';
+            el.className = 'floating-text text-emerald-300 text-xl whitespace-nowrap';
             el.style.left = `${x}px`; el.style.top = `${y}px`; el.textContent = text;
             document.body.appendChild(el);
             setTimeout(() => el.remove(), 1000);
