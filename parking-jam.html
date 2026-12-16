@@ -350,14 +350,23 @@
         ];
 
         const CAR_STYLES = [
-            { name: 'Taxi Vàng',   hi: '#fef08a', body: '#f59e0b', lo: '#b45309', roof: '#fef3c7', border: '#92400e' },
-            { name: 'Xe Thể Thao', hi: '#fca5a5', body: '#ef4444', lo: '#991b1b', roof: '#fee2e2', border: '#7f1d1d' },
-            { name: 'Sedan Xanh',  hi: '#93c5fd', body: '#3b82f6', lo: '#1d4ed8', roof: '#dbeafe', border: '#1e3a8a' },
-            { name: 'Bán Tải Lá',  hi: '#6ee7b7', body: '#10b981', lo: '#047857', roof: '#d1fae5', border: '#064e3b' },
-            { name: 'Xe Buýt Tím', hi: '#d8b4fe', body: '#8b5cf6', lo: '#5b21b6', roof: '#ede9fe', border: '#4c1d95' },
-            { name: 'SUV Cam',     hi: '#fdba74', body: '#f97316', lo: '#c2410c', roof: '#ffedd5', border: '#7c2d12' },
-            { name: 'Xe Van Ngọc', hi: '#67e8f9', body: '#06b6d4', lo: '#0e7490', roof: '#cffafe', border: '#164e63' }
+            // Length 2 (8 types)
+            { kind: 'taxi',      len: 2, name: 'Taxi Vàng',     hi: '#fef08a', body: '#f59e0b', lo: '#b45309', roof: '#fef3c7', border: '#92400e' },
+            { kind: 'police',    len: 2, name: 'Xe Cảnh Sát',   hi: '#f8fafc', body: '#1e293b', lo: '#0f172a', roof: '#ffffff', border: '#020617' },
+            { kind: 'ambulance', len: 2, name: 'Xe Cứu Thương', hi: '#ffffff', body: '#f1f5f9', lo: '#cbd5e1', roof: '#ffffff', border: '#94a3b8' },
+            { kind: 'sports',    len: 2, name: 'Xe Thể Thao',   hi: '#fca5a5', body: '#ef4444', lo: '#991b1b', roof: '#fee2e2', border: '#7f1d1d' },
+            { kind: 'sedan',     len: 2, name: 'Sedan Xanh',    hi: '#93c5fd', body: '#3b82f6', lo: '#1d4ed8', roof: '#dbeafe', border: '#1e3a8a' },
+            { kind: 'pickup',    len: 2, name: 'Xe Bán Tải',    hi: '#6ee7b7', body: '#10b981', lo: '#047857', roof: '#d1fae5', border: '#064e3b' },
+            { kind: 'suv',       len: 2, name: 'SUV Cam',       hi: '#fdba74', body: '#f97316', lo: '#c2410c', roof: '#ffedd5', border: '#7c2d12' },
+            { kind: 'van',       len: 2, name: 'Xe Van Bạc Hà', hi: '#67e8f9', body: '#06b6d4', lo: '#0e7490', roof: '#cffafe', border: '#164e63' },
+            // Length 3 (4 heavy types)
+            { kind: 'firetruck', len: 3, name: 'Xe Cứu Hỏa',    hi: '#fca5a5', body: '#dc2626', lo: '#7f1d1d', roof: '#fecaca', border: '#450a0a' },
+            { kind: 'bus',       len: 3, name: 'Xe Buýt',       hi: '#d8b4fe', body: '#8b5cf6', lo: '#5b21b6', roof: '#ede9fe', border: '#4c1d95' },
+            { kind: 'truck',     len: 3, name: 'Xe Tải Hàng',   hi: '#e2e8f0', body: '#94a3b8', lo: '#475569', roof: '#f8fafc', border: '#334155' },
+            { kind: 'limo',      len: 3, name: 'Limousine Đen', hi: '#475569', body: '#1e293b', lo: '#020617', roof: '#334155', border: '#000000' }
         ];
+        const STYLES_LEN2 = CAR_STYLES.map((s, i) => s.len === 2 ? i : -1).filter(i => i >= 0);
+        const STYLES_LEN3 = CAR_STYLES.map((s, i) => s.len === 3 ? i : -1).filter(i => i >= 0);
 
         const STORAGE_KEY = 'parking_jam_hub_save_v1';
         let saveData = { coins: 250, unlockedLevel: 1, levelStars: {}, darkMode: false, soundOn: true };
@@ -460,7 +469,8 @@
                     const cc = (dir === 'L' || dir === 'R') ? c + k : c;
                     occ[rr][cc] = carId;
                 }
-                generatedCars.push({ id: carId++, r, c, len, dir, styleIdx: Math.floor(rand() * CAR_STYLES.length), exited: false });
+                const pool = len === 3 ? STYLES_LEN3 : STYLES_LEN2;
+                generatedCars.push({ id: carId++, r, c, len, dir, styleIdx: pool[Math.floor(rand() * pool.length)], exited: false });
             }
 
             const pedestrians = [];
@@ -652,25 +662,65 @@
                     R: 'left-1 top-2.5 bottom-2.5 flex-col justify-between'
                 }[car.dir];
                 const tiresHtml = isVert
-                    ? `<span class="car-tire -left-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -left-[3px] bottom-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] bottom-[14%] w-[4px] h-[20%]"></span>`
-                    : `<span class="car-tire -top-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -top-[3px] right-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] right-[14%] h-[4px] w-[20%]"></span>`;
+                    ? (car.len === 3
+                        ? `<span class="car-tire -left-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] bottom-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] bottom-[10%] w-[4px] h-[14%]"></span>`
+                        : `<span class="car-tire -left-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -left-[3px] bottom-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] bottom-[14%] w-[4px] h-[20%]"></span>`)
+                    : (car.len === 3
+                        ? `<span class="car-tire -top-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] right-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] right-[10%] h-[4px] w-[14%]"></span>`
+                        : `<span class="car-tire -top-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -top-[3px] right-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] right-[14%] h-[4px] w-[20%]"></span>`);
+
                 const glassBox = isVert ? 'w-[78%] h-[62%]' : 'w-[62%] h-[78%]';
                 const roofBox = isVert ? 'w-[80%] h-[58%]' : 'w-[58%] h-[80%]';
+                const arrowColor = style.kind === 'limo' ? '#fbbf24' : style.kind === 'ambulance' ? '#dc2626' : style.border;
+
+                let extraDetail = '';
+                if (style.kind === 'police') {
+                    extraDetail = `<div class="absolute ${isVert ? 'top-[22%] left-1/2 -translate-x-1/2 flex-row' : 'left-[22%] top-1/2 -translate-y-1/2 flex-col'} flex gap-0.5 z-10 pointer-events-none"><span class="w-2.5 h-1.5 rounded-xs bg-red-500 shadow-[0_0_6px_#ef4444]"></span><span class="w-2.5 h-1.5 rounded-xs bg-blue-500 shadow-[0_0_6px_#3b82f6]"></span></div>`;
+                } else if (style.kind === 'taxi') {
+                    extraDetail = `<div class="absolute ${isVert ? 'top-[18%] left-1/2 -translate-x-1/2 w-5 h-2' : 'left-[18%] top-1/2 -translate-y-1/2 w-2 h-5'} rounded-xs bg-slate-900 border border-amber-300 z-10 pointer-events-none"></div>`;
+                } else if (style.kind === 'ambulance') {
+                    extraDetail = `<span class="absolute ${isVert ? 'bottom-[15%]' : 'right-[15%]'} text-[10px] font-black text-red-600 leading-none z-10 pointer-events-none">✚</span>`;
+                } else if (style.kind === 'sports') {
+                    extraDetail = isVert
+                        ? `<div class="absolute inset-y-1 left-1/2 -translate-x-1/2 flex gap-1 opacity-55 pointer-events-none"><span class="w-[2px] h-full bg-white"></span><span class="w-[2px] h-full bg-white"></span></div>`
+                        : `<div class="absolute inset-x-1 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-55 pointer-events-none"><span class="h-[2px] w-full bg-white"></span><span class="h-[2px] w-full bg-white"></span></div>`;
+                } else if (style.kind === 'pickup') {
+                    const bedPos = { U: 'bottom-1.5 inset-x-2 h-[32%]', D: 'top-1.5 inset-x-2 h-[32%]', L: 'right-1.5 inset-y-2 w-[32%]', R: 'left-1.5 inset-y-2 w-[32%]' }[car.dir];
+                    extraDetail = `<div class="absolute ${bedPos} rounded-md bg-slate-900/75 border border-emerald-200/35 shadow-inner pointer-events-none"></div>`;
+                } else if (style.kind === 'suv') {
+                    extraDetail = isVert
+                        ? `<div class="absolute inset-y-[22%] left-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-y-[22%] right-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`
+                        : `<div class="absolute inset-x-[22%] top-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-x-[22%] bottom-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`;
+                } else if (style.kind === 'firetruck') {
+                    extraDetail = isVert
+                        ? `<div class="absolute inset-y-[14%] left-1/2 -translate-x-1/2 w-2.5 border-x-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(180deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`
+                        : `<div class="absolute inset-x-[14%] top-1/2 -translate-y-1/2 h-2.5 border-y-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(90deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`;
+                } else if (style.kind === 'truck') {
+                    const trailerPos = { U: 'bottom-1.5 inset-x-1.5 h-[68%]', D: 'top-1.5 inset-x-1.5 h-[68%]', L: 'right-1.5 inset-y-1.5 w-[68%]', R: 'left-1.5 inset-y-1.5 w-[68%]' }[car.dir];
+                    extraDetail = `<div class="absolute ${trailerPos} rounded-lg bg-gradient-to-br from-white to-slate-200 border border-slate-300 shadow-inner pointer-events-none"></div>`;
+                } else if (style.kind === 'bus') {
+                    extraDetail = isVert
+                        ? `<div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div>`
+                        : `<div class="absolute left-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute right-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div>`;
+                } else if (style.kind === 'limo') {
+                    extraDetail = `<div class="absolute inset-1 rounded-[10px] border border-amber-400/55 pointer-events-none"></div>`;
+                }
 
                 el.innerHTML = `
                     ${tiresHtml}
-                    <div class="car-3d-body flex items-center justify-center" style="--car-edge:${style.border};background:linear-gradient(${gradDir},${style.hi} 0%,${style.body} 48%,${style.lo} 100%);">
-                        <div class="absolute ${frontPos} flex pointer-events-none">
+                    <div class="car-3d-body flex items-center justify-center overflow-hidden" style="--car-edge:${style.border};background:linear-gradient(${gradDir},${style.hi} 0%,${style.body} 48%,${style.lo} 100%);">
+                        <div class="absolute ${frontPos} flex pointer-events-none z-10">
                             <span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span>
                             <span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span>
                         </div>
-                        <div class="absolute ${rearPos} flex pointer-events-none">
+                        <div class="absolute ${rearPos} flex pointer-events-none z-10">
                             <span class="w-1.5 h-1 rounded-full bg-rose-400"></span>
                             <span class="w-1.5 h-1 rounded-full bg-rose-400"></span>
                         </div>
+                        ${extraDetail}
                         <div class="car-glass ${glassBox} rounded-lg flex items-center justify-center relative overflow-hidden">
-                            <div class="car-roof ${roofBox} rounded-md flex items-center justify-center" style="background:linear-gradient(145deg,#ffffff 0%,${style.roof} 100%);">
-                                <span class="text-xs sm:text-sm font-black leading-none" style="color:${style.border}">${arrowMap[car.dir]}</span>
+                            <div class="car-roof ${roofBox} rounded-md flex items-center justify-center" style="background:linear-gradient(145deg,${style.kind === 'limo' ? '#475569' : '#ffffff'} 0%,${style.roof} 100%);">
+                                <span class="text-xs sm:text-sm font-black leading-none relative z-10" style="color:${arrowColor}">${arrowMap[car.dir]}</span>
                             </div>
                         </div>
                     </div>
