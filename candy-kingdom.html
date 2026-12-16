@@ -332,7 +332,7 @@
         <div class="relative z-10 w-full max-w-xl mx-auto space-y-1.5 shrink-0">
             <!-- Row 1: Level/Score/Stars + Exit & Pause -->
             <div class="flex items-center justify-between gap-2">
-                <div class="flex-1 bg-white/95 backdrop-blur-sm border-2 border-white rounded-full px-3.5 py-1.5 shadow flex items-center justify-between gap-2 text-xs">
+                <div class="flex-1 bg-white/95 border-2 border-white rounded-full px-3.5 py-1.5 shadow flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 shrink-0">
                         <span id="hudLevelBadge" class="font-extrabold text-emerald-700">Màn 1</span>
                         <span id="hudScore" class="font-candy text-sm text-stone-900">0</span>
@@ -1285,7 +1285,7 @@ async function performSwap(r1, c1, r2, c2, freeMove = false) {
 
     audio.swap();
     swapCells(r1, c1, r2, c2);
-    await wait(65);
+    await wait(45);
 
     // Check Special + Special or Color Bomb swaps
     const specialTriggered = await checkSpecialSwapCombo(cA, cB);
@@ -1317,7 +1317,7 @@ async function performSwap(r1, c1, r2, c2, freeMove = false) {
         audio.invalid();
         screenShake = 0.2;
         swapCells(r1, c1, r2, c2);
-        await wait(65);
+        await wait(45);
         playState = 'IDLE';
         return;
     }
@@ -1604,7 +1604,7 @@ async function clearCells(initialList, mult = 1) {
     if (cleared > 0) {
         score += Math.round(cleared * 60 * mult);
         updateGameplayHUD();
-        await wait(45);
+        await wait(30);
     }
 }
 
@@ -1642,7 +1642,7 @@ async function dropCandies() {
             }
         }
     }
-    await wait(Math.min(110, 50 + maxDist * 10));
+    await wait(Math.min(80, 35 + maxDist * 8));
 }
 
 function isLevelObjectiveComplete() {
@@ -1783,20 +1783,6 @@ function addBeam(c1, r1, c2, r2, color, thick = false) {
     });
 }
 
-function renderCandyPiece(candy, t) {
-    const cx = (candy.x + 0.5) * cellPx;
-    const cy = (candy.y + 0.5) * cellPx;
-    const r = cellPx * 0.39;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Hint pulse
-    if (hintPair && hintPair.some(h => h.r === candy.r && h.c === candy.c)) {
-        const s = 1 + Math.sin(t * 9) * 0.13;
-        ctx.scale(s, s);
-    }
-
 const candySpriteCache = new Map();
 function getCandySprite(type, special, r) {
     const rKey = Math.max(8, Math.round(r));
@@ -1883,6 +1869,20 @@ function getCandySprite(type, special, r) {
     candySpriteCache.set(key, entry);
     return entry;
 }
+
+function renderCandyPiece(candy, t) {
+    const cx = (candy.x + 0.5) * cellPx;
+    const cy = (candy.y + 0.5) * cellPx;
+    const r = cellPx * 0.39;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Hint pulse
+    if (hintPair && hintPair.some(h => h.r === candy.r && h.c === candy.c)) {
+        const s = 1 + Math.sin(t * 9) * 0.13;
+        ctx.scale(s, s);
+    }
 
     // Color Bomb (cached base sphere + rotating sprinkles)
     if (candy.special === SPECIAL.COLOR_BOMB) {
@@ -2003,7 +2003,7 @@ function drawFrame(dt, tSec) {
     }
 
     // Smooth Candy Movement & Render
-    const speed = Math.min(1, dt * 36);
+    const speed = Math.min(1, dt * 55);
     for (let r = 0; r < BOARD_DIM; r++) {
         for (let c = 0; c < BOARD_DIM; c++) {
             const candy = board[r][c];
@@ -2119,7 +2119,7 @@ function handleMove(e) {
     const cy = e.touches ? e.touches[0].clientY : e.clientY;
     const dx = (cx - rect.left) - dragOrigin.x;
     const dy = (cy - rect.top) - dragOrigin.y;
-    const thresh = cellPx * 0.24;
+    const thresh = cellPx * 0.14;
 
     if (Math.abs(dx) > thresh || Math.abs(dy) > thresh) {
         let tr = dragOrigin.r;
