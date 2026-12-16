@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="82%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="60%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+    <linearGradient id="taxiBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="taxiRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fcd34d"/>
+    </linearGradient>
+    <linearGradient id="redBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fca5a5"/>
+      <stop offset="42%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="35%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh3d" x="-25%" y="-20%" width="150%" height="155%">
+      <feDropShadow dx="0" dy="7" stdDeviation="4.5" flood-color="#020617" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <!-- Parking markings -->
+  <g stroke="#ffffff" stroke-opacity="0.14" stroke-width="2.5" stroke-dasharray="7 5">
+    <line x1="64" y1="14" x2="64" y2="114"/><line x1="14" y1="64" x2="114" y2="64"/>
+  </g>
+  <!-- 3D Hazard Curb top-left -->
+  <rect x="12" y="13" width="46" height="9" rx="4" fill="#78350f"/>
+  <rect x="12" y="10" width="46" height="8" rx="4" fill="#f59e0b"/>
+  <path d="M22 10 h8 l-3 8 h-8 z M38 10 h8 l-3 8 h-8 z" fill="#0f172a"/>
+  <!-- Glowing 3D Exit Chevron top-right -->
+  <path d="M88 26 V12 M80 19 L88 10 L96 19" fill="none" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 3D Red Sports Car (Horizontal bottom-left) -->
+  <g transform="translate(14,72)" filter="url(#sh3d)">
+    <!-- Tires -->
+    <rect x="9" y="-3" width="12" height="5" rx="2.5" fill="#0f172a"/><rect x="37" y="-3" width="12" height="5" rx="2.5" fill="#0f172a"/>
+    <rect x="9" y="32" width="12" height="5" rx="2.5" fill="#0f172a"/><rect x="37" y="32" width="12" height="5" rx="2.5" fill="#0f172a"/>
+    <!-- 3D Extruded Chassis Base -->
+    <rect x="0" y="5" width="58" height="32" rx="11" fill="#7f1d1d"/>
+    <!-- Main Glossy Body -->
+    <rect x="0" y="0" width="58" height="32" rx="11" fill="url(#redBody)" stroke="#fecaca" stroke-width="1.2"/>
+    <!-- Windshields & Cabin -->
+    <rect x="12" y="4" width="32" height="24" rx="7" fill="url(#glass)"/>
+    <rect x="17" y="6" width="18" height="20" rx="5" fill="#fca5a5" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1"/>
+    <!-- Glass glare -->
+    <line x1="38" y1="6" x2="41" y2="25" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+    <!-- Headlights & Taillights -->
+    <rect x="53" y="5" width="4" height="6" rx="2" fill="#fef08a"/><rect x="53" y="21" width="4" height="6" rx="2" fill="#fef08a"/>
+    <rect x="1" y="6" width="3" height="6" rx="1.5" fill="#fb7185"/><rect x="1" y="20" width="3" height="6" rx="1.5" fill="#fb7185"/>
+  </g>
+
+  <!-- 3D Yellow Hero Taxi (Vertical exiting upward) -->
+  <g transform="translate(70,32)" filter="url(#sh3d)">
+    <!-- Headlight cones -->
+    <polygon points="6,2 14,2 18,-18 2,-18" fill="url(#beam)"/>
+    <polygon points="22,2 30,2 34,-18 18,-18" fill="url(#beam)"/>
+    <!-- Tires -->
+    <rect x="-3" y="10" width="5" height="13" rx="2.5" fill="#0f172a"/><rect x="34" y="10" width="5" height="13" rx="2.5" fill="#0f172a"/>
+    <rect x="-3" y="45" width="5" height="13" rx="2.5" fill="#0f172a"/><rect x="34" y="45" width="5" height="13" rx="2.5" fill="#0f172a"/>
+    <!-- 3D Extruded Chassis Base -->
+    <rect x="0" y="6" width="36" height="68" rx="12" fill="#92400e"/>
+    <!-- Main Glossy Body -->
+    <rect x="0" y="0" width="36" height="68" rx="12" fill="url(#taxiBody)" stroke="#fef9c3" stroke-width="1.5"/>
+    <!-- Front & Rear Windshields -->
+    <rect x="4.5" y="14" width="27" height="40" rx="8" fill="url(#glass)"/>
+    <!-- Elevated Glossy Roof -->
+    <rect x="6.5" y="22" width="23" height="24" rx="6" fill="url(#taxiRoof)" stroke="#ffffff" stroke-width="1"/>
+    <!-- Roof Taxi Sign + Arrow -->
+    <rect x="11" y="30" width="14" height="6" rx="2.5" fill="#0f172a"/>
+    <rect x="13" y="31.5" width="10" height="3" rx="1" fill="#fde047"/>
+    <!-- Specular Hood Sheen -->
+    <ellipse cx="18" cy="8" rx="9" ry="2.5" fill="#ffffff" opacity="0.55"/>
+    <!-- Headlights & Taillights -->
+    <rect x="5" y="1.5" width="7" height="3.5" rx="1.8" fill="#ffffff"/><rect x="24" y="1.5" width="7" height="3.5" rx="1.8" fill="#ffffff"/>
+    <rect x="6" y="63" width="7" height="3.5" rx="1.5" fill="#ef4444"/><rect x="23" y="63" width="7" height="3.5" rx="1.5" fill="#ef4444"/>
+  </g>
+  <rect x="3" y="3" width="122" height="122" rx="27" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="72%">
+      <stop offset="0%" stop-color="#334155"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0b1120"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/><stop offset="32%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="taxi" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fca5a5"/><stop offset="48%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="48%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="48%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#5b21b6"/></linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="48%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+    <linearGradient id="beamUp" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.55"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#020617" flood-opacity="0.65"/>
+    </filter>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <!-- Outer Road Markings -->
+  <rect x="40" y="28" width="720" height="394" rx="36" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.5" stroke-dasharray="20 16"/>
+
+  <!-- 3D Extruded Parking Deck -->
+  <g transform="translate(145,68)" filter="url(#sh)">
+    <rect x="0" y="10" width="510" height="316" rx="24" fill="#0f172a"/>
+    <rect x="0" y="0" width="510" height="316" rx="24" fill="#334155" stroke="#64748b" stroke-width="3"/>
+    <!-- Asphalt Parking Grid -->
+    <g stroke="#ffffff" stroke-opacity="0.14" stroke-width="2">
+      <line x1="102" y1="0" x2="102" y2="316"/><line x1="204" y1="0" x2="204" y2="316"/>
+      <line x1="306" y1="0" x2="306" y2="316"/><line x1="408" y1="0" x2="408" y2="316"/>
+      <line x1="0" y1="105" x2="510" y2="105"/><line x1="0" y1="210" x2="510" y2="210"/>
+    </g>
+    <!-- 3D Hazard Bumpers -->
+    <rect x="4" y="-12" width="292" height="12" rx="5" fill="#b45309"/><rect x="4" y="-15" width="292" height="10" rx="5" fill="#f59e0b"/>
+    <rect x="414" y="-12" width="92" height="12" rx="5" fill="#b45309"/><rect x="414" y="-15" width="92" height="10" rx="5" fill="#f59e0b"/>
+    <rect x="4" y="318" width="502" height="12" rx="5" fill="#b45309"/><rect x="4" y="314" width="502" height="10" rx="5" fill="#f59e0b"/>
+    <rect x="-12" y="4" width="12" height="198" rx="5" fill="#f59e0b"/>
+    <rect x="510" y="112" width="12" height="198" rx="5" fill="#f59e0b"/>
+
+    <!-- Glowing Exit Arrows -->
+    <path d="M357 -18 V-52 M342 -37 L357 -54 L372 -37" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+    <path d="M524 54 H572 M555 39 L574 54 L555 69" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+
+    <!-- 3D Blue Sedan (Row 0, Left) -->
+    <g transform="translate(14,14)" filter="url(#sh)">
+      <rect x="24" y="-5" width="26" height="8" rx="4" fill="#0f172a"/><rect x="122" y="-5" width="26" height="8" rx="4" fill="#0f172a"/>
+      <rect x="24" y="69" width="26" height="8" rx="4" fill="#0f172a"/><rect x="122" y="69" width="26" height="8" rx="4" fill="#0f172a"/>
+      <rect x="0" y="8" width="174" height="72" rx="18" fill="#1e3a8a"/>
+      <rect x="0" y="0" width="174" height="72" rx="18" fill="url(#blue)" stroke="#bfdbfe" stroke-width="2"/>
+      <rect x="34" y="9" width="102" height="54" rx="12" fill="url(#glass)"/>
+      <rect x="52" y="13" width="60" height="46" rx="9" fill="#93c5fd" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+      <rect x="163" y="12" width="7" height="13" rx="3.5" fill="#fef08a"/><rect x="163" y="47" width="7" height="13" rx="3.5" fill="#fef08a"/>
+      <rect x="3" y="14" width="5" height="13" rx="2.5" fill="#ef4444"/><rect x="3" y="45" width="5" height="13" rx="2.5" fill="#ef4444"/>
+    </g>
+
+    <!-- 3D Purple Bus (Col 2, Vertical) -->
+    <g transform="translate(218,14)" filter="url(#sh)">
+      <rect x="-5" y="28" width="8" height="28" rx="4" fill="#0f172a"/><rect x="71" y="28" width="8" height="28" rx="4" fill="#0f172a"/>
+      <rect x="-5" y="220" width="8" height="28" rx="4" fill="#0f172a"/><rect x="71" y="220" width="8" height="28" rx="4" fill="#0f172a"/>
+      <rect x="0" y="9" width="74" height="282" rx="18" fill="#4c1d95"/>
+      <rect x="0" y="0" width="74" height="282" rx="18" fill="url(#purple)" stroke="#e9d5ff" stroke-width="2"/>
+      <rect x="9" y="22" width="56" height="236" rx="12" fill="url(#glass)"/>
+      <rect x="13" y="46" width="48" height="184" rx="9" fill="#d8b4fe" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+      <rect x="14" y="272" width="14" height="6" rx="3" fill="#fef08a"/><rect x="46" y="272" width="14" height="6" rx="3" fill="#fef08a"/>
+      <rect x="14" y="4" width="14" height="5" rx="2.5" fill="#ef4444"/><rect x="46" y="4" width="14" height="5" rx="2.5" fill="#ef4444"/>
+    </g>
+
+    <!-- 3D Yellow Hero Taxi (Exiting Upward with Headlight Beams) -->
+    <g transform="translate(320,-18)" filter="url(#sh)">
+      <polygon points="10,4 28,4 36,-44 2,-44" fill="url(#beamUp)"/>
+      <polygon points="46,4 64,4 72,-44 38,-44" fill="url(#beamUp)"/>
+      <rect x="-5" y="24" width="8" height="26" rx="4" fill="#0f172a"/><rect x="71" y="24" width="8" height="26" rx="4" fill="#0f172a"/>
+      <rect x="-5" y="132" width="8" height="26" rx="4" fill="#0f172a"/><rect x="71" y="132" width="8" height="26" rx="4" fill="#0f172a"/>
+      <rect x="0" y="10" width="74" height="184" rx="19" fill="#92400e"/>
+      <rect x="0" y="0" width="74" height="184" rx="19" fill="url(#taxi)" stroke="#fef9c3" stroke-width="2.5"/>
+      <rect x="9" y="34" width="56" height="114" rx="13" fill="url(#glass)"/>
+      <rect x="13" y="54" width="48" height="68" rx="10" fill="#fef3c7" stroke="#ffffff" stroke-width="1.5"/>
+      <rect x="23" y="80" width="28" height="14" rx="4" fill="#0f172a"/>
+      <rect x="27" y="83" width="20" height="8" rx="2" fill="#fde047"/>
+      <rect x="12" y="4" width="16" height="7" rx="3.5" fill="#ffffff" filter="url(#glow)"/><rect x="46" y="4" width="16" height="7" rx="3.5" fill="#ffffff" filter="url(#glow)"/>
+      <rect x="13" y="173" width="15" height="6" rx="3" fill="#ef4444"/><rect x="46" y="173" width="15" height="6" rx="3" fill="#ef4444"/>
+    </g>
+
+    <!-- 3D Red Sports Car (Row 2, Left) -->
+    <g transform="translate(14,224)" filter="url(#sh)">
+      <rect x="24" y="-5" width="26" height="8" rx="4" fill="#0f172a"/><rect x="122" y="-5" width="26" height="8" rx="4" fill="#0f172a"/>
+      <rect x="24" y="69" width="26" height="8" rx="4" fill="#0f172a"/><rect x="122" y="69" width="26" height="8" rx="4" fill="#0f172a"/>
+      <rect x="0" y="8" width="174" height="72" rx="18" fill="#7f1d1d"/>
+      <rect x="0" y="0" width="174" height="72" rx="18" fill="url(#red)" stroke="#fecaca" stroke-width="2"/>
+      <rect x="38" y="9" width="102" height="54" rx="12" fill="url(#glass)"/>
+      <rect x="62" y="13" width="58" height="46" rx="9" fill="#fca5a5" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+      <rect x="4" y="12" width="7" height="13" rx="3.5" fill="#fef08a"/><rect x="4" y="47" width="7" height="13" rx="3.5" fill="#fef08a"/>
+      <rect x="165" y="14" width="5" height="13" rx="2.5" fill="#fb7185"/><rect x="165" y="45" width="5" height="13" rx="2.5" fill="#fb7185"/>
+    </g>
+
+    <!-- 3D Emerald SUV (Row 2, Right) -->
+    <g transform="translate(320,224)" filter="url(#sh)">
+      <rect x="22" y="-5" width="26" height="8" rx="4" fill="#0f172a"/><rect x="122" y="-5" width="26" height="8" rx="4" fill="#0f172a"/>
+      <rect x="22" y="69" width="26" height="8" rx="4" fill="#0f172a"/><rect x="122" y="69" width="26" height="8" rx="4" fill="#0f172a"/>
+      <rect x="0" y="8" width="174" height="72" rx="18" fill="#064e3b"/>
+      <rect x="0" y="0" width="174" height="72" rx="18" fill="url(#green)" stroke="#a7f3d0" stroke-width="2"/>
+      <rect x="30" y="9" width="108" height="54" rx="12" fill="url(#glass)"/>
+      <rect x="46" y="13" width="70" height="46" rx="9" fill="#6ee7b7" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+      <rect x="163" y="12" width="7" height="13" rx="3.5" fill="#fef08a"/><rect x="163" y="47" width="7" height="13" rx="3.5" fill="#fef08a"/>
+    </g>
+  </g>
+</svg>
