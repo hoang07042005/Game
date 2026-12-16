@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Xếp Khối Gỗ - Blockudoku 9x9 với chế độ Cổ Điển và 50 màn chơi Thử Thách (Điểm, Băng, Ngọc), vật phẩm hỗ trợ và lưu tiến độ đám mây.">
+    <link rel="icon" type="image/svg+xml" href="images/logo-blockudoku.svg">
+    <title>Xếp Khối Gỗ - Blockudoku</title>
+    <link rel="stylesheet" href="styles/tailwind.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f4f1ea;
+            --bg-secondary: #ffffff;
+            --bg-board-light: #e6dfd3;
+            --bg-board-dark: #d8cfc0;
+            --border-board: #b8ad9e;
+            --text-primary: #2d261e;
+            --text-secondary: #756858;
+            --wood-main: #c87d32;
+            --wood-light: #e39b4f;
+            --wood-dark: #8f5319;
+            --ghost-valid: rgba(200, 125, 50, 0.35);
+            --highlight-clear: rgba(245, 158, 11, 0.45);
+            --accent-gold: #f59e0b;
+        }
+        .dark {
+            --bg-primary: #14171f;
+            --bg-secondary: #1e2330;
+            --bg-board-light: #252b3b;
+            --bg-board-dark: #1c212e;
+            --border-board: #363f54;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --wood-main: #d9822b;
+            --wood-light: #f2a14e;
+            --wood-dark: #945212;
+            --ghost-valid: rgba(217, 130, 43, 0.38);
+            --highlight-clear: rgba(251, 191, 36, 0.4);
+            --accent-gold: #fbbf24;
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        button, a { touch-action: manipulation; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .wood-tile {
+            background: linear-gradient(135deg, var(--wood-light) 0%, var(--wood-main) 55%, var(--wood-dark) 100%);
+            box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.4), inset 0 -2px 3px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            position: relative;
+        }
+        .wood-tile::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 3px;
+            pointer-events: none;
+        }
+        .tile-ice {
+            background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 60%, #0284c7 100%);
+            box-shadow: inset 0 2px 3px rgba(255,255,255,0.7), inset 0 -2px 3px rgba(0,0,0,0.25);
+            border-radius: 5px;
+        }
+        .tile-stone {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 60%, #334155 100%);
+            box-shadow: inset 0 2px 2px rgba(255,255,255,0.3), inset 0 -2px 3px rgba(0,0,0,0.4);
+            border-radius: 5px;
+        }
+        @keyframes popClear {
+            0% { transform: scale(1); opacity: 1; filter: brightness(1.5); }
+            50% { transform: scale(1.18); opacity: 0.9; filter: brightness(2); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .cell-clearing { animation: popClear 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; z-index: 10; }
+        @keyframes floatScore {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, -15px) scale(1.15); opacity: 1; }
+            80% { transform: translate(-50%, -45px) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -65px) scale(0.95); opacity: 0; }
+        }
+        .floating-text {
+            position: fixed; pointer-events: none; z-index: 60; font-weight: 900;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.4); animation: floatScore 1.05s ease-out forwards;
+        }
+        @keyframes pulseHammer {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        }
+        .hammer-active { animation: pulseHammer 1.2s infinite; border-color: #ef4444 !important; }
+        .level-scroll::-webkit-scrollbar { width: 5px; }
+        .level-scroll::-webkit-scrollbar-track { background: transparent; }
+        .level-scroll::-webkit-scrollbar-thumb { background: var(--border-board); border-radius: 99px; }
+        #drag-proxy {
+            position: fixed; pointer-events: none; z-index: 100; transform-origin: center center;
+            will-change: transform, left, top; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35));
+        }
+    </style>
+</head>
+<body class="h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- GLOBAL TOP BAR -->
+    <header class="w-full shrink-0 border-b border-[var(--border-board)] bg-[var(--bg-secondary)] px-3 sm:px-6 py-2.5 z-20">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <a href="index.html" class="shrink-0 h-9 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
+                <button id="btn-home" onclick="goHome()" class="hidden shrink-0 w-9 h-9 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)] flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer" title="Trang chủ">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                </button>
+                <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="goHome()">
+                    <img src="images/logo-blockudoku.svg" alt="Blockudoku" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-xs shrink-0 object-cover" />
+                    <div class="leading-tight min-w-0">
+                        <span class="block font-black text-sm sm:text-base tracking-tight truncate">XẾP KHỐI GỖ</span>
+                        <span class="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Blockudoku 9×9</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)] shadow-xs">
+                    <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10" fill="#f59e0b"/>
+                        <circle cx="12" cy="12" r="7.5" fill="#fbbf24"/>
+                        <text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">$</text>
+                    </svg>
+                    <span id="coin-display" class="font-extrabold text-xs sm:text-sm tracking-tight tabular-nums">250</span>
+                </div>
+                <button id="btn-theme" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)] flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer" title="Đổi giao diện Sáng/Tối">
+                    <svg id="icon-sun" class="w-4 h-4 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg id="icon-moon" class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)] flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer" title="Âm thanh">
+                    <svg id="icon-sound-on" class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 text-rose-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div id="app-shell" class="relative flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col overflow-hidden">
+
+        <!-- ==================== MÀN HÌNH 1: TRANG CHỦ (RESPONSIVE 2-COLUMN DESKTOP / STACKED MOBILE) ==================== -->
+        <main id="screen-home" class="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[340px_minmax(0,1fr)] gap-4 overflow-hidden">
+            <!-- Left Column: Hero & Classic Mode -->
+            <section class="flex flex-col gap-3 shrink-0">
+                <div class="rounded-3xl bg-[var(--bg-secondary)] border border-[var(--border-board)] p-5 shadow-sm flex flex-col items-center text-center">
+                    <img src="images/logo-blockudoku.svg" alt="Blockudoku Logo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-md mb-3" />
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">XẾP KHỐI GỖ</h1>
+                    <p class="text-xs font-semibold text-[var(--text-secondary)] mt-1">Lấp đầy hàng ngang, cột dọc hoặc vùng 3×3 để ghi điểm &amp; tạo Combo!</p>
+                    <div class="flex flex-wrap justify-center gap-1.5 mt-3 text-[11px] font-bold">
+                        <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">🪵 Lưới 9×9</span>
+                        <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">❄️ Phá Băng</span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">💎 Thu Ngọc</span>
+                    </div>
+                </div>
+
+                <button onclick="startClassicMode()" class="w-full p-4 rounded-2xl bg-[var(--bg-secondary)] border-2 border-[var(--border-board)] hover:border-amber-500 shadow-sm flex items-center justify-between active:scale-[0.98] transition cursor-pointer">
+                    <div class="flex items-center gap-3 text-left">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm sm:text-base">Chế Độ Cổ Điển</div>
+                            <div class="text-xs text-[var(--text-secondary)] font-medium mt-0.5 flex items-center gap-1">
+                                <span>Kỷ lục:</span>
+                                <span id="home-best-score" class="font-bold text-amber-600 dark:text-amber-400">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="px-3.5 py-2 rounded-xl bg-amber-500 text-white font-extrabold text-xs shadow">CHƠI</span>
+                </button>
+            </section>
+
+            <!-- Right Column: 50 Challenge Levels -->
+            <section class="flex-1 min-h-0 flex flex-col bg-[var(--bg-secondary)] rounded-3xl border border-[var(--border-board)] p-4 shadow-sm overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
+                    <div>
+                        <h2 class="font-extrabold text-sm sm:text-base">Hành Trình 50 Màn Thử Thách</h2>
+                        <p class="text-[11px] text-[var(--text-secondary)]">Vượt màn nhận +10 xu vàng • Phá băng, đá &amp; thu thập ngọc</p>
+                    </div>
+                    <span id="total-stars-badge" class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs shrink-0">★ 0/150</span>
+                </div>
+                <div id="levels-grid" class="grid grid-cols-5 sm:grid-cols-7 lg:grid-cols-8 gap-2 overflow-y-auto level-scroll pr-1 pb-1">
+                    <!-- 50 levels rendered by JS -->
+                </div>
+            </section>
+        </main>
+
+        <!-- ==================== MÀN HÌNH 2: BÀN CHƠI CHÍNH (2-COLUMN DESKTOP / VERTICAL MOBILE) ==================== -->
+        <main id="screen-game" class="hidden flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center gap-2.5 lg:gap-6 overflow-hidden">
+            <!-- Left (Desktop) / Center (Mobile): 9x9 Wood Board -->
+            <div class="order-2 lg:order-1 flex-1 min-h-0 w-full h-full flex items-center justify-center">
+                <div id="board-wrapper" class="relative aspect-square w-full max-w-[390px] lg:max-w-[520px] max-h-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl bg-[var(--border-board)] shadow-lg">
+                    <div id="game-board" class="w-full h-full grid grid-cols-9 grid-rows-9 gap-[2px] rounded-xl sm:rounded-2xl overflow-hidden bg-[var(--border-board)]">
+                        <!-- 81 cells -->
+                    </div>
+                    <div id="hammer-banner" class="hidden absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-md whitespace-nowrap z-20">
+                        Chạm vào vùng 3×3 muốn phá hủy!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Control Rail (Desktop) / Top HUD + Bottom Tray & Boosters (Mobile via contents) -->
+            <aside class="contents lg:flex lg:flex-col lg:gap-3.5 lg:order-2">
+                <!-- Score & Mode Status Card -->
+                <div class="order-1 flex items-center justify-between gap-2 bg-[var(--bg-secondary)] px-3.5 py-2.5 rounded-2xl border border-[var(--border-board)] shadow-xs shrink-0">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Điểm số</span>
+                        <span id="score-display" class="text-xl sm:text-2xl font-black leading-tight tabular-nums">0</span>
+                    </div>
+                    <div id="mode-status-box" class="flex items-center gap-2"></div>
+                    <button onclick="restartCurrentGame()" class="w-9 h-9 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)] flex items-center justify-center active:scale-90 transition cursor-pointer shrink-0" title="Chơi lại">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </button>
+                </div>
+
+                <!-- 3-Piece Tray -->
+                <div class="order-3 shrink-0">
+                    <div class="hidden lg:block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 px-1">Khay khối gạch (Kéo thả vào bàn)</div>
+                    <div class="grid grid-cols-3 gap-2 h-[96px] lg:h-[112px]">
+                        <div id="tray-0" class="tray-slot relative rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-board)] flex items-center justify-center p-2 touch-none cursor-grab"></div>
+                        <div id="tray-1" class="tray-slot relative rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-board)] flex items-center justify-center p-2 touch-none cursor-grab"></div>
+                        <div id="tray-2" class="tray-slot relative rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-board)] flex items-center justify-center p-2 touch-none cursor-grab"></div>
+                    </div>
+                </div>
+
+                <!-- Boosters -->
+                <div class="order-4 grid grid-cols-3 gap-2 shrink-0">
+                    <button id="boost-rotate" onclick="useRotateBooster()" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-board)] shadow-xs active:scale-95 transition cursor-pointer">
+                        <div class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9"/></svg>
+                        </div>
+                        <div class="text-left leading-tight">
+                            <div class="text-[11px] font-bold">Xoay</div>
+                            <div class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">50 xu</div>
+                        </div>
+                    </button>
+                    <button id="boost-reroll" onclick="useRerollBooster()" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-board)] shadow-xs active:scale-95 transition cursor-pointer">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        </div>
+                        <div class="text-left leading-tight">
+                            <div class="text-[11px] font-bold">Đổi mới</div>
+                            <div class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">80 xu</div>
+                        </div>
+                    </button>
+                    <button id="boost-hammer" onclick="toggleHammerBooster()" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-board)] shadow-xs active:scale-95 transition cursor-pointer">
+                        <div class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+                        </div>
+                        <div class="text-left leading-tight">
+                            <div class="text-[11px] font-bold">Búa 3×3</div>
+                            <div class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">100 xu</div>
+                        </div>
+                    </button>
+                </div>
+            </aside>
+        </main>
+
+        <!-- TOAST -->
+        <div id="toast-msg" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900/90 text-white text-xs font-bold shadow-lg z-50 transition-opacity"></div>
+
+        <!-- ==================== MODAL KẾT THÚC ==================== -->
+        <div id="modal-end" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-40 flex items-center justify-center p-5">
+            <div class="w-full max-w-[340px] rounded-3xl bg-[var(--bg-secondary)] border-2 border-[var(--border-board)] p-6 text-center shadow-2xl">
+                <div id="modal-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2"></div>
+                <h2 id="modal-title" class="text-2xl font-black mb-1"></h2>
+                <p id="modal-subtitle" class="text-xs text-[var(--text-secondary)] mb-4"></p>
+                <div id="modal-stars" class="hidden flex items-center justify-center gap-2 my-3">
+                    <span class="star-icon text-4xl">★</span>
+                    <span class="star-icon text-5xl -mt-2">★</span>
+                    <span class="star-icon text-4xl">★</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 bg-[var(--bg-primary)] p-3 rounded-2xl border border-[var(--border-board)] mb-5">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase text-[var(--text-secondary)]">Điểm đạt được</div>
+                        <div id="modal-score" class="text-lg font-black">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase text-[var(--text-secondary)]">Thời gian</div>
+                        <div id="modal-time" class="text-lg font-black">00:00</div>
+                    </div>
+                    <div id="modal-reward-row" class="col-span-2 pt-2 border-t border-[var(--border-board)] flex items-center justify-center gap-1.5 text-amber-600 dark:text-amber-400 font-extrabold text-sm">
+                        <span>Phần thưởng:</span>
+                        <span id="modal-reward">+10 xu</span>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2.5">
+                    <button id="btn-modal-next" onclick="handleModalNext()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md active:scale-95 transition cursor-pointer">MÀN TIẾP THEO</button>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="restartCurrentGame()" class="py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)] font-bold text-xs active:scale-95 transition cursor-pointer">Chơi lại</button>
+                        <button onclick="goHome()" class="py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)] font-bold text-xs active:scale-95 transition cursor-pointer">Trang chủ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="drag-proxy" class="hidden"></div>
+
+    <script>
+        class SoundEngine {
+            constructor() { this.ctx = null; this.enabled = true; }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if (slideFreq) osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + duration);
+            }
+            pickup() { this.playTone(340, 'sine', 0.08, 0.12, 480); }
+            place() { this.playTone(190, 'triangle', 0.12, 0.22, 110); }
+            invalid() { this.playTone(150, 'sawtooth', 0.14, 0.1, 100); }
+            clear(combo = 1) {
+                const base = 440 + Math.min(combo, 6) * 65;
+                this.playTone(base, 'sine', 0.18, 0.18);
+                setTimeout(() => this.playTone(base * 1.25, 'triangle', 0.22, 0.18), 70);
+                if (combo > 1) setTimeout(() => this.playTone(base * 1.5, 'sine', 0.28, 0.2), 140);
+            }
+            booster() { this.playTone(520, 'sine', 0.2, 0.16, 780); }
+            win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.26, 0.2), i * 110)); }
+            lose() { [330, 293.66, 261.63, 220].forEach((f, i) => setTimeout(() => this.playTone(f, 'sawtooth', 0.25, 0.12), i * 140)); }
+        }
+        const sfx = new SoundEngine();
+
+        const SHAPES = [
+            [[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]], [[1, 1, 1, 1]], [[1], [1], [1], [1]], [[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]],
+            [[1, 1], [1, 1]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+            [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
+            [[1, 0], [1, 0], [1, 1]], [[0, 1], [0, 1], [1, 1]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [0, 0, 1]],
+            [[1, 0, 0], [1, 0, 0], [1, 1, 1]], [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
+            [[1, 1, 1], [0, 1, 0]], [[0, 1, 0], [1, 1, 1]], [[1, 0], [1, 1], [1, 0]], [[0, 1], [1, 1], [0, 1]],
+            [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]], [[1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [1, 0]],
+            [[0, 1, 0], [1, 1, 1], [0, 1, 0]], [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 0, 1], [0, 1, 0], [1, 0, 0]]
+        ];
+
+        const LEVELS_DATA = Array.from({ length: 50 }, (_, idx) => {
+            const levelNum = idx + 1;
+            const typeCycle = levelNum % 3;
+            if (typeCycle === 1) return { level: levelNum, type: 'score', target: 350 + levelNum * 85, obstacles: Math.min(Math.floor(levelNum / 3), 14), title: `Đạt ${350 + levelNum * 85} điểm` };
+            if (typeCycle === 2) { const count = 4 + Math.min(Math.floor(levelNum * 0.4), 18); return { level: levelNum, type: 'ice', target: count, obstacles: count, title: `Phá tan ${count} khối băng` }; }
+            const gems = 3 + Math.min(Math.floor(levelNum * 0.25), 12);
+            return { level: levelNum, type: 'gem', target: gems, obstacles: Math.min(Math.floor(levelNum / 4), 10), title: `Thu thập ${gems} viên ngọc` };
+        });
+
+        const STORAGE_KEY = 'blockudoku_hub_save_v1';
+        let saveData = { coins: 250, bestScore: 0, unlockedLevel: 1, levelStars: {}, darkMode: false, soundOn: true };
+        let gameState = { mode: 'classic', currentLevel: 1, board: Array.from({ length: 9 }, () => Array(9).fill(null)), tray: [null, null, null], score: 0, combo: 0, goalType: 'score', goalTarget: 0, goalProgress: 0, startTime: 0, hammerMode: false, isGameOver: false };
+        let dragState = { active: false, trayIndex: -1, shape: null, anchorR: 0, anchorC: 0, cellSize: 36, offsetY: 0 };
+
+        function loadSave() {
+            try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...saveData, ...JSON.parse(raw) }; } catch {}
+            applyTheme(); applySoundUI(); updateCoinsUI();
+        }
+        function persistSave() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
+        }
+        function applyTheme() {
+            document.documentElement.classList.toggle('dark', saveData.darkMode);
+            document.getElementById('icon-sun').classList.toggle('hidden', !saveData.darkMode);
+            document.getElementById('icon-moon').classList.toggle('hidden', saveData.darkMode);
+        }
+        function toggleTheme() { saveData.darkMode = !saveData.darkMode; applyTheme(); persistSave(); sfx.pickup(); }
+        function applySoundUI() {
+            sfx.enabled = saveData.soundOn;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !saveData.soundOn);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', saveData.soundOn);
+        }
+        function toggleSound() { saveData.soundOn = !saveData.soundOn; applySoundUI(); persistSave(); if (saveData.soundOn) sfx.pickup(); }
+        function updateCoinsUI() { document.getElementById('coin-display').textContent = saveData.coins; }
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg; el.classList.remove('hidden');
+            clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.add('hidden'), 1800);
+        }
+
+        function goHome() {
+            gameState.hammerMode = false;
+            document.getElementById('hammer-banner').classList.add('hidden');
+            document.getElementById('board-wrapper').classList.remove('hammer-active');
+            document.getElementById('modal-end').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            renderHomeScreen();
+        }
+
+        function renderHomeScreen() {
+            document.getElementById('home-best-score').textContent = saveData.bestScore.toLocaleString('vi-VN');
+            const grid = document.getElementById('levels-grid');
+            grid.innerHTML = '';
+            const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
+            document.getElementById('total-stars-badge').textContent = `★ ${totalStars}/150`;
+
+            LEVELS_DATA.forEach(lvl => {
+                const unlocked = lvl.level <= saveData.unlockedLevel;
+                const stars = saveData.levelStars[lvl.level] || 0;
+                const btn = document.createElement('button');
+                btn.className = `aspect-square rounded-xl border flex flex-col items-center justify-center transition active:scale-90 ${
+                    unlocked
+                        ? (stars > 0 ? 'bg-amber-500/15 border-amber-500/50 text-[var(--text-primary)] font-extrabold cursor-pointer' : 'bg-[var(--bg-primary)] border-[var(--border-board)] font-extrabold hover:border-amber-500 cursor-pointer')
+                        : 'bg-[var(--bg-primary)]/50 border-[var(--border-board)]/50 opacity-45 cursor-not-allowed'
+                }`;
+                if (unlocked) {
+                    btn.onclick = () => startLevelMode(lvl.level);
+                    let starHtml = '<div class="flex gap-[1px] text-[9px] mt-0.5">';
+                    for (let i = 1; i <= 3; i++) starHtml += `<span class="${i <= stars ? 'text-amber-500' : 'text-gray-400/50'}">★</span>`;
+                    btn.innerHTML = `<span class="text-sm leading-none">${lvl.level}</span>${starHtml}</div>`;
+                } else {
+                    btn.innerHTML = `<svg class="w-4 h-4 text-[var(--text-secondary)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function buildBoardDOM() {
+            const boardEl = document.getElementById('game-board');
+            boardEl.innerHTML = '';
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    const cell = document.createElement('div');
+                    const isDarkBox = (Math.floor(r / 3) * 3 + Math.floor(c / 3)) % 2 === 1;
+                    cell.dataset.r = r; cell.dataset.c = c;
+                    cell.className = `board-cell relative w-full h-full flex items-center justify-center transition-colors duration-100 ${isDarkBox ? 'bg-[var(--bg-board-dark)]' : 'bg-[var(--bg-board-light)]'}`;
+                    cell.onclick = () => handleBoardCellClick(r, c);
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        function startClassicMode() {
+            sfx.pickup();
+            gameState = { mode: 'classic', currentLevel: 1, board: Array.from({ length: 9 }, () => Array(9).fill(null)), tray: [null, null, null], score: 0, combo: 0, goalType: 'classic', goalTarget: 0, goalProgress: 0, startTime: Date.now(), hammerMode: false, isGameOver: false };
+            enterGameScreen();
+        }
+
+        function startLevelMode(levelNum) {
+            sfx.pickup();
+            const cfg = LEVELS_DATA[levelNum - 1];
+            const board = Array.from({ length: 9 }, () => Array(9).fill(null));
+            const positions = [];
+            for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) positions.push([r, c]);
+            positions.sort(() => Math.random() - 0.5);
+            let idx = 0;
+            if (cfg.type === 'ice') {
+                for (let i = 0; i < cfg.target && idx < positions.length; i++, idx++) board[positions[idx][0]][positions[idx][1]] = { type: 'ice', gem: false };
+            } else if (cfg.type === 'gem') {
+                for (let i = 0; i < cfg.target && idx < positions.length; i++, idx++) board[positions[idx][0]][positions[idx][1]] = { type: 'wood', gem: true };
+                for (let i = 0; i < cfg.obstacles && idx < positions.length; i++, idx++) board[positions[idx][0]][positions[idx][1]] = { type: 'stone', gem: false };
+            } else {
+                for (let i = 0; i < cfg.obstacles && idx < positions.length; i++, idx++) board[positions[idx][0]][positions[idx][1]] = { type: 'stone', gem: false };
+            }
+            gameState = { mode: 'level', currentLevel: levelNum, board, tray: [null, null, null], score: 0, combo: 0, goalType: cfg.type, goalTarget: cfg.target, goalProgress: 0, startTime: Date.now(), hammerMode: false, isGameOver: false };
+            enterGameScreen();
+        }
+
+        function restartCurrentGame() {
+            document.getElementById('modal-end').classList.add('hidden');
+            if (gameState.mode === 'classic') startClassicMode(); else startLevelMode(gameState.currentLevel);
+        }
+
+        function enterGameScreen() {
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('modal-end').classList.add('hidden');
+            buildBoardDOM(); refillTray(); renderBoard(); updateGameHeaderUI();
+        }
+
+        function updateGameHeaderUI() {
+            document.getElementById('score-display').textContent = gameState.score.toLocaleString('vi-VN');
+            const box = document.getElementById('mode-status-box');
+            if (gameState.mode === 'classic') {
+                box.innerHTML = `<div class="flex flex-col items-end"><span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Kỷ lục</span><span class="text-base font-black text-amber-600 dark:text-amber-400 tabular-nums">${saveData.bestScore.toLocaleString('vi-VN')}</span></div>`;
+            } else {
+                const iconHtml = gameState.goalType === 'score' ? `<span class="text-amber-500 font-black">★</span>` : gameState.goalType === 'ice' ? `<span class="inline-block w-3.5 h-3.5 rounded-xs tile-ice"></span>` : `<span class="text-emerald-500 text-sm">💎</span>`;
+                const label = gameState.goalType === 'score' ? `${Math.min(gameState.score, gameState.goalTarget)}/${gameState.goalTarget}` : `${gameState.goalProgress}/${gameState.goalTarget}`;
+                box.innerHTML = `<div class="flex items-center gap-2 px-3 py-1 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-board)]"><span class="text-[11px] font-extrabold text-[var(--text-secondary)]">Màn ${gameState.currentLevel}</span><div class="h-3.5 w-[1px] bg-[var(--border-board)]"></div><div class="flex items-center gap-1 text-xs font-black">${iconHtml}<span>${label}</span></div></div>`;
+            }
+        }
+
+        function renderBoard() {
+            const cells = document.querySelectorAll('#game-board .board-cell');
+            cells.forEach(cell => {
+                const r = +cell.dataset.r, c = +cell.dataset.c, data = gameState.board[r][c];
+                cell.innerHTML = '';
+                if (data) {
+                    const tile = document.createElement('div');
+                    tile.className = 'w-[90%] h-[90%] flex items-center justify-center transition-transform duration-150 ' + (data.type === 'wood' ? 'wood-tile' : data.type === 'ice' ? 'tile-ice' : 'tile-stone');
+                    if (data.gem) tile.innerHTML = `<span class="text-xs drop-shadow">💎</span>`;
+                    else if (data.type === 'ice') tile.innerHTML = `<span class="text-[10px] text-white/90 font-black">❄</span>`;
+                    cell.appendChild(tile);
+                }
+            });
+        }
+
+        function refillTray() {
+            for (let i = 0; i < 3; i++) gameState.tray[i] = SHAPES[Math.floor(Math.random() * SHAPES.length)].map(row => [...row]);
+            renderTray();
+        }
+
+        function renderTray() {
+            for (let i = 0; i < 3; i++) {
+                const slot = document.getElementById(`tray-${i}`);
+                slot.innerHTML = '';
+                const shape = gameState.tray[i];
+                if (!shape) continue;
+                const rows = shape.length, cols = shape[0].length;
+                const miniSize = Math.min(18, Math.floor(68 / Math.max(rows, cols)));
+                const grid = document.createElement('div');
+                grid.style.cssText = `display:grid;grid-template-rows:repeat(${rows},${miniSize}px);grid-template-columns:repeat(${cols},${miniSize}px);gap:2px;`;
+                grid.className = 'transition-transform duration-150';
+                for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                    const cell = document.createElement('div');
+                    if (shape[r][c] === 1) cell.className = 'wood-tile w-full h-full';
+                    grid.appendChild(cell);
+                }
+                if (!canShapeFitAnywhere(shape)) grid.style.opacity = '0.38';
+                slot.appendChild(grid);
+            }
+        }
+
+        function initDragHandlers() {
+            for (let i = 0; i < 3; i++) document.getElementById(`tray-${i}`).addEventListener('pointerdown', (e) => onTrayPointerDown(e, i));
+            window.addEventListener('pointermove', onGlobalPointerMove);
+            window.addEventListener('pointerup', onGlobalPointerUp);
+            window.addEventListener('pointercancel', onGlobalPointerUp);
+        }
+
+        function onTrayPointerDown(e, index) {
+            if (gameState.isGameOver || gameState.hammerMode) return;
+            const shape = gameState.tray[index];
+            if (!shape) return;
+            e.preventDefault();
+            sfx.pickup();
+            const cellSize = document.getElementById('game-board').getBoundingClientRect().width / 9;
+            dragState = { active: true, trayIndex: index, shape, anchorR: Math.floor(shape.length / 2), anchorC: Math.floor(shape[0].length / 2), cellSize, offsetY: e.pointerType === 'touch' ? 68 : 10 };
+            const slot = document.getElementById(`tray-${index}`);
+            if (slot.firstChild) slot.firstChild.style.opacity = '0.15';
+
+            const proxy = document.getElementById('drag-proxy');
+            proxy.innerHTML = '';
+            proxy.style.display = 'grid';
+            proxy.style.gridTemplateRows = `repeat(${shape.length}, ${cellSize - 2}px)`;
+            proxy.style.gridTemplateColumns = `repeat(${shape[0].length}, ${cellSize - 2}px)`;
+            proxy.style.gap = '2px';
+            for (let r = 0; r < shape.length; r++) for (let c = 0; c < shape[0].length; c++) {
+                const tile = document.createElement('div');
+                if (shape[r][c] === 1) tile.className = 'wood-tile w-full h-full';
+                proxy.appendChild(tile);
+            }
+            proxy.classList.remove('hidden');
+            updateDragPosition(e.clientX, e.clientY);
+        }
+
+        function onGlobalPointerMove(e) { if (!dragState.active) return; e.preventDefault(); updateDragPosition(e.clientX, e.clientY); }
+
+        function updateDragPosition(clientX, clientY) {
+            const proxy = document.getElementById('drag-proxy');
+            const { shape, cellSize, offsetY } = dragState;
+            const left = clientX - (shape[0].length * cellSize) / 2;
+            const top = clientY - (shape.length * cellSize) / 2 - offsetY;
+            proxy.style.left = `${left}px`; proxy.style.top = `${top}px`;
+            clearPreviewHighlights();
+            const boardRect = document.getElementById('game-board').getBoundingClientRect();
+            const startCol = Math.round((left - boardRect.left) / cellSize);
+            const startRow = Math.round((top - boardRect.top) / cellSize);
+            if (canPlaceShape(shape, startRow, startCol)) renderGhostAndPotentialClears(shape, startRow, startCol);
+        }
+
+        function clearPreviewHighlights() {
+            document.querySelectorAll('.ghost-cell').forEach(el => el.remove());
+            document.querySelectorAll('.highlight-clear').forEach(el => { el.classList.remove('highlight-clear'); el.style.boxShadow = ''; });
+        }
+
+        function renderGhostAndPotentialClears(shape, startRow, startCol) {
+            const cells = document.querySelectorAll('#game-board .board-cell');
+            const tempOccupied = new Set();
+            for (let r = 0; r < shape.length; r++) for (let c = 0; c < shape[0].length; c++) if (shape[r][c] === 1) {
+                const tr = startRow + r, tc = startCol + c;
+                tempOccupied.add(`${tr},${tc}`);
+                const ghost = document.createElement('div');
+                ghost.className = 'ghost-cell absolute inset-[2px] rounded-[5px] pointer-events-none';
+                ghost.style.backgroundColor = 'var(--ghost-valid)';
+                cells[tr * 9 + tc].appendChild(ghost);
+            }
+            getClearableCellsIfPlaced(tempOccupied).forEach(key => {
+                const [r, c] = key.split(',').map(Number);
+                cells[r * 9 + c].classList.add('highlight-clear');
+                cells[r * 9 + c].style.boxShadow = 'inset 0 0 0 2px #f59e0b';
+            });
+        }
+
+        function onGlobalPointerUp() {
+            if (!dragState.active) return;
+            const proxy = document.getElementById('drag-proxy');
+            const boardRect = document.getElementById('game-board').getBoundingClientRect();
+            const startCol = Math.round((parseFloat(proxy.style.left) - boardRect.left) / dragState.cellSize);
+            const startRow = Math.round((parseFloat(proxy.style.top) - boardRect.top) / dragState.cellSize);
+            clearPreviewHighlights(); proxy.classList.add('hidden');
+            const { shape, trayIndex } = dragState;
+            dragState.active = false;
+            if (canPlaceShape(shape, startRow, startCol)) placeShapeOnBoard(shape, startRow, startCol, trayIndex);
+            else { sfx.invalid(); renderTray(); }
+        }
+
+        function canPlaceShape(shape, startRow, startCol) {
+            for (let r = 0; r < shape.length; r++) for (let c = 0; c < shape[0].length; c++) if (shape[r][c] === 1) {
+                const tr = startRow + r, tc = startCol + c;
+                if (tr < 0 || tr >= 9 || tc < 0 || tc >= 9 || gameState.board[tr][tc] !== null) return false;
+            }
+            return true;
+        }
+        function canShapeFitAnywhere(shape) {
+            for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) if (canPlaceShape(shape, r, c)) return true;
+            return false;
+        }
+
+        function getClearableCellsIfPlaced(extraOccupiedSet = new Set()) {
+            const isFilled = (r, c) => gameState.board[r][c] !== null || extraOccupiedSet.has(`${r},${c}`);
+            const toClear = new Set(); let linesCount = 0;
+            for (let r = 0; r < 9; r++) {
+                let full = true; for (let c = 0; c < 9; c++) if (!isFilled(r, c)) { full = false; break; }
+                if (full) { linesCount++; for (let c = 0; c < 9; c++) toClear.add(`${r},${c}`); }
+            }
+            for (let c = 0; c < 9; c++) {
+                let full = true; for (let r = 0; r < 9; r++) if (!isFilled(r, c)) { full = false; break; }
+                if (full) { linesCount++; for (let r = 0; r < 9; r++) toClear.add(`${r},${c}`); }
+            }
+            for (let boxR = 0; boxR < 3; boxR++) for (let boxC = 0; boxC < 3; boxC++) {
+                let full = true;
+                for (let r = boxR * 3; r < boxR * 3 + 3 && full; r++) for (let c = boxC * 3; c < boxC * 3 + 3; c++) if (!isFilled(r, c)) { full = false; break; }
+                if (full) { linesCount++; for (let r = boxR * 3; r < boxR * 3 + 3; r++) for (let c = boxC * 3; c < boxC * 3 + 3; c++) toClear.add(`${r},${c}`); }
+            }
+            toClear.linesCount = linesCount;
+            return toClear;
+        }
+
+        function placeShapeOnBoard(shape, startRow, startCol, trayIndex) {
+            sfx.place();
+            let blockCount = 0;
+            for (let r = 0; r < shape.length; r++) for (let c = 0; c < shape[0].length; c++) if (shape[r][c] === 1) {
+                gameState.board[startRow + r][startCol + c] = { type: 'wood', gem: false }; blockCount++;
+            }
+            gameState.score += blockCount * 2;
+            gameState.tray[trayIndex] = null;
+            const toClear = getClearableCellsIfPlaced();
+            const linesCleared = toClear.linesCount;
+            if (linesCleared > 0) {
+                gameState.combo++; sfx.clear(gameState.combo);
+                const totalEarned = linesCleared * 18 + (linesCleared > 1 ? (linesCleared - 1) * 15 : 0) + (gameState.combo > 1 ? (gameState.combo - 1) * 12 : 0);
+                gameState.score += totalEarned;
+                const boardRect = document.getElementById('game-board').getBoundingClientRect();
+                const labelText = linesCleared >= 2 ? `TUYỆT VỜI ×${linesCleared}! +${totalEarned}` : gameState.combo >= 2 ? `COMBO ×${gameState.combo}! +${totalEarned}` : `+${totalEarned}`;
+                spawnFloatingText(boardRect.left + boardRect.width / 2, boardRect.top + boardRect.height / 2, labelText);
+                const cells = document.querySelectorAll('#game-board .board-cell');
+                toClear.forEach(key => {
+                    const [r, c] = key.split(',').map(Number), tileData = gameState.board[r][c];
+                    if (tileData) {
+                        if (gameState.goalType === 'ice' && tileData.type === 'ice') gameState.goalProgress++;
+                        if (gameState.goalType === 'gem' && tileData.gem) gameState.goalProgress++;
+                    }
+                    const domTile = cells[r * 9 + c].firstChild;
+                    if (domTile) domTile.classList.add('cell-clearing');
+                    gameState.board[r][c] = null;
+                });
+                setTimeout(() => { renderBoard(); postTurnCheck(); }, 240);
+            } else { gameState.combo = 0; renderBoard(); postTurnCheck(); }
+            if (gameState.mode === 'classic' && gameState.score > saveData.bestScore) { saveData.bestScore = gameState.score; persistSave(); }
+            updateGameHeaderUI();
+        }
+
+        function spawnFloatingText(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'floating-text text-amber-400 text-lg whitespace-nowrap';
+            el.style.left = `${x}px`; el.style.top = `${y}px`; el.textContent = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1100);
+        }
+
+        function postTurnCheck() {
+            if (gameState.mode === 'level') {
+                const won = (gameState.goalType === 'score' && gameState.score >= gameState.goalTarget) || (gameState.goalType !== 'score' && gameState.goalProgress >= gameState.goalTarget);
+                if (won) { handleLevelWin(); return; }
+            }
+            if (gameState.tray.every(item => item === null)) refillTray(); else renderTray();
+            if (!gameState.tray.some(shape => shape !== null && canShapeFitAnywhere(shape))) handleGameOver();
+        }
+
+        function rotateMatrix90(matrix) {
+            const rows = matrix.length, cols = matrix[0].length;
+            const rotated = Array.from({ length: cols }, () => Array(rows).fill(0));
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) rotated[c][rows - 1 - r] = matrix[r][c];
+            return rotated;
+        }
+        function useRotateBooster() {
+            if (gameState.isGameOver) return;
+            if (saveData.coins < 50) { sfx.invalid(); showToast('Không đủ 50 xu vàng!'); return; }
+            saveData.coins -= 50; updateCoinsUI(); persistSave(); sfx.booster();
+            for (let i = 0; i < 3; i++) if (gameState.tray[i]) gameState.tray[i] = rotateMatrix90(gameState.tray[i]);
+            renderTray(); showToast('Đã xoay 90° các khối ở khay chờ!');
+        }
+        function useRerollBooster() {
+            if (gameState.isGameOver) return;
+            if (saveData.coins < 80) { sfx.invalid(); showToast('Không đủ 80 xu vàng!'); return; }
+            saveData.coins -= 80; updateCoinsUI(); persistSave(); sfx.booster();
+            refillTray(); showToast('Đã làm mới 3 khối gạch!');
+        }
+        function toggleHammerBooster() {
+            if (gameState.isGameOver) return;
+            if (gameState.hammerMode) { gameState.hammerMode = false; document.getElementById('hammer-banner').classList.add('hidden'); document.getElementById('board-wrapper').classList.remove('hammer-active'); return; }
+            if (saveData.coins < 100) { sfx.invalid(); showToast('Không đủ 100 xu vàng!'); return; }
+            sfx.pickup(); gameState.hammerMode = true;
+            document.getElementById('hammer-banner').classList.remove('hidden');
+            document.getElementById('board-wrapper').classList.add('hammer-active');
+        }
+        function handleBoardCellClick(r, c) {
+            if (!gameState.hammerMode || gameState.isGameOver) return;
+            saveData.coins -= 100; updateCoinsUI(); persistSave(); sfx.clear(3);
+            const boxStartR = Math.floor(r / 3) * 3, boxStartC = Math.floor(c / 3) * 3;
+            const cells = document.querySelectorAll('#game-board .board-cell');
+            for (let rr = boxStartR; rr < boxStartR + 3; rr++) for (let cc = boxStartC; cc < boxStartC + 3; cc++) {
+                const tile = gameState.board[rr][cc];
+                if (tile) {
+                    if (gameState.goalType === 'ice' && tile.type === 'ice') gameState.goalProgress++;
+                    if (gameState.goalType === 'gem' && tile.gem) gameState.goalProgress++;
+                }
+                const domTile = cells[rr * 9 + cc].firstChild;
+                if (domTile) domTile.classList.add('cell-clearing');
+                gameState.board[rr][cc] = null;
+            }
+            gameState.hammerMode = false;
+            document.getElementById('hammer-banner').classList.add('hidden');
+            document.getElementById('board-wrapper').classList.remove('hammer-active');
+            setTimeout(() => { renderBoard(); updateGameHeaderUI(); postTurnCheck(); }, 240);
+        }
+
+        function formatDuration(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            return `${String(Math.floor(totalSec / 60)).padStart(2, '0')}:${String(totalSec % 60).padStart(2, '0')}`;
+        }
+
+        function handleLevelWin() {
+            gameState.isGameOver = true; sfx.win();
+            const elapsedSec = (Date.now() - gameState.startTime) / 1000;
+            const stars = elapsedSec <= 75 ? 3 : elapsedSec <= 140 ? 2 : 1;
+            if (stars > (saveData.levelStars[gameState.currentLevel] || 0)) saveData.levelStars[gameState.currentLevel] = stars;
+            if (gameState.currentLevel >= saveData.unlockedLevel && gameState.currentLevel < 50) saveData.unlockedLevel = gameState.currentLevel + 1;
+            saveData.coins += 10; updateCoinsUI(); persistSave();
+
+            const modal = document.getElementById('modal-end');
+            document.getElementById('modal-badge').textContent = `MÀN ${gameState.currentLevel}`;
+            document.getElementById('modal-badge').className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+            document.getElementById('modal-title').textContent = 'HOÀN THÀNH!';
+            document.getElementById('modal-subtitle').textContent = LEVELS_DATA[gameState.currentLevel - 1].title;
+            const starsBox = document.getElementById('modal-stars');
+            starsBox.classList.remove('hidden');
+            starsBox.querySelectorAll('.star-icon').forEach((el, idx) => { el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'text-gray-400/40'}`; });
+            document.getElementById('modal-score').textContent = gameState.score.toLocaleString('vi-VN');
+            document.getElementById('modal-time').textContent = formatDuration(Date.now() - gameState.startTime);
+            document.getElementById('modal-reward-row').classList.remove('hidden');
+            document.getElementById('modal-reward').textContent = '+10 xu vàng';
+            const btnNext = document.getElementById('btn-modal-next');
+            if (gameState.currentLevel < 50) { btnNext.classList.remove('hidden'); btnNext.textContent = `CHƠI MÀN ${gameState.currentLevel + 1}`; }
+            else btnNext.classList.add('hidden');
+            modal.classList.remove('hidden');
+        }
+
+        function handleGameOver() {
+            gameState.isGameOver = true; sfx.lose();
+            const modal = document.getElementById('modal-end');
+            document.getElementById('modal-badge').textContent = gameState.mode === 'classic' ? 'CỔ ĐIỂN' : `MÀN ${gameState.currentLevel}`;
+            document.getElementById('modal-badge').className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-rose-500/15 text-rose-600 dark:text-rose-400';
+            document.getElementById('modal-title').textContent = 'HẾT NƯỚC ĐI!';
+            document.getElementById('modal-subtitle').textContent = 'Không còn chỗ trống cho các khối còn lại';
+            document.getElementById('modal-stars').classList.add('hidden');
+            document.getElementById('modal-score').textContent = gameState.score.toLocaleString('vi-VN');
+            document.getElementById('modal-time').textContent = formatDuration(Date.now() - gameState.startTime);
+            const bonusCoins = gameState.mode === 'classic' ? Math.floor(gameState.score / 250) : 0;
+            if (bonusCoins > 0) {
+                saveData.coins += bonusCoins; updateCoinsUI(); persistSave();
+                document.getElementById('modal-reward-row').classList.remove('hidden');
+                document.getElementById('modal-reward').textContent = `+${bonusCoins} xu thưởng điểm`;
+            } else document.getElementById('modal-reward-row').classList.add('hidden');
+            document.getElementById('btn-modal-next').classList.add('hidden');
+            modal.classList.remove('hidden');
+        }
+
+        function handleModalNext() { if (gameState.currentLevel < 50) startLevelMode(gameState.currentLevel + 1); }
+
+        window.addEventListener('DOMContentLoaded', () => { loadSave(); initDragHandlers(); renderHomeScreen(); });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="cloud-save.js"></script>
+    <script>
+        if (window.CloudSave) {
+            CloudSave.init({
+                gameId: 'blockudoku',
+                storageKeys: ['blockudoku_hub_save_v1'],
+                getProgressScore: (keys) => {
+                    try { const d = JSON.parse(keys.blockudoku_hub_save_v1 || '{}'); return (d.unlockedLevel || 1) * 1000 + (d.bestScore || 0); } catch { return 0; }
+                },
+                onCloudLoaded: () => { loadSave(); renderHomeScreen(); }
+            });
+        }
+    </script>
+</body>
+</html>

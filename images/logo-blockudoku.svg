@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bkBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6efe4"/>
+      <stop offset="100%" stop-color="#dfd3c0"/>
+    </linearGradient>
+    <linearGradient id="bkWood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2a65a"/>
+      <stop offset="55%" stop-color="#c87d32"/>
+      <stop offset="100%" stop-color="#8b4d16"/>
+    </linearGradient>
+    <filter id="bkSh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#451a03" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bkBg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#b8ad9e" stroke-width="4"/>
+  <!-- 3x3 Board Base -->
+  <g transform="translate(20,20)">
+    <rect x="0" y="0" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="31" y="0" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="62" y="0" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="0" y="31" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="31" y="31" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="62" y="31" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="0" y="62" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="31" y="62" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <rect x="62" y="62" width="26" height="26" rx="6" fill="#d8cfc0"/>
+    <!-- 3D Wood L + Z Blocks -->
+    <g filter="url(#bkSh)">
+      <rect x="0" y="0" width="26" height="26" rx="6" fill="url(#bkWood)" stroke="#f8c284" stroke-width="1.5"/>
+      <rect x="31" y="0" width="26" height="26" rx="6" fill="url(#bkWood)" stroke="#f8c284" stroke-width="1.5"/>
+      <rect x="31" y="31" width="26" height="26" rx="6" fill="url(#bkWood)" stroke="#f8c284" stroke-width="1.5"/>
+      <rect x="62" y="31" width="26" height="26" rx="6" fill="url(#bkWood)" stroke="#f8c284" stroke-width="1.5"/>
+      <rect x="31" y="62" width="26" height="26" rx="6" fill="url(#bkWood)" stroke="#f8c284" stroke-width="1.5"/>
+    </g>
+    <!-- Glowing Golden Accent Dot -->
+    <circle cx="75" cy="13" r="6" fill="#f59e0b"/>
+    <circle cx="75" cy="13" r="2.8" fill="#fef08a"/>
+  </g>
+</svg>
