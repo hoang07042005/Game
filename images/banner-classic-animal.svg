@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="48%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#052e2b"/>
+    </radialGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f3d33"/>
+      <stop offset="100%" stop-color="#04221d"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="78%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="tileHi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="55%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <radialGradient id="portal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f5d0fe"/>
+      <stop offset="45%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#021814" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <!-- Soft bokeh lights -->
+  <circle cx="95" cy="80" r="65" fill="#6ee7b7" opacity="0.12"/>
+  <circle cx="715" cy="95" r="85" fill="#fef08a" opacity="0.1"/>
+  <circle cx="690" cy="390" r="75" fill="#38bdf8" opacity="0.1"/>
+  <circle cx="110" cy="380" r="60" fill="#a855f7" opacity="0.1"/>
+
+  <!-- Tabletop Board Frame -->
+  <g filter="url(#sh)">
+    <rect x="112" y="48" width="576" height="354" rx="34" fill="url(#board)" stroke="#34d399" stroke-width="4" stroke-opacity="0.65"/>
+    <rect x="124" y="60" width="552" height="330" rx="26" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+  </g>
+
+  <!-- Glowing 3-turn golden lightning path connecting (col 0, row 0) to (col 4, row 2) -->
+  <path d="M196 130 H400 V225 H604 V318" fill="none" stroke="#fbbf24" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" opacity="0.55"/>
+  <path d="M196 130 H400 V225 H604 V318" fill="none" stroke="#fef08a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M196 130 H400 V225 H604 V318" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="400" cy="130" r="9" fill="#fef08a" filter="url(#glow)"/>
+  <circle cx="400" cy="225" r="9" fill="#fef08a" filter="url(#glow)"/>
+  <circle cx="604" cy="225" r="9" fill="#fef08a" filter="url(#glow)"/>
+
+  <!-- Row 0: Panda (Matched) | Fox | Ice Frog | Portal | Bunny -->
+  <!-- Tile 1: Matched Panda -->
+  <g transform="translate(152,86)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#b45309"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tileHi)" stroke="#ffffff" stroke-width="4"/>
+    <circle cx="25" cy="26" r="10" fill="#1e293b"/><circle cx="63" cy="26" r="10" fill="#1e293b"/>
+    <ellipse cx="44" cy="48" rx="27" ry="24" fill="#ffffff"/>
+    <ellipse cx="33" cy="44" rx="7.5" ry="9" transform="rotate(-15 33 44)" fill="#1e293b"/>
+    <ellipse cx="55" cy="44" rx="7.5" ry="9" transform="rotate(15 55 44)" fill="#1e293b"/>
+    <circle cx="35" cy="42" r="2.8" fill="#fff"/><circle cx="53" cy="42" r="2.8" fill="#fff"/>
+    <ellipse cx="44" cy="53" rx="4.5" ry="3" fill="#1e293b"/>
+    <circle cx="24" cy="55" r="4.5" fill="#fb7185" opacity="0.65"/><circle cx="64" cy="55" r="4.5" fill="#fb7185" opacity="0.65"/>
+    <path d="M39 58 Q44 63 49 58" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Tile 2: Cute Fox -->
+  <g transform="translate(254,86)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#cbd5e1"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tile)" stroke="#e2e8f0" stroke-width="2.5"/>
+    <polygon points="22,42 26,16 42,32" fill="#f97316"/><polygon points="66,42 62,16 46,32" fill="#f97316"/>
+    <polygon points="26,36 28,23 36,32" fill="#fed7aa"/><polygon points="62,36 60,23 52,32" fill="#fed7aa"/>
+    <ellipse cx="44" cy="50" rx="26" ry="22" fill="#f97316"/>
+    <path d="M22 52 Q33 68 44 68 Q55 68 66 52 Q54 58 44 52 Q34 58 22 52 Z" fill="#fff7ed"/>
+    <circle cx="34" cy="46" r="3.8" fill="#1e293b"/><circle cx="54" cy="46" r="3.8" fill="#1e293b"/>
+    <circle cx="35.2" cy="44.8" r="1.3" fill="#fff"/><circle cx="55.2" cy="44.8" r="1.3" fill="#fff"/>
+    <circle cx="44" cy="55" r="3.5" fill="#1e293b"/>
+  </g>
+
+  <!-- Tile 3: Ice Crystal Frog -->
+  <g transform="translate(458,86)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#0369a1"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#ice)" stroke="#e0f2fe" stroke-width="3"/>
+    <circle cx="30" cy="32" r="11" fill="#22c55e"/><circle cx="58" cy="32" r="11" fill="#22c55e"/>
+    <circle cx="30" cy="32" r="5" fill="#fff"/><circle cx="58" cy="32" r="5" fill="#fff"/>
+    <circle cx="31" cy="32" r="2.8" fill="#0f172a"/><circle cx="59" cy="32" r="2.8" fill="#0f172a"/>
+    <ellipse cx="44" cy="52" rx="26" ry="19" fill="#22c55e"/>
+    <path d="M32 54 Q44 63 56 54" fill="none" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/>
+    <polygon points="10,12 36,10 14,34" fill="#ffffff" opacity="0.45"/>
+    <polygon points="78,76 54,78 76,52" fill="#ffffff" opacity="0.35"/>
+  </g>
+
+  <!-- Tile 4: Swirling Portal -->
+  <g transform="translate(560,86)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#3b0764"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#portal)" stroke="#e879f9" stroke-width="3"/>
+    <circle cx="44" cy="44" r="26" fill="none" stroke="#f5d0fe" stroke-width="4" stroke-dasharray="18 10" opacity="0.9"/>
+    <circle cx="44" cy="44" r="16" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="12 8"/>
+    <circle cx="44" cy="44" r="7" fill="#ffffff" filter="url(#glow)"/>
+  </g>
+
+  <!-- Row 1: Bunny | Bear -->
+  <g transform="translate(152,182)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#cbd5e1"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tile)" stroke="#e2e8f0" stroke-width="2.5"/>
+    <ellipse cx="33" cy="25" rx="7" ry="17" transform="rotate(-8 33 25)" fill="#fce7f3" stroke="#f9a8d4" stroke-width="2"/>
+    <ellipse cx="55" cy="25" rx="7" ry="17" transform="rotate(8 55 25)" fill="#fce7f3" stroke="#f9a8d4" stroke-width="2"/>
+    <ellipse cx="44" cy="54" rx="24" ry="20" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
+    <circle cx="35" cy="50" r="3.5" fill="#1e293b"/><circle cx="53" cy="50" r="3.5" fill="#1e293b"/>
+    <ellipse cx="44" cy="56" rx="3.2" ry="2.2" fill="#f472b6"/>
+    <circle cx="28" cy="57" r="4" fill="#fbcfe8"/><circle cx="60" cy="57" r="4" fill="#fbcfe8"/>
+  </g>
+
+  <g transform="translate(254,182)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#cbd5e1"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tile)" stroke="#e2e8f0" stroke-width="2.5"/>
+    <circle cx="25" cy="27" r="10" fill="#92400e"/><circle cx="63" cy="27" r="10" fill="#92400e"/>
+    <circle cx="25" cy="27" r="5" fill="#fde68a"/><circle cx="63" cy="27" r="5" fill="#fde68a"/>
+    <ellipse cx="44" cy="49" rx="26" ry="23" fill="#b45309"/>
+    <ellipse cx="44" cy="56" rx="13" ry="10" fill="#fef3c7"/>
+    <circle cx="34" cy="44" r="3.6" fill="#1e293b"/><circle cx="54" cy="44" r="3.6" fill="#1e293b"/>
+    <ellipse cx="44" cy="52" rx="4.2" ry="2.8" fill="#451a03"/>
+  </g>
+
+  <!-- Row 2: Chick | Lion | Cat | Matched Panda -->
+  <g transform="translate(152,276)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#cbd5e1"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tile)" stroke="#e2e8f0" stroke-width="2.5"/>
+    <circle cx="44" cy="48" r="25" fill="#facc15"/>
+    <circle cx="34" cy="44" r="3.8" fill="#1e293b"/><circle cx="54" cy="44" r="3.8" fill="#1e293b"/>
+    <polygon points="44,48 38,56 50,56" fill="#f97316"/>
+    <circle cx="26" cy="52" r="4.5" fill="#fb7185" opacity="0.6"/><circle cx="62" cy="52" r="4.5" fill="#fb7185" opacity="0.6"/>
+  </g>
+
+  <g transform="translate(254,276)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#cbd5e1"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tile)" stroke="#e2e8f0" stroke-width="2.5"/>
+    <circle cx="44" cy="46" r="28" fill="#d97706"/>
+    <circle cx="44" cy="46" r="20" fill="#fbbf24"/>
+    <circle cx="36" cy="43" r="3.3" fill="#1e293b"/><circle cx="52" cy="43" r="3.3" fill="#1e293b"/>
+    <polygon points="44,48 39,53 49,53" fill="#78350f"/>
+  </g>
+
+  <g transform="translate(458,276)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#cbd5e1"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tile)" stroke="#e2e8f0" stroke-width="2.5"/>
+    <polygon points="22,42 25,18 40,34" fill="#fb7185"/><polygon points="66,42 63,18 48,34" fill="#fb7185"/>
+    <ellipse cx="44" cy="50" rx="25" ry="21" fill="#fda4af"/>
+    <circle cx="35" cy="47" r="3.5" fill="#1e293b"/><circle cx="53" cy="47" r="3.5" fill="#1e293b"/>
+    <ellipse cx="44" cy="53" rx="3" ry="2" fill="#be123c"/>
+  </g>
+
+  <!-- Tile Matched Panda bottom-right -->
+  <g transform="translate(560,276)" filter="url(#sh)">
+    <rect x="0" y="6" width="88" height="88" rx="20" fill="#b45309"/>
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="url(#tileHi)" stroke="#ffffff" stroke-width="4"/>
+    <circle cx="25" cy="26" r="10" fill="#1e293b"/><circle cx="63" cy="26" r="10" fill="#1e293b"/>
+    <ellipse cx="44" cy="48" rx="27" ry="24" fill="#ffffff"/>
+    <ellipse cx="33" cy="44" rx="7.5" ry="9" transform="rotate(-15 33 44)" fill="#1e293b"/>
+    <ellipse cx="55" cy="44" rx="7.5" ry="9" transform="rotate(15 55 44)" fill="#1e293b"/>
+    <circle cx="35" cy="42" r="2.8" fill="#fff"/><circle cx="53" cy="42" r="2.8" fill="#fff"/>
+    <ellipse cx="44" cy="53" rx="4.5" ry="3" fill="#1e293b"/>
+    <circle cx="24" cy="55" r="4.5" fill="#fb7185" opacity="0.65"/><circle cx="64" cy="55" r="4.5" fill="#fb7185" opacity="0.65"/>
+    <path d="M39 58 Q44 63 49 58" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sparkle stars -->
+  <g fill="#fef08a" filter="url(#glow)">
+    <path d="M400 102 L404 114 L416 118 L404 122 L400 134 L396 122 L384 118 L396 114 Z"/>
+    <path d="M622 204 L625 213 L634 216 L625 219 L622 228 L619 219 L610 216 L619 213 Z"/>
+    <path d="M368 250 L371 258 L379 261 L371 264 L368 272 L365 264 L357 261 L365 258 Z"/>
+  </g>
+</svg>
