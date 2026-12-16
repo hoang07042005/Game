@@ -1796,13 +1796,62 @@ function addBeam(c1, r1, c2, r2, color, thick = false) {
 }
 
 const candySpriteCache = new Map();
+function buildCandyPath(sctx, shape, r) {
+    sctx.beginPath();
+    switch (shape) {
+        case 'bean': {
+            sctx.save();
+            sctx.rotate(-0.28);
+            sctx.moveTo(-r * 0.92, 0);
+            sctx.bezierCurveTo(-r * 0.96, -r * 0.82, r * 0.96, -r * 0.82, r * 0.92, 0);
+            sctx.bezierCurveTo(r * 0.96, r * 0.78, r * 0.25, r * 0.86, 0, r * 0.62);
+            sctx.bezierCurveTo(-r * 0.25, r * 0.86, -r * 0.96, r * 0.78, -r * 0.92, 0);
+            sctx.closePath();
+            sctx.restore();
+            break;
+        }
+        case 'lozenge': {
+            sctx.save();
+            sctx.rotate(0.22);
+            sctx.ellipse(0, 0, r * 0.96, r * 0.72, 0, 0, Math.PI * 2);
+            sctx.restore();
+            break;
+        }
+        case 'lemon': {
+            sctx.moveTo(0, -r * 1.02);
+            sctx.bezierCurveTo(r * 0.78, -r * 0.62, r * 0.98, r * 0.28, r * 0.56, r * 0.82);
+            sctx.bezierCurveTo(r * 0.28, r * 1.04, -r * 0.28, r * 1.04, -r * 0.56, r * 0.82);
+            sctx.bezierCurveTo(-r * 0.98, r * 0.28, -r * 0.78, -r * 0.62, 0, -r * 1.02);
+            sctx.closePath();
+            break;
+        }
+        case 'gumdrop':
+            sctx.roundRect(-r * 0.88, -r * 0.88, r * 1.76, r * 1.76, r * 0.48);
+            break;
+        case 'sphere':
+            sctx.arc(0, 0, r * 0.93, 0, Math.PI * 2);
+            break;
+        case 'cluster': {
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3 - Math.PI / 6;
+                const px = Math.cos(a) * r * 0.48, py = Math.sin(a) * r * 0.48;
+                sctx.moveTo(px + r * 0.46, py);
+                sctx.arc(px, py, r * 0.46, 0, Math.PI * 2);
+            }
+            sctx.moveTo(r * 0.42, 0);
+            sctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+            break;
+        }
+    }
+}
+
 function getCandySprite(type, special, r) {
     const rKey = Math.max(8, Math.round(r));
     const key = `${type}|${special}|${rKey}`;
     if (candySpriteCache.has(key)) return candySpriteCache.get(key);
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const pad = Math.ceil(rKey * 1.35);
+    const pad = Math.ceil(rKey * 1.45);
     const side = pad * 2;
     const off = document.createElement('canvas');
     off.width = Math.round(side * dpr);
@@ -1811,70 +1860,195 @@ function getCandySprite(type, special, r) {
     sctx.setTransform(dpr, 0, 0, dpr, pad * dpr, pad * dpr);
 
     if (special === SPECIAL.COLOR_BOMB) {
-        const g = sctx.createRadialGradient(-rKey * 0.3, -rKey * 0.3, rKey * 0.1, 0, 0, rKey * 1.05);
-        g.addColorStop(0, '#795548');
-        g.addColorStop(0.6, '#3e2723');
-        g.addColorStop(1, '#1b0000');
+        sctx.save();
+        sctx.shadowColor = 'rgba(0,0,0,0.45)';
+        sctx.shadowBlur = 6;
+        sctx.shadowOffsetY = 3;
+        const g = sctx.createRadialGradient(-rKey * 0.32, -rKey * 0.34, rKey * 0.08, 0, 0, rKey * 1.06);
+        g.addColorStop(0, '#8d6e63');
+        g.addColorStop(0.42, '#4e342e');
+        g.addColorStop(0.82, '#2c1810');
+        g.addColorStop(1, '#1a0d08');
         sctx.beginPath();
-        sctx.arc(0, 0, rKey * 1.02, 0, Math.PI * 2);
+        sctx.arc(0, 0, rKey * 1.0, 0, Math.PI * 2);
         sctx.fillStyle = g;
         sctx.fill();
+        sctx.restore();
+
         sctx.lineWidth = 2;
-        sctx.strokeStyle = '#ffd54f';
+        sctx.strokeStyle = 'rgba(255,213,79,0.85)';
         sctx.stroke();
+
+        // Glossy chocolate top sheen
+        const sheen = sctx.createRadialGradient(-rKey * 0.3, -rKey * 0.4, 1, -rKey * 0.25, -rKey * 0.35, rKey * 0.55);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.42)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0)');
+        sctx.fillStyle = sheen;
+        sctx.beginPath();
+        sctx.arc(0, 0, rKey * 0.96, 0, Math.PI * 2);
+        sctx.fill();
     } else {
         const info = CANDY_CATALOG[type];
-        const grad = sctx.createRadialGradient(-rKey * 0.3, -rKey * 0.35, rKey * 0.1, 0, 0, rKey * 1.15);
-        grad.addColorStop(0, info.light);
-        grad.addColorStop(0.55, info.fill);
-        grad.addColorStop(1, info.dark);
-        sctx.fillStyle = grad;
-        sctx.shadowColor = 'rgba(0,0,0,0.35)';
-        sctx.shadowBlur = 4;
-        sctx.shadowOffsetY = 3;
 
-        sctx.beginPath();
-        switch (info.shape) {
-            case 'bean': sctx.ellipse(0, 0, rKey * 0.98, rKey * 0.74, -0.25, 0, Math.PI * 2); break;
-            case 'lozenge':
-                sctx.moveTo(0, -rKey * 1.02); sctx.quadraticCurveTo(rKey * 0.65, -rKey * 0.45, rKey * 0.9, 0);
-                sctx.quadraticCurveTo(rKey * 0.65, rKey * 0.45, 0, rKey * 1.02); sctx.quadraticCurveTo(-rKey * 0.65, rKey * 0.45, -rKey * 0.9, 0);
-                sctx.quadraticCurveTo(-rKey * 0.65, -rKey * 0.45, 0, -rKey * 1.02); break;
-            case 'lemon':
-                sctx.moveTo(0, -rKey * 1.02); sctx.bezierCurveTo(rKey * 0.95, -rKey * 0.35, rKey * 0.95, rKey * 0.85, 0, rKey * 0.95);
-                sctx.bezierCurveTo(-rKey * 0.95, rKey * 0.85, -rKey * 0.95, -rKey * 0.35, 0, -rKey * 1.02); break;
-            case 'gumdrop': sctx.roundRect(-rKey * 0.86, -rKey * 0.86, rKey * 1.72, rKey * 1.72, rKey * 0.42); break;
-            case 'sphere': sctx.arc(0, 0, rKey * 0.92, 0, Math.PI * 2); break;
-            case 'cluster':
-                for (let i = 0; i < 6; i++) {
-                    const a = (i * Math.PI) / 3, px = Math.cos(a) * rKey * 0.46, py = Math.sin(a) * rKey * 0.46;
-                    sctx.moveTo(px + rKey * 0.48, py); sctx.arc(px, py, rKey * 0.48, 0, Math.PI * 2);
-                }
-                break;
+        // Wrapped Candy crinkly translucent wrapper with pinched side wings
+        if (special === SPECIAL.WRAPPED) {
+            sctx.save();
+            sctx.fillStyle = 'rgba(255,255,255,0.34)';
+            sctx.strokeStyle = 'rgba(255,255,255,0.92)';
+            sctx.lineWidth = 2;
+            // Left & right wrapper tails
+            sctx.beginPath();
+            sctx.moveTo(-rKey * 0.96, -rKey * 0.32); sctx.lineTo(-rKey * 1.32, -rKey * 0.62); sctx.lineTo(-rKey * 1.24, 0); sctx.lineTo(-rKey * 1.32, rKey * 0.62); sctx.lineTo(-rKey * 0.96, rKey * 0.32);
+            sctx.moveTo(rKey * 0.96, -rKey * 0.32); sctx.lineTo(rKey * 1.32, -rKey * 0.62); sctx.lineTo(rKey * 1.24, 0); sctx.lineTo(rKey * 1.32, rKey * 0.62); sctx.lineTo(rKey * 0.96, rKey * 0.32);
+            sctx.fill();
+            sctx.stroke();
+            sctx.beginPath();
+            sctx.roundRect(-rKey * 1.06, -rKey * 1.04, rKey * 2.12, rKey * 2.08, rKey * 0.44);
+            sctx.fill();
+            sctx.stroke();
+            sctx.restore();
         }
-        sctx.fill();
-        sctx.shadowColor = 'transparent';
-        sctx.shadowBlur = 0;
 
+        if (info.shape === 'cluster') {
+            // Draw 7 individually shaded plump berries
+            const berries = [];
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3 - Math.PI / 6;
+                berries.push({ x: Math.cos(a) * rKey * 0.47, y: Math.sin(a) * rKey * 0.47, rad: rKey * 0.44 });
+            }
+            berries.push({ x: 0, y: 0, rad: rKey * 0.46 });
+
+            sctx.save();
+            sctx.shadowColor = 'rgba(20,0,40,0.42)';
+            sctx.shadowBlur = 5;
+            sctx.shadowOffsetY = 3;
+            buildCandyPath(sctx, 'cluster', rKey);
+            sctx.fillStyle = info.dark;
+            sctx.fill();
+            sctx.restore();
+
+            for (const b of berries) {
+                const bg = sctx.createRadialGradient(b.x - b.rad * 0.32, b.y - b.rad * 0.35, b.rad * 0.08, b.x, b.y, b.rad * 1.08);
+                bg.addColorStop(0, '#f8d0ff');
+                bg.addColorStop(0.28, info.light);
+                bg.addColorStop(0.68, info.fill);
+                bg.addColorStop(1, info.dark);
+                sctx.beginPath();
+                sctx.arc(b.x, b.y, b.rad, 0, Math.PI * 2);
+                sctx.fillStyle = bg;
+                sctx.fill();
+                sctx.lineWidth = 1;
+                sctx.strokeStyle = 'rgba(74, 20, 140, 0.55)';
+                sctx.stroke();
+                sctx.fillStyle = 'rgba(255,255,255,0.72)';
+                sctx.beginPath();
+                sctx.ellipse(b.x - b.rad * 0.28, b.y - b.rad * 0.3, b.rad * 0.26, b.rad * 0.14, -0.5, 0, Math.PI * 2);
+                sctx.fill();
+            }
+        } else {
+            // Drop shadow + base 3D glossy body
+            sctx.save();
+            sctx.shadowColor = 'rgba(0,0,0,0.38)';
+            sctx.shadowBlur = 5;
+            sctx.shadowOffsetY = 3;
+            const grad = sctx.createRadialGradient(-rKey * 0.32, -rKey * 0.38, rKey * 0.08, 0, rKey * 0.08, rKey * 1.15);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.18, info.light);
+            grad.addColorStop(0.62, info.fill);
+            grad.addColorStop(1, info.dark);
+            buildCandyPath(sctx, info.shape, rKey);
+            sctx.fillStyle = grad;
+            sctx.fill();
+            sctx.restore();
+
+            // Crisp candy outline + inner rim glow
+            sctx.save();
+            buildCandyPath(sctx, info.shape, rKey);
+            sctx.clip();
+
+            // Bottom reflected bounce light
+            const bounce = sctx.createRadialGradient(rKey * 0.18, rKey * 0.68, rKey * 0.05, rKey * 0.12, rKey * 0.65, rKey * 0.72);
+            bounce.addColorStop(0, 'rgba(255,255,255,0.45)');
+            bounce.addColorStop(1, 'rgba(255,255,255,0)');
+            sctx.fillStyle = bounce;
+            sctx.fillRect(-rKey * 1.2, -rKey * 1.2, rKey * 2.4, rKey * 2.4);
+
+            // Shape-specific signature candy details
+            if (info.shape === 'lozenge') {
+                sctx.save();
+                sctx.rotate(0.22);
+                sctx.strokeStyle = 'rgba(255,255,255,0.42)';
+                sctx.lineWidth = Math.max(1.5, rKey * 0.1);
+                sctx.beginPath();
+                sctx.ellipse(0, 0, rKey * 0.66, rKey * 0.44, 0, 0, Math.PI * 2);
+                sctx.stroke();
+                sctx.restore();
+            } else if (info.shape === 'gumdrop') {
+                sctx.strokeStyle = 'rgba(255,255,255,0.38)';
+                sctx.lineWidth = Math.max(1.5, rKey * 0.1);
+                sctx.beginPath();
+                sctx.roundRect(-rKey * 0.56, -rKey * 0.56, rKey * 1.12, rKey * 1.12, rKey * 0.28);
+                sctx.stroke();
+            } else if (info.shape === 'sphere') {
+                // Delicate lollipop swirl
+                sctx.strokeStyle = 'rgba(255,255,255,0.42)';
+                sctx.lineWidth = Math.max(1.8, rKey * 0.13);
+                sctx.lineCap = 'round';
+                sctx.beginPath();
+                for (let a = 0; a < Math.PI * 3.4; a += 0.2) {
+                    const rad = (a / (Math.PI * 3.4)) * rKey * 0.72;
+                    const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+                    if (a === 0) sctx.moveTo(px, py); else sctx.lineTo(px, py);
+                }
+                sctx.stroke();
+            } else if (info.shape === 'lemon') {
+                sctx.strokeStyle = 'rgba(255,255,255,0.35)';
+                sctx.lineWidth = Math.max(1.5, rKey * 0.09);
+                sctx.beginPath();
+                sctx.arc(0, rKey * 0.18, rKey * 0.46, 0.2, Math.PI - 0.2);
+                sctx.stroke();
+            }
+            sctx.restore();
+
+            // Outer candy rim stroke
+            buildCandyPath(sctx, info.shape, rKey);
+            sctx.lineWidth = 1.4;
+            sctx.strokeStyle = info.dark;
+            sctx.stroke();
+        }
+
+        // Striped Candy glossy white peppermint bands (clipped cleanly to candy silhouette)
         if (special === SPECIAL.STRIPED_H || special === SPECIAL.STRIPED_V) {
             sctx.save();
+            buildCandyPath(sctx, info.shape, rKey);
             sctx.clip();
-            sctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-            if (special === SPECIAL.STRIPED_H) {
-                sctx.fillRect(-rKey * 1.2, -rKey * 0.52, rKey * 2.4, rKey * 0.22);
-                sctx.fillRect(-rKey * 1.2, -rKey * 0.11, rKey * 2.4, rKey * 0.22);
-                sctx.fillRect(-rKey * 1.2, rKey * 0.30, rKey * 2.4, rKey * 0.22);
-            } else {
-                sctx.fillRect(-rKey * 0.52, -rKey * 1.2, rKey * 0.22, rKey * 2.4);
-                sctx.fillRect(-rKey * 0.11, -rKey * 1.2, rKey * 0.22, rKey * 2.4);
-                sctx.fillRect(rKey * 0.30, -rKey * 1.2, rKey * 0.22, rKey * 2.4);
+            const offsets = [-0.56, -0.1, 0.36];
+            for (const offPos of offsets) {
+                const sw = rKey * 0.24;
+                const sg = special === SPECIAL.STRIPED_H
+                    ? sctx.createLinearGradient(0, offPos * rKey, 0, offPos * rKey + sw)
+                    : sctx.createLinearGradient(offPos * rKey, 0, offPos * rKey + sw, 0);
+                sg.addColorStop(0, 'rgba(255,255,255,0.65)');
+                sg.addColorStop(0.5, 'rgba(255,255,255,0.98)');
+                sg.addColorStop(1, 'rgba(255,255,255,0.65)');
+                sctx.fillStyle = sg;
+                if (special === SPECIAL.STRIPED_H) sctx.fillRect(-rKey * 1.2, offPos * rKey, rKey * 2.4, sw);
+                else sctx.fillRect(offPos * rKey, -rKey * 1.2, sw, rKey * 2.4);
             }
             sctx.restore();
         }
-        sctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
-        sctx.beginPath();
-        sctx.ellipse(-rKey * 0.28, -rKey * 0.34, rKey * 0.32, rKey * 0.15, -0.5, 0, Math.PI * 2);
-        sctx.fill();
+
+        // Dual specular glossy highlights (candy glaze look)
+        if (info.shape !== 'cluster') {
+            sctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+            sctx.beginPath();
+            sctx.ellipse(-rKey * 0.3, -rKey * 0.36, rKey * 0.34, rKey * 0.15, -0.58, 0, Math.PI * 2);
+            sctx.fill();
+            sctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            sctx.beginPath();
+            sctx.arc(-rKey * 0.54, -rKey * 0.12, rKey * 0.08, 0, Math.PI * 2);
+            sctx.fill();
+        }
     }
 
     const entry = { canvas: off, side, pad };
@@ -1921,18 +2095,10 @@ function renderCandyPiece(candy, t) {
     const info = CANDY_CATALOG[candy.type];
     if (!info) { ctx.restore(); return; }
 
-    // Wrapped Candy translucent glowing wrapper
+    // Wrapped Candy gentle breathing pulse (crinkly wrapper is baked into cached sprite)
     if (candy.special === SPECIAL.WRAPPED) {
-        ctx.save();
-        ctx.fillStyle = info.light;
-        ctx.globalAlpha = 0.58 + Math.sin(t * 7) * 0.2;
-        ctx.beginPath();
-        ctx.roundRect(-r * 1.12, -r * 1.12, r * 2.24, r * 2.24, r * 0.42);
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-        ctx.restore();
+        const ws = 1 + Math.sin(t * 7) * 0.06;
+        ctx.scale(ws, ws);
     }
 
     const sp = getCandySprite(candy.type, candy.special, r);
