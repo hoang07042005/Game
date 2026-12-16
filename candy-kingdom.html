@@ -279,10 +279,10 @@
             <!-- Center Winding S-Curve Road -->
             <div id="sagaScrollContainer" class="relative flex-1 min-h-0 w-full h-full overflow-y-auto overflow-x-hidden rounded-3xl">
                 <div id="sagaMapCanvasWrapper" class="relative w-full max-w-[440px] mx-auto" style="height: 4400px;">
-                    <svg id="sagaMapSvg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 440 4400" preserveAspectRatio="none">
-                        <path id="sagaRoadBorder" d="" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="14" stroke-linecap="round"/>
-                        <path id="sagaRoadFill" d="" fill="none" stroke="#ddd6fe" stroke-width="9" stroke-linecap="round"/>
-                        <path id="sagaRoadDash" d="" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="8 8" stroke-linecap="round"/>
+                    <svg id="sagaMapSvg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 440 4400" preserveAspectRatio="none" style="filter: drop-shadow(0 4px 6px rgba(15,23,42,0.22));">
+                        <path id="sagaRoadBorder" d="" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path id="sagaRoadFill" d="" fill="none" stroke="#c4b5fd" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path id="sagaRoadDash" d="" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="9 9" stroke-linecap="round"/>
                     </svg>
                     <div id="sagaNodesLayer" class="absolute inset-0 w-full h-full"></div>
                 </div>
@@ -809,7 +809,24 @@ function buildSagaMap(autoCenter = true) {
     }
     const pageEnd = Math.min(TOTAL_MAP_LEVELS, mapPageStart + MAP_PAGE_SIZE - 1);
     const count = pageEnd - mapPageStart + 1;
-    const mapHeight = Math.max(820, count * 88 + 160);
+    // Handcrafted winding switchback pattern (wide sweeps + tight hairpin & narrow S-kinks)
+    const WAYPOINTS = [
+        { x: 108, dy: 68 }, { x: 236, dy: 58 }, { x: 360, dy: 54 },
+        { x: 332, dy: 84 }, { x: 212, dy: 60 }, { x: 80,  dy: 58 },
+        { x: 122, dy: 86 }, { x: 252, dy: 70 }, { x: 170, dy: 84 },
+        { x: 300, dy: 64 }, { x: 366, dy: 68 }, { x: 226, dy: 76 }
+    ];
+    let totalDy = 0;
+    const rawOffsets = [];
+    for (let i = 0; i < count; i++) {
+        const lvl = mapPageStart + i;
+        const cycle = Math.floor((lvl - 1) / WAYPOINTS.length);
+        const wp = WAYPOINTS[(lvl - 1) % WAYPOINTS.length];
+        if (i > 0) totalDy += wp.dy;
+        const x = cycle % 2 === 0 ? wp.x : 440 - wp.x;
+        rawOffsets.push({ level: lvl, x, dyFromBottom: totalDy });
+    }
+    const mapHeight = Math.max(820, totalDy + 170);
 
     const wrapper = document.getElementById('sagaMapCanvasWrapper');
     const svg = document.getElementById('sagaMapSvg');
@@ -823,23 +840,14 @@ function buildSagaMap(autoCenter = true) {
     if (prevBtn) prevBtn.disabled = mapPageStart <= 1;
     if (nextBtn) nextBtn.disabled = pageEnd >= TOTAL_MAP_LEVELS;
 
-    const coords = [];
-    const startY = mapHeight - 80;
-    const stepY = count > 1 ? (mapHeight - 160) / (count - 1) : 0;
-    for (let i = 0; i < count; i++) {
-        const lvl = mapPageStart + i;
-        const y = startY - i * stepY;
-        const t = lvl - 1;
-        const amp = 100 + 48 * Math.sin(t * 0.27);
-        const x = 220 + Math.sin(t * 0.62) * amp;
-        coords.push({ level: lvl, x, y });
-    }
+    const startY = mapHeight - 85;
+    const coords = rawOffsets.map(o => ({ level: o.level, x: o.x, y: startY - o.dyFromBottom }));
 
     let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
     for (let i = 0; i < coords.length - 1; i++) {
         const pPrev = coords[Math.max(0, i - 1)], p0 = coords[i], p1 = coords[i + 1], pNext = coords[Math.min(coords.length - 1, i + 2)];
-        const c1x = p0.x + (p1.x - pPrev.x) / 6, c1y = p0.y + (p1.y - pPrev.y) / 6;
-        const c2x = p1.x - (pNext.x - p0.x) / 6, c2y = p1.y - (pNext.y - p0.y) / 6;
+        const c1x = p0.x + (p1.x - pPrev.x) / 5.2, c1y = p0.y + (p1.y - pPrev.y) / 5.2;
+        const c2x = p1.x - (pNext.x - p0.x) / 5.2, c2y = p1.y - (pNext.y - p0.y) / 5.2;
         d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
     }
     const roadBorder = document.getElementById('sagaRoadBorder');
