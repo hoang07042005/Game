@@ -448,10 +448,11 @@
         };
 
         const ENEMY_DEFS = {
-            slime:  { id: 'slime',  name: 'Lính Sa Mạc',       hp: 42,  speed: 1.45, reward: 10, color: '#65A30D', radius: 0.30, img: 'images/td-enemy-scout.png' },
-            goblin: { id: 'goblin', name: 'Sát Thủ Cát',       hp: 28,  speed: 2.35, reward: 12, color: '#EA580C', radius: 0.28, img: 'images/td-enemy-raider.png' },
-            golem:  { id: 'golem',  name: 'Chiến Binh Giáp Đá',hp: 135, speed: 0.92, reward: 22, color: '#64748B', radius: 0.36, img: null },
-            boss:   { id: 'boss',   name: 'Tướng Quân Sa Mạc', hp: 480, speed: 0.72, reward: 75, color: '#93000B', radius: 0.44, img: null }
+            slime:    { id: 'slime',    name: 'Lính Sa Mạc',        hp: 42,  speed: 1.45, reward: 10, color: '#65A30D', radius: 0.30, img: 'images/td-enemy-scout.png' },
+            goblin:   { id: 'goblin',   name: 'Sát Thủ Cát',        hp: 28,  speed: 2.35, reward: 12, color: '#EA580C', radius: 0.28, img: 'images/td-enemy-raider.png' },
+            golem:    { id: 'golem',    name: 'Chiến Binh Giáp Đá', hp: 135, speed: 0.92, reward: 22, color: '#64748B', radius: 0.35, img: null },
+            miniboss: { id: 'miniboss', name: 'Trùm Tiên Phong',    hp: 180, speed: 0.82, reward: 45, color: '#7C3AED', radius: 0.40, img: null },
+            boss:     { id: 'boss',     name: 'Tướng Quân Sa Mạc',  hp: 360, speed: 0.72, reward: 85, color: '#93000B', radius: 0.46, img: null }
         };
 
         const SPRITES = { towers: {}, enemies: {} };
@@ -485,13 +486,13 @@
         const STAGES = Array.from({ length: 20 }, (_, i) => createStageConfig(i + 1));
 
         const SHOP_SVG = {
-            rangeBonus: `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><linearGradient id="gOb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><rect x="18" y="28" width="28" height="24" rx="5" fill="url(#gOb)" stroke="#78350F" stroke-width="2"/><path d="M14 28L32 12L50 28Z" fill="#93000B" stroke="#78350F" stroke-width="2"/><circle cx="32" cy="39" r="6" fill="#0284C7" stroke="#E0F2FE" stroke-width="2"/></svg>`,
-            trapSlow:   `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><ellipse cx="32" cy="36" rx="22" ry="13" fill="#D97706" opacity="0.35"/><ellipse cx="32" cy="36" rx="16" ry="9" fill="#B45309" opacity="0.65"/><ellipse cx="32" cy="36" rx="8" ry="4.5" fill="#78350F"/><path d="M18 34Q32 22 46 34" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 3"/></svg>`,
-            trapBurn:   `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><path d="M32 10C42 22 48 30 48 40C48 49 41 55 32 55C23 55 16 49 16 40C16 30 22 22 32 10Z" fill="#EA580C"/><path d="M32 22C38 30 41 35 41 42C41 47 37 51 32 51C27 51 23 47 23 42C23 35 26 30 32 22Z" fill="#FACC15"/></svg>`,
-            hpBonus:    `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><path d="M32 10L50 18V33C50 44 42 52 32 56C22 52 14 44 14 33V18L32 10Z" fill="#00497F" stroke="#F59E0B" stroke-width="3"/><path d="M32 18V48M22 30H42" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-            goldBonus:  `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><rect x="14" y="26" width="36" height="24" rx="5" fill="#92400E" stroke="#F59E0B" stroke-width="2.5"/><path d="M14 32H50" stroke="#FDE68A" stroke-width="3"/><circle cx="32" cy="35" r="5" fill="#FACC15" stroke="#78350F" stroke-width="2"/></svg>`,
-            rewardBonus:`<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><circle cx="32" cy="32" r="19" fill="#F59E0B" stroke="#92400E" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="#FDE68A"/><path d="M32 22L35 29L42 32L35 35L32 42L29 35L22 32L29 29Z" fill="#B45309"/></svg>`,
-            waveBonus:  `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><path d="M20 14H44L34 32L44 50H20L30 32Z" fill="#0284C7" fill-opacity="0.25" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/><path d="M24 18H40L32 30Z" fill="#F59E0B"/><path d="M24 46H40L32 38Z" fill="#F59E0B"/></svg>`
+            rangeBonus: `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><linearGradient id="gS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#B45309"/></linearGradient><linearGradient id="gS2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient></defs><ellipse cx="32" cy="53" rx="20" ry="6" fill="#78350F" opacity="0.22"/><polygon points="32,42 50,49 32,56 14,49" fill="#D4A373" stroke="#78350F" stroke-width="1.4"/><polygon points="20,25 32,31 32,48 20,42" fill="url(#gS1)" stroke="#78350F" stroke-width="1.3"/><polygon points="44,25 32,31 32,48 44,42" fill="#A16207" stroke="#78350F" stroke-width="1.3"/><polygon points="32,10 47,26 32,33 17,26" fill="url(#gS2)" stroke="#450A0A" stroke-width="1.3"/><circle cx="32" cy="37" r="5" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.8"/></svg>`,
+            trapSlow:   `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><radialGradient id="gQs" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#451A03"/><stop offset="55%" stop-color="#B45309"/><stop offset="100%" stop-color="#FDE68A"/></radialGradient></defs><ellipse cx="32" cy="49" rx="23" ry="8" fill="#78350F" opacity="0.24"/><polygon points="32,20 56,34 32,48 8,34" fill="#D4A373" stroke="#78350F" stroke-width="1.5"/><polygon points="8,34 32,48 32,53 8,39" fill="#92400E"/><polygon points="56,34 32,48 32,53 56,39" fill="#78350F"/><ellipse cx="32" cy="34" rx="18" ry="10" fill="url(#gQs)"/><path d="M20,33 Q32,25 44,33 Q32,41 24,35" fill="none" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/></svg>`,
+            trapBurn:   `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><radialGradient id="gFb" cx="45%" cy="40%" r="55%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F97316"/><stop offset="100%" stop-color="#991B1B"/></radialGradient></defs><ellipse cx="32" cy="52" rx="19" ry="6" fill="#78350F" opacity="0.25"/><polygon points="32,34 50,43 32,52 14,43" fill="#57534E" stroke="#292524" stroke-width="1.4"/><polygon points="14,43 32,52 32,56 14,47" fill="#292524"/><polygon points="50,43 32,52 32,56 50,47" fill="#1C1917"/><path d="M32,10 C42,20 46,29 44,39 C42,45 37,47 32,47 C27,47 22,45 20,39 C18,29 22,20 32,10Z" fill="url(#gFb)"/><path d="M32,22 C37,29 39,34 38,40 C37,43 35,45 32,45 C29,45 27,43 26,40 C25,34 27,29 32,22Z" fill="#FEF9C3"/></svg>`,
+            hpBonus:    `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><linearGradient id="gSh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="50%" stop-color="#00497F"/><stop offset="100%" stop-color="#0C2D48"/></linearGradient></defs><ellipse cx="32" cy="55" rx="16" ry="5" fill="#1E293B" opacity="0.22"/><path d="M32,9 L51,17 V34 C51,45 43,52 32,56 C21,52 13,45 13,34 V17 Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/><path d="M32,13 L47,19 V33 C47,42 40,48 32,51 C24,48 17,42 17,33 V19 Z" fill="url(#gSh)"/><path d="M32,13 L47,19 V33 C47,42 40,48 32,51 Z" fill="#000" opacity="0.18"/><path d="M32,20 V44 M23,30 H41" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+            goldBonus:  `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><linearGradient id="gCh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><ellipse cx="32" cy="53" rx="22" ry="6" fill="#451A03" opacity="0.25"/><polygon points="12,30 32,40 32,52 12,42" fill="#92400E" stroke="#451A03" stroke-width="1.3"/><polygon points="52,30 32,40 32,52 52,42" fill="#78350F" stroke="#451A03" stroke-width="1.3"/><polygon points="32,16 52,26 32,36 12,26" fill="url(#gCh)" stroke="#F59E0B" stroke-width="1.6"/><polygon points="12,26 32,36 32,40 12,30" fill="#F59E0B"/><polygon points="52,26 32,36 32,40 52,30" fill="#D97706"/><circle cx="32" cy="37" r="4.5" fill="#FEF08A" stroke="#78350F" stroke-width="1.6"/></svg>`,
+            rewardBonus:`<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><radialGradient id="gCn" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></radialGradient></defs><ellipse cx="32" cy="53" rx="18" ry="5" fill="#78350F" opacity="0.25"/><ellipse cx="32" cy="36" rx="19" ry="18" fill="#92400E"/><ellipse cx="32" cy="32" rx="19" ry="18" fill="url(#gCn)" stroke="#78350F" stroke-width="1.5"/><ellipse cx="32" cy="32" rx="13" ry="12" fill="none" stroke="#FEF08A" stroke-width="2"/><path d="M32,21 L35,28 L42,32 L35,35 L32,42 L29,35 L22,32 L29,28 Z" fill="#B45309"/></svg>`,
+            waveBonus:  `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><linearGradient id="gHg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FDE68A"/><stop offset="50%" stop-color="#D97706"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><ellipse cx="32" cy="55" rx="16" ry="5" fill="#451A03" opacity="0.25"/><rect x="17" y="10" width="30" height="5" rx="2.5" fill="url(#gHg)" stroke="#78350F" stroke-width="1.2"/><rect x="17" y="49" width="30" height="5" rx="2.5" fill="url(#gHg)" stroke="#78350F" stroke-width="1.2"/><path d="M21,15 H43 L34,32 L43,49 H21 L30,32 Z" fill="#BAE6FD" fill-opacity="0.55" stroke="#0284C7" stroke-width="1.5"/><path d="M25,19 H39 L32,30 Z" fill="#F59E0B"/><path d="M24,48 H40 L32,39 Z" fill="#D97706"/></svg>`
         };
 
         const SHOP_CATALOG = {
@@ -908,14 +909,21 @@
                 else if (game.wave >= 3 && r > 0.76) q.push('golem');
                 else q.push('slime');
             }
-            if (game.wave === game.totalWaves && game.stageCfg.stage >= 3) q.push('boss');
+            const midWave = Math.max(1, Math.floor(game.totalWaves / 2));
+            if (game.wave === midWave) { q.push('miniboss'); showToast('⚔️ Trùm Tiên Phong xuất hiện giữa trận!'); }
+            if (game.wave === game.totalWaves) { q.push('boss'); showToast('👑 BOSS Tướng Quân Sa Mạc xuất hiện!'); }
             game.spawnQueue = q; game.spawnTimer = 0.25; sfx.wave(); updateHUD();
         }
         function spawnEnemy(type) {
-            const def = ENEMY_DEFS[type], maxHp = Math.round(def.hp * game.stageCfg.hpScale * (1 + (game.wave - 1) * 0.22));
+            const def = ENEMY_DEFS[type];
+            const stageBossHp = Math.round(360 * Math.pow(1.22, game.stageCfg.stage - 1));
+            let maxHp;
+            if (type === 'boss') maxHp = stageBossHp;
+            else if (type === 'miniboss') maxHp = Math.round(stageBossHp / 2);
+            else maxHp = Math.round(def.hp * game.stageCfg.hpScale * (1 + (game.wave - 1) * 0.22));
             const rewardMult = 1 + getShopLv('rewardBonus') * 0.1;
             const path = game.basePath.length > 0 ? [...game.basePath] : computeBFS(SPAWN.c, SPAWN.r, game.grid);
-            game.enemies.push({ id: nextId++, type, x: SPAWN.c + 0.5, y: SPAWN.r + 0.5, hp: maxHp, maxHp, speed: def.speed, reward: Math.round(def.reward * rewardMult), color: def.color, radius: def.radius, path: path || [], slowTimer: 0, hitFlash: 0, facing: 1, walkPhase: Math.random() * 6 });
+            game.enemies.push({ id: nextId++, type, x: SPAWN.c + 0.5, y: SPAWN.r + 0.5, hp: maxHp, maxHp, speed: def.speed, reward: Math.round(def.reward * rewardMult), color: def.color, radius: def.radius, path: path || [], slowTimer: 0, burnTimer: 0, hitFlash: 0, facing: 1, walkPhase: Math.random() * 6 });
         }
 
         function update(dt) {
@@ -926,7 +934,7 @@
 
             if (game.waveActive && game.spawnQueue.length > 0) {
                 game.spawnTimer -= sDt;
-                if (game.spawnTimer <= 0) { const nextType = game.spawnQueue.shift(); spawnEnemy(nextType); game.spawnTimer = nextType === 'boss' ? 1.2 : 0.72; }
+                if (game.spawnTimer <= 0) { const nextType = game.spawnQueue.shift(); spawnEnemy(nextType); game.spawnTimer = (nextType === 'boss' || nextType === 'miniboss') ? 1.15 : 0.72; }
             }
 
             for (let i = game.enemies.length - 1; i >= 0; i--) {
@@ -934,7 +942,7 @@
                 if (e.slowTimer > 0) e.slowTimer -= sDt;
                 if (e.burnTimer > 0) {
                     e.burnTimer -= sDt; e.burnTick = (e.burnTick || 0) - sDt;
-                    if (e.burnTick <= 0) { e.burnTick = 0.5; damageEnemy(e, e.burnDps || 4, 0, 0); if (!game.enemies.includes(e)) continue; }
+                    if (e.burnTick <= 0) { e.burnTick = 0.5; spawnParticles(e.x, e.y - 0.1, '#F97316', 3); damageEnemy(e, e.burnDps || 4, 0, 0); if (!game.enemies.includes(e)) continue; }
                 }
                 if (e.hitFlash > 0) e.hitFlash -= dt * 5;
                 const slowFactor = Math.max(0.28, 0.55 - getShopLv('trapSlow') * 0.05);
@@ -947,7 +955,7 @@
                     else { e.x += (dx / dist) * moveDist; e.y += (dy / dist) * moveDist; moveDist = 0; }
                 }
                 if (Math.hypot(e.x - (BASE.c + 0.5), e.y - (BASE.r + 0.5)) < 0.25 || e.path.length === 0) {
-                    const dmgToBase = e.type === 'boss' ? 3 : 1;
+                    const dmgToBase = e.type === 'boss' ? 3 : (e.type === 'miniboss' ? 2 : 1);
                     game.hp = Math.max(0, game.hp - dmgToBase); sfx.leak();
                     spawnParticles(BASE.c + 0.5, BASE.r + 0.5, '#DC2626', 12);
                     spawnFloatText(BASE.c + 0.5, BASE.r + 0.1, `-${dmgToBase} ❤️`, '#DC2626');
@@ -969,14 +977,26 @@
                     const def = TOWER_DEFS[t.type];
                     if (t.type === 'laser') {
                         sfx.laser();
-                        const points = [{ x: tx, y: ty }, { x: bestTarget.x, y: bestTarget.y }];
+                        const points = [{ x: tx, y: ty - 0.28 }, { x: bestTarget.x, y: bestTarget.y - 0.1 }];
                         damageEnemy(bestTarget, st.dmg, 0, 0);
+                        spawnParticles(bestTarget.x, bestTarget.y, '#F97316', 6);
+                        game.rings.push({ x: bestTarget.x, y: bestTarget.y, r: 0.08, maxR: 0.45, color: '#F59E0B', life: 0.22 });
                         const chainTarget = game.enemies.find(e => e.id !== bestTarget.id && Math.hypot(e.x - bestTarget.x, e.y - bestTarget.y) <= 1.7);
-                        if (chainTarget) { points.push({ x: chainTarget.x, y: chainTarget.y }); damageEnemy(chainTarget, Math.round(st.dmg * 0.55), 0, 0); }
-                        game.beams.push({ points, color: '#F59E0B', life: 0.16 });
+                        if (chainTarget) { points.push({ x: chainTarget.x, y: chainTarget.y - 0.1 }); damageEnemy(chainTarget, Math.round(st.dmg * 0.55), 0, 0); spawnParticles(chainTarget.x, chainTarget.y, '#FACC15', 4); }
+                        game.beams.push({ points, color: '#F97316', life: 0.22 });
+                    } else if (t.type === 'frost') {
+                        // Floor Spike Trap erupts directly on nearby enemies (no projectile!)
+                        sfx.frost();
+                        const hitR = Math.max(0.95, def.splash);
+                        game.rings.push({ x: tx, y: ty, r: 0.12, maxR: hitR, color: '#38BDF8', life: 0.28 });
+                        if (getShopLv('trapSlow') > 0) game.rings.push({ x: tx, y: ty, r: 0.08, maxR: hitR * 0.8, color: '#D97706', life: 0.28 });
+                        [...game.enemies].forEach(e => { if (Math.hypot(e.x - tx, e.y - ty) <= hitR) damageEnemy(e, st.dmg, def.slow, st.slowDur); });
+                        spawnParticles(tx, ty, getShopLv('trapBurn') > 0 ? '#F97316' : '#7DD3FC', 8);
                     } else {
-                        if (t.type === 'frost') sfx.frost(); else sfx.shoot();
-                        game.projectiles.push({ x: tx + Math.cos(t.angle) * 0.25, y: ty + Math.sin(t.angle) * 0.25, targetId: bestTarget.id, lastX: bestTarget.x, lastY: bestTarget.y, speed: def.projSpeed, dmg: st.dmg, splash: def.splash, slow: def.slow, slowDur: st.slowDur, color: def.color });
+                        sfx.shoot();
+                        const sx = tx + Math.cos(t.angle) * 0.22, sy = ty - 0.1 + Math.sin(t.angle) * 0.22;
+                        const totalDist = Math.max(0.2, Math.hypot(bestTarget.x - sx, bestTarget.y - sy));
+                        game.projectiles.push({ kind: t.type === 'splash' ? 'cannonball' : 'arrow', x: sx, y: sy, startX: sx, startY: sy, totalDist, angle: t.angle, targetId: bestTarget.id, lastX: bestTarget.x, lastY: bestTarget.y, speed: def.projSpeed, dmg: st.dmg, splash: def.splash, slow: def.slow, slowDur: st.slowDur, color: def.color });
                     }
                 }
             }
@@ -985,13 +1005,17 @@
                 const p = game.projectiles[i], target = game.enemies.find(e => e.id === p.targetId);
                 if (target) { p.lastX = target.x; p.lastY = target.y; }
                 const dx = p.lastX - p.x, dy = p.lastY - p.y, dist = Math.hypot(dx, dy), step = p.speed * sDt;
+                p.angle = Math.atan2(dy, dx);
                 if (dist <= step + 0.12) {
                     if (p.splash > 0) {
-                        if (p.slow === 0) sfx.explode();
-                        game.rings.push({ x: p.lastX, y: p.lastY, r: 0.1, maxR: p.splash, color: p.color, life: 0.28 });
+                        sfx.explode();
+                        game.rings.push({ x: p.lastX, y: p.lastY, r: 0.12, maxR: p.splash, color: '#EA580C', life: 0.30 });
+                        game.rings.push({ x: p.lastX, y: p.lastY, r: 0.05, maxR: p.splash * 0.6, color: '#FACC15', life: 0.24 });
                         [...game.enemies].forEach(e => { if (Math.hypot(e.x - p.lastX, e.y - p.lastY) <= p.splash) damageEnemy(e, p.dmg, p.slow, p.slowDur); });
-                    } else if (target) damageEnemy(target, p.dmg, p.slow, p.slowDur);
-                    spawnParticles(p.lastX, p.lastY, p.color, 5); game.projectiles.splice(i, 1);
+                        spawnParticles(p.lastX, p.lastY, '#F97316', 10);
+                        spawnParticles(p.lastX, p.lastY, '#FDE047', 6);
+                    } else if (target) { damageEnemy(target, p.dmg, p.slow, p.slowDur); spawnParticles(p.lastX, p.lastY, '#F59E0B', 4); }
+                    game.projectiles.splice(i, 1);
                 } else { p.x += (dx / dist) * step; p.y += (dy / dist) * step; }
             }
 
@@ -1114,35 +1138,50 @@
             drawEntranceGate(SPAWN.c, SPAWN.r, cs);
             drawDesertCitadel(BASE.c, BASE.r, cs);
 
-            // 3D Desert Obstacles: Rock (Mountain), Ruin (Sandstone Pillar), Oasis (Water Pool)
+            // 3D Sculpted Desert Obstacles: Mountain Crag (rock), Ancient Ruin Pillar (ruin), 3D Oasis Pool (oasis)
+            const nowT = performance.now() * 0.002;
             for (const rk of game.stageCfg.rocks) {
                 const x = rk.c * cs + pad, y = rk.r * cs + pad, s = cs - pad * 2;
                 const cx = rk.c * cs + cs * 0.5, cy = rk.r * cs + cs * 0.5;
                 if (rk.kind === 'oasis') {
-                    ctx.fillStyle = isDark ? '#0C4A6E' : '#0284C7';
-                    ctx.beginPath(); ctx.roundRect(x, y + 2, s, s, rad); ctx.fill();
-                    ctx.fillStyle = isDark ? '#0369A1' : '#38BDF8';
-                    ctx.beginPath(); ctx.roundRect(x + 2, y + 2, s - 4, s - 5, rad - 1); ctx.fill();
-                    ctx.strokeStyle = 'rgba(224,242,254,0.75)'; ctx.lineWidth = 1.6;
-                    ctx.beginPath(); ctx.arc(cx - cs * 0.06, cy, cs * 0.16, 0.2, 2.3); ctx.stroke();
-                    ctx.fillStyle = '#16A34A'; ctx.beginPath(); ctx.ellipse(x + s * 0.78, y + s * 0.22, cs * 0.13, cs * 0.06, -0.5, 0, Math.PI * 2); ctx.fill();
+                    // 3D recessed sandy rim + shimmering turquoise oasis + miniature palm
+                    ctx.fillStyle = isDark ? '#5C4730' : '#D4B483';
+                    ctx.beginPath(); ctx.roundRect(x, y, s, s, rad); ctx.fill();
+                    ctx.fillStyle = '#0369A1';
+                    ctx.beginPath(); ctx.ellipse(cx, cy + cs * 0.03, s * 0.44, s * 0.37, 0, 0, Math.PI * 2); ctx.fill();
+                    const wg = ctx.createRadialGradient(cx - s * 0.1, cy - s * 0.05, 1, cx, cy, s * 0.42);
+                    wg.addColorStop(0, '#7DD3FC'); wg.addColorStop(0.55, '#0EA5E9'); wg.addColorStop(1, '#0369A1');
+                    ctx.fillStyle = wg;
+                    ctx.beginPath(); ctx.ellipse(cx, cy + cs * 0.01, s * 0.39, s * 0.31, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = 'rgba(224,242,254,0.8)'; ctx.lineWidth = 1.4;
+                    ctx.beginPath(); ctx.arc(cx - s * 0.06, cy, s * (0.14 + Math.sin(nowT + rk.c) * 0.03), 0.2, 2.2); ctx.stroke();
+                    // Miniature 3D palm tree on bank
+                    ctx.strokeStyle = '#78350F'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x + s * 0.82, y + s * 0.34); ctx.quadraticCurveTo(x + s * 0.72, y + s * 0.18, x + s * 0.65, y + s * 0.12); ctx.stroke();
+                    ctx.fillStyle = '#15803D';
+                    for (let f = 0; f < 4; f++) { const a = f * 1.4 - 0.6; ctx.beginPath(); ctx.ellipse(x + s * 0.65 + Math.cos(a) * s * 0.11, y + s * 0.12 + Math.sin(a) * s * 0.08, s * 0.13, s * 0.045, a, 0, Math.PI * 2); ctx.fill(); }
                 } else if (rk.kind === 'ruin') {
-                    ctx.fillStyle = isDark ? '#574332' : '#A17C53';
-                    ctx.beginPath(); ctx.roundRect(x, y + 3, s, s, rad); ctx.fill();
-                    ctx.fillStyle = isDark ? '#785D44' : '#D4B083';
-                    ctx.beginPath(); ctx.roundRect(x, y, s, s - 2.5, rad); ctx.fill();
-                    ctx.fillStyle = isDark ? '#9A7B5C' : '#EFE0C4';
-                    ctx.beginPath(); ctx.roundRect(cx - cs * 0.2, cy - cs * 0.22, cs * 0.4, cs * 0.44, 4); ctx.fill();
-                    ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1.5; ctx.stroke();
+                    // 3D stepped sandstone pedestal + broken fluted ancient pillar
+                    ctx.fillStyle = 'rgba(45,24,10,0.28)'; ctx.beginPath(); ctx.roundRect(x + 2, y + 4, s, s, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#574332' : '#B0895D'; ctx.beginPath(); ctx.roundRect(x, y + 3, s, s - 1, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#785D44' : '#DEC096'; ctx.beginPath(); ctx.roundRect(x, y, s, s - 3, rad); ctx.fill();
+                    // Pillar 3D body (lit left, shaded right)
+                    const pw = s * 0.44, ph = s * 0.56, px = cx - pw / 2, py = cy - ph * 0.55;
+                    ctx.fillStyle = '#F5E6C8'; ctx.beginPath(); ctx.roundRect(px, py, pw * 0.55, ph, 3); ctx.fill();
+                    ctx.fillStyle = '#B89162'; ctx.beginPath(); ctx.roundRect(px + pw * 0.45, py, pw * 0.55, ph, 3); ctx.fill();
+                    ctx.fillStyle = '#FFF5E1'; ctx.beginPath(); ctx.ellipse(cx, py + 2, pw * 0.52, pw * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1.2; ctx.stroke();
                 } else {
-                    ctx.fillStyle = isDark ? '#1E293B' : '#334155';
-                    ctx.beginPath(); ctx.roundRect(x, y + 3, s, s, rad); ctx.fill();
-                    ctx.fillStyle = isDark ? '#475569' : '#64748B';
-                    ctx.beginPath(); ctx.roundRect(x, y, s, s - 2.5, rad); ctx.fill();
-                    ctx.save(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1.5, cs * 0.05); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(cx - cs * 0.22, cy + cs * 0.14); ctx.lineTo(cx - cs * 0.06, cy - cs * 0.1); ctx.lineTo(cx + cs * 0.06, cy + cs * 0.06);
-                    ctx.lineTo(cx + cs * 0.14, cy - cs * 0.04); ctx.lineTo(cx + cs * 0.24, cy + cs * 0.14); ctx.closePath(); ctx.stroke(); ctx.restore();
+                    // 3D Sculpted Desert Crag Rock Mountain (multi-faceted 3D peaks)
+                    ctx.fillStyle = 'rgba(15,23,42,0.28)'; ctx.beginPath(); ctx.roundRect(x + 2, y + 4, s, s, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#1E293B' : '#334155'; ctx.beginPath(); ctx.roundRect(x, y + 3, s, s - 1, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#334155' : '#475569'; ctx.beginPath(); ctx.roundRect(x, y, s, s - 3, rad); ctx.fill();
+                    // Left sunlit mountain facet
+                    ctx.fillStyle = '#94A3B8'; ctx.beginPath(); ctx.moveTo(cx - s * 0.34, cy + s * 0.24); ctx.lineTo(cx - s * 0.06, cy - s * 0.28); ctx.lineTo(cx + s * 0.04, cy + s * 0.24); ctx.closePath(); ctx.fill();
+                    // Right shadowed mountain facet
+                    ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.moveTo(cx - s * 0.06, cy - s * 0.28); ctx.lineTo(cx + s * 0.26, cy + s * 0.24); ctx.lineTo(cx + s * 0.04, cy + s * 0.24); ctx.closePath(); ctx.fill();
+                    // Secondary right crag peak
+                    ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.moveTo(cx + s * 0.02, cy + s * 0.24); ctx.lineTo(cx + s * 0.18, cy - s * 0.12); ctx.lineTo(cx + s * 0.24, cy + s * 0.24); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.moveTo(cx + s * 0.18, cy - s * 0.12); ctx.lineTo(cx + s * 0.36, cy + s * 0.24); ctx.lineTo(cx + s * 0.24, cy + s * 0.24); ctx.closePath(); ctx.fill();
                 }
             }
 
@@ -1164,13 +1203,50 @@
             // Depth-sort humanoid warriors by Y so front units overlap back units naturally in 3D
             const sortedEnemies = [...game.enemies].sort((a, b) => a.y - b.y);
             for (const e of sortedEnemies) drawEnemy(e, cs);
+            // Blazing Solar Fire Beams (Tháp Mặt Trời)
             for (const b of game.beams) {
-                ctx.save(); ctx.globalAlpha = Math.max(0, b.life / 0.16); ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-                ctx.beginPath(); b.points.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x * cs, pt.y * cs); else ctx.lineTo(pt.x * cs, pt.y * cs); }); ctx.stroke(); ctx.restore();
+                ctx.save(); ctx.globalAlpha = Math.max(0, b.life / 0.22); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.strokeStyle = 'rgba(234, 88, 12, 0.55)'; ctx.lineWidth = 9;
+                ctx.beginPath(); b.points.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x * cs, pt.y * cs); else ctx.lineTo(pt.x * cs, pt.y * cs); }); ctx.stroke();
+                ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 4.5; ctx.stroke();
+                ctx.strokeStyle = '#FFFBEB'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.restore();
             }
+            // Per-tower authentic projectiles: Arrow (Nỏ Cát) & Arcing Iron Cannonball (Pháo Cối)
             for (const p of game.projectiles) {
-                ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x * cs, p.y * cs, Math.max(3, cs * 0.11), 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFBEB'; ctx.beginPath(); ctx.arc(p.x * cs, p.y * cs, Math.max(1.5, cs * 0.05), 0, Math.PI * 2); ctx.fill();
+                const px = p.x * cs, py = p.y * cs;
+                if (p.kind === 'cannonball') {
+                    const rem = Math.hypot(p.lastX - p.x, p.lastY - p.y);
+                    const prog = Math.max(0, Math.min(1, 1 - rem / (p.totalDist || 1)));
+                    const arcH = Math.sin(prog * Math.PI) * cs * 0.65;
+                    // Ground shadow
+                    ctx.fillStyle = 'rgba(15,23,42,0.32)'; ctx.beginPath(); ctx.ellipse(px, py + cs * 0.08, cs * 0.14, cs * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+                    // 3D Iron Cannonball arcing overhead
+                    const br = Math.max(4.5, cs * (0.13 + Math.sin(prog * Math.PI) * 0.05));
+                    const cg = ctx.createRadialGradient(px - br * 0.35, py - arcH - br * 0.35, 1, px, py - arcH, br);
+                    cg.addColorStop(0, '#94A3B8'); cg.addColorStop(0.5, '#334155'); cg.addColorStop(1, '#0F172A');
+                    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(px, py - arcH, br, 0, Math.PI * 2); ctx.fill();
+                    // Glowing burning fuse spark
+                    ctx.fillStyle = '#F97316'; ctx.beginPath(); ctx.arc(px - Math.cos(p.angle) * br, py - arcH - Math.sin(p.angle) * br, br * 0.45, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#FEF08A'; ctx.beginPath(); ctx.arc(px - Math.cos(p.angle) * br, py - arcH - Math.sin(p.angle) * br, br * 0.22, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    // Rotating Wooden & Steel Arrow (Nỏ Cát)
+                    ctx.save(); ctx.translate(px, py); ctx.rotate(p.angle || 0);
+                    const len = Math.max(10, cs * 0.34);
+                    // Subtle air streak
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(-len * 0.9, 0); ctx.lineTo(-len * 0.3, 0); ctx.stroke();
+                    // Wooden shaft
+                    ctx.strokeStyle = '#78350F'; ctx.lineWidth = 2.2;
+                    ctx.beginPath(); ctx.moveTo(-len * 0.5, 0); ctx.lineTo(len * 0.4, 0); ctx.stroke();
+                    // Crimson feather fletching
+                    ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.moveTo(-len * 0.48, 0); ctx.lineTo(-len * 0.62, -3); ctx.moveTo(-len * 0.48, 0); ctx.lineTo(-len * 0.62, 3); ctx.stroke();
+                    // Steel arrowhead
+                    ctx.fillStyle = '#E2E8F0';
+                    ctx.beginPath(); ctx.moveTo(len * 0.62, 0); ctx.lineTo(len * 0.28, -3.2); ctx.lineTo(len * 0.28, 3.2); ctx.closePath(); ctx.fill();
+                    ctx.restore();
+                }
             }
             for (const p of game.particles) {
                 ctx.save(); ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.color;
@@ -1257,11 +1333,12 @@
             }
         }
         function drawHumanoid3D(type, size, phase, isBoss) {
+            const isMini = type === 'miniboss';
             const leg = Math.sin(phase) * size * 0.12;
             const arm = -leg * 0.8;
-            // Flowing crimson cape for Boss
-            if (isBoss) {
-                ctx.fillStyle = '#991B1B';
+            // Flowing cape for Boss (crimson) & Mini-Boss (violet)
+            if (isBoss || isMini) {
+                ctx.fillStyle = isBoss ? '#991B1B' : '#5B21B6';
                 ctx.beginPath(); ctx.moveTo(-size * 0.22, -size * 0.15); ctx.lineTo(-size * 0.42, size * 0.34); ctx.lineTo(size * 0.12, size * 0.32); ctx.closePath(); ctx.fill();
             }
             // Boots (marching animation)
@@ -1271,31 +1348,31 @@
             // Armored Torso with 3D metallic gradient
             const bodyG = ctx.createLinearGradient(-size * 0.25, -size * 0.2, size * 0.25, size * 0.2);
             if (isBoss) { bodyG.addColorStop(0, '#F59E0B'); bodyG.addColorStop(0.5, '#B91C1C'); bodyG.addColorStop(1, '#450A0A'); }
+            else if (isMini) { bodyG.addColorStop(0, '#C084FC'); bodyG.addColorStop(0.5, '#6D28D9'); bodyG.addColorStop(1, '#2E1065'); }
             else { bodyG.addColorStop(0, '#CBD5E1'); bodyG.addColorStop(0.55, '#64748B'); bodyG.addColorStop(1, '#334155'); }
             ctx.fillStyle = bodyG;
             ctx.beginPath(); ctx.roundRect(-size * 0.24, -size * 0.18, size * 0.48, size * 0.4, size * 0.12); ctx.fill();
-            ctx.strokeStyle = isBoss ? '#FCD34D' : '#94A3B8'; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.strokeStyle = isBoss ? '#FCD34D' : (isMini ? '#DDD6FE' : '#94A3B8'); ctx.lineWidth = 1.4; ctx.stroke();
             // Left Tower Shield
-            ctx.fillStyle = isBoss ? '#7F1D1D' : '#475569';
+            ctx.fillStyle = isBoss ? '#7F1D1D' : (isMini ? '#4C1D95' : '#475569');
             ctx.beginPath(); ctx.roundRect(-size * 0.36, -size * 0.12 + arm * 0.4, size * 0.2, size * 0.34, 4); ctx.fill();
-            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.5; ctx.stroke();
-            // Right Weapon (Halberd for Boss / Warhammer for Brute)
+            ctx.strokeStyle = isBoss ? '#F59E0B' : (isMini ? '#A855F7' : '#F59E0B'); ctx.lineWidth = 1.5; ctx.stroke();
+            // Right Weapon (Golden Halberd for Boss / Battleaxe for Mini-Boss / Warhammer for Brute)
             ctx.save(); ctx.translate(size * 0.24, -size * 0.04 + arm); ctx.rotate(0.25);
             ctx.fillStyle = '#78350F'; ctx.fillRect(-size * 0.03, -size * 0.32, size * 0.06, size * 0.52);
-            ctx.fillStyle = isBoss ? '#FBBF24' : '#CBD5E1';
+            ctx.fillStyle = isBoss ? '#FBBF24' : (isMini ? '#E9D5FF' : '#CBD5E1');
             ctx.beginPath(); ctx.roundRect(-size * 0.12, -size * 0.38, size * 0.24, size * 0.16, 3); ctx.fill();
             ctx.restore();
             // Helmet / Head with 3D highlight
             const headG = ctx.createRadialGradient(-size * 0.05, -size * 0.35, size * 0.02, 0, -size * 0.3, size * 0.22);
             if (isBoss) { headG.addColorStop(0, '#FEF08A'); headG.addColorStop(0.6, '#D97706'); headG.addColorStop(1, '#78350F'); }
+            else if (isMini) { headG.addColorStop(0, '#E9D5FF'); headG.addColorStop(0.6, '#7C3AED'); headG.addColorStop(1, '#3B0764'); }
             else { headG.addColorStop(0, '#F1F5F9'); headG.addColorStop(0.6, '#94A3B8'); headG.addColorStop(1, '#334155'); }
             ctx.fillStyle = headG;
             ctx.beginPath(); ctx.arc(0, -size * 0.3, size * 0.19, 0, Math.PI * 2); ctx.fill();
-            // Visor slit
             ctx.fillStyle = '#0F172A'; ctx.fillRect(-size * 0.08, -size * 0.32, size * 0.2, size * 0.06);
-            // Golden Horned Crown for Boss
-            if (isBoss) {
-                ctx.fillStyle = '#FACC15';
+            if (isBoss || isMini) {
+                ctx.fillStyle = isBoss ? '#FACC15' : '#C084FC';
                 ctx.beginPath(); ctx.moveTo(-size * 0.14, -size * 0.44); ctx.lineTo(-size * 0.24, -size * 0.62); ctx.lineTo(-size * 0.04, -size * 0.48); ctx.fill();
                 ctx.beginPath(); ctx.moveTo(size * 0.14, -size * 0.44); ctx.lineTo(size * 0.24, -size * 0.62); ctx.lineTo(size * 0.04, -size * 0.48); ctx.fill();
             }
@@ -1303,15 +1380,19 @@
         function drawEnemy(e, cs) {
             const ex = e.x * cs, ey = e.y * cs, er = e.radius * cs;
             const bob = Math.abs(Math.sin(e.walkPhase || 0)) * cs * 0.08;
-            const spriteSize = cs * (e.type === 'boss' ? 1.25 : e.type === 'golem' ? 1.08 : 0.96);
+            const spriteSize = cs * (e.type === 'boss' ? 1.32 : e.type === 'miniboss' ? 1.18 : e.type === 'golem' ? 1.06 : 0.96);
             ctx.save();
             // Ground contact shadow
             ctx.fillStyle = 'rgba(28, 18, 8, 0.28)';
             ctx.beginPath(); ctx.ellipse(ex, ey + cs * 0.22, er * 0.95, er * 0.38, 0, 0, Math.PI * 2); ctx.fill();
-            // Frost aura ring when slowed
+            // Frost / Quicksand / Burn aura rings
             if (e.slowTimer > 0) {
-                ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+                ctx.strokeStyle = getShopLv('trapSlow') > 0 ? '#D97706' : '#38BDF8'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.ellipse(ex, ey + cs * 0.2, er * 1.1, er * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            if (e.burnTimer > 0) {
+                ctx.strokeStyle = '#F97316'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.ellipse(ex, ey + cs * 0.15, er * 0.95, er * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
             }
             ctx.save();
             ctx.translate(ex, ey - bob);
@@ -1327,9 +1408,15 @@
                 ctx.filter = 'none';
             }
             ctx.restore();
-            // Crisp HP Bar above warrior head
-            const bw = cs * (e.type === 'boss' ? 0.95 : 0.68), bh = 4, ratio = Math.max(0, e.hp / e.maxHp);
+            // Crisp HP Bar + Boss/Trùm badge
+            const isMajor = e.type === 'boss' || e.type === 'miniboss';
+            const bw = cs * (e.type === 'boss' ? 1.05 : e.type === 'miniboss' ? 0.9 : 0.68), bh = isMajor ? 5 : 4, ratio = Math.max(0, e.hp / e.maxHp);
             const barY = ey - spriteSize * 0.62 - 6;
+            if (isMajor) {
+                ctx.font = `900 ${Math.max(8, Math.round(cs * 0.2))}px Outfit, sans-serif`; ctx.textAlign = 'center';
+                ctx.fillStyle = e.type === 'boss' ? '#FACC15' : '#C084FC';
+                ctx.fillText(e.type === 'boss' ? 'BOSS' : 'TRÙM', ex, barY - 3);
+            }
             ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(ex - bw / 2, barY, bw, bh, 2); ctx.fill();
             ctx.fillStyle = ratio > 0.5 ? '#22C55E' : (ratio > 0.25 ? '#F59E0B' : '#EF4444');
             ctx.beginPath(); ctx.roundRect(ex - bw / 2, barY, bw * ratio, bh, 2); ctx.fill();
