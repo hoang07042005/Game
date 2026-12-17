@@ -1,343 +1,654 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Hub — Tổng hợp các game tự làm</title>
+  <title>Game Hub — Kho Game Web 3D & Giải Đố</title>
   <link rel="icon" type="image/svg+xml" href="images/logo-gamehub.svg" />
   <link rel="stylesheet" href="styles/tailwind.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    .game-banner { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-    .game-card:hover .game-banner { transform: scale(1.04); }
+    :root {
+      --hub-bg: #070a12;
+      --hub-surface: rgba(17, 24, 39, 0.78);
+      --hub-surface-solid: #111827;
+      --hub-border: rgba(255, 255, 255, 0.1);
+      --hub-text: #f8fafc;
+      --hub-muted: #94a3b8;
+      --hub-aurora: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.22), transparent 70%),
+                    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(139, 92, 246, 0.16), transparent 65%);
+    }
+    html:not(.dark) {
+      --hub-bg: #f1f5f9;
+      --hub-surface: rgba(255, 255, 255, 0.88);
+      --hub-surface-solid: #ffffff;
+      --hub-border: rgba(15, 23, 42, 0.09);
+      --hub-text: #0f172a;
+      --hub-muted: #475569;
+      --hub-aurora: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%),
+                    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(56, 189, 248, 0.14), transparent 65%);
+    }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+    body { margin: 0; background-color: var(--hub-bg); background-image: var(--hub-aurora); background-attachment: fixed; color: var(--hub-text); transition: background-color 0.25s ease, color 0.25s ease; }
+    .hub-glass { background: var(--hub-surface); border: 1px solid var(--hub-border); backdrop-filter: blur(14px); }
+    .store-card { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease; }
+    .store-card:hover { transform: translateY(-5px); border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.45); }
+    .store-card .card-cover { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .store-card:hover .card-cover { transform: scale(1.06); }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    @keyframes viewFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .view-enter { animation: viewFade 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
-<body class="min-h-screen bg-[#f5f7f4] text-slate-800 dark:bg-[#0b0f14] dark:text-slate-100 transition-colors">
-  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
-    <!-- Top Navbar -->
-    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl px-3.5 sm:px-5 py-2.5 shadow-xs space-y-2.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-4">
-      <div class="flex items-center justify-between gap-3">
-        <a href="index.html" class="flex items-center gap-2.5 shrink-0">
-          <img src="images/logo-gamehub.svg" alt="GameHub" class="w-9 h-9 rounded-xl shadow-xs object-cover" />
-          <div class="leading-tight">
-            <span class="block text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white">GAMEHUB</span>
-            <span class="block text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Chơi miễn phí trên web</span>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== STICKY FLOATING STOREFRONT HEADER ==================== -->
+  <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3">
+    <div class="max-w-6xl mx-auto hub-glass rounded-2xl px-3.5 sm:px-5 py-2.5 shadow-lg flex items-center justify-between gap-3">
+      <a href="#home" id="brandHomeLink" class="flex items-center gap-2.5 shrink-0">
+        <img src="images/logo-gamehub.svg" alt="GameHub" class="w-9 h-9 rounded-xl shadow object-cover" />
+        <div class="leading-tight">
+          <span class="font-display block text-base sm:text-lg font-black tracking-tight">GAME<span class="text-emerald-400">HUB</span></span>
+          <span class="block text-[9px] sm:text-[10px] font-bold uppercase tracking-widest opacity-65">5.000+ Màn Chơi</span>
+        </div>
+      </a>
+
+      <!-- Desktop Search -->
+      <form id="searchForm" class="hidden md:flex items-center flex-1 max-w-md bg-black/15 dark:bg-white/5 border border-slate-400/20 rounded-full px-4 py-2 focus-within:border-emerald-400/70 transition">
+        <span class="text-xs opacity-60 mr-2">🔍</span>
+        <input id="searchInput" type="search" placeholder="Tìm trò chơi, thể loại, chế độ..." autocomplete="off" class="w-full text-xs bg-transparent focus:outline-none placeholder:opacity-60" />
+      </form>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 text-[11px] font-extrabold">
+          <span>🎮</span><span id="hubCountBadge">7 Game</span>
+        </span>
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full bg-black/10 dark:bg-white/10 hover:bg-emerald-500/20 border border-slate-400/20 flex items-center justify-center transition active:scale-95 cursor-pointer" title="Đổi giao diện Sáng / Tối">
+          <span id="themeIconSun" class="text-sm">☀️</span>
+          <span id="themeIconMoon" class="text-sm hidden">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: STOREFRONT CATALOG ==================== -->
+  <main id="hubStoreView" class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 pb-12 space-y-7 view-enter">
+    <!-- Mobile Search -->
+    <form id="searchFormMobile" class="md:hidden flex items-center hub-glass rounded-2xl px-4 py-2.5">
+      <span class="text-xs opacity-60 mr-2">🔍</span>
+      <input id="searchInputMobile" type="search" placeholder="Tìm trò chơi, thể loại..." autocomplete="off" class="w-full text-xs bg-transparent focus:outline-none placeholder:opacity-60" />
+    </form>
+
+    <!-- Cinematic Spotlight Hero Banner (Click to open Game Detail) -->
+    <section id="spotlightSection" class="relative rounded-[28px] overflow-hidden border border-white/15 shadow-2xl min-h-[280px] sm:min-h-[340px] flex items-end cursor-pointer group">
+      <img id="spotBanner" src="" alt="" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-slate-950/20"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+
+      <div class="relative z-10 w-full p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div class="max-w-xl space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow">🔥 Nổi Bật Hôm Nay</span>
+            <span id="spotCategory" class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-emerald-300 text-[11px] font-extrabold border border-white/15"></span>
+            <span id="spotBadge" class="px-3 py-1 rounded-full bg-white/10 text-white text-[11px] font-bold"></span>
           </div>
-        </a>
-        <div class="flex items-center gap-2 lg:hidden">
-          <form id="searchFormMobile" class="flex items-center bg-slate-100 rounded-full px-3 py-1.5 border border-slate-200/70 w-40 sm:w-48">
-            <span class="text-xs text-slate-400 mr-1.5">🔍</span>
-            <input id="searchInputMobile" type="search" placeholder="Tìm game..." autocomplete="off" class="w-full text-xs bg-transparent focus:outline-none" />
-          </form>
+
+          <div class="flex items-center gap-3.5">
+            <img id="spotLogo" src="" alt="" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-white/30 shadow-xl shrink-0" />
+            <div>
+              <h1 id="spotTitle" class="font-display text-2xl sm:text-4xl font-black text-white leading-tight"></h1>
+              <p id="spotTagline" class="text-xs sm:text-sm text-slate-200 mt-1 line-clamp-2"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="spotDetailBtn" type="button" class="px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/30 transition active:scale-95 cursor-pointer">
+              Xem Chi Tiết &amp; Chơi →
+            </button>
+            <span class="px-3.5 py-2 rounded-full bg-white/10 backdrop-blur-sm text-white/90 text-[11px] font-bold border border-white/15">⚡ Không cần tải xuống</span>
+          </div>
+        </div>
+
+        <!-- Spotlight Quick Switcher Dots -->
+        <div id="spotDots" class="flex items-center gap-2 self-start sm:self-end"></div>
+      </div>
+    </section>
+
+    <!-- Category Filter Bar + Catalog Grid -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-black tracking-tight">Kho Trò Chơi</h2>
+          <p class="text-xs opacity-70 mt-0.5">Chọn một trò chơi để xem giới thiệu chi tiết, hướng dẫn và bắt đầu chơi</p>
+        </div>
+        <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="hidden py-16 text-center rounded-3xl hub-glass">
+        <div class="text-3xl mb-2">🔎</div>
+        <p class="font-display text-lg font-extrabold">Không tìm thấy trò chơi phù hợp</p>
+        <p class="text-xs opacity-70 mt-1">Thử từ khóa khác hoặc chuyển về mục Tất cả nhé!</p>
+      </div>
+    </section>
+
+    <!-- Bottom Platform Highlights -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+      <div class="hub-glass rounded-2xl p-4 flex items-center gap-3.5">
+        <span class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl shrink-0">🚀</span>
+        <div>
+          <div class="font-display text-sm font-extrabold">Chơi Tức Thì Trên Web</div>
+          <div class="text-xs opacity-70">Không cần cài đặt, mở trình duyệt là chiến.</div>
+        </div>
+      </div>
+      <div class="hub-glass rounded-2xl p-4 flex items-center gap-3.5">
+        <span class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl shrink-0">🏆</span>
+        <div>
+          <div class="font-display text-sm font-extrabold">5.000+ Màn Chơi</div>
+          <div class="text-xs opacity-70">Từ giải đố nhẹ nhàng đến hành động kịch tính.</div>
+        </div>
+      </div>
+      <div class="hub-glass rounded-2xl p-4 flex items-center gap-3.5">
+        <span class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-xl shrink-0">☁️</span>
+        <div>
+          <div class="font-display text-sm font-extrabold">Đồng Bộ Đám Mây</div>
+          <div class="text-xs opacity-70">Tự động lưu tiến độ giữa máy tính &amp; điện thoại.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: DEDICATED GAME DETAIL PAGE ==================== -->
+  <main id="gameDetailView" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-5 pb-12 space-y-6 view-enter">
+    <!-- Top Back Breadcrumb Bar -->
+    <div class="flex items-center justify-between gap-3">
+      <button id="detailBackBtn" type="button" class="hub-glass hover:border-emerald-400/60 px-4 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-2 transition active:scale-95 cursor-pointer">
+        <span>←</span><span>Quay lại Kho Game</span>
+      </button>
+      <div class="text-xs font-bold opacity-70 flex items-center gap-1.5 truncate">
+        <span>Kho Game</span><span>/</span><span id="detailBreadcrumbCat" class="text-emerald-400"></span>
+      </div>
+    </div>
+
+    <!-- Detail Hero Showcase -->
+    <section class="relative rounded-[30px] overflow-hidden border border-white/15 shadow-2xl">
+      <img id="detailBackdrop" src="" alt="" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-35" />
+      <div class="absolute inset-0 bg-gradient-to-br from-slate-950/92 via-slate-900/88 to-slate-950/95"></div>
+
+      <div class="relative z-10 p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center text-white">
+        <!-- Left: Large Game Cover Poster -->
+        <div class="lg:col-span-6 relative rounded-2xl overflow-hidden aspect-video shadow-2xl border border-white/15 bg-slate-900">
+          <img id="detailBanner" src="" alt="" class="w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 flex items-center gap-1.5">
+            <span id="detailCatPill" class="px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-black shadow"></span>
+            <span id="detailModePill" class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-sm text-amber-300 text-[11px] font-extrabold border border-white/15"></span>
+          </div>
+        </div>
+
+        <!-- Right: Identity, Key Stats & Play CTA -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <img id="detailLogo" src="" alt="" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/25 shadow-xl shrink-0" />
+            <div class="min-w-0">
+              <h1 id="detailTitle" class="font-display text-2xl sm:text-4xl font-black leading-tight"></h1>
+              <div id="detailTags" class="flex flex-wrap items-center gap-1.5 mt-2"></div>
+            </div>
+          </div>
+
+          <p id="detailShortDesc" class="text-sm text-slate-200 leading-relaxed"></p>
+
+          <!-- 4 Quick Spec Tiles -->
+          <div id="detailStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <!-- Primary Launch Button (ONLY place that enters the game!) -->
+          <div class="pt-1 flex flex-wrap items-center gap-3">
+            <a id="detailPlayBtn" href="#" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:brightness-110 active:scale-[0.98] text-slate-950 font-display font-black text-base shadow-xl shadow-emerald-500/30 transition">
+              <span>▶</span><span>CHƠI NGAY</span>
+            </a>
+            <span class="px-3.5 py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-200 border border-white/10">☁️ Tự động lưu tiến độ</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detail Content: Highlights + How to Play -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Full Overview & Highlights -->
+      <div class="lg:col-span-7 hub-glass rounded-3xl p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-black mb-2">Giới thiệu trò chơi</h2>
+          <p id="detailFullStory" class="text-sm leading-relaxed opacity-85"></p>
+        </div>
+        <div>
+          <h3 class="font-display text-base font-extrabold mb-3">Điểm nổi bật</h3>
+          <div id="detailHighlights" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
       </div>
 
-      <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-
-      <div class="hidden lg:flex items-center gap-2 shrink-0">
-        <form id="searchForm" class="flex items-center bg-slate-100 rounded-full px-3.5 py-1.5 border border-slate-200/70 w-56 focus-within:ring-2 focus-within:ring-emerald-400/50 transition">
-          <span class="text-xs text-slate-400 mr-2">🔍</span>
-          <input id="searchInput" type="search" placeholder="Tìm trò chơi..." autocomplete="off" class="w-full text-xs bg-transparent focus:outline-none placeholder:text-slate-400" />
-        </form>
-      </div>
-    </header>
-
-    <!-- Main Split Section -->
-    <main class="space-y-5">
-      <div id="hubGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <!-- Left: Featured Preview -->
-        <section id="featuredSection" class="lg:col-span-7 hidden">
-          <div id="featuredContainer" class="h-full"></div>
-        </section>
-
-        <!-- Right: Game Selector List (Desktop) & 3-col Grid (Mobile) -->
-        <section id="otherSection" class="lg:col-span-5 hidden flex flex-col">
-          <div class="flex items-center justify-between mb-2.5 px-1">
-            <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-100">Chọn Trò Chơi</h2>
-            <span class="text-[11px] font-medium text-slate-400">Nhấn thẻ để xem trước</span>
-          </div>
-          <div id="otherGrid" class="grid grid-cols-3 lg:grid-cols-1 gap-2.5 flex-1"></div>
-        </section>
-      </div>
-
-      <!-- Empty State -->
-      <div id="emptyState" class="hidden py-16 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-        <p class="text-base font-bold text-slate-700 dark:text-slate-200">Không tìm thấy game phù hợp</p>
-        <p class="text-xs text-slate-500 mt-1">Thử tìm bằng từ khóa hoặc chọn thể loại khác nhé!</p>
-      </div>
-
-      <!-- Bottom 3 Feature Pills -->
-      <section class="grid grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-        <div class="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
-          <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center text-base shrink-0">🚀</span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold truncate">Chơi Tức Thì</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Mở là chơi ngay, không cần cài đặt.</div>
-          </div>
+      <!-- Right: How to Play & Info -->
+      <div class="lg:col-span-5 hub-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-black mb-3">Cách chơi nhanh</h2>
+          <ol id="detailControls" class="space-y-2.5"></ol>
         </div>
-        <div class="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
-          <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-base shrink-0">🏆</span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold truncate">5.000+ Màn Chơi</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Đa dạng thử thách từ nhẹ đến khó.</div>
+        <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-black text-emerald-400 uppercase tracking-wider">Sẵn sàng trải nghiệm?</div>
+            <div class="text-xs opacity-80 mt-0.5">Nhấn Chơi Ngay để vào thẳng màn chơi.</div>
           </div>
+          <a id="detailPlayBtnBottom" href="#" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow transition">▶ Chơi</a>
         </div>
-        <div class="col-span-2 lg:col-span-1 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
-          <span class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 flex items-center justify-center text-base shrink-0">📱</span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold truncate">Mượt Trên Mọi Thiết Bị</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tối ưu cho cả máy tính và điện thoại.</div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
+      </div>
+    </section>
+
+    <!-- Other Games Discovery Strip -->
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-black">Khám phá các trò chơi khác</h2>
+      <div id="detailRelatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+    </section>
+  </main>
 
   <script>
-    // Mẫu thêm game mới: copy 1 object vào mảng GAMES bên dưới (đặt featured: true cho game nổi bật)
     const GAMES = [
+      {
+        id: "fruit-ninja",
+        title: "Chém Hoa Quả - Fruit Slash Dojo",
+        category: "Hành động",
+        description: "Võ đường chém hoa quả với chế độ Cổ Điển (3 mạng), Tính Giờ 60s, 50 màn thử thách, 5 lưỡi kiếm phát sáng, Khiên Bom và Nam Châm Xu.",
+        story: "Bước vào võ đường trúc nắng sớm và vung thanh katana sắc bén chém đôi 11 loại hoa quả tươi mọng bay lên giữa không trung. Canh nhịp chém liên hoàn Combo x3+ để ghi điểm bùng nổ, né những quả bom cháy ngòi và mở khóa trọn bộ 5 lưỡi kiếm hiệu ứng riêng.",
+        url: "fruit-ninja.html",
+        banner: "images/banner-fruit-ninja.jpg",
+        logo: "images/logo-fruit-ninja.jpg",
+        tags: ["Fruit Ninja", "Hành động", "50 Màn"],
+        featured: true,
+        stats: [{ k: "Thử thách", v: "50 Màn" }, { k: "Chế độ", v: "3 Chế độ" }, { k: "Kho kiếm", v: "5 Lưỡi kiếm" }, { k: "Đồ họa", v: "Vector 3D" }],
+        highlights: [
+          { icon: "🍉", title: "11 Loại Quả Sống Động", desc: "Tách đôi thật theo góc chém, bắn nước ép và in dấu 5 giây." },
+          { icon: "💣", title: "Bom Nổ 2 Giai Đoạn", desc: "Xì khói trắng phủ màn rồi bùng nổ, trừ 10s trong chế độ Tính Giờ." },
+          { icon: "⚔️", title: "Kho 5 Lưỡi Kiếm", desc: "Thép Cổ Điển, Hoa Anh Đào, Thanh Long Ngọc, Thái Dương, Lazer." },
+          { icon: "🛡️", title: "Khiên Bom & Nam Châm", desc: "Trang bị bùa hộ mệnh trước ván để đỡ bom hoặc x2 xu Thanh Long." }
+        ],
+        controls: [
+          "Vuốt chuột hoặc ngón tay nhanh qua màn hình để chém hoa quả đang bay.",
+          "Chém 3 quả trở lên trong một nét vuốt để kích hoạt điểm thưởng Combo.",
+          "Tránh chém vào Bom cháy ngòi (hoặc bật Khiên Bom để đỡ 1 lần)."
+        ]
+      },
       {
         id: "arrow-escape",
         title: "Arrow Escape",
         category: "Giải đố",
         description: "Giải đố rút mũi tên khỏi mê cung với 2.000 màn chơi qua nhiều thế giới từ rừng xanh đến vũ trụ.",
+        story: "Thử thách tư duy không gian với 100 Level × 20 màn (tổng 2.000 màn chơi) luôn đảm bảo có lời giải 100%. Quan sát hướng của từng mũi tên đan xen kín lưới và rút theo đúng thứ tự để dọn sạch bàn cờ mà không phạm quá 3 lỗi.",
         url: "arrow-escape.html",
         banner: "images/banner-arrow-escape.jpg",
         logo: "images/logo-arrow-escape.svg",
         tags: ["Giải đố", "Puzzle", "2000 Màn"],
-        featured: true
-      },
-      {
-        id: "classic-animal-matching",
-        title: "Nối Thú Cổ Điển",
-        category: "Cổ điển",
-        description: "Game nối thú cổ điển 1000 level với cơ chế tìm đường tối đa 3 gấp khúc, ô băng, đá, portal và trọng lực động.",
-        url: "classic-animal-matching-game.html",
-        banner: "images/banner-classic-animal.svg",
-        logo: "images/logo-classic-animal.svg",
-        tags: ["Cổ điển", "Nối thú", "1000 Level"]
+        stats: [{ k: "Số màn", v: "2.000 Màn" }, { k: "Bản đồ", v: "100 Level" }, { k: "Lượt sai", v: "Tối đa 3" }, { k: "Điều khiển", v: "Pinch Zoom" }],
+        highlights: [
+          { icon: "🧭", title: "Mê Cung Luôn Có Lời Giải", desc: "Thuật toán sinh lưới lấp đầy 96–100% không bao giờ bế tắc." },
+          { icon: "🔍", title: "Thu Phóng Mượt Mà", desc: "Hỗ trợ chụm 2 ngón tay trên điện thoại và Ctrl + Cuộn trên PC." },
+          { icon: "🌌", title: "Đa Dạng Thế Giới", desc: "Chuyển cảnh từ rừng xanh tĩnh lặng đến vũ trụ sâu thẳm." },
+          { icon: "💾", title: "Lưu Tạm & Cloud Save", desc: "Tự động lưu ván đang chơi và đồng bộ JSON/đám mây." }
+        ],
+        controls: [
+          "Chạm vào mũi tên có đường phía trước thông thoáng để rút ra khỏi lưới.",
+          "Chụm 2 ngón tay hoặc dùng nút + / − để phóng to các bàn cờ lớn.",
+          "Dùng vật phẩm Gợi ý khi gặp màn dày đặc mũi tên."
+        ]
       },
       {
         id: "candy-kingdom",
         title: "Candy Kingdom",
         category: "Giải đố",
         description: "Game ghép kẹo Match-3 2000 màn chơi với Kẹo Sọc, Kẹo Bọc, Bom Màu, ô Thạch và bản đồ phiêu lưu.",
+        story: "Du hành qua bản đồ uốn lượn 2.000 màn chơi đầy màu sắc của Vương Quốc Kẹo. Ghép 4–5 viên kẹo cùng màu để tạo Kẹo Sọc, Kẹo Bọc, Bom Màu, kết hợp combo siêu cấp phá Thạch và thu thập sao vàng, sao xanh vượt ngưỡng.",
         url: "candy-kingdom.html",
         banner: "images/banner-candy-kingdom.jpg",
         logo: "images/logo-candy-kingdom.svg",
-        tags: ["Match-3", "Ghép kẹo", "2000 Màn"]
+        tags: ["Match-3", "Ghép kẹo", "2000 Màn"],
+        stats: [{ k: "Số màn", v: "2.000 Màn" }, { k: "Đặc biệt", v: "Kẹo Sọc/Bom" }, { k: "Cửa hàng", v: "Booster Xu" }, { k: "Hiệu ứng", v: "Sugar Crush" }],
+        highlights: [
+          { icon: "🍬", title: "Đồ Họa Kẹo 3D Bóng Mượt", desc: "Sprite kẹo vẽ sẵn tối ưu 60 FPS, vuốt nhạy tức thì không trễ." },
+          { icon: "💥", title: "Combo Kẹo Đặc Biệt", desc: "Kết hợp Bom Màu + Kẹo Sọc / Kẹo Bọc quét sạch cả bàn cờ." },
+          { icon: "🗺️", title: "Bản Đồ Phiêu Lưu 2.000 Màn", desc: "Đường đi uốn khúc đẹp mắt, chấm sao vàng và sao xanh vượt mốc." },
+          { icon: "🔨", title: "Cửa Hàng Vật Phẩm", desc: "Dùng xu vàng mua thêm Búa, Đổi chỗ, Xáo trộn ngay trong màn." }
+        ],
+        controls: [
+          "Vuốt 2 viên kẹo kề nhau để tạo hàng ngang hoặc dọc từ 3 viên cùng màu.",
+          "Ghép 4 viên tạo Kẹo Sọc, chữ T/L tạo Kẹo Bọc, 5 viên thẳng tạo Bom Màu.",
+          "Hoàn thành mục tiêu phá Thạch / giao kẹo trước khi hết lượt."
+        ]
+      },
+      {
+        id: "classic-animal-matching",
+        title: "Nối Thú Cổ Điển",
+        category: "Cổ điển",
+        description: "Game nối thú cổ điển 1000 level với cơ chế tìm đường tối đa 3 gấp khúc, ô băng, đá, portal và trọng lực động.",
+        story: "Sống lại cảm giác Pikachu huyền thoại với 1.000 cấp độ nâng cấp toàn diện: 5 hướng trọng lực, trọng lực động đổi chiều sau mỗi 4 cặp, ô Băng cần phá, ô Đá cản đường, cổng dịch chuyển Portal và 3 bộ giao diện icon sinh động.",
+        url: "classic-animal-matching-game.html",
+        banner: "images/banner-classic-animal.svg",
+        logo: "images/logo-classic-animal.svg",
+        tags: ["Cổ điển", "Nối thú", "1000 Level"],
+        stats: [{ k: "Số màn", v: "1.000 Level" }, { k: "Luật nối", v: "≤ 3 Gấp khúc" }, { k: "Cơ chế", v: "Băng/Đá/Portal" }, { k: "Giao diện", v: "3 Bộ Icon" }],
+        highlights: [
+          { icon: "🐾", title: "Thuật Toán BFS Siêu Nhanh", desc: "Tìm đường nối tối đa 3 đoạn gấp khúc chính xác và tức thì." },
+          { icon: "🌀", title: "Trọng Lực Động & Portal", desc: "Bàn cờ tự trượt theo 5 hướng, xuất hiện cổng dịch chuyển bất ngờ." },
+          { icon: "⏸️", title: "Tạm Dừng Chống Soi Đường", desc: "Che mờ bàn cờ khi tạm dừng và tự ngắt đồng hồ khi đang nổ cặp." },
+          { icon: "🎁", title: "Rương Thưởng Mốc Level", desc: "Nhận thêm gợi ý, đổi vị trí và sao lưu tiến độ dễ dàng." }
+        ],
+        controls: [
+          "Chọn 2 ô thú giống nhau có thể nối bằng đường tối đa 3 đoạn gấp khúc.",
+          "Phá các cặp cạnh ô Băng để làm tan băng, tận dụng cổng Portal để nối xa.",
+          "Dọn sạch toàn bộ bàn cờ trước khi thanh thời gian về 0."
+        ]
       },
       {
         id: "blockudoku",
         title: "Xếp Khối Gỗ - Blockudoku",
         category: "Giải đố",
         description: "Xếp khối gỗ 9×9 kết hợp Sudoku với Chế độ Cổ Điển và 50 màn Thử Thách (phá băng, đá, thu ngọc) cùng 3 vật phẩm hỗ trợ.",
+        story: "Sự kết hợp tinh tế giữa xếp hình khối gỗ và lưới Sudoku 9×9. Kéo thả các khối gỗ vào bàn cờ để lấp đầy hàng ngang, cột dọc hoặc ô vuông 3×3 nhằm ghi điểm chuỗi Combo và vượt qua 50 màn thử thách phá băng, đá, thu thập ngọc.",
         url: "blockudoku.html",
         banner: "images/banner-blockudoku.svg",
         logo: "images/logo-blockudoku.svg",
-        tags: ["Blockudoku", "9×9", "50 Màn + Cổ Điển"]
+        tags: ["Blockudoku", "9×9", "50 Màn + Cổ Điển"],
+        stats: [{ k: "Lưới chơi", v: "9×9 Sudoku" }, { k: "Chế độ", v: "Cổ Điển + 50" }, { k: "Hỗ trợ", v: "Xoay/Đổi/Búa" }, { k: "Phong cách", v: "Minimalist" }],
+        highlights: [
+          { icon: "🪵", title: "Lối Chơi 9×9 Gây Nghiện", desc: "Xóa đồng thời hàng, cột và ô vuông 3×3 để nhân điểm Combo." },
+          { icon: "💎", title: "50 Màn Thử Thách Đa Dạng", desc: "Phá ô băng, đá cứng và thu thập đủ ngọc quý để nhận 3 sao." },
+          { icon: "🔨", title: "3 Vật Phẩm Chiến Thuật", desc: "Xoay khối, Đổi bộ 3 khối mới hoặc dùng Búa phá vùng 3×3." },
+          { icon: "✨", title: "Kéo Thả Mượt Chính Xác", desc: "Hiển thị bóng xem trước rõ ràng vị trí đặt và hàng sắp nổ." }
+        ],
+        controls: [
+          "Kéo khối gỗ từ khay dưới lên vị trí trống trên bàn cờ 9×9.",
+          "Hoàn thành hàng ngang, cột dọc hoặc vùng 3×3 để xóa khối và ghi điểm.",
+          "Dùng xu kích hoạt Xoay, Đổi khay hoặc Búa phá 3×3 khi bàn cờ chật."
+        ]
       },
       {
         id: "parking-jam",
         title: "Mở Khóa Bãi Đỗ Xe - Parking Jam",
         category: "Giải đố",
         description: "Giải tỏa bãi đỗ xe 3D góc nhìn từ trên xuống với 50 màn tăng dần độ khó, cột trụ, người đi bộ, Gợi ý và Cần cẩu.",
+        story: "Hóa thân thành điều phối viên giao thông giải tỏa bãi đỗ xe kẹt cứng với 12 loại phương tiện 3D khác nhau (Taxi, Cảnh sát, Cứu hỏa, Xe buýt, Limousine...). Tính toán thứ tự cho từng xe thoát ra đúng cổng mà không đâm cột trụ hay người đi bộ.",
         url: "parking-jam.html",
         banner: "images/banner-parking-jam.svg",
         logo: "images/logo-parking-jam.svg",
-        tags: ["Parking Jam", "Giải đố", "50 Màn"]
+        tags: ["Parking Jam", "Giải đố", "50 Màn"],
+        stats: [{ k: "Số bãi đỗ", v: "50 Màn" }, { k: "Đội xe 3D", v: "12 Loại xe" }, { k: "Chướng ngại", v: "Cột & Người" }, { k: "Hỗ trợ", v: "Gợi ý / Cẩu" }],
+        highlights: [
+          { icon: "🚕", title: "12 Mẫu Xe 3D Độc Đáo", desc: "Taxi, Cảnh sát, Cứu thương, Cứu hỏa, Xe tải, Buýt, Limousine..." },
+          { icon: "🚶", title: "Người Đi Bộ & Cột Trụ", desc: "Canh nhịp người đi bộ qua cổng ra để tránh va chạm mất mạng." },
+          { icon: "🏗️", title: "Cần Cẩu Nhấc Xe", desc: "Nhấc bổng bất kỳ chiếc xe nào đang chắn đường ra khỏi bãi." },
+          { icon: "🧭", title: "Mũi Tên Chỉ Hướng Rõ Nét", desc: "Hiển thị hướng chạy bằng icon mũi tên SVG sắc nét trên nóc xe." }
+        ],
+        controls: [
+          "Chạm hoặc vuốt chiếc xe theo hướng mũi tên trên nóc để cho xe chạy ra cổng.",
+          "Quan sát vật cản phía trước và người đi bộ qua lại ở vỉa hè.",
+          "Dùng Gợi ý hoặc Cần cẩu khi gặp bãi đỗ phức tạp."
+        ]
       },
       {
         id: "water-sort",
         title: "Đổ Nước Phân Loại Màu - Water Sort",
         category: "Giải đố",
         description: "Phân loại chất lỏng 12 màu trong ống nghiệm thủy tinh 3D qua 300 cấp độ, có màn Bí Ẩn (?), Hoàn tác, Thêm ống và Gợi ý.",
+        story: "Thư giãn trí não trong phòng pha chế sắc màu với 300 cấp độ phân loại chất lỏng 12 màu rực rỡ. Rót từng lớp nước cùng màu vào chung một ống nghiệm thủy tinh 3D cho tới khi tất cả ống đóng nút bần hoàn chỉnh.",
         url: "water-sort.html",
         banner: "images/banner-water-sort.svg",
         logo: "images/logo-water-sort.svg",
-        tags: ["Water Sort", "Giải đố", "300 Màn"]
-      },
-      {
-        id: "fruit-ninja",
-        title: "Chém Hoa Quả - Fruit Slash Dojo",
-        category: "Hành động",
-        description: "Võ đường chém hoa quả với chế độ Cổ Điển (3 mạng), Tính Giờ 60s, 50 màn thử thách, 5 lưỡi kiếm phát sáng, Khiên Bom và Nam Châm Xu.",
-        url: "fruit-ninja.html",
-        banner: "images/banner-fruit-ninja.jpg",
-        logo: "images/logo-fruit-ninja.jpg",
-        tags: ["Fruit Ninja", "Hành động", "50 Màn"]
+        tags: ["Water Sort", "Giải đố", "300 Màn"],
+        stats: [{ k: "Cấp độ", v: "300 Màn" }, { k: "Bảng màu", v: "12 Sắc màu" }, { k: "Đặc biệt", v: "Màn Bí Ẩn ?" }, { k: "Hỗ trợ", v: "Hoàn tác / +Ống" }],
+        highlights: [
+          { icon: "🧪", title: "Ống Nghiệm Thủy Tinh 3D", desc: "Hiệu ứng rót nước mượt mà, đóng nút bần và pháo kim tuyến khi xong." },
+          { icon: "🔮", title: "Thử Thách Màn Bí Ẩn (?)", desc: "Các lớp màu bên dưới bị ẩn đi, chỉ lộ diện khi bạn rót lớp trên." },
+          { icon: "↩️", title: "3 Lần Hoàn Tác Miễn Phí", desc: "Thoải mái thử nghiệm chiến thuật ở mỗi màn và thêm tối đa +2 ống rỗng." },
+          { icon: "💧", title: "Phản Hồi Siêu Nhạy", desc: "Tối ưu thao tác chạm không khựng, âm thanh rót nước dễ chịu." }
+        ],
+        controls: [
+          "Chạm vào ống nguồn để nhấc lên, sau đó chạm ống đích để rót chất lỏng.",
+          "Chỉ rót được sang ống trống hoặc ống có lớp nước trên cùng cùng màu.",
+          "Gom đủ 4 tầng cùng màu trong mỗi ống nghiệm để chiến thắng."
+        ]
       }
     ];
 
     let activeCategory = "Tất cả";
-    let selectedGameId = null;
+    let spotlightIdx = 0;
+    let currentDetailId = null;
+
+    const hubStoreView = document.getElementById("hubStoreView");
+    const gameDetailView = document.getElementById("gameDetailView");
     const searchInput = document.getElementById("searchInput");
     const searchInputMobile = document.getElementById("searchInputMobile");
     const categoryFilters = document.getElementById("categoryFilters");
-    const featuredSection = document.getElementById("featuredSection");
-    const featuredContainer = document.getElementById("featuredContainer");
-    const otherSection = document.getElementById("otherSection");
-    const otherGrid = document.getElementById("otherGrid");
+    const catalogGrid = document.getElementById("catalogGrid");
     const emptyState = document.getElementById("emptyState");
+    const spotlightSection = document.getElementById("spotlightSection");
 
+    /* ==================== THEME TOGGLE ==================== */
+    function initTheme() {
+      const saved = localStorage.getItem("gamehub_theme");
+      const isDark = saved ? saved === "dark" : true;
+      document.documentElement.classList.toggle("dark", isDark);
+      updateThemeIcon(isDark);
+    }
+    function updateThemeIcon(isDark) {
+      document.getElementById("themeIconSun").classList.toggle("hidden", !isDark);
+      document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
+    }
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const isDark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", isDark);
+      localStorage.setItem("gamehub_theme", isDark ? "dark" : "light");
+      updateThemeIcon(isDark);
+    });
+
+    /* ==================== SPOTLIGHT HERO ==================== */
+    function renderSpotlight(idx) {
+      spotlightIdx = (idx + GAMES.length) % GAMES.length;
+      const g = GAMES[spotlightIdx];
+      document.getElementById("spotBanner").src = g.banner;
+      document.getElementById("spotBanner").alt = g.title;
+      document.getElementById("spotLogo").src = g.logo;
+      document.getElementById("spotLogo").alt = g.title;
+      document.getElementById("spotCategory").textContent = g.category;
+      document.getElementById("spotBadge").textContent = (g.tags || [])[g.tags.length - 1] || "";
+      document.getElementById("spotTitle").textContent = g.title;
+      document.getElementById("spotTagline").textContent = g.description;
+
+      const dots = document.getElementById("spotDots");
+      dots.innerHTML = GAMES.map((item, i) => `
+        <button type="button" data-spot="${i}" aria-label="${item.title}" class="h-2 rounded-full transition-all cursor-pointer ${i === spotlightIdx ? "w-7 bg-emerald-400" : "w-2 bg-white/40 hover:bg-white/70"}"></button>
+      `).join("");
+      dots.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          renderSpotlight(Number(btn.dataset.spot));
+        });
+      });
+    }
+
+    spotlightSection.addEventListener("click", () => openGameDetail(GAMES[spotlightIdx].id));
+    document.getElementById("spotDetailBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openGameDetail(GAMES[spotlightIdx].id);
+    });
+
+    /* ==================== CATALOG FILTERS & GRID ==================== */
     function getQuery() {
-      return ((searchInput?.value || searchInputMobile?.value || "")).trim().toLowerCase();
+      return (searchInput.value || searchInputMobile.value || "").trim().toLowerCase();
     }
 
     function renderFilters() {
       const cats = ["Tất cả", ...new Set(GAMES.map(g => g.category).filter(Boolean))];
       categoryFilters.innerHTML = cats.map(cat => {
-        const isActive = cat === activeCategory;
+        const active = cat === activeCategory;
         const count = cat === "Tất cả" ? GAMES.length : GAMES.filter(g => g.category === cat).length;
-        const cls = isActive
-          ? "bg-emerald-500 text-white font-bold shadow-xs"
-          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold";
+        const cls = active
+          ? "bg-emerald-500 text-slate-950 font-black shadow-md shadow-emerald-500/25"
+          : "hub-glass hover:border-emerald-400/50 font-bold opacity-85 hover:opacity-100";
         return `<button type="button" data-cat="${cat}" class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer ${cls}">${cat} (${count})</button>`;
       }).join("");
-
       categoryFilters.querySelectorAll("button").forEach(btn => {
         btn.addEventListener("click", () => {
           activeCategory = btn.dataset.cat;
           renderFilters();
-          renderGames();
+          renderCatalog();
         });
       });
     }
 
-    const ACTIVE_RING = ["border-emerald-400", "ring-2", "ring-emerald-400/30"];
-    const INACTIVE_RING = ["border-slate-200/80", "dark:border-slate-800", "hover:border-emerald-300"];
-    let featEls = null;
-
-    function ensureFeaturedDom() {
-      if (featEls) return;
-      featuredContainer.innerHTML = `
-        <div class="relative h-full min-h-[290px] sm:min-h-[360px] rounded-3xl overflow-hidden bg-slate-900 shadow-lg border border-slate-200/80 dark:border-slate-800">
-          <img data-feat="banner" src="" alt="" class="w-full h-full object-cover absolute inset-0 transition-opacity duration-200" />
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/15"></div>
-          <div class="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-amber-500/90 text-white text-[11px] font-bold shadow-xs">🔥 NỔI BẬT HÔM NAY</span>
-              <span data-feat="badge" class="px-3 py-1 rounded-full bg-white/90 text-slate-800 text-[11px] font-bold shadow-xs"></span>
-            </div>
-            <div class="mt-auto pt-16">
-              <div data-feat="cat" class="text-xs font-semibold text-emerald-300 mb-1"></div>
-              <h3 data-feat="title" class="text-2xl sm:text-3xl font-black text-white"></h3>
-              <p data-feat="desc" class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-lg line-clamp-2"></p>
-              <div class="flex flex-wrap items-center gap-2.5 mt-4">
-                <a data-feat="play" href="#" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm shadow-md transition">
-                  ▶ Chơi Ngay
-                </a>
-                <span class="px-3.5 py-2 rounded-full bg-white/15 backdrop-blur-sm text-white/90 text-xs font-semibold border border-white/15">⚡ Chơi ngay không cần tải</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      featEls = {
-        banner: featuredContainer.querySelector('[data-feat="banner"]'),
-        badge: featuredContainer.querySelector('[data-feat="badge"]'),
-        cat: featuredContainer.querySelector('[data-feat="cat"]'),
-        title: featuredContainer.querySelector('[data-feat="title"]'),
-        desc: featuredContainer.querySelector('[data-feat="desc"]'),
-        play: featuredContainer.querySelector('[data-feat="play"]')
-      };
-    }
-
-    function updateFeaturedCard(game) {
-      ensureFeaturedDom();
-      const badge = (game.tags || [])[game.tags.length - 1] || game.category;
-      if (featEls.banner.getAttribute("src") !== game.banner) {
-        featEls.banner.style.display = "";
-        featEls.banner.src = game.banner;
-        featEls.banner.alt = `${game.title} banner`;
-      }
-      featEls.badge.textContent = badge;
-      featEls.cat.textContent = game.category;
-      featEls.title.textContent = game.title;
-      featEls.desc.textContent = game.description;
-      featEls.play.href = game.url;
-    }
-
-    function selectGame(gameId) {
-      if (selectedGameId === gameId) return;
-      const game = GAMES.find(g => g.id === gameId);
-      if (!game) return;
-      selectedGameId = game.id;
-      updateFeaturedCard(game);
-      otherGrid.querySelectorAll(".game-select-card").forEach(card => {
-        const active = card.dataset.id === selectedGameId;
-        card.classList.remove(...(active ? INACTIVE_RING : ACTIVE_RING));
-        card.classList.add(...(active ? ACTIVE_RING : INACTIVE_RING));
-      });
-    }
-
-    function createSmallCard(game, isSelected) {
-      const ring = (isSelected ? ACTIVE_RING : INACTIVE_RING).join(" ");
-      const subTag = (game.tags || [])[game.tags.length - 1] || "";
-      return `
-        <div data-id="${game.id}" class="game-select-card cursor-pointer rounded-2xl border ${ring} bg-white dark:bg-slate-900 p-2.5 sm:p-3 shadow-xs transition flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3">
-          <img src="${game.banner}" alt="${game.title}" decoding="async" class="w-full lg:w-20 h-20 lg:h-16 rounded-xl object-cover shrink-0 bg-slate-800" />
-          <div class="flex-1 min-w-0 w-full text-center lg:text-left">
-            <div class="hidden lg:flex items-center gap-1.5 mb-0.5">
-              <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">${game.category}</span>
-              <span class="text-[10px] text-slate-400 font-semibold">${subTag}</span>
-            </div>
-            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white truncate">${game.title}</h3>
-            <p class="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${game.description}</p>
-            <span class="lg:hidden block text-[10px] text-slate-400 font-semibold mt-0.5">${subTag}</span>
-          </div>
-          <a href="${game.url}" onclick="event.stopPropagation()" class="hidden lg:flex w-9 h-9 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white items-center justify-center text-xs shrink-0 shadow-xs transition" title="Chơi ${game.title}">▶</a>
-        </div>
-      `;
-    }
-
-    function renderGames() {
+    function renderCatalog() {
       const q = getQuery();
       const filtered = GAMES.filter(g => {
         const matchCat = activeCategory === "Tất cả" || g.category === activeCategory;
-        const matchQuery = !q ||
-          g.title.toLowerCase().includes(q) ||
-          g.description.toLowerCase().includes(q) ||
-          (g.category || "").toLowerCase().includes(q) ||
-          (g.tags || []).some(t => t.toLowerCase().includes(q));
+        const matchQuery = !q || g.title.toLowerCase().includes(q) || g.description.toLowerCase().includes(q) || (g.category || "").toLowerCase().includes(q) || (g.tags || []).some(t => t.toLowerCase().includes(q));
         return matchCat && matchQuery;
       });
 
+      document.getElementById("hubCountBadge").textContent = `${GAMES.length} Game`;
+      spotlightSection.classList.toggle("hidden", Boolean(q));
       emptyState.classList.toggle("hidden", filtered.length > 0);
-      if (filtered.length === 0) {
-        featuredSection.classList.add("hidden");
-        otherSection.classList.add("hidden");
-        return;
-      }
+      catalogGrid.classList.toggle("hidden", filtered.length === 0);
 
-      const featured = filtered.find(g => g.id === selectedGameId) || filtered.find(g => g.featured) || filtered[0];
-      selectedGameId = featured.id;
+      catalogGrid.innerHTML = filtered.map(g => {
+        const badge = (g.tags || [])[g.tags.length - 1] || g.category;
+        return `
+          <article data-id="${g.id}" class="store-card hub-glass rounded-[24px] overflow-hidden flex flex-col cursor-pointer">
+            <div class="relative aspect-video overflow-hidden bg-slate-900">
+              <img src="${g.banner}" alt="${g.title}" decoding="async" class="card-cover w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-black/20"></div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-emerald-300 text-[10px] font-extrabold border border-white/15">${g.category}</span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow">${badge}</span>
+            </div>
+            <div class="p-4 pt-3 flex-1 flex flex-col justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <img src="${g.logo}" alt="${g.title}" class="w-12 h-12 -mt-7 relative z-10 rounded-2xl object-cover border-2 border-slate-900 shadow-lg shrink-0 bg-slate-800" />
+                <div class="min-w-0 pt-0.5">
+                  <h3 class="font-display text-base font-black leading-snug truncate">${g.title}</h3>
+                  <p class="text-xs opacity-75 line-clamp-2 mt-1">${g.description}</p>
+                </div>
+              </div>
+              <div class="pt-2.5 border-t border-slate-500/15 flex items-center justify-between text-xs font-extrabold">
+                <span class="opacity-65">${(g.tags || []).slice(0, 2).join(" • ")}</span>
+                <span class="text-emerald-400 inline-flex items-center gap-1">Chi tiết <span>→</span></span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
 
-      featuredSection.classList.remove("hidden");
-      updateFeaturedCard(featured);
-
-      otherSection.classList.remove("hidden");
-      otherGrid.innerHTML = filtered.map(g => createSmallCard(g, g.id === featured.id)).join("");
-      otherGrid.querySelectorAll(".game-select-card").forEach(card => {
-        card.addEventListener("click", () => selectGame(card.dataset.id));
+      catalogGrid.querySelectorAll("article[data-id]").forEach(card => {
+        card.addEventListener("click", () => openGameDetail(card.dataset.id));
       });
     }
 
-    // Preload sẵn toàn bộ ảnh banner để chuyển game tức thì không giật/nháy
-    GAMES.forEach(g => { const im = new Image(); im.src = g.banner; });
+    /* ==================== GAME DETAIL PAGE ==================== */
+    function openGameDetail(gameId, pushHash = true) {
+      const g = GAMES.find(item => item.id === gameId);
+      if (!g) return;
+      currentDetailId = g.id;
+      if (pushHash && location.hash !== `#game=${g.id}`) history.pushState({ gameId: g.id }, "", `#game=${g.id}`);
 
-    document.getElementById("searchForm")?.addEventListener("submit", e => { e.preventDefault(); renderGames(); });
-    document.getElementById("searchFormMobile")?.addEventListener("submit", e => { e.preventDefault(); renderGames(); });
-    searchInput?.addEventListener("input", () => { if (searchInputMobile) searchInputMobile.value = searchInput.value; renderGames(); });
-    searchInputMobile?.addEventListener("input", () => { if (searchInput) searchInput.value = searchInputMobile.value; renderGames(); });
+      document.getElementById("detailBreadcrumbCat").textContent = g.category;
+      document.getElementById("detailBackdrop").src = g.banner;
+      document.getElementById("detailBanner").src = g.banner;
+      document.getElementById("detailBanner").alt = g.title;
+      document.getElementById("detailLogo").src = g.logo;
+      document.getElementById("detailLogo").alt = g.title;
+      document.getElementById("detailCatPill").textContent = g.category;
+      document.getElementById("detailModePill").textContent = (g.tags || [])[g.tags.length - 1] || "";
+      document.getElementById("detailTitle").textContent = g.title;
+      document.getElementById("detailShortDesc").textContent = g.description;
+      document.getElementById("detailFullStory").textContent = g.story || g.description;
+      document.getElementById("detailPlayBtn").href = g.url;
+      document.getElementById("detailPlayBtnBottom").href = g.url;
 
+      document.getElementById("detailTags").innerHTML = (g.tags || []).map(t => `<span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-slate-200">${t}</span>`).join("");
+
+      document.getElementById("detailStatsGrid").innerHTML = (g.stats || []).map(s => `
+        <div class="rounded-2xl bg-white/10 border border-white/10 p-2.5 text-center">
+          <div class="text-[10px] font-bold uppercase text-slate-300">${s.k}</div>
+          <div class="font-display text-sm font-black text-amber-300 mt-0.5">${s.v}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("detailHighlights").innerHTML = (g.highlights || []).map(h => `
+        <div class="rounded-2xl bg-black/10 dark:bg-white/5 border border-slate-500/15 p-3.5 flex items-start gap-3">
+          <span class="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center text-lg shrink-0">${h.icon}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold">${h.title}</div>
+            <p class="text-[11px] opacity-75 mt-0.5 leading-relaxed">${h.desc}</p>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("detailControls").innerHTML = (g.controls || []).map((step, i) => `
+        <li class="flex items-start gap-3 rounded-2xl bg-black/10 dark:bg-white/5 border border-slate-500/15 p-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+          <span class="text-xs leading-relaxed opacity-90">${step}</span>
+        </li>
+      `).join("");
+
+      const others = GAMES.filter(item => item.id !== g.id);
+      const relGrid = document.getElementById("detailRelatedGrid");
+      relGrid.innerHTML = others.map(item => `
+        <button type="button" data-rel="${item.id}" class="hub-glass hover:border-emerald-400/60 rounded-2xl p-2.5 text-left flex flex-col gap-2 transition active:scale-95 cursor-pointer">
+          <img src="${item.banner}" alt="${item.title}" decoding="async" class="w-full aspect-video rounded-xl object-cover bg-slate-900" />
+          <div class="font-display text-xs font-extrabold truncate">${item.title}</div>
+        </button>
+      `).join("");
+      relGrid.querySelectorAll("button[data-rel]").forEach(btn => {
+        btn.addEventListener("click", () => openGameDetail(btn.dataset.rel));
+      });
+
+      hubStoreView.classList.add("hidden");
+      gameDetailView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function showStorefront(pushHash = true) {
+      currentDetailId = null;
+      if (pushHash && location.hash) history.pushState({}, "", location.pathname + location.search);
+      gameDetailView.classList.add("hidden");
+      hubStoreView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.getElementById("detailBackBtn").addEventListener("click", () => showStorefront(true));
+    document.getElementById("brandHomeLink").addEventListener("click", (e) => { e.preventDefault(); showStorefront(true); });
+
+    window.addEventListener("popstate", () => {
+      const m = location.hash.match(/^#game=([a-z0-9-]+)$/);
+      if (m) openGameDetail(m[1], false);
+      else showStorefront(false);
+    });
+
+    /* ==================== SEARCH & INIT ==================== */
+    document.getElementById("searchForm").addEventListener("submit", e => { e.preventDefault(); if (currentDetailId) showStorefront(true); renderCatalog(); });
+    document.getElementById("searchFormMobile").addEventListener("submit", e => { e.preventDefault(); if (currentDetailId) showStorefront(true); renderCatalog(); });
+    searchInput.addEventListener("input", () => { searchInputMobile.value = searchInput.value; if (currentDetailId) showStorefront(true); renderCatalog(); });
+    searchInputMobile.addEventListener("input", () => { searchInput.value = searchInputMobile.value; if (currentDetailId) showStorefront(true); renderCatalog(); });
+
+    // Preload toàn bộ ảnh banner & logo để chuyển trang tức thì không nháy
+    GAMES.forEach(g => { const b = new Image(); b.src = g.banner; const l = new Image(); l.src = g.logo; });
+
+    initTheme();
+    renderSpotlight(0);
     renderFilters();
-    renderGames();
+    renderCatalog();
+
+    const initialHash = location.hash.match(/^#game=([a-z0-9-]+)$/);
+    if (initialHash) openGameDetail(initialHash[1], false);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="cloud-save.js"></script>
-  <script>if (window.CloudSave) CloudSave.init({ gameId: 'hub', storageKeys: [] });</script>
+  <script>if (window.CloudSave) CloudSave.init({ gameId: "hub", storageKeys: [] });</script>
 </body>
 </html>
