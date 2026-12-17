@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GameHub — Kho Trò Chơi Web</title>
   <link rel="icon" type="image/svg+xml" href="images/logo-gamehub.svg" />
-  <link rel="stylesheet" href="styles/tailwind.css" />
+  <link rel="stylesheet" href="styles/tailwind.css?v=20261217" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -43,6 +43,24 @@
     .play-row:hover { background: var(--play-surface); }
     .play-card-img { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
     .play-promo:hover .play-card-img { transform: scale(1.03); }
+    /* Bulletproof fixed media sizes for mobile/desktop (immune to CSS cache or intrinsic image size) */
+    .play-promo { flex: 0 0 272px; width: 272px; max-width: 82vw; }
+    .play-promo-media { width: 100%; height: 154px; overflow: hidden; border-radius: 16px; }
+    .play-promo-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .play-promo-logo { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; display: block; flex: 0 0 48px; }
+    .play-rank-icon { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; display: block; flex: 0 0 56px; }
+    .play-shelf-card { flex: 0 0 96px; width: 96px; }
+    .play-shelf-icon { width: 96px; height: 96px; border-radius: 22px; object-fit: cover; display: block; }
+    .play-detail-icon { width: 80px; height: 80px; border-radius: 20px; object-fit: cover; display: block; flex: 0 0 80px; }
+    .play-detail-media { width: 100%; aspect-ratio: 16 / 9; max-height: 440px; overflow: hidden; border-radius: 16px; }
+    .play-detail-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (min-width: 640px) {
+      .play-promo { flex: 0 0 320px; width: 320px; }
+      .play-promo-media { height: 180px; }
+      .play-shelf-card { flex: 0 0 112px; width: 112px; }
+      .play-shelf-icon { width: 112px; height: 112px; }
+      .play-detail-icon { width: 96px; height: 96px; flex: 0 0 96px; border-radius: 22px; }
+    }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -82,7 +100,7 @@
   </header>
 
   <!-- ==================== VIEW 1: CH PLAY HOME FEED ==================== -->
-  <main id="hubStoreView" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-8 view-fade">
+  <main id="hubStoreView" class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-20 space-y-8 view-fade">
 
     <!-- Section 1: Đề xuất cho bạn (CH Play Editorial Promo Cards) -->
     <section id="promoSection" class="space-y-3.5">
@@ -93,7 +111,7 @@
         </div>
         <span class="text-xs font-semibold play-muted hidden sm:inline">Chọn game để xem chi tiết →</span>
       </div>
-      <div id="promoGrid" class="flex gap-4 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
+      <div id="promoGrid" class="flex items-start gap-4 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
     </section>
 
     <!-- Section 2: Bảng xếp hạng hàng đầu (CH Play Top Charts Ranked List) -->
@@ -111,7 +129,7 @@
         <h2 class="text-lg sm:text-xl font-bold tracking-tight">Chơi nhanh không cần tải</h2>
         <span class="text-xs font-semibold" style="color: var(--play-green);">Tất cả miễn phí</span>
       </div>
-      <div id="iconShelf" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+      <div id="iconShelf" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
     </section>
 
     <!-- Empty Search State -->
@@ -133,7 +151,7 @@
   </main>
 
   <!-- ==================== VIEW 2: CH PLAY APP DETAIL PAGE ==================== -->
-  <main id="gameDetailView" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-7 view-fade">
+  <main id="gameDetailView" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-20 space-y-7 view-fade">
     <!-- Top Back Bar -->
     <div class="flex items-center justify-between">
       <button id="detailBackBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 -ml-2 rounded-full hover:opacity-80 play-surface text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer">
@@ -145,7 +163,7 @@
     <!-- CH Play App Header: Icon + Title + Developer -->
     <section class="flex flex-col gap-5">
       <div class="flex items-start gap-4 sm:gap-5">
-        <img id="detailLogo" src="" alt="" class="w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] object-cover shadow-md border play-border shrink-0" />
+        <img id="detailLogo" src="" alt="" class="play-detail-icon shadow-md border play-border" />
         <div class="min-w-0 pt-0.5 space-y-1">
           <h1 id="detailTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight"></h1>
           <div class="text-sm font-bold" style="color: var(--play-green);">GameHub Studio</div>
@@ -171,8 +189,8 @@
 
     <!-- CH Play Media Preview Gallery -->
     <section class="space-y-3">
-      <div class="rounded-2xl overflow-hidden border play-border shadow-sm aspect-video bg-slate-900">
-        <img id="detailBanner" src="" alt="" class="w-full h-full object-cover" />
+      <div class="play-detail-media border play-border shadow-sm bg-slate-900">
+        <img id="detailBanner" src="" alt="" />
       </div>
     </section>
 
@@ -206,7 +224,7 @@
         <h2 class="text-lg font-bold tracking-tight">Trò chơi tương tự</h2>
         <span class="text-xs font-semibold play-muted">Vuốt xem thêm →</span>
       </div>
-      <div id="detailRelatedGrid" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+      <div id="detailRelatedGrid" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
     </section>
   </main>
 
@@ -450,16 +468,15 @@
 
       // 1. Editorial Promo Cards (Horizontal Scroll)
       promoGrid.innerHTML = filtered.slice(0, 4).map(g => `
-        <article data-open="${g.id}" class="play-promo shrink-0 w-[285px] sm:w-[320px] snap-start cursor-pointer group">
-          <div class="rounded-2xl overflow-hidden aspect-video bg-slate-900 border play-border shadow-xs mb-2.5">
-            <img src="${g.banner}" alt="${g.title}" decoding="async" class="play-card-img w-full h-full object-cover" />
+        <article data-open="${g.id}" class="play-promo snap-start cursor-pointer group">
+          <div class="play-promo-media bg-slate-900 border play-border shadow-xs mb-2.5">
+            <img src="${g.banner}" alt="${g.title}" decoding="async" class="play-card-img" />
           </div>
           <div class="flex items-center gap-3 px-0.5">
-            <img src="${g.logo}" alt="${g.title}" class="w-12 h-12 rounded-2xl object-cover border play-border shadow-xs shrink-0" />
+            <img src="${g.logo}" alt="${g.title}" class="play-promo-logo border play-border shadow-xs" />
             <div class="min-w-0 flex-1">
               <h3 class="text-sm font-bold truncate leading-snug">${g.title}</h3>
-              <div class="text-xs play-muted truncate">${g.category} • ${g.badge}</div>
-              <div class="text-[11px] font-semibold play-muted mt-0.5">${g.rating} ★</div>
+              <div class="text-xs play-muted truncate mt-0.5">${g.category} • ${g.badge}</div>
             </div>
           </div>
         </article>
@@ -470,14 +487,14 @@
       chartsGrid.innerHTML = filtered.map((g, idx) => `
         <button type="button" data-open="${g.id}" class="play-row w-full rounded-2xl px-2.5 py-2.5 flex items-center gap-3.5 text-left transition active:scale-[0.99] cursor-pointer">
           <span class="w-5 text-center text-sm font-bold play-muted shrink-0 tabular-nums">${idx + 1}</span>
-          <img src="${g.logo}" alt="${g.title}" decoding="async" class="w-14 h-14 rounded-2xl object-cover border play-border shadow-xs shrink-0" />
+          <img src="${g.logo}" alt="${g.title}" decoding="async" class="play-rank-icon border play-border shadow-xs" />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold truncate leading-snug">${g.title}</div>
             <div class="text-xs play-muted truncate mt-0.5">${g.category} • ${g.badge}</div>
             <div class="flex items-center gap-2 text-[11px] play-muted mt-0.5">
-              <span>${g.rating} ★</span>
-              <span>•</span>
               <span>Miễn phí</span>
+              <span>•</span>
+              <span>Chơi trên web</span>
             </div>
           </div>
           <span class="shrink-0 px-3 py-1 rounded-full text-xs font-bold" style="background: var(--play-green-soft); color: var(--play-green);">Xem</span>
@@ -486,10 +503,10 @@
 
       // 3. CH Play Compact App Icon Shelf
       iconShelf.innerHTML = filtered.map(g => `
-        <button type="button" data-open="${g.id}" class="shrink-0 w-24 sm:w-28 text-left group cursor-pointer active:scale-95 transition">
-          <img src="${g.logo}" alt="${g.title}" decoding="async" class="w-24 h-24 sm:w-28 sm:h-28 rounded-[22px] object-cover border play-border shadow-xs mb-2 group-hover:shadow-md transition" />
+        <button type="button" data-open="${g.id}" class="play-shelf-card text-left group cursor-pointer active:scale-95 transition">
+          <img src="${g.logo}" alt="${g.title}" decoding="async" class="play-shelf-icon border play-border shadow-xs mb-2 group-hover:shadow-md transition" />
           <div class="text-xs font-semibold line-clamp-2 leading-snug">${g.title}</div>
-          <div class="text-[11px] play-muted mt-0.5">${g.rating} ★</div>
+          <div class="text-[11px] play-muted mt-0.5 truncate">${g.badge}</div>
         </button>
       `).join("");
 
@@ -515,7 +532,7 @@
       document.getElementById("detailPlayBtn").href = g.url;
 
       document.getElementById("detailStatsBar").innerHTML = [
-        { top: `${g.rating} ★`, sub: `${g.reviews} đánh giá` },
+        { top: g.category, sub: "Thể loại" },
         { top: g.badge, sub: "Nội dung" },
         { top: "3+", sub: "Mọi lứa tuổi" },
         { top: "0 MB", sub: "Chơi trên web" }
@@ -550,10 +567,10 @@
       const related = GAMES.filter(item => item.id !== g.id);
       const relEl = document.getElementById("detailRelatedGrid");
       relEl.innerHTML = related.map(item => `
-        <button type="button" data-rel="${item.id}" class="shrink-0 w-24 sm:w-28 text-left group cursor-pointer active:scale-95 transition">
-          <img src="${item.logo}" alt="${item.title}" decoding="async" class="w-24 h-24 sm:w-28 sm:h-28 rounded-[22px] object-cover border play-border shadow-xs mb-2 group-hover:shadow-md transition" />
+        <button type="button" data-rel="${item.id}" class="play-shelf-card text-left group cursor-pointer active:scale-95 transition">
+          <img src="${item.logo}" alt="${item.title}" decoding="async" class="play-shelf-icon border play-border shadow-xs mb-2 group-hover:shadow-md transition" />
           <div class="text-xs font-semibold line-clamp-2 leading-snug">${item.title}</div>
-          <div class="text-[11px] play-muted mt-0.5">${item.rating} ★</div>
+          <div class="text-[11px] play-muted mt-0.5 truncate">${item.badge}</div>
         </button>
       `).join("");
       relEl.querySelectorAll("button[data-rel]").forEach(btn => {
