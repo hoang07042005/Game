@@ -317,25 +317,25 @@
                 <!-- Mode A: Build Bar -->
                 <div id="build-bar" class="flex flex-col gap-2">
                     <div class="grid grid-cols-4 gap-1.5">
-                        <button id="tower-btn-gun" onclick="selectTowerType('gun')" class="tower-card p-1.5 rounded-xl border-2 border-[var(--border-card)] bg-[var(--bg-soft)] flex flex-col items-center active:scale-95 transition cursor-pointer">
-                            <span class="text-base leading-none mb-0.5">🏹</span>
+                        <button id="tower-btn-gun" onclick="selectTowerType('gun')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
+                            <img src="images/td-tower-gun.png" alt="Nỏ Cát" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
                             <span class="text-[10px] font-extrabold truncate w-full text-center">Nỏ Cát</span>
-                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">40🪙</span>
+                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">40 Xu</span>
                         </button>
-                        <button id="tower-btn-frost" onclick="selectTowerType('frost')" class="tower-card p-1.5 rounded-xl border-2 border-[var(--border-card)] bg-[var(--bg-soft)] flex flex-col items-center active:scale-95 transition cursor-pointer">
-                            <span class="text-base leading-none mb-0.5">❄️</span>
-                            <span class="text-[10px] font-extrabold truncate w-full text-center">Bẫy Gai</span>
-                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">60🪙</span>
-                        </button>
-                        <button id="tower-btn-splash" onclick="selectTowerType('splash')" class="tower-card p-1.5 rounded-xl border-2 border-[var(--border-card)] bg-[var(--bg-soft)] flex flex-col items-center active:scale-95 transition cursor-pointer">
-                            <span class="text-base leading-none mb-0.5">💣</span>
+                        <button id="tower-btn-splash" onclick="selectTowerType('splash')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
+                            <img src="images/td-tower-splash.png" alt="Pháo Cối" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
                             <span class="text-[10px] font-extrabold truncate w-full text-center">Pháo Cối</span>
-                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">85🪙</span>
+                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">85 Xu</span>
                         </button>
-                        <button id="tower-btn-laser" onclick="selectTowerType('laser')" class="tower-card p-1.5 rounded-xl border-2 border-[var(--border-card)] bg-[var(--bg-soft)] flex flex-col items-center active:scale-95 transition cursor-pointer">
-                            <span class="text-base leading-none mb-0.5">☀️</span>
+                        <button id="tower-btn-frost" onclick="selectTowerType('frost')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
+                            <img src="images/td-tower-frost.png" alt="Bẫy Gai" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
+                            <span class="text-[10px] font-extrabold truncate w-full text-center">Bẫy Gai</span>
+                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">60 Xu</span>
+                        </button>
+                        <button id="tower-btn-laser" onclick="selectTowerType('laser')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
+                            <img src="images/td-tower-laser.png" alt="Mặt Trời" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
                             <span class="text-[10px] font-extrabold truncate w-full text-center">Mặt Trời</span>
-                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">110🪙</span>
+                            <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">110 Xu</span>
                         </button>
                     </div>
                     <button id="btn-start-wave" onclick="triggerNextWave()" class="btn-wave-ready w-full py-3 rounded-xl btn-crimson font-display font-extrabold text-sm tracking-wide cursor-pointer">▶ Gọi đợt quái 1</button>
@@ -345,7 +345,7 @@
                 <div id="upgrade-bar" class="hidden flex flex-col gap-2">
                     <div class="flex items-center justify-between desert-soft px-3 py-2 rounded-xl">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span id="sel-tower-icon" class="text-2xl leading-none">🏹</span>
+                            <img id="sel-tower-icon" src="images/td-tower-gun.png" alt="Tower" class="w-10 h-10 rounded-xl object-cover bg-[#FAF1DF] border border-[var(--border-card)] shrink-0">
                             <div class="min-w-0">
                                 <div id="sel-tower-name" class="font-display font-extrabold text-xs truncate">Nỏ Cát · Cấp 1</div>
                                 <div id="sel-tower-stats" class="font-mono-num text-[11px] text-[var(--text-muted)]">ST: 14 | Tầm: 2.4</div>
@@ -437,18 +437,24 @@
         const SPAWN = { c: 4, r: 0 }, BASE = { c: 4, r: 10 };
 
         const TOWER_DEFS = {
-            gun:    { id: 'gun',    name: 'Nỏ Cát',       icon: '🏹', cost: 40,  color: '#B91C1C', accent: '#F59E0B', dmg: 14, range: 2.4, rate: 0.48, projSpeed: 9.5, splash: 0,    slow: 0,    desc: 'Bắn tên nhanh, tầm trung ổn định.' },
-            frost:  { id: 'frost',  name: 'Bẫy Gai Băng', icon: '❄️', cost: 60,  color: '#0284C7', accent: '#7DD3FC', dmg: 9,  range: 2.2, rate: 0.85, projSpeed: 7.5, splash: 0.85, slow: 0.45, desc: 'Làm chậm đàn quái trong vùng.' },
-            splash: { id: 'splash', name: 'Pháo Cối',     icon: '💣', cost: 85,  color: '#EA580C', accent: '#FDBA74', dmg: 28, range: 2.5, rate: 1.35, projSpeed: 6.2, splash: 1.35, slow: 0,    desc: 'Nổ diện rộng tiêu diệt nhóm quái.' },
-            laser:  { id: 'laser',  name: 'Tháp Mặt Trời',icon: '☀️', cost: 110, color: '#D97706', accent: '#FEF08A', dmg: 52, range: 3.4, rate: 1.45, projSpeed: 0,   splash: 0,    slow: 0,    chain: true, desc: 'Tia nắng xuyên giáp, nhảy 2 mục tiêu.' }
+            gun:    { id: 'gun',    name: 'Nỏ Cát',        img: 'images/td-tower-gun.png',    border: '#93000B', cost: 40,  color: '#B91C1C', accent: '#F59E0B', dmg: 14, range: 2.4, rate: 0.48, projSpeed: 9.5, splash: 0,    slow: 0,    isTrap: false, desc: 'Bắn tên nhanh, tầm trung ổn định.' },
+            frost:  { id: 'frost',  name: 'Bẫy Gai',       img: 'images/td-tower-frost.png',  border: '#00497F', cost: 60,  color: '#0284C7', accent: '#7DD3FC', dmg: 9,  range: 1.5, rate: 0.75, projSpeed: 8.5, splash: 0.85, slow: 0.48, isTrap: true,  desc: 'Đặt ngay trên đường đi để làm chậm & gây sát thương.' },
+            splash: { id: 'splash', name: 'Pháo Cối',      img: 'images/td-tower-splash.png', border: '#805600', cost: 85,  color: '#EA580C', accent: '#FDBA74', dmg: 28, range: 2.5, rate: 1.35, projSpeed: 6.2, splash: 1.35, slow: 0,    isTrap: false, desc: 'Nổ diện rộng tiêu diệt nhóm quái.' },
+            laser:  { id: 'laser',  name: 'Tháp Mặt Trời', img: 'images/td-tower-laser.png',  border: '#D97706', cost: 110, color: '#D97706', accent: '#FEF08A', dmg: 52, range: 3.4, rate: 1.45, projSpeed: 0,   splash: 0,    slow: 0,    isTrap: false, chain: true, desc: 'Tia nắng xuyên giáp, nhảy 2 mục tiêu.' }
         };
 
         const ENEMY_DEFS = {
-            slime:  { id: 'slime',  name: 'Bọ Cạp Cát', hp: 42,  speed: 1.45, reward: 10, color: '#16A34A', radius: 0.28 },
-            goblin: { id: 'goblin', name: 'Cướp Sa Mạc',hp: 28,  speed: 2.35, reward: 12, color: '#EA580C', radius: 0.25 },
-            golem:  { id: 'golem',  name: 'Golem Đá',   hp: 135, speed: 0.92, reward: 22, color: '#64748B', radius: 0.34 },
-            boss:   { id: 'boss',   name: 'Chúa Cát',   hp: 480, speed: 0.72, reward: 75, color: '#93000B', radius: 0.40 }
+            slime:  { id: 'slime',  name: 'Lính Sa Mạc',       hp: 42,  speed: 1.45, reward: 10, color: '#65A30D', radius: 0.30, img: 'images/td-enemy-scout.png' },
+            goblin: { id: 'goblin', name: 'Sát Thủ Cát',       hp: 28,  speed: 2.35, reward: 12, color: '#EA580C', radius: 0.28, img: 'images/td-enemy-raider.png' },
+            golem:  { id: 'golem',  name: 'Chiến Binh Giáp Đá',hp: 135, speed: 0.92, reward: 22, color: '#64748B', radius: 0.36, img: null },
+            boss:   { id: 'boss',   name: 'Tướng Quân Sa Mạc', hp: 480, speed: 0.72, reward: 75, color: '#93000B', radius: 0.44, img: null }
         };
+
+        const SPRITES = { towers: {}, enemies: {} };
+        function preloadSprites() {
+            Object.values(TOWER_DEFS).forEach(d => { const im = new Image(); im.src = d.img; SPRITES.towers[d.id] = im; });
+            Object.values(ENEMY_DEFS).forEach(d => { if (d.img) { const im = new Image(); im.src = d.img; SPRITES.enemies[d.id] = im; } });
+        }
 
         const STAGE_NAMES = [
             'Ốc Đảo Cát', 'Đền Cổ Sa Mạc', 'Hẻm Đá Đỏ', 'Giếng Ngọc Xanh', 'Cổng Nhân Sư',
@@ -461,31 +467,46 @@
             const waves = Math.min(3 + Math.ceil(stageNum * 0.35), 9);
             const startGold = 120 + stageNum * 18, maxHp = stageNum <= 5 ? 12 : 10, hpScale = 1 + (stageNum - 1) * 0.24;
             const rocks = [];
-            const pushUnique = (c, r) => {
+            const pushObs = (c, r, kind = 'rock') => {
                 if ((c === SPAWN.c && r === SPAWN.r) || (c === BASE.c && r === BASE.r)) return;
-                if (!rocks.some(k => k.c === c && k.r === r)) rocks.push({ c, r });
+                if (!rocks.some(k => k.c === c && k.r === r)) rocks.push({ c, r, kind });
             };
-            if (stageNum >= 2 && stageNum % 4 === 2) { pushUnique(2, 3); pushUnique(3, 3); pushUnique(5, 7); pushUnique(6, 7); }
-            else if (stageNum >= 3 && stageNum % 4 === 3) { pushUnique(4, 3); pushUnique(3, 3); pushUnique(5, 3); pushUnique(2, 6); pushUnique(6, 6); }
-            else if (stageNum >= 4 && stageNum % 4 === 0) { pushUnique(1, 4); pushUnique(2, 4); pushUnique(3, 4); pushUnique(5, 6); pushUnique(6, 6); pushUnique(7, 6); }
-            else if (stageNum >= 5) { pushUnique(2, 2); pushUnique(6, 2); pushUnique(4, 5); pushUnique(2, 8); pushUnique(6, 8); }
+            if (stageNum === 1) { pushObs(2, 4, 'rock'); pushObs(6, 6, 'oasis'); }
+            else if (stageNum % 4 === 2) { pushObs(2, 3, 'rock'); pushObs(3, 3, 'ruin'); pushObs(5, 7, 'oasis'); pushObs(6, 7, 'rock'); }
+            else if (stageNum % 4 === 3) { pushObs(3, 3, 'ruin'); pushObs(4, 3, 'rock'); pushObs(5, 3, 'ruin'); pushObs(2, 6, 'oasis'); pushObs(6, 6, 'oasis'); }
+            else if (stageNum % 4 === 0) { pushObs(1, 4, 'rock'); pushObs(2, 4, 'rock'); pushObs(3, 4, 'ruin'); pushObs(5, 6, 'oasis'); pushObs(6, 6, 'rock'); pushObs(7, 6, 'ruin'); }
+            else { pushObs(2, 2, 'ruin'); pushObs(6, 2, 'ruin'); pushObs(4, 5, 'oasis'); pushObs(2, 8, 'rock'); pushObs(6, 8, 'rock'); }
             return { stage: stageNum, name: STAGE_NAMES[stageNum - 1] || `Vùng ${stageNum}`, waves, startGold, maxHp, hpScale, rocks };
         }
         const STAGES = Array.from({ length: 20 }, (_, i) => createStageConfig(i + 1));
 
+        const SHOP_SVG = {
+            rangeBonus: `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><defs><linearGradient id="gOb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><rect x="18" y="28" width="28" height="24" rx="5" fill="url(#gOb)" stroke="#78350F" stroke-width="2"/><path d="M14 28L32 12L50 28Z" fill="#93000B" stroke="#78350F" stroke-width="2"/><circle cx="32" cy="39" r="6" fill="#0284C7" stroke="#E0F2FE" stroke-width="2"/></svg>`,
+            trapSlow:   `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><ellipse cx="32" cy="36" rx="22" ry="13" fill="#D97706" opacity="0.35"/><ellipse cx="32" cy="36" rx="16" ry="9" fill="#B45309" opacity="0.65"/><ellipse cx="32" cy="36" rx="8" ry="4.5" fill="#78350F"/><path d="M18 34Q32 22 46 34" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 3"/></svg>`,
+            trapBurn:   `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><path d="M32 10C42 22 48 30 48 40C48 49 41 55 32 55C23 55 16 49 16 40C16 30 22 22 32 10Z" fill="#EA580C"/><path d="M32 22C38 30 41 35 41 42C41 47 37 51 32 51C27 51 23 47 23 42C23 35 26 30 32 22Z" fill="#FACC15"/></svg>`,
+            hpBonus:    `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><path d="M32 10L50 18V33C50 44 42 52 32 56C22 52 14 44 14 33V18L32 10Z" fill="#00497F" stroke="#F59E0B" stroke-width="3"/><path d="M32 18V48M22 30H42" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+            goldBonus:  `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><rect x="14" y="26" width="36" height="24" rx="5" fill="#92400E" stroke="#F59E0B" stroke-width="2.5"/><path d="M14 32H50" stroke="#FDE68A" stroke-width="3"/><circle cx="32" cy="35" r="5" fill="#FACC15" stroke="#78350F" stroke-width="2"/></svg>`,
+            rewardBonus:`<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><circle cx="32" cy="32" r="19" fill="#F59E0B" stroke="#92400E" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="#FDE68A"/><path d="M32 22L35 29L42 32L35 35L32 42L29 35L22 32L29 29Z" fill="#B45309"/></svg>`,
+            waveBonus:  `<svg viewBox="0 0 64 64" class="w-full h-full bg-[#FAF1DF]"><path d="M20 14H44L34 32L44 50H20L30 32Z" fill="#0284C7" fill-opacity="0.25" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/><path d="M24 18H40L32 30Z" fill="#F59E0B"/><path d="M24 46H40L32 38Z" fill="#F59E0B"/></svg>`
+        };
+
         const SHOP_CATALOG = {
             towers: [
-                { key: 'gun',    name: 'Nỏ Cát 3D',       icon: '🏹', maxLv: 5, baseCost: 40,  stepCost: 45, desc: '+15% sát thương mỗi cấp.' },
-                { key: 'splash', name: 'Pháo Cối Sa Mạc', icon: '💣', maxLv: 5, baseCost: 55,  stepCost: 55, desc: '+15% sát thương nổ diện rộng.' },
-                { key: 'laser',  name: 'Tháp Mặt Trời',   icon: '☀️', maxLv: 5, baseCost: 70,  stepCost: 65, desc: '+15% sát thương tia nắng xuyên giáp.' }
+                { key: 'gun',        name: 'Nỏ Cát 3D',       img: 'images/td-tower-gun.png',    maxLv: 5, baseCost: 40, stepCost: 45, desc: '+15% sát thương bắn tên mỗi cấp.' },
+                { key: 'splash',     name: 'Pháo Cối Sa Mạc', img: 'images/td-tower-splash.png', maxLv: 5, baseCost: 55, stepCost: 55, desc: '+15% sát thương nổ diện rộng.' },
+                { key: 'laser',      name: 'Tháp Mặt Trời',   img: 'images/td-tower-laser.png',  maxLv: 5, baseCost: 70, stepCost: 65, desc: '+15% sát thương tia nắng xuyên giáp.' },
+                { key: 'rangeBonus', name: 'Đài Quan Sát 3D', img: null,                         maxLv: 5, baseCost: 60, stepCost: 55, desc: '+6% tầm bắn cho toàn bộ tháp.' }
             ],
             traps: [
-                { key: 'frost',     name: 'Bẫy Gai Băng',    icon: '❄️', maxLv: 5, baseCost: 50, stepCost: 50, desc: '+15% sát thương & +0.25s thời gian làm chậm.' },
-                { key: 'goldBonus', name: 'Kho Bạc Sa Mạc',  icon: '💰', maxLv: 5, baseCost: 45, stepCost: 50, desc: '+15 vàng khởi đầu mỗi màn chơi.' }
+                { key: 'frost',    name: 'Bẫy Gai Sa Mạc',  img: 'images/td-tower-frost.png', maxLv: 5, baseCost: 50, stepCost: 50, desc: '+15% sát thương & +0.25s làm chậm.' },
+                { key: 'trapSlow', name: 'Cát Lún Huyền Bí',img: null,                        maxLv: 5, baseCost: 45, stepCost: 50, desc: 'Tăng +8% hiệu lực làm chậm của Bẫy Gai.' },
+                { key: 'trapBurn', name: 'Dầu Lửa Sa Mạc',  img: null,                        maxLv: 5, baseCost: 65, stepCost: 60, desc: 'Bẫy Gai đốt cháy địch gây sát thương theo giây.' }
             ],
             relics: [
-                { key: 'hpBonus',     name: 'Khiên Thành Cổ',   icon: '🛡️', maxLv: 5, baseCost: 50, stepCost: 55, desc: '+2 máu tối đa cho Thành Cổ.' },
-                { key: 'rewardBonus', name: 'Ấn Ký Thương Gia', icon: '🏺', maxLv: 5, baseCost: 60, stepCost: 60, desc: '+10% vàng rơi khi tiêu diệt quái.' }
+                { key: 'hpBonus',     name: 'Khiên Thành Cổ',   img: null, maxLv: 5, baseCost: 50, stepCost: 55, desc: '+2 máu tối đa cho Thành Cổ.' },
+                { key: 'goldBonus',   name: 'Kho Bạc Sa Mạc',   img: null, maxLv: 5, baseCost: 45, stepCost: 50, desc: '+15 vàng khởi đầu mỗi màn chơi.' },
+                { key: 'rewardBonus', name: 'Ấn Ký Thương Gia', img: null, maxLv: 5, baseCost: 60, stepCost: 60, desc: '+10% vàng rơi khi tiêu diệt địch.' },
+                { key: 'waveBonus',   name: 'Đồng Hồ Cát Cổ',   img: null, maxLv: 5, baseCost: 55, stepCost: 55, desc: '+8 vàng thưởng thêm mỗi đợt quái.' }
             ]
         };
 
@@ -589,7 +610,7 @@
                 if (cur.c === BASE.c && cur.r === BASE.r) { found = true; break; }
                 for (const [dc, dr] of dirs) {
                     const nc = cur.c + dc, nr = cur.r + dr;
-                    if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS || visited[nr][nc] || blockedGrid[nr][nc] !== 0) continue;
+                    if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS || visited[nr][nc] || (blockedGrid[nr][nc] !== 0 && blockedGrid[nr][nc] !== 3)) continue;
                     visited[nr][nc] = true; parent[nr][nc] = cur; q.push({ c: nc, r: nr });
                 }
             }
@@ -600,9 +621,10 @@
             return path.reverse();
         }
 
-        function canPlaceTowerAt(c, r) {
+        function canPlaceTowerAt(c, r, isTrap = false) {
             if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
             if ((c === SPAWN.c && r === SPAWN.r) || (c === BASE.c && r === BASE.r) || game.grid[r][c] !== 0) return false;
+            if (isTrap) return true;
             game.grid[r][c] = 2;
             if (!computeBFS(SPAWN.c, SPAWN.r, game.grid)) { game.grid[r][c] = 0; return false; }
             for (const e of game.enemies) {
@@ -709,7 +731,7 @@
                 row.className = 'desert-card rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-xs';
                 row.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-12 h-12 rounded-2xl desert-soft flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+                        <div class="w-12 h-12 rounded-2xl desert-soft flex items-center justify-center shrink-0 overflow-hidden">${item.img ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover bg-[#FAF1DF]">` : (SHOP_SVG[item.key] || '')}</div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
                                 <span class="font-display font-extrabold text-sm truncate">${item.name}</span>
@@ -793,11 +815,11 @@
         }
         function getTowerStats(tower) {
             const def = TOWER_DEFS[tower.type], permLv = getShopLv(tower.type);
-            const permMult = 1 + permLv * 0.15;
+            const permMult = 1 + permLv * 0.15, rangeMult = 1 + getShopLv('rangeBonus') * 0.06;
             const lvlMult = tower.level === 1 ? 1 : (tower.level === 2 ? 1.55 : 2.35);
             return {
                 dmg: Math.round(def.dmg * lvlMult * permMult),
-                range: +(def.range + (tower.level - 1) * 0.35).toFixed(1),
+                range: +((def.range + (tower.level - 1) * 0.35) * rangeMult).toFixed(1),
                 rate: def.rate * (tower.level === 1 ? 1 : (tower.level === 2 ? 0.88 : 0.76)),
                 slowDur: 2.0 + (tower.type === 'frost' ? permLv * 0.25 : 0),
                 upgradeCost: Math.round(def.cost * (tower.level === 1 ? 0.85 : 1.35)),
@@ -806,7 +828,7 @@
         }
         function refreshUpgradeBar(tower) {
             const def = TOWER_DEFS[tower.type], st = getTowerStats(tower);
-            document.getElementById('sel-tower-icon').textContent = def.icon;
+            document.getElementById('sel-tower-icon').src = def.img;
             document.getElementById('sel-tower-name').textContent = `${def.name} · Cấp ${tower.level}`;
             document.getElementById('sel-tower-stats').textContent = `ST: ${st.dmg} | Tầm: ${st.range}`;
             const upBtn = document.getElementById('btn-upgrade-tower');
@@ -842,14 +864,14 @@
             const type = game.selectedBuildType, def = TOWER_DEFS[type];
             if (!def) return;
             if (game.gold < def.cost) { sfx.error(); showToast('Không đủ vàng!'); return; }
-            if (!canPlaceTowerAt(c, r)) { sfx.error(); game.invalidFlashCell = { c, r, timer: 0.45 }; showToast('Không thể bịt kín đường đi!'); return; }
-            game.gold -= def.cost; game.grid[r][c] = 2;
+            if (!canPlaceTowerAt(c, r, def.isTrap)) { sfx.error(); game.invalidFlashCell = { c, r, timer: 0.45 }; showToast('Không thể bịt kín đường đi!'); return; }
+            game.gold -= def.cost; game.grid[r][c] = def.isTrap ? 3 : 2;
             game.towers.push({ id: nextId++, type, c, r, level: 1, invested: def.cost, cooldown: 0.1, angle: Math.PI / 2, recoil: 0 });
             game.basePath = computeBFS(SPAWN.c, SPAWN.r, game.grid) || [];
             if (game.basePath.length > game.maxStagePath) game.maxStagePath = game.basePath.length;
             if (game.basePath.length > (saveData.maxPathLen || 0)) { saveData.maxPathLen = game.basePath.length; persistSave(); }
-            recalculateAllEnemyPaths(); sfx.build();
-            spawnParticles(c + 0.5, r + 0.5, def.accent, 10); updateHUD();
+            if (!def.isTrap) recalculateAllEnemyPaths();
+            sfx.build(); spawnParticles(c + 0.5, r + 0.5, def.accent, 10); updateHUD();
         }
         function recalculateAllEnemyPaths() {
             for (const e of game.enemies) {
@@ -872,7 +894,7 @@
         /* ==================== 7. WAVES & COMBAT LOOP ==================== */
         function triggerNextWave() {
             if (game.waveActive || game.wave >= game.totalWaves || game.ended) return;
-            if (game.wave > 0) { game.gold += 15; spawnFloatText(SPAWN.c + 0.5, SPAWN.r + 0.8, '+15🪙', '#F59E0B'); }
+            if (game.wave > 0) { const earlyG = 15 + getShopLv('waveBonus') * 8; game.gold += earlyG; spawnFloatText(SPAWN.c + 0.5, SPAWN.r + 0.8, `+${earlyG}🪙`, '#F59E0B'); }
             game.wave++; game.waveActive = true;
             if (game.wave > saveData.bestWave) { saveData.bestWave = game.wave; persistSave(); }
             const q = [], baseCount = 5 + game.wave * 2 + Math.floor(game.stageCfg.stage * 0.4);
@@ -889,7 +911,7 @@
             const def = ENEMY_DEFS[type], maxHp = Math.round(def.hp * game.stageCfg.hpScale * (1 + (game.wave - 1) * 0.22));
             const rewardMult = 1 + getShopLv('rewardBonus') * 0.1;
             const path = game.basePath.length > 0 ? [...game.basePath] : computeBFS(SPAWN.c, SPAWN.r, game.grid);
-            game.enemies.push({ id: nextId++, type, x: SPAWN.c + 0.5, y: SPAWN.r + 0.5, hp: maxHp, maxHp, speed: def.speed, reward: Math.round(def.reward * rewardMult), color: def.color, radius: def.radius, path: path || [], slowTimer: 0, hitFlash: 0 });
+            game.enemies.push({ id: nextId++, type, x: SPAWN.c + 0.5, y: SPAWN.r + 0.5, hp: maxHp, maxHp, speed: def.speed, reward: Math.round(def.reward * rewardMult), color: def.color, radius: def.radius, path: path || [], slowTimer: 0, hitFlash: 0, facing: 1, walkPhase: Math.random() * 6 });
         }
 
         function update(dt) {
@@ -906,10 +928,17 @@
             for (let i = game.enemies.length - 1; i >= 0; i--) {
                 const e = game.enemies[i];
                 if (e.slowTimer > 0) e.slowTimer -= sDt;
+                if (e.burnTimer > 0) {
+                    e.burnTimer -= sDt; e.burnTick = (e.burnTick || 0) - sDt;
+                    if (e.burnTick <= 0) { e.burnTick = 0.5; damageEnemy(e, e.burnDps || 4, 0, 0); if (!game.enemies.includes(e)) continue; }
+                }
                 if (e.hitFlash > 0) e.hitFlash -= dt * 5;
-                let moveDist = e.speed * (e.slowTimer > 0 ? 0.55 : 1) * sDt;
+                const slowFactor = Math.max(0.28, 0.55 - getShopLv('trapSlow') * 0.05);
+                let moveDist = e.speed * (e.slowTimer > 0 ? slowFactor : 1) * sDt;
+                e.walkPhase = (e.walkPhase || 0) + moveDist * 10;
                 while (moveDist > 0 && e.path.length > 0) {
                     const target = e.path[0], tx = target.c + 0.5, ty = target.r + 0.5, dx = tx - e.x, dy = ty - e.y, dist = Math.hypot(dx, dy);
+                    if (Math.abs(dx) > 0.02) e.facing = dx >= 0 ? 1 : -1;
                     if (dist <= moveDist) { e.x = tx; e.y = ty; moveDist -= dist; e.path.shift(); }
                     else { e.x += (dx / dist) * moveDist; e.y += (dy / dist) * moveDist; moveDist = 0; }
                 }
@@ -970,7 +999,7 @@
             if (game.waveActive && game.spawnQueue.length === 0 && game.enemies.length === 0) {
                 game.waveActive = false;
                 if (game.wave >= game.totalWaves) endGame(true);
-                else { const bonus = 20 + game.wave * 5; game.gold += bonus; showToast(`Hoàn thành đợt ${game.wave}! +${bonus}🪙`); updateHUD(); }
+                else { const bonus = 20 + game.wave * 5 + getShopLv('waveBonus') * 8; game.gold += bonus; showToast(`Hoàn thành đợt ${game.wave}! +${bonus}🪙`); updateHUD(); }
             }
         }
 
@@ -978,7 +1007,11 @@
             const idx = game.enemies.findIndex(e => e.id === enemy.id);
             if (idx === -1) return;
             enemy.hp -= dmg; enemy.hitFlash = 1;
-            if (slowAmount > 0) enemy.slowTimer = Math.max(enemy.slowTimer, slowDur || 2.0);
+            if (slowAmount > 0) {
+                enemy.slowTimer = Math.max(enemy.slowTimer, slowDur || 2.0);
+                const burnLv = getShopLv('trapBurn');
+                if (burnLv > 0) { enemy.burnTimer = 2.5; enemy.burnDps = 4 + burnLv * 3; }
+            }
             spawnFloatText(enemy.x, enemy.y - 0.35, `-${dmg}`, slowAmount > 0 ? '#0284C7' : '#F59E0B');
             if (enemy.hp <= 0) { game.gold += enemy.reward; spawnParticles(enemy.x, enemy.y, enemy.color, 9); game.enemies.splice(idx, 1); updateHUD(); }
         }
@@ -1039,23 +1072,31 @@
         function render() {
             if (!ctx || !canvas) return;
             const cs = cellSize, W = COLS * cs, H = ROWS * cs;
-            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = isDark ? '#1D1813' : '#DDD0B8';
+            ctx.fillRect(0, 0, W, H);
 
+            // 3D beveled desert sand tiles
+            const pad = Math.max(1.5, cs * 0.055), rad = cs * 0.16;
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     const even = (r + c) % 2 === 0;
-                    ctx.fillStyle = isDark ? (even ? '#2A241C' : '#241F18') : (even ? '#EFE5D1' : '#E6D8BE');
-                    ctx.fillRect(c * cs, r * cs, cs, cs);
-                    ctx.strokeStyle = isDark ? 'rgba(255,232,179,0.06)' : 'rgba(128,86,0,0.10)';
-                    ctx.lineWidth = 1; ctx.strokeRect(c * cs, r * cs, cs, cs);
+                    const x = c * cs + pad, y = r * cs + pad, s = cs - pad * 2;
+                    ctx.fillStyle = isDark ? '#17130E' : '#C8B79A';
+                    ctx.beginPath(); ctx.roundRect(x, y + 2, s, s, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? (even ? '#2C251D' : '#262019') : (even ? '#F5ECDC' : '#E7D8BD');
+                    ctx.beginPath(); ctx.roundRect(x, y, s, s - 1.5, rad); ctx.fill();
                 }
             }
 
+            // Floor traps drawn under dashed path so path cleanly runs over them
+            for (const t of game.towers) { if (TOWER_DEFS[t.type].isTrap) drawTower(t, cs); }
+
+            // Crimson dashed BFS path
             if (game.basePath.length > 1) {
                 ctx.save();
-                ctx.strokeStyle = isDark ? 'rgba(248, 113, 113, 0.7)' : 'rgba(147, 0, 11, 0.55)';
-                ctx.lineWidth = Math.max(3, cs * 0.14); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-                ctx.setLineDash([cs * 0.22, cs * 0.22]); ctx.lineDashOffset = game.dashOffset;
+                ctx.strokeStyle = isDark ? 'rgba(248, 113, 113, 0.78)' : '#93000B';
+                ctx.lineWidth = Math.max(3, cs * 0.11); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.setLineDash([cs * 0.22, cs * 0.2]); ctx.lineDashOffset = game.dashOffset;
                 ctx.beginPath();
                 game.basePath.forEach((pt, idx) => { const px = (pt.c + 0.5) * cs, py = (pt.r + 0.5) * cs; if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
                 ctx.stroke(); ctx.restore();
@@ -1063,18 +1104,42 @@
 
             if (game.invalidFlashCell) {
                 ctx.fillStyle = 'rgba(220, 38, 38, 0.5)';
-                ctx.fillRect(game.invalidFlashCell.c * cs, game.invalidFlashCell.r * cs, cs, cs);
+                ctx.beginPath(); ctx.roundRect(game.invalidFlashCell.c * cs + pad, game.invalidFlashCell.r * cs + pad, cs - pad * 2, cs - pad * 2, rad); ctx.fill();
             }
 
             drawEntranceGate(SPAWN.c, SPAWN.r, cs);
             drawDesertCitadel(BASE.c, BASE.r, cs);
 
+            // 3D Desert Obstacles: Rock (Mountain), Ruin (Sandstone Pillar), Oasis (Water Pool)
             for (const rk of game.stageCfg.rocks) {
-                const x = rk.c * cs + cs * 0.08, y = rk.r * cs + cs * 0.08, s = cs * 0.84;
-                ctx.fillStyle = isDark ? '#475569' : '#64748B';
-                ctx.beginPath(); ctx.roundRect(x, y + cs * 0.06, s, s * 0.94, cs * 0.18); ctx.fill();
-                ctx.fillStyle = isDark ? '#64748B' : '#94A3B8';
-                ctx.beginPath(); ctx.roundRect(x, y, s, s * 0.84, cs * 0.18); ctx.fill();
+                const x = rk.c * cs + pad, y = rk.r * cs + pad, s = cs - pad * 2;
+                const cx = rk.c * cs + cs * 0.5, cy = rk.r * cs + cs * 0.5;
+                if (rk.kind === 'oasis') {
+                    ctx.fillStyle = isDark ? '#0C4A6E' : '#0284C7';
+                    ctx.beginPath(); ctx.roundRect(x, y + 2, s, s, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#0369A1' : '#38BDF8';
+                    ctx.beginPath(); ctx.roundRect(x + 2, y + 2, s - 4, s - 5, rad - 1); ctx.fill();
+                    ctx.strokeStyle = 'rgba(224,242,254,0.75)'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.arc(cx - cs * 0.06, cy, cs * 0.16, 0.2, 2.3); ctx.stroke();
+                    ctx.fillStyle = '#16A34A'; ctx.beginPath(); ctx.ellipse(x + s * 0.78, y + s * 0.22, cs * 0.13, cs * 0.06, -0.5, 0, Math.PI * 2); ctx.fill();
+                } else if (rk.kind === 'ruin') {
+                    ctx.fillStyle = isDark ? '#574332' : '#A17C53';
+                    ctx.beginPath(); ctx.roundRect(x, y + 3, s, s, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#785D44' : '#D4B083';
+                    ctx.beginPath(); ctx.roundRect(x, y, s, s - 2.5, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#9A7B5C' : '#EFE0C4';
+                    ctx.beginPath(); ctx.roundRect(cx - cs * 0.2, cy - cs * 0.22, cs * 0.4, cs * 0.44, 4); ctx.fill();
+                    ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1.5; ctx.stroke();
+                } else {
+                    ctx.fillStyle = isDark ? '#1E293B' : '#334155';
+                    ctx.beginPath(); ctx.roundRect(x, y + 3, s, s, rad); ctx.fill();
+                    ctx.fillStyle = isDark ? '#475569' : '#64748B';
+                    ctx.beginPath(); ctx.roundRect(x, y, s, s - 2.5, rad); ctx.fill();
+                    ctx.save(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1.5, cs * 0.05); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - cs * 0.22, cy + cs * 0.14); ctx.lineTo(cx - cs * 0.06, cy - cs * 0.1); ctx.lineTo(cx + cs * 0.06, cy + cs * 0.06);
+                    ctx.lineTo(cx + cs * 0.14, cy - cs * 0.04); ctx.lineTo(cx + cs * 0.24, cy + cs * 0.14); ctx.closePath(); ctx.stroke(); ctx.restore();
+                }
             }
 
             if (game.selectedTowerId !== null) {
@@ -1086,12 +1151,15 @@
                 }
             }
 
-            for (const t of game.towers) drawTower(t, cs);
+            // Solid 3D towers
+            for (const t of game.towers) { if (!TOWER_DEFS[t.type].isTrap) drawTower(t, cs); }
             for (const r of game.rings) {
                 ctx.save(); ctx.globalAlpha = Math.max(0, r.life / 0.28); ctx.strokeStyle = r.color; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.arc(r.x * cs, r.y * cs, r.r * cs, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
             }
-            for (const e of game.enemies) drawEnemy(e, cs);
+            // Depth-sort humanoid warriors by Y so front units overlap back units naturally in 3D
+            const sortedEnemies = [...game.enemies].sort((a, b) => a.y - b.y);
+            for (const e of sortedEnemies) drawEnemy(e, cs);
             for (const b of game.beams) {
                 ctx.save(); ctx.globalAlpha = Math.max(0, b.life / 0.16); ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
                 ctx.beginPath(); b.points.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x * cs, pt.y * cs); else ctx.lineTo(pt.x * cs, pt.y * cs); }); ctx.stroke(); ctx.restore();
@@ -1113,52 +1181,155 @@
         }
 
         function drawEntranceGate(c, r, cs) {
-            const cx = (c + 0.5) * cs, cy = (r + 0.5) * cs;
+            // Animated Dimensional Space Portal / Wormhole Vortex
+            const cx = (c + 0.5) * cs, cy = (r + 0.5) * cs, t = performance.now() * 0.0025;
+            const maxR = cs * 0.46;
             ctx.save();
-            ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.roundRect(c * cs + cs * 0.1, r * cs + cs * 0.1, cs * 0.8, cs * 0.8, cs * 0.22); ctx.fill();
-            ctx.strokeStyle = '#A7F3D0'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.fillStyle = '#FFFFFF'; ctx.font = `800 ${Math.round(cs * 0.26)}px Outfit, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('VÀO', cx, cy); ctx.restore();
+            // Outer cosmic halo
+            const halo = ctx.createRadialGradient(cx, cy, maxR * 0.2, cx, cy, maxR * 1.15);
+            halo.addColorStop(0, '#0B041E'); halo.addColorStop(0.55, 'rgba(124, 58, 237, 0.85)');
+            halo.addColorStop(0.82, 'rgba(56, 189, 248, 0.55)'); halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, maxR * 1.15, 0, Math.PI * 2); ctx.fill();
+            // Deep space singularity core
+            ctx.fillStyle = '#070316'; ctx.beginPath(); ctx.arc(cx, cy, maxR * 0.62, 0, Math.PI * 2); ctx.fill();
+            // Rotating spiral energy arms
+            ctx.translate(cx, cy);
+            for (let arm = 0; arm < 3; arm++) {
+                ctx.save(); ctx.rotate(t + arm * ((Math.PI * 2) / 3));
+                ctx.strokeStyle = arm % 2 === 0 ? '#A855F7' : '#38BDF8';
+                ctx.lineWidth = Math.max(1.8, cs * 0.065); ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(0, 0, maxR * 0.72, 0, Math.PI * 0.75); ctx.stroke();
+                ctx.strokeStyle = '#F0ABFC'; ctx.lineWidth = Math.max(1.2, cs * 0.04);
+                ctx.beginPath();
+                ctx.arc(0, 0, maxR * 0.42, 0.4, Math.PI * 1.1); ctx.stroke();
+                ctx.restore();
+            }
+            // Orbiting star sparks
+            for (let i = 0; i < 4; i++) {
+                const a = -t * 1.4 + i * 1.57;
+                ctx.fillStyle = i % 2 === 0 ? '#E0F2FE' : '#F5D0FE';
+                ctx.beginPath(); ctx.arc(Math.cos(a) * maxR * 0.85, Math.sin(a) * maxR * 0.85, Math.max(1.4, cs * 0.045), 0, Math.PI * 2); ctx.fill();
+            }
+            // Bright singularity center star
+            ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(0, 0, maxR * (0.14 + Math.sin(t * 2) * 0.04), 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
         }
         function drawDesertCitadel(c, r, cs) {
-            const cx = (c + 0.5) * cs, cy = (r + 0.5) * cs;
+            const cx = (c + 0.5) * cs, cy = (r + 0.5) * cs, pad = Math.max(1.5, cs * 0.055), s = cs - pad * 2;
             ctx.save();
-            ctx.fillStyle = '#93000B'; ctx.beginPath(); ctx.roundRect(c * cs + cs * 0.08, r * cs + cs * 0.08, cs * 0.84, cs * 0.84, cs * 0.22); ctx.fill();
-            ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 2.4; ctx.stroke();
-            ctx.font = `${Math.round(cs * 0.46)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('🏰', cx, cy + 1); ctx.restore();
+            ctx.fillStyle = '#002F54'; ctx.beginPath(); ctx.roundRect(c * cs + pad, r * cs + pad + 3, s, s, cs * 0.18); ctx.fill();
+            ctx.fillStyle = '#00497F'; ctx.beginPath(); ctx.roundRect(c * cs + pad, r * cs + pad, s, s - 2, cs * 0.18); ctx.fill();
+            ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = `${Math.round(cs * 0.44)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🏰', cx, cy); ctx.restore();
         }
         function drawTower(t, cs) {
-            const def = TOWER_DEFS[t.type], cx = (t.c + 0.5) * cs, cy = (t.r + 0.5) * cs;
+            const def = TOWER_DEFS[t.type], pad = Math.max(1.5, cs * 0.055);
+            const x = t.c * cs + pad, y = t.r * cs + pad, s = cs - pad * 2, rad = cs * 0.18;
+            const bounce = t.recoil > 0 ? Math.sin(t.recoil * Math.PI) * cs * 0.06 : 0;
             ctx.save();
-            ctx.fillStyle = isDark ? '#3F352A' : '#C8B08A';
-            ctx.beginPath(); ctx.roundRect(t.c * cs + cs * 0.08, t.r * cs + cs * 0.14, cs * 0.84, cs * 0.8, cs * 0.2); ctx.fill();
-            ctx.fillStyle = isDark ? '#574939' : '#FFF8EB';
-            ctx.beginPath(); ctx.roundRect(t.c * cs + cs * 0.08, t.r * cs + cs * 0.06, cs * 0.84, cs * 0.78, cs * 0.2); ctx.fill();
-            ctx.strokeStyle = def.color; ctx.lineWidth = 2.2; ctx.stroke();
-            ctx.translate(cx, cy - cs * 0.03); ctx.rotate(t.angle);
-            const rec = t.recoil * cs * 0.08;
-            ctx.fillStyle = def.color; ctx.beginPath(); ctx.arc(0, 0, cs * 0.23, 0, Math.PI * 2); ctx.fill();
-            ctx.fillRect(-rec, -cs * 0.075, cs * 0.31, cs * 0.15);
-            ctx.fillStyle = def.accent; ctx.beginPath(); ctx.arc(0, 0, cs * 0.09, 0, Math.PI * 2); ctx.fill();
+            // 3D cream tile frame with colored border (matching Stitch 3D board)
+            ctx.fillStyle = 'rgba(45, 24, 10, 0.22)';
+            ctx.beginPath(); ctx.roundRect(x, y + 3, s, s, rad); ctx.fill();
+            ctx.fillStyle = '#FAF1DF';
+            ctx.beginPath(); ctx.roundRect(x, y, s, s - 1.5, rad); ctx.fill();
+            const sprite = SPRITES.towers[t.type];
+            if (sprite && sprite.complete && sprite.naturalWidth > 0) {
+                ctx.save();
+                ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, s - 3, s - 4.5, rad - 1.5); ctx.clip();
+                ctx.drawImage(sprite, x + 1, y + 1 - bounce, s - 2, s - 3);
+                ctx.restore();
+            }
+            ctx.strokeStyle = def.border; ctx.lineWidth = Math.max(2, cs * 0.055);
+            ctx.beginPath(); ctx.roundRect(x, y, s, s - 1.5, rad); ctx.stroke();
             ctx.restore();
             if (t.level > 1) {
-                ctx.save(); ctx.font = `900 ${Math.max(8, Math.round(cs * 0.22))}px Inter, sans-serif`; ctx.fillStyle = '#D97706'; ctx.textAlign = 'center';
-                ctx.fillText('★'.repeat(t.level), cx, t.r * cs + cs * 0.22); ctx.restore();
+                ctx.save();
+                ctx.fillStyle = 'rgba(28, 25, 23, 0.78)';
+                ctx.beginPath(); ctx.roundRect(t.c * cs + cs * 0.18, t.r * cs + cs * 0.04, cs * 0.64, cs * 0.22, 4); ctx.fill();
+                ctx.font = `900 ${Math.max(8, Math.round(cs * 0.19))}px Inter, sans-serif`; ctx.fillStyle = '#FBBF24'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('★'.repeat(t.level), (t.c + 0.5) * cs, t.r * cs + cs * 0.15); ctx.restore();
+            }
+        }
+        function drawHumanoid3D(type, size, phase, isBoss) {
+            const leg = Math.sin(phase) * size * 0.12;
+            const arm = -leg * 0.8;
+            // Flowing crimson cape for Boss
+            if (isBoss) {
+                ctx.fillStyle = '#991B1B';
+                ctx.beginPath(); ctx.moveTo(-size * 0.22, -size * 0.15); ctx.lineTo(-size * 0.42, size * 0.34); ctx.lineTo(size * 0.12, size * 0.32); ctx.closePath(); ctx.fill();
+            }
+            // Boots (marching animation)
+            ctx.fillStyle = '#451A03';
+            ctx.beginPath(); ctx.roundRect(-size * 0.18 + leg, size * 0.16, size * 0.15, size * 0.2, 3); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(size * 0.03 - leg, size * 0.16, size * 0.15, size * 0.2, 3); ctx.fill();
+            // Armored Torso with 3D metallic gradient
+            const bodyG = ctx.createLinearGradient(-size * 0.25, -size * 0.2, size * 0.25, size * 0.2);
+            if (isBoss) { bodyG.addColorStop(0, '#F59E0B'); bodyG.addColorStop(0.5, '#B91C1C'); bodyG.addColorStop(1, '#450A0A'); }
+            else { bodyG.addColorStop(0, '#CBD5E1'); bodyG.addColorStop(0.55, '#64748B'); bodyG.addColorStop(1, '#334155'); }
+            ctx.fillStyle = bodyG;
+            ctx.beginPath(); ctx.roundRect(-size * 0.24, -size * 0.18, size * 0.48, size * 0.4, size * 0.12); ctx.fill();
+            ctx.strokeStyle = isBoss ? '#FCD34D' : '#94A3B8'; ctx.lineWidth = 1.4; ctx.stroke();
+            // Left Tower Shield
+            ctx.fillStyle = isBoss ? '#7F1D1D' : '#475569';
+            ctx.beginPath(); ctx.roundRect(-size * 0.36, -size * 0.12 + arm * 0.4, size * 0.2, size * 0.34, 4); ctx.fill();
+            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.5; ctx.stroke();
+            // Right Weapon (Halberd for Boss / Warhammer for Brute)
+            ctx.save(); ctx.translate(size * 0.24, -size * 0.04 + arm); ctx.rotate(0.25);
+            ctx.fillStyle = '#78350F'; ctx.fillRect(-size * 0.03, -size * 0.32, size * 0.06, size * 0.52);
+            ctx.fillStyle = isBoss ? '#FBBF24' : '#CBD5E1';
+            ctx.beginPath(); ctx.roundRect(-size * 0.12, -size * 0.38, size * 0.24, size * 0.16, 3); ctx.fill();
+            ctx.restore();
+            // Helmet / Head with 3D highlight
+            const headG = ctx.createRadialGradient(-size * 0.05, -size * 0.35, size * 0.02, 0, -size * 0.3, size * 0.22);
+            if (isBoss) { headG.addColorStop(0, '#FEF08A'); headG.addColorStop(0.6, '#D97706'); headG.addColorStop(1, '#78350F'); }
+            else { headG.addColorStop(0, '#F1F5F9'); headG.addColorStop(0.6, '#94A3B8'); headG.addColorStop(1, '#334155'); }
+            ctx.fillStyle = headG;
+            ctx.beginPath(); ctx.arc(0, -size * 0.3, size * 0.19, 0, Math.PI * 2); ctx.fill();
+            // Visor slit
+            ctx.fillStyle = '#0F172A'; ctx.fillRect(-size * 0.08, -size * 0.32, size * 0.2, size * 0.06);
+            // Golden Horned Crown for Boss
+            if (isBoss) {
+                ctx.fillStyle = '#FACC15';
+                ctx.beginPath(); ctx.moveTo(-size * 0.14, -size * 0.44); ctx.lineTo(-size * 0.24, -size * 0.62); ctx.lineTo(-size * 0.04, -size * 0.48); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(size * 0.14, -size * 0.44); ctx.lineTo(size * 0.24, -size * 0.62); ctx.lineTo(size * 0.04, -size * 0.48); ctx.fill();
             }
         }
         function drawEnemy(e, cs) {
             const ex = e.x * cs, ey = e.y * cs, er = e.radius * cs;
+            const bob = Math.abs(Math.sin(e.walkPhase || 0)) * cs * 0.08;
+            const spriteSize = cs * (e.type === 'boss' ? 1.25 : e.type === 'golem' ? 1.08 : 0.96);
             ctx.save();
-            ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(ex, ey + er * 0.75, er * 0.85, er * 0.4, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = e.hitFlash > 0.2 ? '#FFFFFF' : (e.slowTimer > 0 ? '#38BDF8' : e.color);
-            ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.6; ctx.stroke();
-            if (e.type === 'boss') { ctx.font = `${Math.round(cs * 0.38)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👑', ex, ey - er * 0.9); }
-            const bw = er * 2.1, bh = 4, ratio = Math.max(0, e.hp / e.maxHp);
-            ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.fillRect(ex - bw / 2, ey - er - bh - 3, bw, bh);
+            // Ground contact shadow
+            ctx.fillStyle = 'rgba(28, 18, 8, 0.28)';
+            ctx.beginPath(); ctx.ellipse(ex, ey + cs * 0.22, er * 0.95, er * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+            // Frost aura ring when slowed
+            if (e.slowTimer > 0) {
+                ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.ellipse(ex, ey + cs * 0.2, er * 1.1, er * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.save();
+            ctx.translate(ex, ey - bob);
+            if (e.facing < 0) ctx.scale(-1, 1);
+            const sp = SPRITES.enemies[e.type];
+            if (sp && sp.complete && sp.naturalWidth > 0) {
+                if (e.hitFlash > 0.2) ctx.filter = 'brightness(1.8)';
+                ctx.drawImage(sp, -spriteSize / 2, -spriteSize * 0.62, spriteSize, spriteSize);
+                ctx.filter = 'none';
+            } else {
+                if (e.hitFlash > 0.2) ctx.filter = 'brightness(1.7)';
+                drawHumanoid3D(e.type, spriteSize * 0.78, e.walkPhase || 0, e.type === 'boss');
+                ctx.filter = 'none';
+            }
+            ctx.restore();
+            // Crisp HP Bar above warrior head
+            const bw = cs * (e.type === 'boss' ? 0.95 : 0.68), bh = 4, ratio = Math.max(0, e.hp / e.maxHp);
+            const barY = ey - spriteSize * 0.62 - 6;
+            ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(ex - bw / 2, barY, bw, bh, 2); ctx.fill();
             ctx.fillStyle = ratio > 0.5 ? '#22C55E' : (ratio > 0.25 ? '#F59E0B' : '#EF4444');
-            ctx.fillRect(ex - bw / 2, ey - er - bh - 3, bw * ratio, bh); ctx.restore();
+            ctx.beginPath(); ctx.roundRect(ex - bw / 2, barY, bw * ratio, bh, 2); ctx.fill();
+            ctx.restore();
         }
 
         /* ==================== 9. DPR CANVAS & POINTER EVENTS ==================== */
@@ -1189,7 +1360,7 @@
         }
 
         window.addEventListener('load', () => {
-            loadState();
+            loadState(); preloadSprites();
             canvas = document.getElementById('game-canvas'); ctx = canvas.getContext('2d');
             canvas.addEventListener('pointerdown', handleCanvasPointer);
             window.addEventListener('resize', resizeCanvas);
