@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Thành Cổ Sa Mạc 3D - Thủ Thành Chiến Thuật</title>
-    <link rel="icon" type="image/svg+xml" href="images/logo-tower-defense.svg">
+    <link rel="icon" type="image/png" href="images/logo-tower-defense.png">
     <link rel="stylesheet" href="styles/tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
@@ -42,7 +42,9 @@
             --sand-alt: #231E17;
         }
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: 'Inter', sans-serif; }
-        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-main); transition: background-color 0.2s ease, color 0.2s ease; }
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; color: var(--text-main); transition: background-color 0.2s ease, color 0.2s ease; }
+        body { background: linear-gradient(180deg, rgba(24,14,6,0.14), rgba(24,14,6,0.28)), url('images/td-bg-home.webp') center center / cover no-repeat fixed; }
+        .dark body { background: linear-gradient(180deg, rgba(12,14,18,0.34), rgba(12,14,18,0.52)), url('images/td-bg-home.webp') center center / cover no-repeat fixed; }
         .font-display { font-family: 'Outfit', sans-serif; }
         .font-mono-num { font-family: 'Fira Code', monospace; }
         .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
@@ -59,6 +61,8 @@
         .board-2d { transform: rotateX(0deg) scale(1); transition: transform 0.28s ease, box-shadow 0.28s ease; }
         canvas { display: block; touch-action: none; cursor: pointer; }
         @keyframes pulseCrimson { 0%, 100% { box-shadow: 0 6px 16px rgba(147, 0, 11, 0.3); } 50% { box-shadow: 0 8px 24px rgba(185, 28, 28, 0.58); } }
+        .home-bg { background: linear-gradient(180deg, rgba(244,245,247,0.06) 0%, rgba(244,245,247,0.22) 55%, rgba(244,245,247,0.46) 100%), url('images/td-bg-home.webp') center center / cover no-repeat; }
+        .dark .home-bg { background: linear-gradient(180deg, rgba(19,22,26,0.14) 0%, rgba(19,22,26,0.34) 55%, rgba(19,22,26,0.56) 100%), url('images/td-bg-home.webp') center center / cover no-repeat; }
         .btn-wave-ready { animation: pulseCrimson 1.6s ease-in-out infinite; }
     </style>
 </head>
@@ -68,7 +72,7 @@
     <div id="app-shell" class="relative w-full max-w-[460px] h-full sm:max-h-[920px] flex flex-col overflow-hidden sm:rounded-[28px] sm:shadow-2xl border-0 sm:border border-[var(--border-card)] bg-[var(--bg-app)]">
 
         <!-- ==================== SCREEN 1: TRANG CHỦ ==================== -->
-        <section id="screen-home" class="flex-1 flex flex-col overflow-y-auto no-scrollbar">
+        <section id="screen-home" class="home-bg relative flex-1 flex flex-col overflow-y-auto no-scrollbar">
             <!-- Top Bar -->
             <header class="flex items-center justify-between px-4 pt-3.5 pb-2.5 shrink-0">
                 <div class="flex items-center gap-2">
@@ -95,8 +99,8 @@
 
             <div class="px-4 pb-5 flex-1 flex flex-col gap-3.5">
                 <!-- 3D Desert Key Art Showcase Card -->
-                <div class="relative rounded-3xl overflow-hidden shadow-lg border border-amber-900/20 min-h-[250px] flex flex-col justify-between p-4" style="background: url('images/bg-desert-td.svg') center/cover no-repeat;">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#1A0D07]/90 via-[#1A0D07]/25 to-transparent pointer-events-none"></div>
+                <div class="relative rounded-3xl overflow-hidden shadow-lg border border-amber-900/25 min-h-[260px] flex flex-col justify-between p-4" style="background: url('images/td-bg-home.webp') center 42%/cover no-repeat;">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#1A0D07]/70 via-transparent to-transparent pointer-events-none"></div>
                     <div class="relative z-10 flex items-center justify-between">
                         <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-xs text-[10px] font-bold uppercase tracking-wider text-amber-200 border border-amber-300/30">Phiên bản 3D · Lưới 9×11</span>
                         <span class="px-2.5 py-1 rounded-full bg-[#93000B]/90 text-[10px] font-extrabold text-white shadow">20 Màn Chiến Dịch</span>
@@ -188,8 +192,8 @@
 
             <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3">
                 <!-- Desert Diorama Hero Banner -->
-                <div class="relative rounded-2xl overflow-hidden p-4 border border-amber-900/20 shadow-sm" style="background: url('images/bg-desert-td.svg') center/cover no-repeat;">
-                    <div class="absolute inset-0 bg-gradient-to-r from-[#1A0D07]/85 via-[#1A0D07]/55 to-transparent"></div>
+                <div class="relative rounded-2xl overflow-hidden min-h-[175px] flex flex-col justify-end p-4 border border-amber-900/25 shadow-md" style="background: url('images/td-bg-campaign.webp') center/cover no-repeat;">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#1A0D07]/72 via-transparent to-transparent"></div>
                     <div class="relative z-10">
                         <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">Chương 1 · Vùng Cát Đỏ 3D</span>
                         <h3 class="font-display text-xl font-black text-white mt-0.5">Hành Trình Bảo Vệ Thành Cổ</h3>
@@ -382,7 +386,7 @@
         <div id="modal-end" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex items-center justify-center p-4">
             <div class="desert-card w-full max-w-[360px] rounded-3xl overflow-hidden shadow-2xl">
                 <!-- Desert Diorama Header -->
-                <div class="relative h-28 flex flex-col items-center justify-center text-center px-4" style="background: url('images/bg-desert-td.svg') center/cover no-repeat;">
+                <div class="relative h-28 flex flex-col items-center justify-center text-center px-4" style="background: url('images/td-bg-campaign.webp') center/cover no-repeat;">
                     <div class="absolute inset-0 bg-gradient-to-t from-[#1A0D07]/90 via-[#1A0D07]/55 to-[#1A0D07]/30"></div>
                     <span id="end-badge" class="relative z-10 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-extrabold uppercase tracking-wider">MÀN 1 · ỐC ĐẢO CÁT</span>
                     <h2 id="end-title" class="relative z-10 font-display text-2xl font-black text-white mt-1">CHIẾN THẮNG!</h2>
