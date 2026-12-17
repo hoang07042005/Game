@@ -10,72 +10,59 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-street: #0e1525;
-            --panel-bg: #172033;
-            --panel-soft: #1f2b42;
-            --panel-line: #2c3b59;
-            --asphalt: #293548;
-            --asphalt-line: rgba(255, 255, 255, 0.14);
-            --road-outer: #111927;
-            --text-1: #f8fafc;
-            --text-2: #94a3b8;
-        }
-        .light-road {
-            --bg-street: #e2e8f0;
-            --panel-bg: #ffffff;
-            --panel-soft: #f1f5f9;
-            --panel-line: #cbd5e1;
+            --road-bg: #2b3445;
+            --road-lane: rgba(250, 204, 21, 0.32);
+            --sign-bg: linear-gradient(180deg, #059669 0%, #047857 100%);
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --card-text: #0f172a;
+            --card-muted: #475569;
+            --card-line: rgba(15, 23, 42, 0.1);
             --asphalt: #334155;
             --asphalt-line: rgba(255, 255, 255, 0.16);
-            --road-outer: #475569;
-            --text-1: #0f172a;
-            --text-2: #475569;
+            --road-outer: #1e293b;
         }
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-            font-family: 'Inter', system-ui, sans-serif;
+        .night-road {
+            --road-bg: #0b1120;
+            --road-lane: rgba(250, 204, 21, 0.18);
+            --sign-bg: linear-gradient(180deg, #065f46 0%, #064e3b 100%);
+            --card-bg: rgba(15, 23, 42, 0.94);
+            --card-text: #f8fafc;
+            --card-muted: #94a3b8;
+            --card-line: rgba(148, 163, 184, 0.18);
+            --asphalt: #1e293b;
+            --asphalt-line: rgba(255, 255, 255, 0.1);
+            --road-outer: #0f172a;
         }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: 'Inter', system-ui, sans-serif; }
         .font-sign { font-family: 'Space Grotesk', 'Inter', sans-serif; }
         button, a { touch-action: manipulation; }
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100dvh;
-            overflow: hidden;
-            background: var(--bg-street);
-            color: var(--text-1);
-            transition: background-color 0.2s ease, color 0.2s ease;
+        html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; background: var(--road-bg); color: #f8fafc; transition: background-color 0.2s ease; }
+
+        /* City Road Stripes Backdrop */
+        .city-road-bg {
+            background-color: var(--road-bg);
+            background-image:
+                repeating-linear-gradient(180deg, var(--road-lane) 0 28px, transparent 28px 56px),
+                linear-gradient(90deg, rgba(255,255,255,0.06) 0 3px, transparent 3px),
+                linear-gradient(270deg, rgba(255,255,255,0.06) 0 3px, transparent 3px);
+            background-size: 6px 100%, 100% 100%, 100% 100%;
+            background-position: center top, 14px 0, calc(100% - 14px) 0;
+            background-repeat: repeat-y, no-repeat, no-repeat;
         }
-        .hazard-strip {
-            background: repeating-linear-gradient(-45deg, #facc15, #facc15 10px, #111827 10px, #111827 20px);
+        .highway-sign {
+            background: var(--sign-bg);
+            border: 3px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
         }
+        .sheet-surface { background: var(--card-bg); color: var(--card-text); border: 1.5px solid var(--card-line); }
+        .hazard-strip { background: repeating-linear-gradient(-45deg, #facc15, #facc15 10px, #111827 10px, #111827 20px); }
         .curb-barrier {
             background: repeating-linear-gradient(45deg, #fbbf24, #fbbf24 7px, #1e293b 7px, #1e293b 14px);
             box-shadow: inset 0 2px 2px rgba(255,255,255,0.45), 0 3px 0 #78350f, 0 5px 7px rgba(0,0,0,0.42);
         }
-        .car-entity {
-            position: absolute;
-            transition: transform 0.22s cubic-bezier(0.25, 0.9, 0.3, 1);
-            will-change: transform, left, top;
-            cursor: pointer;
-            z-index: 20;
-        }
-        .car-3d-body {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            border-radius: 13px;
-            box-shadow: 0 5px 0 var(--car-edge), 0 10px 14px rgba(2, 6, 23, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.55);
-            border: 1.5px solid rgba(255, 255, 255, 0.42);
-        }
-        .car-glass {
-            background: linear-gradient(135deg, #7dd3fc 0%, #1e293b 38%, #020617 100%);
-            box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.35);
-        }
+        .car-entity { position: absolute; transition: transform 0.22s cubic-bezier(0.25, 0.9, 0.3, 1); will-change: transform, left, top; cursor: pointer; z-index: 20; }
+        .car-3d-body { position: relative; width: 100%; height: 100%; border-radius: 13px; box-shadow: 0 5px 0 var(--car-edge), 0 10px 14px rgba(2, 6, 23, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.42); }
+        .car-glass { background: linear-gradient(135deg, #7dd3fc 0%, #1e293b 38%, #020617 100%); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.35); }
         .car-roof { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7); }
         .car-tire { position: absolute; background: #0f172a; border-radius: 3px; box-shadow: 0 2px 3px rgba(0,0,0,0.5); }
         .car-entity.exiting { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.36s ease; z-index: 35; pointer-events: none; }
@@ -112,94 +99,128 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="h-[100dvh] flex flex-col overflow-hidden">
+<body class="city-road-bg h-[100dvh] flex flex-col overflow-hidden">
 
-    <!-- HIGHWAY SIGN TOP BAR -->
-    <header class="w-full shrink-0 bg-[var(--panel-bg)] border-b-2 border-[var(--panel-line)] z-30">
-        <div class="h-1.5 w-full hazard-strip"></div>
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-                <a href="index.html" class="shrink-0 h-9 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
-                <button id="btn-home" onclick="goHome()" class="hidden shrink-0 h-9 px-2.5 rounded-lg bg-[var(--panel-soft)] border border-[var(--panel-line)] text-xs font-bold flex items-center gap-1 cursor-pointer" title="Về bảng bãi đỗ">🅿️ Bãi đỗ</button>
-                <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="goHome()">
-                    <img src="images/logo-parking-jam.svg" alt="Parking Jam" class="w-8 h-8 rounded-lg shadow shrink-0" />
-                    <div class="leading-tight min-w-0">
-                        <span class="font-sign block text-sm sm:text-base font-bold tracking-tight truncate">PARKING JAM <span class="text-amber-400">3D</span></span>
-                        <span class="hidden sm:block text-[10px] font-semibold text-[var(--text-2)] uppercase tracking-wider">Trạm Điều Phối 50 Bãi Đỗ</span>
-                    </div>
-                </div>
+    <!-- FLOATING STREET TOP BAR -->
+    <header class="w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
+        <div class="flex items-center gap-2">
+            <a href="index.html" class="h-9 px-3.5 rounded-full bg-slate-950/65 hover:bg-slate-950/85 border border-white/15 text-white text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 shadow cursor-pointer" title="Về cổng bãi đỗ">🅿️ Cổng chính</button>
+            <div class="h-9 px-3.5 rounded-full bg-amber-400 text-slate-950 font-sign font-bold text-xs flex items-center gap-1.5 shadow">
+                <span>🪙</span><span id="coin-display" class="tabular-nums">250</span>
             </div>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-                <div class="h-9 px-3 rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center gap-1.5">
-                    <span class="text-sm">🪙</span>
-                    <span id="coin-display" class="font-sign text-sm font-bold text-amber-400 tabular-nums">250</span>
-                </div>
-                <button onclick="toggleTheme()" class="w-9 h-9 rounded-lg bg-[var(--panel-soft)] border border-[var(--panel-line)] flex items-center justify-center cursor-pointer" title="Đổi ánh sáng đường">
-                    <span id="icon-sun" class="text-sm">☀️</span>
-                    <span id="icon-moon" class="hidden text-sm">🌙</span>
-                </button>
-                <button onclick="toggleSound()" class="w-9 h-9 rounded-lg bg-[var(--panel-soft)] border border-[var(--panel-line)] flex items-center justify-center cursor-pointer" title="Âm thanh">
-                    <span id="icon-sound-on" class="text-sm">🔊</span>
-                    <span id="icon-sound-off" class="hidden text-sm">🔇</span>
-                </button>
-            </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-950/65 border border-white/15 flex items-center justify-center cursor-pointer" title="Đổi ngày / đêm">
+                <span id="icon-sun" class="hidden text-sm">☀️</span>
+                <span id="icon-moon" class="text-sm">🌙</span>
+            </button>
+            <button onclick="toggleSound()" class="w-9 h-9 rounded-full bg-slate-950/65 border border-white/15 flex items-center justify-center cursor-pointer" title="Âm thanh">
+                <span id="icon-sound-on" class="text-sm">🔊</span>
+                <span id="icon-sound-off" class="hidden text-sm">🔇</span>
+            </button>
         </div>
     </header>
 
-    <!-- ==================== VIEW 1: TRAFFIC CONTROL LOBBY (INTEGRATED MAP, NO EXTRA SCREEN) ==================== -->
-    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 overflow-hidden">
-        <!-- Split Street Hero -->
-        <section class="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-3 shrink-0">
-            <!-- Left: Highway Exit Mission Card -->
-            <div class="rounded-2xl bg-[var(--panel-bg)] border-2 border-amber-500/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg relative overflow-hidden">
-                <div class="space-y-1.5">
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[11px] font-extrabold uppercase tracking-wider">
-                        🚦 Nhiệm Vụ Kế Tiếp
-                    </div>
-                    <h1 id="btn-continue-title" class="font-sign text-2xl sm:text-3xl font-bold tracking-tight">Bãi Đỗ Màn 1</h1>
-                    <p class="text-xs text-[var(--text-2)] font-medium">Chạm hoặc vuốt 12 loại xe 3D theo hướng mũi tên để giải tỏa kẹt xe.</p>
+    <!-- ==================== VIEW 1: HIGHWAY BILLBOARD POSTER HOME (ZERO INLINE GRID) ==================== -->
+    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-md lg:max-w-lg mx-auto px-4 py-3 flex flex-col justify-between overflow-hidden">
+        <!-- Overhead Highway Gantry Signboard -->
+        <section class="my-auto flex flex-col items-center gap-4 w-full">
+            <div class="highway-sign w-full rounded-[26px] p-5 sm:p-6 relative overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-sign font-bold text-[11px] uppercase tracking-wider">EXIT <span id="home-exit-num">01</span></span>
+                    <span class="text-[11px] font-extrabold text-emerald-100 uppercase tracking-widest">50 BÃI ĐỖ 3D</span>
                 </div>
-                <button onclick="playLatestLevel()" class="shrink-0 px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-sign font-bold text-base shadow-lg shadow-amber-500/25 transition cursor-pointer">
-                    ▶ CHẠY NGAY
+                <div class="flex items-center gap-3.5">
+                    <img src="images/logo-parking-jam.svg" alt="Parking Jam" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-lg border-2 border-white/60 shrink-0" />
+                    <div class="min-w-0">
+                        <h1 class="font-sign text-2xl sm:text-3xl font-bold tracking-tight leading-none text-white">PARKING JAM</h1>
+                        <p id="btn-continue-title" class="text-xs sm:text-sm font-bold text-amber-300 mt-1">Bãi Đỗ Màn 1 đang chờ giải tỏa</p>
+                        <p class="text-[11px] text-emerald-100/85 mt-0.5">12 mẫu xe 3D • Cột trụ • Người đi bộ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tactile Yellow Taxi-Cab Play CTA -->
+            <button onclick="playLatestLevel()" class="w-full rounded-[22px] bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 border-b-[6px] border-amber-700 hover:brightness-105 active:translate-y-0.5 px-6 py-4 flex items-center justify-between text-slate-950 shadow-xl transition cursor-pointer">
+                <div class="flex items-center gap-3 text-left">
+                    <span class="w-11 h-11 rounded-xl bg-slate-950/15 flex items-center justify-center text-2xl">🚦</span>
+                    <div>
+                        <div class="font-sign text-lg sm:text-xl font-bold leading-none">GIẢI TỎA NGAY</div>
+                        <div id="home-cta-sub" class="text-xs font-extrabold text-amber-950/80 mt-0.5">Vào thẳng Bãi 1</div>
+                    </div>
+                </div>
+                <span class="w-10 h-10 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center font-black text-base shadow">▶</span>
+            </button>
+
+            <!-- 2 Highway Action Tiles (Map Drawer & Fleet Preview) -->
+            <div class="w-full grid grid-cols-2 gap-3">
+                <button onclick="openLevelsModal()" class="rounded-2xl bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 p-4 text-left flex flex-col justify-between gap-2 shadow-lg active:scale-95 transition cursor-pointer">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xl">🗺️</span>
+                        <span id="home-progress-text" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-sign text-xs font-bold">1/50</span>
+                    </div>
+                    <div>
+                        <div class="font-sign text-sm font-bold text-white">BẢN ĐỒ 50 BÃI</div>
+                        <div class="text-[11px] text-slate-300">Chọn khu A–E</div>
+                    </div>
+                </button>
+
+                <button onclick="openLevelsModal()" class="rounded-2xl bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 p-4 text-left flex flex-col justify-between gap-2 shadow-lg active:scale-95 transition cursor-pointer">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xl">⭐</span>
+                        <span id="total-stars-badge" class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 font-sign text-xs font-bold">0/150</span>
+                    </div>
+                    <div>
+                        <div class="font-sign text-sm font-bold text-white">THÀNH TÍCH</div>
+                        <div class="text-[11px] text-slate-300">12 loại xe 3D</div>
+                    </div>
                 </button>
             </div>
-
-            <!-- Right: Telemetry Stats Strip -->
-            <div class="rounded-2xl bg-[var(--panel-bg)] border border-[var(--panel-line)] p-4 grid grid-cols-3 gap-2 items-center text-center">
-                <div class="rounded-xl bg-[var(--panel-soft)] p-2.5">
-                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Đã mở</div>
-                    <div id="home-progress-text" class="font-sign text-xl font-bold text-emerald-400 mt-0.5 tabular-nums">1/50</div>
-                </div>
-                <div class="rounded-xl bg-[var(--panel-soft)] p-2.5">
-                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Tổng sao</div>
-                    <div id="total-stars-badge" class="font-sign text-xl font-bold text-amber-400 mt-0.5 tabular-nums">0/150</div>
-                </div>
-                <div class="rounded-xl bg-[var(--panel-soft)] p-2.5">
-                    <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Đội xe 3D</div>
-                    <div class="font-sign text-xl font-bold text-sky-400 mt-0.5">12 loại</div>
-                </div>
-            </div>
         </section>
 
-        <!-- Bottom: Direct 5-Zone Parking Lot Map -->
-        <section class="flex-1 min-h-0 rounded-2xl bg-[var(--panel-bg)] border border-[var(--panel-line)] p-3.5 sm:p-4 flex flex-col gap-3 overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                    <h2 class="font-sign text-sm sm:text-base font-bold uppercase tracking-wide">Bản Đồ 50 Bãi Đỗ</h2>
-                </div>
-                <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-            </div>
-            <div id="levels-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto no-scrollbar pb-1"></div>
-        </section>
+        <!-- Bottom Road Hazard Strip Caption -->
+        <div class="shrink-0 w-full rounded-xl overflow-hidden bg-slate-950/70 border border-white/10">
+            <div class="h-1.5 w-full hazard-strip"></div>
+            <div class="px-4 py-2 text-center text-[11px] font-bold text-slate-300">Chạm hoặc vuốt xe theo mũi tên • Tránh va chạm quá 3 lần</div>
+        </div>
     </main>
 
-    <!-- ==================== VIEW 2: 2-COLUMN TRAFFIC COMMAND DECK (DESKTOP) / STREET STACK (MOBILE) ==================== -->
-    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center gap-3 lg:gap-6 overflow-hidden">
-        <!-- Center/Left: 3D Asphalt Parking Lot -->
-        <div class="order-2 lg:order-1 flex-1 min-h-0 w-full h-full flex items-center justify-center relative">
-            <div id="lot-outer-frame" class="relative aspect-square w-full max-w-[395px] lg:max-w-[500px] max-h-full rounded-3xl bg-[var(--road-outer)] p-5 sm:p-6 flex items-center justify-center shadow-2xl border-2 border-[var(--panel-line)] overflow-hidden">
+    <!-- ==================== MODAL: 50-LOT HIGHWAY MAP SHEET ==================== -->
+    <div id="modal-levels" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="sheet-surface w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl flex flex-col max-h-[84vh]">
+            <div class="h-1.5 w-full hazard-strip shrink-0"></div>
+            <div class="p-5 flex flex-col gap-3 min-h-0 flex-1">
+                <div class="flex items-center justify-between shrink-0">
+                    <div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-emerald-500">BẢN ĐỒ ĐÔ THỊ</div>
+                        <h2 class="font-sign text-xl font-bold">Chọn 50 Bãi Đỗ Xe</h2>
+                    </div>
+                    <button onclick="closeLevelsModal()" class="w-9 h-9 rounded-full bg-slate-500/15 font-black text-sm cursor-pointer">✕</button>
+                </div>
+                <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+                <div id="levels-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto no-scrollbar pb-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: FULL-FOCUS OVERHEAD ROAD ARENA ==================== -->
+    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-xl mx-auto px-3.5 pb-4 pt-1 flex flex-col justify-between gap-2.5 overflow-hidden">
+        <!-- Highway Sign Compact HUD -->
+        <div class="highway-sign rounded-2xl px-4 py-2 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5">
+                <span id="game-level-label" class="font-sign text-base sm:text-lg font-bold text-amber-300">Bãi 1</span>
+                <div id="hearts-container" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/25"></div>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-extrabold tabular-nums">
+                <span>Bước: <strong id="moves-display" class="text-amber-300">0</strong></span>
+                <span>Còn: <strong id="cars-left-display" class="text-emerald-200">0</strong> xe</span>
+            </div>
+        </div>
+
+        <!-- Center 3D Asphalt Parking Lot -->
+        <div class="flex-1 min-h-0 w-full flex items-center justify-center relative">
+            <div id="lot-outer-frame" class="relative aspect-square w-full max-w-[430px] max-h-full rounded-3xl bg-[var(--road-outer)] p-5 sm:p-6 flex items-center justify-center shadow-2xl border-2 border-white/15 overflow-hidden">
                 <div class="absolute inset-2.5 rounded-2xl border-2 border-dashed border-amber-300/25 pointer-events-none"></div>
                 <div id="pedestrian-layer" class="absolute inset-0 pointer-events-none z-30"></div>
                 <div id="parking-lot-box" class="relative w-full h-full rounded-xl bg-[var(--asphalt)] shadow-inner">
@@ -207,87 +228,63 @@
                     <div id="barriers-layer" class="absolute inset-0 pointer-events-none z-10"></div>
                     <div id="vehicles-layer" class="absolute inset-0 z-20"></div>
                 </div>
-                <div id="crane-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black shadow-lg whitespace-nowrap z-40">
+                <div id="crane-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black shadow-lg whitespace-nowrap z-40">
                     🏗️ CHẠM VÀO XE MUỐN NHẤC BỔNG
                 </div>
             </div>
         </div>
 
-        <!-- Right: Traffic Control Panel (Desktop) / Top LED + Bottom Controls (Mobile via contents) -->
-        <aside class="contents lg:flex lg:flex-col lg:gap-3 lg:order-2">
-            <!-- LED Telemetry Card -->
-            <div class="order-1 rounded-2xl bg-[var(--panel-bg)] border border-[var(--panel-line)] p-3 sm:p-4 flex lg:flex-col items-center lg:items-stretch justify-between gap-3 shrink-0">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-2)]">Khu vực</div>
-                        <div id="game-level-label" class="font-sign text-xl font-bold text-amber-400 leading-tight">Màn 1</div>
-                    </div>
-                    <div id="hearts-container" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--panel-soft)]"></div>
-                </div>
-                <div class="flex lg:grid lg:grid-cols-2 gap-2">
-                    <div class="px-3 py-1.5 rounded-xl bg-[var(--panel-soft)] text-center min-w-[68px]">
-                        <div class="text-[9px] font-bold uppercase text-[var(--text-2)]">Bước</div>
-                        <div id="moves-display" class="font-sign text-lg font-bold tabular-nums leading-tight">0</div>
-                    </div>
-                    <div class="px-3 py-1.5 rounded-xl bg-[var(--panel-soft)] text-center min-w-[68px]">
-                        <div class="text-[9px] font-bold uppercase text-[var(--text-2)]">Còn lại</div>
-                        <div id="cars-left-display" class="font-sign text-lg font-bold text-emerald-400 tabular-nums leading-tight">0</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Street Action Boosters -->
-            <div class="order-3 grid grid-cols-3 lg:grid-cols-1 gap-2 shrink-0">
-                <button id="btn-hint" onclick="useHintBooster()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs flex items-center justify-center lg:justify-between gap-1.5 shadow transition cursor-pointer">
-                    <span>💡 Gợi ý xe thoát</span>
-                    <span class="px-2 py-0.5 rounded-md bg-black/25 text-amber-300 text-[10px] font-black">100🪙</span>
-                </button>
-                <button id="btn-crane" onclick="toggleCraneBooster()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center justify-center lg:justify-between gap-1.5 shadow transition cursor-pointer">
-                    <span>🏗️ Cần cẩu nhấc xe</span>
-                    <span class="px-2 py-0.5 rounded-md bg-black/15 text-slate-950 text-[10px] font-black">150🪙</span>
-                </button>
-                <button onclick="restartLevel()" class="py-2.5 px-3 rounded-xl bg-[var(--panel-bg)] hover:bg-[var(--panel-soft)] border border-[var(--panel-line)] active:scale-95 font-bold text-xs flex items-center justify-center lg:justify-between gap-1.5 transition cursor-pointer">
-                    <span>↻ Đặt lại bãi đỗ</span>
-                    <span class="hidden lg:inline text-[10px] text-[var(--text-2)]">Miễn phí</span>
-                </button>
-            </div>
-        </aside>
+        <!-- Bottom Tactile 3-Button Street Lever Dock -->
+        <div class="grid grid-cols-3 gap-2.5 shrink-0">
+            <button id="btn-hint" onclick="useHintBooster()" class="py-2.5 px-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 active:translate-y-0.5 text-white font-extrabold text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
+                <span>💡 Gợi ý</span>
+                <span class="text-[10px] text-emerald-100">100🪙</span>
+            </button>
+            <button id="btn-crane" onclick="toggleCraneBooster()" class="py-2.5 px-2 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 active:translate-y-0.5 text-slate-950 font-black text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
+                <span>🏗️ Cần cẩu</span>
+                <span class="text-[10px] text-amber-950/80">150🪙</span>
+            </button>
+            <button onclick="restartLevel()" class="py-2.5 px-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 active:translate-y-0.5 text-white font-extrabold text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
+                <span>↻ Xếp lại</span>
+                <span class="text-[10px] text-slate-300">Miễn phí</span>
+            </button>
+        </div>
     </main>
 
     <!-- TOAST -->
-    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-black shadow-xl z-50 whitespace-nowrap"></div>
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-xs font-black shadow-xl z-50 whitespace-nowrap"></div>
 
     <!-- END MODAL -->
     <div id="modal-end" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40 flex items-center justify-center p-5">
-        <div class="w-full max-w-[350px] rounded-2xl bg-[var(--panel-bg)] border-2 border-amber-400/50 overflow-hidden shadow-2xl">
+        <div class="sheet-surface w-full max-w-[350px] rounded-[26px] overflow-hidden shadow-2xl">
             <div class="h-2 w-full hazard-strip"></div>
             <div class="p-6 text-center">
-                <div id="end-badge" class="inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider mb-2"></div>
+                <div id="end-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2"></div>
                 <h2 id="end-title" class="font-sign text-2xl font-bold mb-1"></h2>
-                <p id="end-subtitle" class="text-xs text-[var(--text-2)] font-medium mb-3"></p>
+                <p id="end-subtitle" class="text-xs opacity-75 font-medium mb-3"></p>
                 <div id="end-stars" class="hidden flex items-center justify-center gap-2 my-2">
                     <span class="star-icon text-4xl">★</span>
                     <span class="star-icon text-5xl -mt-2">★</span>
                     <span class="star-icon text-4xl">★</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5 bg-[var(--panel-soft)] p-3.5 rounded-xl my-4">
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-500/10 p-3.5 rounded-2xl my-4">
                     <div>
-                        <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Số bước đi</div>
+                        <div class="text-[10px] font-bold uppercase opacity-70">Số bước đi</div>
                         <div id="end-moves" class="font-sign text-lg font-bold tabular-nums">0</div>
                     </div>
                     <div>
-                        <div class="text-[10px] font-bold uppercase text-[var(--text-2)]">Va chạm</div>
+                        <div class="text-[10px] font-bold uppercase opacity-70">Va chạm</div>
                         <div id="end-crashes" class="font-sign text-lg font-bold tabular-nums">0/3</div>
                     </div>
-                    <div id="end-reward-row" class="col-span-2 pt-2 border-t border-[var(--panel-line)] flex items-center justify-center gap-1.5 text-amber-400 font-extrabold text-xs">
+                    <div id="end-reward-row" class="col-span-2 pt-2 border-t border-slate-500/15 flex items-center justify-center gap-1.5 text-amber-500 font-extrabold text-xs">
                         <span>Thưởng:</span><span id="end-reward">+10 xu vàng</span>
                     </div>
                 </div>
                 <div class="flex flex-col gap-2">
-                    <button id="btn-end-next" onclick="handleNextLevel()" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-sign font-bold text-sm transition cursor-pointer">MÀN TIẾP THEO</button>
+                    <button id="btn-end-next" onclick="handleNextLevel()" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-sign font-bold text-sm transition cursor-pointer">MÀN TIẾP THEO</button>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="restartLevel()" class="py-2.5 rounded-xl bg-[var(--panel-soft)] font-bold text-xs cursor-pointer">Chơi lại</button>
-                        <button onclick="goHome()" class="py-2.5 rounded-xl bg-[var(--panel-soft)] font-bold text-xs cursor-pointer">Bản đồ bãi</button>
+                        <button onclick="restartLevel()" class="py-2.5 rounded-2xl bg-slate-500/15 font-bold text-xs cursor-pointer">Chơi lại</button>
+                        <button onclick="goHome()" class="py-2.5 rounded-2xl bg-slate-500/15 font-bold text-xs cursor-pointer">Cổng chính</button>
                     </div>
                 </div>
             </div>
@@ -298,19 +295,14 @@
         class ParkingSound {
             constructor() { this.ctx = null; this.enabled = true; }
             init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
+                if (!this.ctx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) this.ctx = new Ctx(); }
                 if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
             }
             tone(freq, type, dur, vol = 0.15, endFreq = null) {
                 if (!this.enabled) return;
-                this.init();
-                if (!this.ctx) return;
+                this.init(); if (!this.ctx) return;
                 const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                osc.type = type; osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
                 if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + dur);
                 gain.gain.setValueAtTime(vol, this.ctx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
@@ -353,7 +345,7 @@
         const STYLES_LEN3 = CAR_STYLES.map((s, i) => s.len === 3 ? i : -1).filter(i => i >= 0);
 
         const STORAGE_KEY = 'parking_jam_hub_save_v1';
-        let saveData = { coins: 250, unlockedLevel: 1, levelStars: {}, darkMode: true, soundOn: true };
+        let saveData = { coins: 250, unlockedLevel: 1, levelStars: {}, darkMode: false, soundOn: true };
         let activeChapter = 0;
 
         let game = {
@@ -361,9 +353,7 @@
             cars: [], pillars: [], pedestrians: [], lives: 3, crashes: 0, moves: 0, parMoves: 5,
             hintCarId: null, craneMode: false, isOver: false, animatingCarIds: new Set()
         };
-
-        let pedAnimFrame = null;
-        let lastPedTime = 0;
+        let pedAnimFrame = null, lastPedTime = 0;
 
         function loadSave() {
             try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...saveData, ...JSON.parse(raw) }; } catch {}
@@ -372,7 +362,7 @@
         }
         function persistSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} }
         function applyTheme() {
-            document.documentElement.classList.toggle('light-road', !saveData.darkMode);
+            document.documentElement.classList.toggle('night-road', saveData.darkMode);
             document.getElementById('icon-sun').classList.toggle('hidden', !saveData.darkMode);
             document.getElementById('icon-moon').classList.toggle('hidden', saveData.darkMode);
         }
@@ -461,21 +451,26 @@
             stopPedestrianLoop();
             game.craneMode = false;
             document.getElementById('modal-end').classList.add('hidden');
+            document.getElementById('modal-levels').classList.add('hidden');
             document.getElementById('screen-game').classList.add('hidden');
             document.getElementById('screen-home').classList.remove('hidden');
             document.getElementById('btn-home').classList.add('hidden');
             renderHome();
         }
+        function openLevelsModal() { renderHome(); document.getElementById('modal-levels').classList.remove('hidden'); }
+        function closeLevelsModal() { document.getElementById('modal-levels').classList.add('hidden'); }
 
         function renderHome() {
+            document.getElementById('home-exit-num').textContent = String(saveData.unlockedLevel).padStart(2, '0');
             document.getElementById('home-progress-text').textContent = `${saveData.unlockedLevel}/50`;
-            document.getElementById('btn-continue-title').textContent = `Bãi Đỗ Màn ${saveData.unlockedLevel}`;
+            document.getElementById('btn-continue-title').textContent = `Bãi Đỗ Màn ${saveData.unlockedLevel} đang chờ giải tỏa`;
+            document.getElementById('home-cta-sub').textContent = `Vào thẳng Bãi ${saveData.unlockedLevel}`;
             const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
             document.getElementById('total-stars-badge').textContent = `${totalStars}/150`;
 
             document.getElementById('chapter-tabs').innerHTML = CHAPTERS.map(ch => {
                 const active = ch.id === activeChapter;
-                return `<button type="button" onclick="activeChapter=${ch.id};renderHome()" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${active ? 'bg-amber-400 text-slate-950' : 'bg-[var(--panel-soft)] text-[var(--text-2)] hover:text-[var(--text-1)]'}">${ch.label}</button>`;
+                return `<button type="button" onclick="activeChapter=${ch.id};renderHome()" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${active ? 'bg-emerald-600 text-white shadow' : 'bg-slate-500/15 hover:bg-slate-500/25'}">${ch.label}</button>`;
             }).join('');
 
             const ch = CHAPTERS[activeChapter], grid = document.getElementById('levels-grid');
@@ -483,22 +478,22 @@
             for (let lvl = ch.start; lvl <= ch.end; lvl++) {
                 const unlocked = lvl <= saveData.unlockedLevel, isCurrent = lvl === saveData.unlockedLevel, stars = saveData.levelStars[lvl] || 0;
                 const btn = document.createElement('button');
-                btn.className = `rounded-xl p-3 border flex items-center justify-between sm:flex-col sm:justify-center gap-1.5 transition active:scale-95 ${
+                btn.className = `rounded-2xl p-3 border-2 flex items-center justify-between sm:flex-col sm:justify-center gap-1 transition active:scale-95 ${
                     isCurrent
                         ? 'bg-amber-400 border-amber-300 text-slate-950 shadow-md cursor-pointer'
                         : unlocked
-                            ? 'bg-[var(--panel-soft)] border-[var(--panel-line)] hover:border-amber-400 cursor-pointer'
-                            : 'bg-[var(--panel-soft)]/45 border-transparent opacity-45 cursor-not-allowed'
+                            ? 'bg-slate-500/10 border-slate-500/20 hover:border-emerald-500 cursor-pointer'
+                            : 'bg-slate-500/5 border-transparent opacity-45 cursor-not-allowed'
                 }`;
                 if (unlocked) {
-                    btn.onclick = () => startLevel(lvl);
+                    btn.onclick = () => { closeLevelsModal(); startLevel(lvl); };
                     const tag = lvl >= 16 ? '7×7 🚶' : lvl >= 6 ? '6×6 🚶' : '6×6';
                     let starsHtml = '<div class="flex gap-0.5 text-xs">';
-                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-slate-950' : 'text-amber-400') : (isCurrent ? 'text-slate-950/30' : 'text-slate-500/40')}">★</span>`;
+                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-slate-950' : 'text-amber-500') : 'opacity-30'}">★</span>`;
                     starsHtml += '</div>';
-                    btn.innerHTML = `<div class="text-left sm:text-center"><div class="font-sign text-base font-bold leading-none">Bãi ${lvl}</div><div class="text-[10px] font-semibold mt-0.5 ${isCurrent ? 'text-slate-800' : 'text-[var(--text-2)]'}">${tag}</div></div>${starsHtml}`;
+                    btn.innerHTML = `<div class="text-left sm:text-center"><div class="font-sign text-base font-bold leading-none">Bãi ${lvl}</div><div class="text-[10px] font-semibold mt-0.5 opacity-75">${tag}</div></div>${starsHtml}`;
                 } else {
-                    btn.innerHTML = `<span class="font-sign text-sm font-bold text-[var(--text-2)]">Bãi ${lvl}</span><span>🔒</span>`;
+                    btn.innerHTML = `<span class="font-sign text-sm font-bold opacity-65">Bãi ${lvl}</span><span>🔒</span>`;
                 }
                 grid.appendChild(btn);
             }
@@ -548,7 +543,7 @@
             document.getElementById('cars-left-display').textContent = game.cars.filter(c => !c.exited).length;
             const heartsBox = document.getElementById('hearts-container');
             heartsBox.innerHTML = '';
-            for (let i = 1; i <= 3; i++) heartsBox.innerHTML += `<span class="text-sm ${i <= game.lives ? 'text-rose-500' : 'text-slate-500/35'}">♥</span>`;
+            for (let i = 1; i <= 3; i++) heartsBox.innerHTML += `<span class="text-sm ${i <= game.lives ? 'text-rose-400' : 'text-white/25'}">♥</span>`;
         }
 
         function buildParkingGridAndBarriers() {
@@ -780,12 +775,12 @@
 
             const modal = document.getElementById('modal-end');
             document.getElementById('end-badge').textContent = `BÃI ${game.level}`;
-            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-emerald-500/20 text-emerald-400';
+            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-emerald-500/20 text-emerald-500';
             document.getElementById('end-title').textContent = 'GIẢI TỎA XONG!';
             document.getElementById('end-subtitle').textContent = 'Toàn bộ phương tiện đã rời bãi an toàn';
             const starsBox = document.getElementById('end-stars');
             starsBox.classList.remove('hidden');
-            starsBox.querySelectorAll('.star-icon').forEach((el, idx) => { el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'text-slate-500/35'}`; });
+            starsBox.querySelectorAll('.star-icon').forEach((el, idx) => { el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'opacity-30'}`; });
             document.getElementById('end-moves').textContent = `${game.moves} bước`;
             document.getElementById('end-crashes').textContent = `${game.crashes}/3`;
             document.getElementById('end-reward-row').classList.remove('hidden');
@@ -799,7 +794,7 @@
             game.isOver = true; sfx.lose();
             const modal = document.getElementById('modal-end');
             document.getElementById('end-badge').textContent = `BÃI ${game.level}`;
-            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-rose-500/20 text-rose-400';
+            document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-rose-500/20 text-rose-500';
             document.getElementById('end-title').textContent = 'HẾT MẠNG AN TOÀN';
             document.getElementById('end-subtitle').textContent = 'Bạn đã để xảy ra 3 lần va chạm';
             document.getElementById('end-stars').classList.add('hidden');

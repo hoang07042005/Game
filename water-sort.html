@@ -3,94 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Đổ Nước Phân Loại Màu - Water Sort Lab 300 cấp độ với ống nghiệm thủy tinh 3D, màn Bí Ẩn (?), Hoàn tác, Thêm ống và lưu tiến độ đám mây.">
+    <meta name="description" content="Đổ Nước Phân Loại Màu - Water Sort Apothecary 300 cấp độ với ống nghiệm thủy tinh 3D, màn Bí Ẩn (?), Hoàn tác, Thêm ống và lưu tiến độ đám mây.">
     <link rel="icon" type="image/svg+xml" href="images/logo-water-sort.svg">
-    <title>Water Sort Lab — Đổ Nước Phân Loại Màu</title>
+    <title>Water Sort — Phòng Pha Chế Sắc Màu</title>
     <link rel="stylesheet" href="styles/tailwind.css" />
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --lab-bg: linear-gradient(150deg, #ede9fe 0%, #e0f2fe 52%, #ecfeff 100%);
-            --glass-card: rgba(255, 255, 255, 0.78);
-            --glass-border: rgba(255, 255, 255, 0.92);
-            --shelf-line: rgba(139, 92, 246, 0.22);
-            --text-1: #1e1b4b;
-            --text-2: #6366f1;
-            --text-muted: #64748b;
-            --tube-glass: linear-gradient(90deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.2) 38%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0.52) 100%);
-            --tube-border: rgba(129, 140, 248, 0.72);
+            --zen-bg: radial-gradient(circle at 50% 18%, #14b8a6 0%, #0f766e 48%, #042f2e 100%);
+            --zen-glass: rgba(255, 255, 255, 0.14);
+            --zen-border: rgba(255, 255, 255, 0.24);
+            --sheet-bg: rgba(13, 38, 38, 0.96);
+            --sheet-text: #f0fdfa;
+            --shelf-line: rgba(153, 246, 228, 0.32);
+            --text-1: #f0fdfa;
+            --text-muted: rgba(204, 251, 241, 0.78);
+            --tube-glass: linear-gradient(90deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.09) 40%, rgba(255,255,255,0.03) 76%, rgba(255,255,255,0.28) 100%);
+            --tube-border: rgba(204, 251, 241, 0.72);
             --tube-rim: #ffffff;
-            --tube-shadow: rgba(49, 46, 129, 0.16);
+            --tube-shadow: rgba(2, 44, 34, 0.45);
         }
-        .dark {
-            --lab-bg: linear-gradient(155deg, #130f26 0%, #0f172a 55%, #0c1f2c 100%);
-            --glass-card: rgba(30, 27, 58, 0.76);
-            --glass-border: rgba(167, 139, 250, 0.22);
-            --shelf-line: rgba(167, 139, 250, 0.28);
-            --text-1: #f5f3ff;
-            --text-2: #a5b4fc;
-            --text-muted: #94a3b8;
-            --tube-glass: linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 38%, rgba(255,255,255,0.02) 76%, rgba(255,255,255,0.16) 100%);
-            --tube-border: rgba(165, 180, 252, 0.45);
-            --tube-rim: rgba(224, 231, 255, 0.65);
-            --tube-shadow: rgba(0, 0, 0, 0.55);
+        .light-zen {
+            --zen-bg: radial-gradient(circle at 50% 18%, #ffffff 0%, #ccfbf1 52%, #99f6e4 100%);
+            --zen-glass: rgba(255, 255, 255, 0.72);
+            --zen-border: rgba(20, 184, 166, 0.28);
+            --sheet-bg: rgba(255, 255, 255, 0.97);
+            --sheet-text: #134e4a;
+            --shelf-line: rgba(13, 148, 136, 0.26);
+            --text-1: #134e4a;
+            --text-muted: #0f766e;
+            --tube-glass: linear-gradient(90deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.24) 40%, rgba(255,255,255,0.1) 76%, rgba(255,255,255,0.58) 100%);
+            --tube-border: rgba(13, 148, 136, 0.6);
+            --tube-rim: #ffffff;
+            --tube-shadow: rgba(15, 118, 110, 0.2);
         }
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
         .font-lab { font-family: 'Quicksand', 'Plus Jakarta Sans', sans-serif; }
         button, a { touch-action: manipulation; }
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100dvh;
-            overflow: hidden;
-            background: var(--lab-bg);
-            color: var(--text-1);
-            transition: color 0.2s ease;
-        }
-        .lab-glass {
-            background: var(--glass-card);
-            border: 1.5px solid var(--glass-border);
-            box-shadow: 0 10px 28px rgba(49, 46, 129, 0.08);
-        }
-        .lab-shelf {
-            position: relative;
-            padding-bottom: 12px;
-        }
-        .lab-shelf::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 6%;
-            right: 6%;
-            height: 6px;
-            border-radius: 999px;
-            background: var(--shelf-line);
-        }
+        html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; background: var(--zen-bg); color: var(--text-1); transition: color 0.2s ease; }
+
+        .zen-glass { background: var(--zen-glass); border: 1.5px solid var(--zen-border); backdrop-filter: blur(10px); }
+        .sheet-panel { background: var(--sheet-bg); color: var(--sheet-text); border: 1.5px solid var(--zen-border); }
+        .lab-shelf { position: relative; padding-bottom: 12px; }
+        .lab-shelf::after { content: ''; position: absolute; bottom: 0; left: 6%; right: 6%; height: 6px; border-radius: 999px; background: var(--shelf-line); }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        @keyframes floatBottle { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
+        .hero-bottle { animation: floatBottle 3.6s ease-in-out infinite; }
+
         /* 3D Glass Tube (Zero-stutter transform-only selection) */
-        .tube-wrapper {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
-        }
+        .tube-wrapper { position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
         .tube-wrapper.selected { transform: translateY(-16px); z-index: 25; }
-        .tube-wrapper.selected .tube-body {
-            border-color: #8b5cf6;
-            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.38), inset 0 -6px 10px rgba(255,255,255,0.28), 0 12px 18px var(--tube-shadow);
-        }
+        .tube-wrapper.selected .tube-body { border-color: #fde047; box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), inset 0 -6px 10px rgba(255,255,255,0.28), 0 12px 18px var(--tube-shadow); }
         @keyframes invalidShake {
             0%, 100% { transform: translateX(0); }
             20% { transform: translateX(-7px) rotate(-3deg); }
@@ -99,245 +64,182 @@
             80% { transform: translateX(5px) rotate(2deg); }
         }
         .tube-invalid { animation: invalidShake 0.28s ease-in-out !important; }
-        .tube-hint-src .tube-body { border-color: #10b981 !important; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.5); }
-        .tube-hint-dst .tube-body { border-color: #06b6d4 !important; box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.5); }
+        .tube-hint-src .tube-body { border-color: #4ade80 !important; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.55); }
+        .tube-hint-dst .tube-body { border-color: #38bdf8 !important; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.55); }
 
-        .tube-rim {
-            width: 116%;
-            height: 8px;
-            border-radius: 999px;
-            background: linear-gradient(180deg, var(--tube-rim), var(--tube-border));
-            border: 1.5px solid var(--tube-border);
-            z-index: 12;
-            box-shadow: 0 3px 4px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.8);
-        }
-        .tube-body {
-            position: relative;
-            width: 100%;
-            flex: 1;
-            margin-top: -1px;
-            background: var(--tube-glass);
-            border: 2.4px solid var(--tube-border);
-            border-top: none;
-            border-bottom-left-radius: 999px;
-            border-bottom-right-radius: 999px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column-reverse;
-            box-shadow: inset 0 -6px 10px rgba(255,255,255,0.28), inset 3px 0 6px rgba(255,255,255,0.22), 0 10px 16px var(--tube-shadow);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .tube-body::before {
-            content: '';
-            position: absolute;
-            top: 8px; bottom: 16px; left: 14%; width: 17%;
-            border-radius: 999px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.14) 100%);
-            pointer-events: none; z-index: 15;
-        }
-        .tube-body::after {
-            content: '';
-            position: absolute;
-            top: 14px; bottom: 22px; right: 12%; width: 7%;
-            border-radius: 999px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.05) 100%);
-            pointer-events: none; z-index: 15;
-        }
-        .liquid-layer {
-            width: 100%;
-            height: 25%;
-            position: relative;
-            transition: height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.14);
-        }
-        .liquid-layer.top-surface::before {
-            content: '';
-            position: absolute;
-            top: -3px; left: 0; right: 0; height: 6px;
-            background: rgba(255, 255, 255, 0.45);
-            border-radius: 50%;
-        }
-        .liquid-mystery {
-            background: repeating-linear-gradient(-45deg, #475569, #475569 6px, #334155 6px, #334155 12px) !important;
-            color: #f8fafc; font-weight: 900; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-        }
+        .tube-rim { width: 116%; height: 8px; border-radius: 999px; background: linear-gradient(180deg, var(--tube-rim), var(--tube-border)); border: 1.5px solid var(--tube-border); z-index: 12; box-shadow: 0 3px 4px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.8); }
+        .tube-body { position: relative; width: 100%; flex: 1; margin-top: -1px; background: var(--tube-glass); border: 2.4px solid var(--tube-border); border-top: none; border-bottom-left-radius: 999px; border-bottom-right-radius: 999px; overflow: hidden; display: flex; flex-direction: column-reverse; box-shadow: inset 0 -6px 10px rgba(255,255,255,0.28), inset 3px 0 6px rgba(255,255,255,0.22), 0 10px 16px var(--tube-shadow); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .tube-body::before { content: ''; position: absolute; top: 8px; bottom: 16px; left: 14%; width: 17%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.14) 100%); pointer-events: none; z-index: 15; }
+        .tube-body::after { content: ''; position: absolute; top: 14px; bottom: 22px; right: 12%; width: 7%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.05) 100%); pointer-events: none; z-index: 15; }
+        .liquid-layer { width: 100%; height: 25%; position: relative; transition: height 0.18s cubic-bezier(0.22, 1, 0.36, 1); display: flex; align-items: center; justify-content: center; box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.14); }
+        .liquid-layer.top-surface::before { content: ''; position: absolute; top: -3px; left: 0; right: 0; height: 6px; background: rgba(255, 255, 255, 0.45); border-radius: 50%; }
+        .liquid-mystery { background: repeating-linear-gradient(-45deg, #475569, #475569 6px, #334155 6px, #334155 12px) !important; color: #f8fafc; font-weight: 900; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
         @keyframes corkPopIn {
             0% { transform: translateY(-28px) scale(0.5); opacity: 0; }
             65% { transform: translateY(3px) scale(1.08); opacity: 1; }
             100% { transform: translateY(0) scale(1); opacity: 1; }
         }
-        .tube-cork {
-            position: absolute;
-            top: -12px; width: 78%; height: 14px;
-            border-radius: 5px 5px 2px 2px;
-            background: linear-gradient(90deg, #92400e 0%, #f59e0b 45%, #78350f 100%);
-            border: 1.5px solid #78350f; z-index: 20;
-            box-shadow: 0 3px 5px rgba(0,0,0,0.35), inset 0 2px 2px rgba(255,255,255,0.45);
-        }
+        .tube-cork { position: absolute; top: -12px; width: 78%; height: 14px; border-radius: 5px 5px 2px 2px; background: linear-gradient(90deg, #92400e 0%, #f59e0b 45%, #78350f 100%); border: 1.5px solid #78350f; z-index: 20; box-shadow: 0 3px 5px rgba(0,0,0,0.35), inset 0 2px 2px rgba(255,255,255,0.45); }
         .tube-cork.cork-pop { animation: corkPopIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-        #pour-stream {
-            position: fixed; width: 7px; border-radius: 999px; pointer-events: none; z-index: 40;
-            transform-origin: top center; box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
-        }
+        #pour-stream { position: fixed; width: 7px; border-radius: 999px; pointer-events: none; z-index: 40; transform-origin: top center; box-shadow: 0 0 10px rgba(255, 255, 255, 0.55); }
         @keyframes confettiBurst {
             0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
             100% { transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(320deg); opacity: 0; }
         }
-        .sparkle-particle {
-            position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 60;
-            animation: confettiBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+        .sparkle-particle { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 60; animation: confettiBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     </style>
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden">
 
-    <!-- FLOATING ALCHEMY TOP STRIP -->
-    <header class="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
+    <!-- FLOATING ZEN APOTHECARY TOP BAR -->
+    <header class="w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
         <div class="flex items-center gap-2">
-            <a href="index.html" class="h-9 px-3.5 rounded-full lab-glass hover:opacity-90 text-xs font-extrabold text-violet-700 dark:text-violet-300 flex items-center transition" title="Quay về GameHub">← Hub</a>
-            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3 rounded-full lab-glass text-xs font-extrabold flex items-center gap-1 cursor-pointer" title="Về kệ 300 màn">🧪 Kệ màn</button>
-            <div class="hidden sm:flex items-center gap-2 pl-1 cursor-pointer" onclick="goHome()">
-                <img src="images/logo-water-sort.svg" alt="Water Sort" class="w-8 h-8 rounded-full shadow-sm" />
-                <span class="font-lab font-bold text-base tracking-tight">WATER SORT <span class="text-violet-600 dark:text-cyan-300">LAB</span></span>
-            </div>
+            <a href="index.html" class="h-9 px-3.5 rounded-full zen-glass text-xs font-extrabold flex items-center transition hover:opacity-90" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full zen-glass text-xs font-extrabold flex items-center gap-1 cursor-pointer" title="Về màn chính">🧪 Trang chính</button>
         </div>
-
         <div class="flex items-center gap-1.5">
-            <div class="h-9 px-3.5 rounded-full lab-glass flex items-center gap-1.5">
+            <div class="h-9 px-3.5 rounded-full zen-glass flex items-center gap-1.5">
                 <span class="text-sm">🪙</span>
-                <span id="coin-display" class="font-lab text-sm font-bold text-amber-600 dark:text-amber-300 tabular-nums">200</span>
+                <span id="coin-display" class="font-lab text-sm font-bold text-amber-300 light-zen:text-amber-600 tabular-nums">200</span>
             </div>
-            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full lab-glass flex items-center justify-center cursor-pointer" title="Sáng / Tối">
+            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full zen-glass flex items-center justify-center cursor-pointer" title="Sáng / Tối">
                 <span id="icon-sun" class="hidden text-sm">☀️</span>
                 <span id="icon-moon" class="text-sm">🌙</span>
             </button>
-            <button onclick="toggleSound()" class="w-9 h-9 rounded-full lab-glass flex items-center justify-center cursor-pointer" title="Âm thanh">
+            <button onclick="toggleSound()" class="w-9 h-9 rounded-full zen-glass flex items-center justify-center cursor-pointer" title="Âm thanh">
                 <span id="icon-sound-on" class="text-sm">🔊</span>
                 <span id="icon-sound-off" class="hidden text-sm">🔇</span>
             </button>
         </div>
     </header>
 
-    <!-- ==================== VIEW 1: ALCHEMY WORKBENCH LOBBY (DIRECT 300-LEVEL SHELF) ==================== -->
-    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 py-2.5 pb-4 flex flex-col lg:grid lg:grid-cols-[340px_minmax(0,1fr)] gap-3.5 overflow-hidden">
-        <!-- Left: Potion Showcase Card -->
-        <section class="rounded-[28px] lab-glass p-5 flex flex-col justify-between gap-4 shrink-0">
-            <div class="flex items-center gap-3.5">
-                <img src="images/logo-water-sort.svg" alt="Water Sort" class="w-16 h-16 rounded-2xl shadow-md shrink-0" />
-                <div>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-extrabold uppercase">Phòng Pha Chế Màu</span>
-                    <h1 class="font-lab text-2xl font-bold leading-tight mt-0.5">Water Sort</h1>
-                    <p class="text-xs text-[var(--text-muted)] font-medium">300 Cấp Độ • 12 Màu Chất Lỏng</p>
+    <!-- ==================== VIEW 1: ZEN FLOATING GLASS TUBE SHOWCASE HOME ==================== -->
+    <main id="screen-home" class="flex-1 min-h-0 w-full max-w-md mx-auto px-5 py-3 flex flex-col justify-between items-center text-center overflow-hidden">
+        <!-- Centerpiece: Live Animated 3D Rainbow Glass Tube + Title -->
+        <section class="my-auto flex flex-col items-center gap-4 w-full">
+            <div class="relative flex flex-col items-center">
+                <div class="w-36 h-36 rounded-full bg-teal-300/15 border border-teal-200/30 flex items-center justify-center shadow-2xl">
+                    <div class="hero-bottle w-12 h-28 flex flex-col items-center">
+                        <div class="tube-rim"></div>
+                        <div class="tube-body">
+                            <div class="liquid-layer" style="background:linear-gradient(180deg,#fb7185,#e11d48)"></div>
+                            <div class="liquid-layer" style="background:linear-gradient(180deg,#fbbf24,#d97706)"></div>
+                            <div class="liquid-layer" style="background:linear-gradient(180deg,#34d399,#059669)"></div>
+                            <div class="liquid-layer top-surface" style="background:linear-gradient(180deg,#38bdf8,#0284c7)"></div>
+                        </div>
+                    </div>
                 </div>
+                <span id="total-stars-badge" class="mt-3 px-3.5 py-1 rounded-full zen-glass text-amber-300 font-lab font-bold text-xs shadow">★ 0 / 900</span>
             </div>
 
-            <!-- Liquid Progress Bar -->
-            <div class="rounded-2xl bg-violet-500/8 dark:bg-white/5 p-3.5 space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span>Tiến độ hành trình</span>
-                    <span id="home-progress-text" class="text-violet-700 dark:text-cyan-300 tabular-nums">1/300</span>
-                </div>
-                <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
-                    <div id="home-progress-bar" class="h-full rounded-full bg-gradient-to-r from-violet-500 via-sky-500 to-cyan-400 transition-all" style="width: 2%"></div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-                    <span>Tổng sao đạt được</span>
-                    <span id="total-stars-badge" class="text-amber-500 font-extrabold">★ 0/900</span>
-                </div>
+            <div>
+                <h1 class="font-lab text-4xl font-bold tracking-tight leading-none">Water Sort</h1>
+                <p id="home-progress-text" class="text-xs font-bold uppercase tracking-widest mt-1.5" style="color:var(--text-muted)">Cấp độ 1 / 300 • 12 sắc màu</p>
             </div>
 
-            <button onclick="continueLatestLevel()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-violet-600 via-indigo-500 to-cyan-500 hover:brightness-105 active:scale-[0.98] text-white font-lab font-bold text-base shadow-lg shadow-violet-500/25 transition cursor-pointer">
-                <span id="btn-continue-label">💧 Chơi Tiếp Màn 1</span>
+            <!-- Glowing Golden-Amber Pill CTA -->
+            <button onclick="continueLatestLevel()" class="w-full max-w-xs py-4 px-6 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 hover:brightness-105 active:scale-95 text-teal-950 font-lab font-bold text-lg shadow-xl shadow-black/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                <span>💧</span>
+                <span id="btn-continue-label">Chơi Màn 1</span>
             </button>
         </section>
 
-        <!-- Right: Direct 300-Level Alchemy Shelf -->
-        <section class="flex-1 min-h-0 rounded-[28px] lab-glass p-4 flex flex-col gap-3 overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div>
-                    <h2 class="font-lab text-base sm:text-lg font-bold leading-tight">Kệ 300 Cấp Độ Pha Chế</h2>
-                    <p class="text-[11px] text-[var(--text-muted)] font-medium">Ký hiệu <span class="text-purple-500 font-black">?</span> là Màn Bí Ẩn • Thưởng +10 xu/màn</p>
-                </div>
-                <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <!-- Bottom Horizontal Quick-Jump Ribbon + Full 300-Level Drawer Trigger -->
+        <section class="w-full shrink-0 flex flex-col gap-2 pb-1">
+            <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:var(--text-muted)">Chọn nhanh màn gần đây</span>
+                <button onclick="openLevelsModal()" class="text-xs font-extrabold text-amber-300 hover:underline cursor-pointer">Tất cả 300 màn →</button>
             </div>
-            <div id="levels-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-10 gap-2 overflow-y-auto no-scrollbar pb-1"></div>
+            <div id="quick-ribbon" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
         </section>
     </main>
 
-    <!-- ==================== VIEW 2: FLOATING GLASS LAB BENCH ==================== -->
+    <!-- ==================== MODAL: 300-LEVEL APOTHECARY SHEET ==================== -->
+    <div id="modal-levels" class="hidden fixed inset-0 bg-teal-950/75 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="sheet-panel w-full max-w-xl rounded-t-[30px] sm:rounded-[30px] p-5 shadow-2xl flex flex-col max-h-[84vh]">
+            <div class="flex items-center justify-between mb-3 shrink-0">
+                <div>
+                    <div class="text-[10px] font-black uppercase tracking-widest text-teal-400">KỆ 300 CẤP ĐỘ</div>
+                    <h2 class="font-lab text-xl font-bold">Chọn Màn Pha Chế</h2>
+                </div>
+                <button onclick="closeLevelsModal()" class="w-9 h-9 rounded-full bg-teal-500/15 font-black text-sm cursor-pointer">✕</button>
+            </div>
+            <div id="chapter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3 shrink-0"></div>
+            <div id="levels-grid" class="grid grid-cols-5 sm:grid-cols-8 gap-2 overflow-y-auto no-scrollbar pb-2"></div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: ZEN APOTHECARY GAMEPLAY TABLE ==================== -->
     <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-2xl mx-auto px-3.5 pb-4 pt-1 flex flex-col justify-between items-center gap-2 overflow-hidden">
-        <!-- Floating Liquid Progress Strip -->
-        <div class="w-full max-w-md rounded-full lab-glass px-4 py-2 flex items-center justify-between gap-3 shrink-0">
+        <!-- Minimal Floating Progress Capsule -->
+        <div class="w-full max-w-md rounded-full zen-glass px-4 py-2 flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-2 shrink-0">
                 <span id="header-level-pill" class="font-lab text-base font-bold">Màn 1</span>
-                <span id="mystery-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-extrabold">🔮 ?</span>
+                <span id="mystery-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 text-[10px] font-extrabold">🔮 ?</span>
             </div>
-            <div class="flex-1 h-2 rounded-full bg-slate-300/60 dark:bg-slate-800 overflow-hidden">
-                <div id="game-progress-bar" class="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+            <div class="flex-1 h-2 rounded-full bg-black/20 overflow-hidden">
+                <div id="game-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-300 transition-all duration-300" style="width: 0%"></div>
             </div>
-            <div class="flex items-center gap-2.5 text-xs font-extrabold shrink-0 tabular-nums">
-                <span id="tubes-done-display" class="text-emerald-600 dark:text-emerald-400">0/0</span>
-                <span class="text-[var(--text-muted)]">• <strong id="moves-display" class="text-[var(--text-1)]">0</strong> bước</span>
+            <div class="flex items-center gap-2 text-xs font-extrabold shrink-0 tabular-nums">
+                <span id="tubes-done-display" class="text-amber-300">0/0</span>
+                <span style="color:var(--text-muted)">• <strong id="moves-display" style="color:var(--text-1)">0</strong></span>
             </div>
         </div>
 
-        <!-- 3D Glass Tubes on Translucent Lab Shelves -->
+        <!-- 3D Glass Tubes on Glowing Crystal Shelves -->
         <div id="tubes-arena" class="flex-1 w-full flex flex-col items-center justify-center gap-8 my-2 min-h-0 relative"></div>
 
-        <!-- Floating Circular Alchemy Orb Tool Dock -->
+        <!-- Bottom Floating Glass Drop Tool Dock -->
         <div class="flex items-center justify-center gap-3.5 sm:gap-5 shrink-0 pb-1">
             <button id="btn-undo" onclick="useUndo()" class="relative flex flex-col items-center gap-1 group cursor-pointer">
                 <span id="undo-badge" class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-black shadow z-10">3</span>
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full lab-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">↩️</div>
-                <span id="undo-cost-label" class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">Miễn phí</span>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full zen-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">↩️</div>
+                <span id="undo-cost-label" class="text-[10px] font-extrabold text-emerald-300">Miễn phí</span>
             </button>
             <button id="btn-add-tube" onclick="useAddTube()" class="relative flex flex-col items-center gap-1 group cursor-pointer">
-                <span id="add-tube-badge" class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow z-10">+2</span>
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full lab-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">🧪</div>
-                <span class="text-[10px] font-extrabold text-amber-600 dark:text-amber-300">100🪙</span>
+                <span id="add-tube-badge" class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-amber-400 text-teal-950 text-[9px] font-black shadow z-10">+2</span>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full zen-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">🧪</div>
+                <span class="text-[10px] font-extrabold text-amber-300">100🪙</span>
             </button>
             <button id="btn-hint" onclick="useHint()" class="relative flex flex-col items-center gap-1 group cursor-pointer">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full lab-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">💡</div>
-                <span class="text-[10px] font-extrabold text-amber-600 dark:text-amber-300">80🪙</span>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full zen-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">💡</div>
+                <span class="text-[10px] font-extrabold text-amber-300">80🪙</span>
             </button>
             <button onclick="restartLevel()" class="relative flex flex-col items-center gap-1 group cursor-pointer">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full lab-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">↻</div>
-                <span class="text-[10px] font-bold text-[var(--text-muted)]">Đặt lại</span>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full zen-glass group-active:scale-90 flex items-center justify-center text-xl shadow-md transition">↻</div>
+                <span class="text-[10px] font-bold" style="color:var(--text-muted)">Đặt lại</span>
             </button>
         </div>
     </main>
 
     <!-- POUR STREAM & TOAST -->
     <div id="pour-stream" class="hidden"></div>
-    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-violet-950/92 text-white text-xs font-bold shadow-lg z-50 whitespace-nowrap"></div>
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-teal-950/95 border border-teal-400/35 text-teal-50 text-xs font-bold shadow-lg z-50 whitespace-nowrap"></div>
 
     <!-- WIN MODAL -->
-    <div id="modal-win" class="hidden fixed inset-0 bg-indigo-950/60 backdrop-blur-xs z-40 flex items-center justify-center p-5">
-        <div class="w-full max-w-[330px] rounded-[30px] lab-glass p-6 text-center shadow-2xl">
-            <div id="win-badge" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-violet-500/15 text-violet-700 dark:text-violet-300">MÀN 1</div>
+    <div id="modal-win" class="hidden fixed inset-0 bg-teal-950/70 backdrop-blur-xs z-40 flex items-center justify-center p-5">
+        <div class="sheet-panel w-full max-w-[330px] rounded-[30px] p-6 text-center shadow-2xl">
+            <div id="win-badge" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-teal-500/20 text-teal-400">MÀN 1</div>
             <h2 class="font-lab text-2xl font-bold mb-1">Pha Chế Hoàn Hảo!</h2>
-            <p class="text-xs text-[var(--text-muted)] font-medium mb-3">Tất cả ống nghiệm đã phân loại xong</p>
+            <p class="text-xs opacity-75 font-medium mb-3">Tất cả ống nghiệm đã phân loại xong</p>
             <div id="win-stars" class="flex items-center justify-center gap-2 my-2">
                 <span class="star-icon text-4xl">★</span>
                 <span class="star-icon text-5xl -mt-2">★</span>
                 <span class="star-icon text-4xl">★</span>
             </div>
-            <div class="grid grid-cols-2 gap-2.5 bg-violet-500/10 p-3.5 rounded-2xl my-4">
+            <div class="grid grid-cols-2 gap-2.5 bg-teal-500/10 p-3.5 rounded-2xl my-4">
                 <div>
-                    <div class="text-[10px] font-bold uppercase text-[var(--text-muted)]">Số bước rót</div>
+                    <div class="text-[10px] font-bold uppercase opacity-70">Số bước rót</div>
                     <div id="win-moves" class="font-lab text-lg font-bold tabular-nums">0</div>
                 </div>
                 <div>
-                    <div class="text-[10px] font-bold uppercase text-[var(--text-muted)]">Phần thưởng</div>
-                    <div class="font-lab text-lg font-bold text-amber-500">+10 xu</div>
+                    <div class="text-[10px] font-bold uppercase opacity-70">Phần thưởng</div>
+                    <div class="font-lab text-lg font-bold text-amber-400">+10 xu</div>
                 </div>
             </div>
             <div class="flex flex-col gap-2">
-                <button id="btn-next-level" onclick="handleNextLevel()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-lab font-bold text-sm shadow-md transition cursor-pointer">Màn Tiếp Theo</button>
-                <button onclick="goHome()" class="w-full py-2.5 rounded-full bg-violet-500/10 font-bold text-xs transition cursor-pointer">Về kệ 300 màn</button>
+                <button id="btn-next-level" onclick="handleNextLevel()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 text-teal-950 font-lab font-bold text-sm shadow-md transition cursor-pointer">Màn Tiếp Theo</button>
+                <button onclick="goHome()" class="w-full py-2.5 rounded-full bg-teal-500/15 font-bold text-xs transition cursor-pointer">Về trang chính</button>
             </div>
         </div>
     </div>
@@ -370,19 +272,14 @@
         class WaterSoundFX {
             constructor() { this.ctx = null; this.enabled = true; }
             init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
+                if (!this.ctx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) this.ctx = new Ctx(); }
                 if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
             }
             tone(freq, type, dur, vol = 0.14, endFreq = null) {
                 if (!this.enabled) return;
-                this.init();
-                if (!this.ctx) return;
+                this.init(); if (!this.ctx) return;
                 const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                osc.type = type; osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
                 if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + dur);
                 gain.gain.setValueAtTime(vol, this.ctx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
@@ -417,7 +314,7 @@
         }
         function persistSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} }
         function applyTheme() {
-            document.documentElement.classList.toggle('dark', saveData.darkMode);
+            document.documentElement.classList.toggle('light-zen', saveData.darkMode);
             document.getElementById('icon-sun').classList.toggle('hidden', !saveData.darkMode);
             document.getElementById('icon-moon').classList.toggle('hidden', saveData.darkMode);
         }
@@ -482,22 +379,46 @@
         function goHome() {
             if (game.isPouring) return;
             document.getElementById('modal-win').classList.add('hidden');
+            document.getElementById('modal-levels').classList.add('hidden');
             document.getElementById('screen-game').classList.add('hidden');
             document.getElementById('screen-home').classList.remove('hidden');
             document.getElementById('btn-home').classList.add('hidden');
             renderHome();
         }
+        function openLevelsModal() { renderHome(); document.getElementById('modal-levels').classList.remove('hidden'); }
+        function closeLevelsModal() { document.getElementById('modal-levels').classList.add('hidden'); }
 
         function renderHome() {
-            document.getElementById('home-progress-text').textContent = `${saveData.unlockedLevel}/300`;
-            document.getElementById('home-progress-bar').style.width = `${Math.max(2, (saveData.unlockedLevel / 300) * 100)}%`;
-            document.getElementById('btn-continue-label').textContent = `💧 Chơi Tiếp Màn ${saveData.unlockedLevel}`;
+            document.getElementById('home-progress-text').textContent = `Cấp độ ${saveData.unlockedLevel} / 300 • 12 sắc màu`;
+            document.getElementById('btn-continue-label').textContent = `Chơi Màn ${saveData.unlockedLevel}`;
             const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
-            document.getElementById('total-stars-badge').textContent = `★ ${totalStars}/900`;
+            document.getElementById('total-stars-badge').textContent = `★ ${totalStars} / 900`;
 
+            // Quick horizontal ribbon around current unlocked level
+            const ribbon = document.getElementById('quick-ribbon');
+            ribbon.innerHTML = '';
+            const rStart = Math.max(1, saveData.unlockedLevel - 3), rEnd = Math.min(300, rStart + 6);
+            for (let lvl = rStart; lvl <= rEnd; lvl++) {
+                const unlocked = lvl <= saveData.unlockedLevel, isCurrent = lvl === saveData.unlockedLevel, stars = saveData.levelStars[lvl] || 0;
+                const pill = document.createElement('button');
+                pill.className = `shrink-0 w-14 h-14 rounded-2xl flex flex-col items-center justify-center transition active:scale-95 ${
+                    isCurrent ? 'bg-amber-400 text-teal-950 font-black shadow-lg cursor-pointer'
+                    : unlocked ? 'zen-glass font-bold hover:opacity-90 cursor-pointer'
+                    : 'zen-glass opacity-40 cursor-not-allowed'
+                }`;
+                if (unlocked) {
+                    pill.onclick = () => startLevel(lvl);
+                    pill.innerHTML = `<span class="font-lab text-base font-bold leading-none">${lvl}</span><span class="text-[9px] mt-0.5 ${isCurrent ? 'text-teal-950' : 'text-amber-300'}">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
+                } else {
+                    pill.innerHTML = `<span class="text-xs font-bold">${lvl}</span><span class="text-[10px]">🔒</span>`;
+                }
+                ribbon.appendChild(pill);
+            }
+
+            // Full 300-level sheet
             document.getElementById('chapter-tabs').innerHTML = CHAPTERS.map(ch => {
                 const active = ch.id === activeChapter;
-                return `<button type="button" onclick="activeChapter=${ch.id};renderHome()" class="px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${active ? 'bg-violet-600 text-white shadow-xs' : 'bg-violet-500/10 text-[var(--text-muted)] hover:text-[var(--text-1)]'}">${ch.label}</button>`;
+                return `<button type="button" onclick="activeChapter=${ch.id};renderHome()" class="px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${active ? 'bg-teal-500 text-white shadow' : 'bg-teal-500/15 hover:bg-teal-500/25'}">${ch.label}</button>`;
             }).join('');
 
             const ch = CHAPTERS[activeChapter], grid = document.getElementById('levels-grid');
@@ -506,21 +427,19 @@
                 const unlocked = lvl <= saveData.unlockedLevel, isCurrent = lvl === saveData.unlockedLevel, stars = saveData.levelStars[lvl] || 0, mystery = isMysteryStage(lvl);
                 const btn = document.createElement('button');
                 btn.className = `relative aspect-square rounded-2xl border flex flex-col items-center justify-center transition active:scale-95 ${
-                    isCurrent
-                        ? 'bg-gradient-to-b from-violet-500 to-cyan-500 border-white text-white shadow-md cursor-pointer'
-                        : unlocked
-                            ? 'bg-white/65 dark:bg-white/5 border-violet-300/40 dark:border-white/10 hover:border-violet-500 cursor-pointer'
-                            : 'bg-white/25 dark:bg-white/[0.03] border-transparent opacity-45 cursor-not-allowed'
+                    isCurrent ? 'bg-amber-400 border-amber-200 text-teal-950 shadow-md cursor-pointer'
+                    : unlocked ? 'bg-teal-500/15 border-teal-400/25 hover:border-amber-300 cursor-pointer'
+                    : 'bg-teal-500/5 border-transparent opacity-40 cursor-not-allowed'
                 }`;
                 if (unlocked) {
-                    btn.onclick = () => startLevel(lvl);
-                    const mysteryBadge = mystery ? `<span class="absolute top-0.5 right-1.5 text-[9px] font-black ${isCurrent ? 'text-yellow-200' : 'text-purple-500'}">?</span>` : '';
+                    btn.onclick = () => { closeLevelsModal(); startLevel(lvl); };
+                    const mysteryBadge = mystery ? `<span class="absolute top-0.5 right-1.5 text-[9px] font-black ${isCurrent ? 'text-teal-950' : 'text-purple-400'}">?</span>` : '';
                     let starsHtml = '<div class="flex gap-[1px] text-[8px] mt-0.5">';
-                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-amber-200' : 'text-amber-500') : (isCurrent ? 'text-white/35' : 'text-slate-400/40')}">★</span>`;
+                    for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-teal-950' : 'text-amber-400') : 'opacity-30'}">★</span>`;
                     starsHtml += '</div>';
                     btn.innerHTML = `${mysteryBadge}<span class="font-lab text-sm font-bold leading-none">${lvl}</span>${starsHtml}`;
                 } else {
-                    btn.innerHTML = `<span class="text-[11px] font-bold text-[var(--text-muted)]">${lvl}</span><span class="text-[10px]">🔒</span>`;
+                    btn.innerHTML = `<span class="text-[11px] font-bold opacity-65">${lvl}</span><span class="text-[10px]">🔒</span>`;
                 }
                 grid.appendChild(btn);
             }
@@ -568,11 +487,11 @@
             if (game.freeUndosLeft > 0) {
                 undoBadge.textContent = game.freeUndosLeft; undoBadge.classList.remove('hidden');
                 undoCostLabel.textContent = 'Miễn phí';
-                undoCostLabel.className = 'text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400';
+                undoCostLabel.className = 'text-[10px] font-extrabold text-emerald-300';
             } else {
                 undoBadge.classList.add('hidden');
                 undoCostLabel.textContent = '30🪙';
-                undoCostLabel.className = 'text-[10px] font-extrabold text-amber-600 dark:text-amber-300';
+                undoCostLabel.className = 'text-[10px] font-extrabold text-amber-300';
             }
             const remainExtra = 2 - game.extraTubesAdded;
             document.getElementById('add-tube-badge').textContent = `+${remainExtra}`;
@@ -834,7 +753,7 @@
             document.getElementById('win-badge').textContent = `MÀN ${game.level}`;
             document.getElementById('win-moves').textContent = `${game.moves} bước`;
             document.getElementById('win-stars').querySelectorAll('.star-icon').forEach((el, idx) => {
-                el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'text-slate-400/35'}`;
+                el.className = `star-icon ${idx === 1 ? 'text-5xl -mt-2' : 'text-4xl'} ${idx < stars ? 'text-amber-400 drop-shadow' : 'opacity-30'}`;
             });
             const btnNext = document.getElementById('btn-next-level');
             if (game.level < 300) { btnNext.classList.remove('hidden'); btnNext.textContent = `Chơi Màn ${game.level + 1}`; }
