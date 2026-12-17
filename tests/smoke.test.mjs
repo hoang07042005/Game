@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html', 'blockudoku.html', 'parking-jam.html', 'water-sort.html', 'fruit-ninja.html'];
+const HTML_FILES = ['index.html', 'arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html', 'blockudoku.html', 'parking-jam.html', 'water-sort.html', 'fruit-ninja.html', 'tower-defense.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
