@@ -65,10 +65,10 @@
       cursor: pointer;
     }
     @media (min-width: 1024px) {
-      #simBoardPanel.is-expanded-board { max-width: min(560px, calc(100dvh - 125px)) !important; }
+      #simBoardPanel.is-expanded-board { max-width: min(840px, calc(100dvh - 108px)) !important; }
     }
-    #simBoardPanel.is-expanded-board { max-width: 580px; }
-    #simBoardPanel.is-expanded-board #simBoardBox { max-width: 580px; }
+    #simBoardPanel.is-expanded-board { max-width: 840px; }
+    #simBoardPanel.is-expanded-board #simBoardBox { max-width: 840px; }
     #homeCard, #playgroundCard {
       isolation: isolate;
       background: transparent;
@@ -263,7 +263,7 @@
     </div>
   </div>
 
-  <main id="mainContainer" class="flex-1 flex flex-col w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-4 sm:space-y-6">
+  <main id="mainContainer" class="flex-1 flex flex-col w-full max-w-7xl mx-auto px-2 sm:px-5 py-2.5 sm:py-3.5 space-y-4 sm:space-y-5">
 
     <section id="sec-home" class="w-full flex-1 flex flex-col justify-center">
       <div id="homeCard" class="relative space-y-3.5 w-full max-w-6xl mx-auto">
@@ -350,7 +350,7 @@
     </section>
 
     <section id="sec-playground" class="hidden scroll-mt-20 w-full flex-col">
-      <div id="playgroundCard" class="relative space-y-3 w-full max-w-6xl mx-auto">
+      <div id="playgroundCard" class="relative space-y-3 w-full max-w-7xl mx-auto">
         <canvas id="gameSceneCanvas" width="1280" height="820"></canvas>
 
         <div id="legacyGameTopBar" class="hidden">
@@ -384,20 +384,21 @@
           </div>
         </div>
 
-        <div id="gamePlayerLayout" class="w-full flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_320px] gap-3.5 lg:gap-6 items-start lg:items-center">
-          <div class="order-2 lg:order-none lg:col-start-1 lg:row-start-1 flex flex-col items-center lg:items-start w-full">
-            <div id="simBoardPanel" class="glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-[560px] lg:max-w-[min(540px,calc(100dvh-145px))] space-y-2.5 shadow-2xl transition-all">
-              <div id="simHeaderBar" class="w-full max-w-[560px] flex items-center justify-between gap-1.5 text-[11px] px-0.5">
+        <div id="gamePlayerLayout" class="w-full flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_290px] gap-3 lg:gap-5 items-start lg:items-center">
+          <div class="order-2 lg:order-none lg:col-start-1 lg:row-start-1 flex flex-col items-center w-full">
+            <div id="simBoardPanel" class="glass-panel rounded-2xl p-2 sm:p-3 w-full max-w-full lg:max-w-[min(820px,calc(100dvh-108px))] space-y-2 shadow-2xl transition-all">
+              <div id="simHeaderBar" class="w-full flex items-center justify-between gap-1.5 text-[11px] px-0.5">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span id="simSpecText" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 font-bold text-slate-200">Lưới 13×13</span>
-                  <span id="simTotalArrowsBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold">30 mũi tên</span>
-                  <span id="simLengthRangeBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 text-slate-300 font-bold">Dài 3–13 ô</span>
+                  <span id="simDiffBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-black uppercase tracking-wide">Dễ</span>
+                  <span id="simSpecText" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 font-bold text-slate-200">Lưới 11×11</span>
+                  <span id="simTotalArrowsBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold">20 mũi tên</span>
+                  <span id="simLengthRangeBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 text-slate-300 font-bold">Dài 2–14 ô</span>
                   <span id="simFillBadge" class="hidden px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 font-bold">Lấp kín: 98%</span>
                 </div>
-                <span id="simRemainText" class="font-extrabold text-amber-300 whitespace-nowrap">Còn lại: 30</span>
+                <span id="simRemainText" class="font-extrabold text-amber-300 whitespace-nowrap">Còn lại: 20</span>
               </div>
 
-              <div id="simBoardBox" class="relative w-full max-w-[560px] aspect-square bg-slate-950 rounded-xl border border-emerald-400/20 p-2 sm:p-2.5 flex items-center justify-center shadow-inner transition-colors overflow-hidden">
+              <div id="simBoardBox" class="relative w-full aspect-square bg-slate-950 rounded-xl border border-emerald-400/20 p-1.5 sm:p-2 flex items-center justify-center shadow-inner transition-colors overflow-hidden">
                 <div id="simCanvasViewport" class="w-full h-full overflow-auto flex rounded-lg">
                   <canvas id="simCanvas" class="sim-canvas rounded-lg m-auto shrink-0" role="img" aria-label="Bàn cờ rút mũi tên Arrow Escape"></canvas>
                 </div>
@@ -431,7 +432,7 @@
               <p id="gameSideSubtitle" class="text-xs text-slate-300">Rừng Xanh Tĩnh Lặng • Rút sai tối đa 3 lần</p>
             </div>
 
-            <div class="order-1 lg:order-2 w-full max-w-[560px] lg:max-w-none grid grid-cols-3 gap-2">
+            <div class="order-1 lg:order-2 w-full lg:max-w-none grid grid-cols-3 gap-2">
               <div class="glass-panel rounded-xl lg:rounded-2xl p-2 lg:p-2.5 text-center flex lg:flex-col items-center justify-center gap-1.5 lg:gap-0.5 shadow-lg">
                 <span class="text-xs lg:text-sm">⏱️</span>
                 <b id="gameSideTime" class="text-xs lg:text-base font-black text-white">00:00</b>
@@ -457,7 +458,7 @@
               <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="gameSideProgressBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div></div>
             </div>
 
-            <div id="simFooterBar" class="order-3 lg:order-4 w-full max-w-[560px] lg:max-w-none glass-panel rounded-2xl p-3 space-y-2 shadow-xl">
+            <div id="simFooterBar" class="order-3 lg:order-4 w-full lg:max-w-none glass-panel rounded-2xl p-3 space-y-2 shadow-xl">
               <button id="simHintBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-amber-500/20">
                 💡 Gợi ý (100 vàng)
               </button>
@@ -1869,15 +1870,27 @@ git push -u origin main</pre>
       });
 
       function getDifficultyParams(tier, stage) {
-        const progress = Math.max(0, Math.min(1, ((tier - 1) * 20 + (stage - 1)) / 1999));
-        const size = Math.round(13 + Math.sqrt(progress) * 31);
-        const targetArrows = Math.round(size * size * 0.145);
-        const targetFill = 0.94;
-        const minLen = 3;
-        const maxLen = Math.min(20, Math.max(10, Math.round(size * 0.72)));
-        const bendProb = Math.min(0.95, 0.84 + progress * 0.11);
+        const globalIdx = Math.max(0, (tier - 1) * 20 + (stage - 1));
+        const progress = Math.min(1, globalIdx / 1999);
+        const diffIdx = globalIdx % 3; // 0: Dễ, 1: Vừa, 2: Khó (chu kỳ 3 màn lặp lại & tăng dần)
+        const diffKeys = ["easy", "medium", "hard"];
+        const diffLabels = ["Dễ", "Vừa", "Khó"];
+        const sizeBases = [11, 13, 15];
+        const sizeScales = [24, 28, 32];
+        const densityMult = [0.155, 0.145, 0.14];
+        const size = Math.round(sizeBases[diffIdx] + Math.sqrt(progress) * sizeScales[diffIdx]);
+        const targetArrows = Math.max(20, Math.round(size * size * densityMult[diffIdx]));
+        const targetFill = diffIdx === 0 ? 0.90 : (diffIdx === 1 ? 0.94 : 0.96);
+        const minLen = 2;
+        const maxLenFactor = diffIdx === 0 ? 0.85 : (diffIdx === 1 ? 1.1 : 1.35);
+        const maxLen = Math.min(28, Math.max(10 + diffIdx * 3, Math.round(size * maxLenFactor)));
+        const bendProb = Math.min(0.96, (diffIdx === 0 ? 0.72 : diffIdx === 1 ? 0.84 : 0.92) + progress * 0.06);
+        const interlockBoost = diffIdx === 0 ? 0.85 : (diffIdx === 1 ? 1.35 : 1.9);
 
-        return { size, minLen, maxLen, bendProb, targetFill, targetArrows };
+        return {
+          size, minLen, maxLen, bendProb, targetFill, targetArrows,
+          diffKey: diffKeys[diffIdx], diffLabel: diffLabels[diffIdx], diffIdx, interlockBoost
+        };
       }
 
       const stageLabels = Array.from({ length: 20 }, (_, i) => `Màn ${i + 1}`);
@@ -2126,22 +2139,21 @@ git push -u origin main</pre>
       }
 
       function sampleLongZigzagLength(rng, minLen, maxLen, arrowsCount, targetArrows) {
-        if (arrowsCount >= targetArrows) {
-          const r = rng();
-          if (r < 0.25) return 3;
-          if (r < 0.60) return 4;
-          if (r < 0.85) return Math.min(maxLen, 5 + Math.floor(rng() * 3));
-          return Math.min(maxLen, 7 + Math.floor(rng() * Math.max(1, maxLen - 6)));
-        }
         const roll = rng();
-        if (roll < 0.18) {
+        if (arrowsCount >= targetArrows) {
+          if (roll < 0.30) return Math.max(minLen, 2 + Math.floor(rng() * 2));
+          if (roll < 0.65) return Math.min(maxLen, 4 + Math.floor(rng() * 4));
+          return Math.min(maxLen, 8 + Math.floor(rng() * Math.max(2, maxLen - 7)));
+        }
+        // Tạo độ tương phản độ dài mạnh: ngắn (2-3), trung bình (4-8), dài x3-x5 (9-maxLen)
+        if (roll < 0.24) {
           return Math.min(maxLen, minLen + Math.floor(rng() * 2));
-        } else if (roll < 0.58) {
-          const lo = Math.min(maxLen, minLen + 2);
-          const hi = Math.min(maxLen, Math.max(lo, Math.floor((minLen + maxLen) * 0.72)));
+        } else if (roll < 0.56) {
+          const lo = Math.min(maxLen, 4);
+          const hi = Math.min(maxLen, Math.max(lo, Math.floor(maxLen * 0.52)));
           return lo + Math.floor(rng() * (hi - lo + 1));
         } else {
-          const lo = Math.min(maxLen, Math.max(minLen + 4, Math.floor(maxLen * 0.68)));
+          const lo = Math.min(maxLen, Math.max(7, Math.floor(maxLen * 0.58)));
           return lo + Math.floor(rng() * (maxLen - lo + 1));
         }
       }
@@ -2214,18 +2226,18 @@ git push -u origin main</pre>
         }
 
         if (path.length < minLen) return null;
-        if (path.length >= 4 && bends === 0) return null;
+        if (path.length >= 6 && bends === 0 && bendProb > 0.78) return null;
         return { path, rc, rcSet, di, bends };
       }
 
-      function extendTailsIntoEmptySpaces(W, grid, arrows, rng) {
+      function extendTailsIntoEmptySpaces(W, grid, arrows, rng, maxExtLen = 22) {
         let totalExtended = 0;
-        for (let iter = 0; iter < 12; iter++) {
+        for (let iter = 0; iter < 14; iter++) {
           let extendedThisIter = 0;
           const order = shuffleInPlace(rng, Array.from({ length: arrows.length }, (_, i) => i));
           for (const aid of order) {
             const arrow = arrows[aid];
-            if (arrow.pathIdx.length >= 16) continue;
+            if (arrow.pathIdx.length >= maxExtLen) continue;
             const tailIdx = arrow.pathIdx[0];
             const tx = tailIdx % W;
             const ty = Math.floor(tailIdx / W);
@@ -2301,7 +2313,7 @@ git push -u origin main</pre>
         return mask;
       }
 
-      function buildOnce(W, minLen, maxLen, bendProb, targetFill, targetArrows, rng, mask = null) {
+      function buildOnce(W, minLen, maxLen, bendProb, targetFill, targetArrows, rng, mask = null, interlockBoost = 1.2) {
         const gridLen = W * W;
         const grid = new Int32Array(gridLen);
         let activeCells = 0;
@@ -2351,8 +2363,8 @@ git push -u origin main</pre>
           const remainingArrowsNeeded = Math.max(0, targetArrows - arrows.length);
           let desiredLen = sampleLongZigzagLength(rng, minLen, maxLen, arrows.length, targetArrows);
           if (remainingArrowsNeeded > 0) {
-            const maxSafeAvg = Math.max(3, Math.floor((remainingCells * 0.96) / remainingArrowsNeeded));
-            desiredLen = Math.min(desiredLen, Math.max(3, maxSafeAvg + (rng() < 0.45 ? 2 : 0)));
+            const maxSafeAvg = Math.max(2, Math.floor((remainingCells * 1.02) / remainingArrowsNeeded));
+            desiredLen = Math.min(desiredLen, Math.max(4, maxSafeAvg + (rng() < 0.55 ? 5 : 1)));
           }
 
           let bestCand = null;
@@ -2372,10 +2384,10 @@ git push -u origin main</pre>
               const distFromCenter = Math.hypot(hx - mid, hy - mid);
               const centerEarlyBonus = arrows.length < targetArrows * 0.55 ? (W - distFromCenter) * 1.1 : 0;
 
-              let hScore = built.bends * 5.0 + built.path.length * 1.5 + lengthCloseness + diversityBonus + centerEarlyBonus + rng() * 2.8;
+              let hScore = built.bends * 5.4 * interlockBoost + built.path.length * 1.9 + lengthCloseness + diversityBonus + centerEarlyBonus + rng() * 2.8;
               for (let f = 0; f < currentlyFreeRays.length; f++) {
                 for (let p = 0; p < built.path.length; p++) {
-                  if (currentlyFreeRays[f].has(built.path[p])) hScore += 6.5;
+                  if (currentlyFreeRays[f].has(built.path[p])) hScore += 7.2 * interlockBoost;
                 }
               }
               if (hScore > bestCandScore) {
@@ -2405,9 +2417,9 @@ git push -u origin main</pre>
             const hx = idx % W;
             const hy = Math.floor(idx / W);
             const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
-            const fillDesired = 3 + Math.floor(rng() * 6);
+            const fillDesired = 2 + Math.floor(rng() * 7);
             for (let k = 0; k < 4; k++) {
-              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 3, 10, 0.94, fillDesired, rng);
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 2, Math.min(maxLen, 14), bendProb, fillDesired, rng);
               if (built) {
                 commitArrow(built);
                 placedInPass++;
@@ -2418,7 +2430,7 @@ git push -u origin main</pre>
           if (placedInPass === 0) break;
         }
 
-        const extendedCells = extendTailsIntoEmptySpaces(W, grid, arrows, rng);
+        const extendedCells = extendTailsIntoEmptySpaces(W, grid, arrows, rng, maxLen);
         occupied += extendedCells;
 
         for (let pass = 0; pass < 3; pass++) {
@@ -2434,7 +2446,7 @@ git push -u origin main</pre>
             const hy = Math.floor(idx / W);
             const dOrder = shuffleInPlace(rng, [0, 1, 2, 3]);
             for (let k = 0; k < 4; k++) {
-              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 3, 7, 0.94, 4, rng);
+              const built = growZigzagArrow(hx, hy, dOrder[k], W, grid, rayHeat, currentlyFreeRays, 2, Math.min(maxLen, 10), bendProb, 4, rng);
               if (built) {
                 commitArrow(built);
                 placed++;
@@ -2443,7 +2455,7 @@ git push -u origin main</pre>
             }
           }
           if (placed === 0) break;
-          occupied += extendTailsIntoEmptySpaces(W, grid, arrows, rng);
+          occupied += extendTailsIntoEmptySpaces(W, grid, arrows, rng, maxLen);
         }
 
         let minObserved = Infinity;
@@ -2521,6 +2533,31 @@ git push -u origin main</pre>
         return { arrows: [], res: { ok: false, waves: 0, firstFree: 0 } };
       }
 
+      function computeLevelBounds(W, arrows, mask) {
+        let minX = W, maxX = -1, minY = W, maxY = -1;
+        for (const a of arrows) {
+          for (const pt of a.pts) {
+            if (pt.x < minX) minX = pt.x;
+            if (pt.x > maxX) maxX = pt.x;
+            if (pt.y < minY) minY = pt.y;
+            if (pt.y > maxY) maxY = pt.y;
+          }
+        }
+        if (mask) {
+          for (let y = 0; y < W; y++) {
+            for (let x = 0; x < W; x++) {
+              if (!mask[y * W + x]) continue;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < minX || maxY < minY) return { minX: 0, maxX: W - 1, minY: 0, maxY: W - 1, spanW: W, spanH: W };
+        return { minX, maxX, minY, maxY, spanW: maxX - minX + 1, spanH: maxY - minY + 1 };
+      }
+
       const levelGenCache = new Map();
       function generateLevel(tier, stage) {
         const cacheKey = `${tier}-${stage}`;
@@ -2536,7 +2573,7 @@ git push -u origin main</pre>
           for (let k = 0; k < 4; k++) {
             const seed = (20278888 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k + gridOffset * 23, 83492791)) >>> 0;
             const rng = mulberry32(seed);
-            const built = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng, shapeMask);
+            const built = buildOnce(W, params.minLen, params.maxLen, params.bendProb, params.targetFill, minRequiredArrows, rng, shapeMask, params.interlockBoost);
             let res = solveWaves(W, built.arrows);
             let finalArrows = built.arrows;
             if (!res.ok) {
@@ -2549,8 +2586,9 @@ git push -u origin main</pre>
             const meetsTarget = finalArrows.length >= minRequiredArrows;
             const countScore = meetsTarget ? (finalArrows.length * 10.0) : (finalArrows.length * 4.0 - (minRequiredArrows - finalArrows.length) * 50.0);
             const fillScore = built.fill * 320.0;
-            const bendAndLenScore = built.totalBends * 5.2 + (built.maxObserved - built.minObserved) * 16.0 + built.uniqueLengths * 15.0;
-            const score = countScore + fillScore + bendAndLenScore + res.waves * 35.0 - gridOffset * 45.0;
+            const bendAndLenScore = built.totalBends * 5.2 + (built.maxObserved - built.minObserved) * 20.0 + built.uniqueLengths * 16.0;
+            const waveWeight = params.diffIdx === 2 ? 52.0 : (params.diffIdx === 1 ? 38.0 : 22.0);
+            const score = countScore + fillScore + bendAndLenScore + res.waves * waveWeight - gridOffset * 45.0;
             if (score > bestScore) {
               bestScore = score;
               best = {
@@ -2560,7 +2598,10 @@ git push -u origin main</pre>
                 waves: res.waves,
                 fillPct: Math.round(built.fill * 100),
                 minLenObs: built.minObserved,
-                maxLenObs: built.maxObserved
+                maxLenObs: built.maxObserved,
+                diffKey: params.diffKey,
+                diffLabel: params.diffLabel,
+                bounds: computeLevelBounds(W, finalArrows, shapeMask)
               };
             }
             if (best && best.arrows.length >= minRequiredArrows && best.fillPct >= 90 && k >= 1) break;
@@ -2571,10 +2612,15 @@ git push -u origin main</pre>
           const W = params.size + 2;
           for (let k = 0; k < 10 && !best; k++) {
             const rng = mulberry32((991177 ^ Math.imul(tier, 73856093) ^ Math.imul(stage, 19349663) ^ Math.imul(k, 2654435761)) >>> 0);
-            const built = buildOnce(W, 3, params.maxLen, 0.80, 0.88, minRequiredArrows, rng, null);
+            const built = buildOnce(W, 2, params.maxLen, 0.80, 0.88, minRequiredArrows, rng, null, params.interlockBoost);
             const res = solveWaves(W, built.arrows);
             if (res.ok) {
-              best = { W, mask: null, arrows: built.arrows, waves: res.waves, fillPct: Math.round(built.fill * 100), minLenObs: built.minObserved, maxLenObs: built.maxObserved };
+              best = {
+                W, mask: null, arrows: built.arrows, waves: res.waves, fillPct: Math.round(built.fill * 100),
+                minLenObs: built.minObserved, maxLenObs: built.maxObserved,
+                diffKey: params.diffKey, diffLabel: params.diffLabel,
+                bounds: computeLevelBounds(W, built.arrows, null)
+              };
             }
           }
         }
@@ -2610,6 +2656,8 @@ git push -u origin main</pre>
       let simViewSize = 320;
       let simCellPx = 40;
       let simPadPx = 12;
+      let simOffsetX = 12;
+      let simOffsetY = 12;
       let simToastTimer = null;
       const PAUSED_STAGE_KEY = "arrow_game_paused_v1";
       const pauseOverlay = document.getElementById("pauseOverlay");
@@ -2672,6 +2720,16 @@ git push -u origin main</pre>
         document.getElementById("gameSceneSubtitle").textContent = `${sceneMeta.emoji} ${sceneMeta.shortTitle} • Rút sai tối đa 3 lần`;
         document.getElementById("simCoinBadge").textContent = `🪙 ${progressState.coins}`;
         document.getElementById("simErrBadge").textContent = `❤️ ${livesLeft}/${MAX_ERRORS}`;
+        const diffBadge = document.getElementById("simDiffBadge");
+        if (diffBadge && simLevel) {
+          const dk = simLevel.diffKey || "easy";
+          diffBadge.textContent = simLevel.diffLabel || "Dễ";
+          diffBadge.className = "px-2.5 py-1 rounded-full font-black uppercase tracking-wide border " + (
+            dk === "hard" ? "bg-rose-500/20 border-rose-400/50 text-rose-300" :
+            dk === "medium" ? "bg-amber-500/20 border-amber-400/50 text-amber-300" :
+            "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+          );
+        }
         document.getElementById("simSpecText").textContent = `Lưới ${simLevel.W}×${simLevel.W}`;
         document.getElementById("simTotalArrowsBadge").textContent = `${simLevel.arrows.length} mũi tên`;
         document.getElementById("simLengthRangeBadge").textContent = `Dài ${simLevel.minLenObs}–${simLevel.maxLenObs} ô`;
@@ -2711,9 +2769,9 @@ git push -u origin main</pre>
       function resizeSimCanvas() {
         const rect = simBoardBox.getBoundingClientRect();
         if (rect.width <= 0) return;
-        const padBox = window.innerWidth < 640 ? 14 : 22;
-        const baseSide = Math.max(220, Math.floor(Math.min(rect.width, rect.height || rect.width) - padBox));
-        const side = Math.max(160, Math.round(baseSide * simZoom));
+        const padBox = window.innerWidth < 640 ? 10 : 14;
+        const baseSide = Math.max(240, Math.floor(Math.min(rect.width, rect.height || rect.width) - padBox));
+        const side = Math.max(180, Math.round(baseSide * simZoom));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         simViewSize = side;
         simCanvas.style.width = `${side}px`;
@@ -2721,16 +2779,21 @@ git push -u origin main</pre>
         simCanvas.width = Math.round(side * dpr);
         simCanvas.height = Math.round(side * dpr);
         simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const W = simLevel ? simLevel.W : 13;
-        simPadPx = Math.max(6, Math.round(side * 0.018));
-        simCellPx = (side - simPadPx * 2) / W;
+        const W = simLevel ? simLevel.W : 11;
+        const b = (simLevel && simLevel.bounds) ? simLevel.bounds : { minX: 0, maxX: W - 1, minY: 0, maxY: W - 1, spanW: W, spanH: W };
+        const activeSpan = Math.max(b.spanW, b.spanH, 5);
+        // Co giãn động theo kích thước hình khối thực tế: ít mũi tên tự phóng to, nhiều mũi tên tự thu nhỏ giữ nguyên hình dạng
+        simPadPx = Math.max(10, Math.round(side * 0.032));
+        simCellPx = (side - simPadPx * 2) / activeSpan;
+        simOffsetX = (side - b.spanW * simCellPx) * 0.5 - b.minX * simCellPx;
+        simOffsetY = (side - b.spanH * simCellPx) * 0.5 - b.minY * simCellPx;
         if (typeof markSimDirty === "function") markSimDirty();
-        const baseCellPx = (baseSide - Math.max(6, Math.round(baseSide * 0.018)) * 2) / W;
+        const baseCellPx = (baseSide - Math.max(10, Math.round(baseSide * 0.032)) * 2) / activeSpan;
         if (simZoomWarning && simLevel) {
-          const needWarn = simLevel.W >= 18 || baseCellPx < 24;
+          const needWarn = activeSpan >= 22 || baseCellPx < 18;
           simZoomWarning.classList.toggle("hidden", !needWarn);
           if (needWarn) {
-            simZoomWarning.textContent = `⚠️ Màn chơi lớn (${W}×${W}) — hãy dùng nút Zoom (+ / −) để phóng to hoặc thu nhỏ.`;
+            simZoomWarning.textContent = `⚠️ Màn chơi lớn (${W}×${W}) — hãy dùng nút Zoom (+ / −) hoặc chụm 2 ngón để phóng to.`;
           }
         }
       }
@@ -2931,8 +2994,8 @@ git push -u origin main</pre>
         downPos = null;
         if (!simLevel || simRem.size === 0 || isPaused || isGameOver || isStageWon) return;
         const rect = simCanvas.getBoundingClientRect();
-        const gx = (ev.clientX - rect.left - simPadPx) / simCellPx - 0.5;
-        const gy = (ev.clientY - rect.top - simPadPx) / simCellPx - 0.5;
+        const gx = (ev.clientX - rect.left - simOffsetX) / simCellPx - 0.5;
+        const gy = (ev.clientY - rect.top - simOffsetY) / simCellPx - 0.5;
         const cx = Math.round(gx);
         const cy = Math.round(gy);
         const W = simLevel.W;
@@ -3001,7 +3064,7 @@ git push -u origin main</pre>
       });
 
       function gridToSim(gx, gy) {
-        return { x: simPadPx + (gx + 0.5) * simCellPx, y: simPadPx + (gy + 0.5) * simCellPx };
+        return { x: simOffsetX + (gx + 0.5) * simCellPx, y: simOffsetY + (gy + 0.5) * simCellPx };
       }
 
       function buildPoly(arrow, slideOffset) {
@@ -3032,8 +3095,11 @@ git push -u origin main</pre>
       function drawSimArrow(arrow, slideOffset, color, alpha, isRed, isHint) {
         const poly = buildPoly(arrow, slideOffset);
         if (poly.length < 2) return;
-        const strokeW = Math.max(1.4, simCellPx * 0.09);
-        const headLen = Math.max(4.0, simCellPx * 0.19);
+        // Arrows Master Tap Away style: thân dày sắc nét, viền tương phản & đầu mũi tên to rõ ngay cả khi bảng đông
+        const strokeW = Math.max(3.2, Math.min(simCellPx * 0.34, 17));
+        const headLen = Math.max(8.8, Math.min(simCellPx * 0.56, 25));
+        const headHalfW = Math.max(5.2, headLen * 0.62);
+        const outlineW = Math.max(1.4, strokeW * 0.28);
         simCtx.save();
         simCtx.globalAlpha = alpha;
         simCtx.lineCap = "round";
@@ -3050,39 +3116,72 @@ git push -u origin main</pre>
 
         const cPts = poly.map((p) => gridToSim(p.x, p.y));
         const tip = cPts[cPts.length - 1];
-        const shaftEnd = { x: tip.x - Math.cos(angle) * headLen * 0.45, y: tip.y - Math.sin(angle) * headLen * 0.45 };
+        const shaftEnd = { x: tip.x - Math.cos(angle) * headLen * 0.52, y: tip.y - Math.sin(angle) * headLen * 0.52 };
+
+        const traceShaft = () => {
+          simCtx.beginPath();
+          simCtx.moveTo(cPts[0].x, cPts[0].y);
+          for (let i = 1; i < cPts.length - 1; i++) simCtx.lineTo(cPts[i].x, cPts[i].y);
+          simCtx.lineTo(shaftEnd.x, shaftEnd.y);
+        };
+
+        const bodyW = isRed || isHint ? strokeW * 1.22 : strokeW;
 
         if (isRed) {
           simCtx.shadowColor = "rgba(239, 68, 68, 0.95)";
-          simCtx.shadowBlur = 12;
+          simCtx.shadowBlur = 14;
         } else if (isHint) {
           simCtx.shadowColor = "rgba(16, 185, 129, 0.95)";
-          simCtx.shadowBlur = 14;
+          simCtx.shadowBlur = 16;
         }
 
-        simCtx.beginPath();
-        simCtx.arc(cPts[0].x, cPts[0].y, strokeW * 0.72, 0, Math.PI * 2);
-        simCtx.fillStyle = color;
-        simCtx.fill();
-
-        simCtx.beginPath();
-        simCtx.moveTo(cPts[0].x, cPts[0].y);
-        for (let i = 1; i < cPts.length - 1; i++) simCtx.lineTo(cPts[i].x, cPts[i].y);
-        simCtx.lineTo(shaftEnd.x, shaftEnd.y);
-        simCtx.strokeStyle = color;
-        simCtx.lineWidth = isRed || isHint ? strokeW * 1.65 : strokeW;
+        // 1. Viền tối tách lớp giúp mũi tên không dính nhau khi mật độ dày
+        traceShaft();
+        simCtx.strokeStyle = "rgba(2, 6, 23, 0.88)";
+        simCtx.lineWidth = bodyW + outlineW * 2;
         simCtx.stroke();
 
+        // 2. Thân mũi tên chính
+        traceShaft();
+        simCtx.strokeStyle = color;
+        simCtx.lineWidth = bodyW;
+        simCtx.stroke();
+
+        // 3. Vệt bóng sáng 3D dọc thân mũi tên
         simCtx.shadowBlur = 0;
+        traceShaft();
+        simCtx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        simCtx.lineWidth = Math.max(1.0, bodyW * 0.26);
+        simCtx.stroke();
+
+        // 4. Chấm nhỏ ở đuôi để phân biệt rõ đuôi với đầu
+        simCtx.beginPath();
+        simCtx.arc(cPts[0].x, cPts[0].y, Math.max(1.2, bodyW * 0.22), 0, Math.PI * 2);
+        simCtx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        simCtx.fill();
+
+        // 5. Đầu mũi tên tam giác bản to sắc nét có viền đậm
         simCtx.translate(tip.x, tip.y);
         simCtx.rotate(angle);
         simCtx.beginPath();
-        simCtx.moveTo(headLen * 0.35, 0);
-        simCtx.lineTo(-headLen * 0.72, -headLen * 0.56);
-        simCtx.lineTo(-headLen * 0.44, 0);
-        simCtx.lineTo(-headLen * 0.72, headLen * 0.56);
+        simCtx.moveTo(headLen * 0.42, 0);
+        simCtx.lineTo(-headLen * 0.56, -headHalfW);
+        simCtx.lineTo(-headLen * 0.36, 0);
+        simCtx.lineTo(-headLen * 0.56, headHalfW);
         simCtx.closePath();
         simCtx.fillStyle = color;
+        simCtx.strokeStyle = "rgba(2, 6, 23, 0.92)";
+        simCtx.lineWidth = Math.max(1.3, outlineW * 0.95);
+        simCtx.stroke();
+        simCtx.fill();
+
+        // Điểm sáng nhỏ trên mũi nhọn
+        simCtx.beginPath();
+        simCtx.moveTo(headLen * 0.26, 0);
+        simCtx.lineTo(-headLen * 0.26, -headHalfW * 0.36);
+        simCtx.lineTo(-headLen * 0.18, 0);
+        simCtx.closePath();
+        simCtx.fillStyle = "rgba(255, 255, 255, 0.38)";
         simCtx.fill();
         simCtx.restore();
       }
