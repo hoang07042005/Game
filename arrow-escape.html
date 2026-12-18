@@ -2280,36 +2280,162 @@ git push -u origin main</pre>
         return totalExtended;
       }
 
+      const LEVEL_SHAPES = [
+        { id: "cat",        label: "🐱 Mèo con" },
+        { id: "apple",      label: "🍎 Quả táo" },
+        { id: "butterfly",  label: "🦋 Bướm" },
+        { id: "strawberry", label: "🍓 Dâu tây" },
+        { id: "bunny",      label: "🐰 Thỏ con" },
+        { id: "star",       label: "⭐ Ngôi sao" },
+        { id: "fish",       label: "🐟 Cá vàng" },
+        { id: "pear",       label: "🍐 Quả lê" },
+        { id: "bear",       label: "🐻 Gấu con" },
+        { id: "mushroom",   label: "🍄 Cây nấm" },
+        { id: "heart",      label: "❤️ Trái tim" },
+        { id: "pineapple",  label: "🍍 Quả dứa" },
+        { id: "turtle",     label: "🐢 Rùa biển" },
+        { id: "carrot",     label: "🥕 Cà rốt" },
+        { id: "tree",       label: "🌲 Cây thông" },
+        { id: "owl",        label: "🦉 Cú mèo" },
+        { id: "watermelon", label: "🍉 Dưa hấu" },
+        { id: "crown",      label: "👑 Vương miện" },
+        { id: "duck",       label: "🐥 Vịt con" },
+        { id: "house",      label: "🏠 Ngôi nhà" },
+        { id: "rocket",     label: "🚀 Tên lửa" },
+        { id: "cherry",     label: "🍒 Cherry" }
+      ];
+
+      function getShapeMeta(tier, stage) {
+        return LEVEL_SHAPES[((tier - 1) * 20 + (stage - 1)) % LEVEL_SHAPES.length];
+      }
+
       function buildShapeMask(W, tier, stage) {
         const mask = new Uint8Array(W * W);
         const mid = (W - 1) * 0.5;
-        const shapes = ["diamond", "cross", "ring", "heart", "hourglass", "octagon", "lshape", "steps", "circle", "hshape"];
-        const shape = shapes[(tier * 7 + stage - 1) % shapes.length];
+        const shape = getShapeMeta(tier, stage).id;
         let count = 0;
         for (let y = 0; y < W; y++) {
           for (let x = 0; x < W; x++) {
-            const dx = Math.abs(x - mid);
-            const dy = Math.abs(y - mid);
             const nx = (x - mid) / Math.max(1, mid);
             const ny = (y - mid) / Math.max(1, mid);
-            let inside = true;
-            if (shape === "diamond") inside = dx + dy <= mid + 1.2;
-            else if (shape === "cross") inside = dx <= Math.max(2, W * 0.22) || dy <= Math.max(2, W * 0.22);
-            else if (shape === "ring") inside = dx > Math.max(1.2, W * 0.16) || dy > Math.max(1.2, W * 0.16);
-            else if (shape === "heart") {
-              const hx = nx * 1.15, hy = -ny * 1.15 + 0.15;
-              const a = hx * hx + hy * hy - 0.72;
-              inside = (a * a * a - hx * hx * hy * hy * hy) <= 0.08;
-            } else if (shape === "hourglass") inside = dx <= dy + Math.max(1.2, W * 0.14);
-            else if (shape === "octagon") inside = dx + dy <= W * 0.76;
-            else if (shape === "lshape") inside = x < Math.ceil(W * 0.52) || y >= Math.floor(W * 0.48);
-            else if (shape === "steps") inside = Math.abs((x - y)) <= Math.max(2.5, W * 0.36);
-            else if (shape === "circle") inside = Math.hypot(dx, dy) <= mid + 0.65;
-            else if (shape === "hshape") inside = dx >= Math.max(1.5, W * 0.2) || dy <= Math.max(1.5, W * 0.18);
+            const ax = Math.abs(nx);
+            let inside = false;
+
+            if (shape === "cat") {
+              const head = (nx * nx) / 0.72 + ((ny - 0.16) * (ny - 0.16)) / 0.58 <= 1;
+              const ear = ny >= -0.95 && ny <= -0.1 && ax >= 0.18 && ax <= 0.82 && (ax - 0.5) * (ax - 0.5) * 2.2 <= (ny + 0.96) * 0.55;
+              inside = head || ear;
+            } else if (shape === "apple") {
+              const leftLobe = ((nx + 0.24) * (nx + 0.24)) / 0.44 + ((ny - 0.12) * (ny - 0.12)) / 0.62 <= 1;
+              const rightLobe = ((nx - 0.24) * (nx - 0.24)) / 0.44 + ((ny - 0.12) * (ny - 0.12)) / 0.62 <= 1;
+              const stem = ax <= 0.1 && ny >= -0.96 && ny <= -0.45;
+              const leaf = ((nx - 0.26) * (nx - 0.26)) / 0.14 + ((ny + 0.72) * (ny + 0.72)) / 0.06 <= 1;
+              inside = leftLobe || rightLobe || stem || leaf;
+            } else if (shape === "butterfly") {
+              const body = ax <= 0.16 && ny >= -0.78 && ny <= 0.82;
+              const topWing = ((ax - 0.48) * (ax - 0.48)) / 0.28 + ((ny + 0.28) * (ny + 0.28)) / 0.30 <= 1;
+              const botWing = ((ax - 0.40) * (ax - 0.40)) / 0.22 + ((ny - 0.36) * (ny - 0.36)) / 0.24 <= 1;
+              inside = body || topWing || botWing;
+            } else if (shape === "strawberry") {
+              const t = (ny + 0.55) / 1.48;
+              const w = t < 0 ? 0 : Math.pow(Math.max(0, 1 - t), 0.62) * 0.92;
+              const berry = ny >= -0.52 && ny <= 0.92 && ax <= w;
+              const crown = ny >= -0.92 && ny <= -0.42 && ax <= 0.62 - Math.abs(ny + 0.67) * 1.1;
+              inside = berry || crown;
+            } else if (shape === "bunny") {
+              const head = (nx * nx) / 0.56 + ((ny - 0.32) * (ny - 0.32)) / 0.40 <= 1;
+              const ear = ((ax - 0.32) * (ax - 0.32)) / 0.07 + ((ny + 0.40) * (ny + 0.40)) / 0.34 <= 1;
+              inside = head || ear;
+            } else if (shape === "star") {
+              const ang = Math.atan2(ny, nx) + Math.PI / 2;
+              const r = Math.hypot(nx, ny);
+              const sector = ((ang % (Math.PI * 2 / 5)) + Math.PI * 2 / 5) % (Math.PI * 2 / 5);
+              const half = Math.PI / 5;
+              const d = Math.abs(sector - half) / half;
+              const maxR = 0.52 + 0.46 * (1 - d);
+              inside = r <= maxR;
+            } else if (shape === "fish") {
+              const body = ((nx + 0.14) * (nx + 0.14)) / 0.62 + (ny * ny) / 0.44 <= 1;
+              const tail = nx >= 0.36 && nx <= 0.96 && Math.abs(ny) <= (nx - 0.24) * 0.95;
+              const fin = ((nx + 0.05) * (nx + 0.05)) / 0.14 + ((ny + 0.52) * (ny + 0.52)) / 0.12 <= 1;
+              inside = body || tail || fin;
+            } else if (shape === "pear") {
+              const top = (nx * nx) / 0.24 + ((ny + 0.26) * (ny + 0.26)) / 0.32 <= 1;
+              const bot = (nx * nx) / 0.56 + ((ny - 0.32) * (ny - 0.32)) / 0.38 <= 1;
+              const stem = ax <= 0.09 && ny >= -0.96 && ny <= -0.68;
+              inside = top || bot || stem;
+            } else if (shape === "bear") {
+              const head = (nx * nx) / 0.66 + ((ny - 0.12) * (ny - 0.12)) / 0.60 <= 1;
+              const ear = (ax - 0.56) * (ax - 0.56) + (ny + 0.52) * (ny + 0.52) <= 0.13;
+              inside = head || ear;
+            } else if (shape === "mushroom") {
+              const cap = ny <= 0.08 && (nx * nx) / 0.92 + ((ny - 0.08) * (ny - 0.08)) / 0.95 <= 1;
+              const stem = ax <= 0.36 && ny >= 0.02 && ny <= 0.92;
+              inside = cap || stem;
+            } else if (shape === "heart") {
+              const hx = nx * 1.12, hy = -ny * 1.12 + 0.16;
+              const a = hx * hx + hy * hy - 0.74;
+              inside = (a * a * a - hx * hx * hy * hy * hy) <= 0.09;
+            } else if (shape === "pineapple") {
+              const body = (nx * nx) / 0.46 + ((ny - 0.24) * (ny - 0.24)) / 0.48 <= 1;
+              const crownCenter = ax <= 0.22 && ny >= -0.96 && ny <= -0.32;
+              const crownSide = ny >= -0.84 && ny <= -0.30 && ax >= 0.12 && ax <= 0.58 && (ax - 0.36) * (ax - 0.36) * 2.5 <= (ny + 0.86) * 0.45;
+              inside = body || crownCenter || crownSide;
+            } else if (shape === "turtle") {
+              const shell = (nx * nx) / 0.48 + ((ny - 0.05) * (ny - 0.05)) / 0.52 <= 1;
+              const head = (nx * nx) / 0.08 + ((ny + 0.72) * (ny + 0.72)) / 0.09 <= 1;
+              const fTop = ((ax - 0.62) * (ax - 0.62)) / 0.10 + ((ny + 0.32) * (ny + 0.32)) / 0.09 <= 1;
+              const fBot = ((ax - 0.58) * (ax - 0.58)) / 0.10 + ((ny - 0.44) * (ny - 0.44)) / 0.09 <= 1;
+              inside = shell || head || fTop || fBot;
+            } else if (shape === "carrot") {
+              const body = ny >= -0.45 && ny <= 0.94 && ax <= Math.max(0.12, (0.96 - ny) * 0.48);
+              const leaf = ny >= -0.96 && ny <= -0.42 && ax <= 0.52 && (ax <= 0.16 || ax >= 0.24);
+              inside = body || leaf;
+            } else if (shape === "tree") {
+              const t1 = ny >= -0.94 && ny <= -0.20 && ax <= (ny + 0.98) * 0.72;
+              const t2 = ny >= -0.44 && ny <= 0.24 && ax <= (ny + 0.58) * 0.92;
+              const t3 = ny >= 0.02 && ny <= 0.64 && ax <= (ny + 0.32) * 1.02;
+              const trunk = ax <= 0.22 && ny >= 0.58 && ny <= 0.95;
+              inside = t1 || t2 || t3 || trunk;
+            } else if (shape === "owl") {
+              const body = (nx * nx) / 0.60 + ((ny - 0.12) * (ny - 0.12)) / 0.66 <= 1;
+              const tuft = ny >= -0.88 && ny <= -0.35 && ax >= 0.28 && ax <= 0.72 && (ax - 0.52) * (ax - 0.52) * 3 <= (ny + 0.90) * 0.4;
+              inside = body || tuft;
+            } else if (shape === "watermelon") {
+              const r = Math.hypot(nx, ny + 0.25);
+              inside = ny >= -0.28 && r <= 1.02;
+            } else if (shape === "crown") {
+              const band = ny >= 0.12 && ny <= 0.78 && ax <= 0.90;
+              const midPeak = ny >= -0.78 && ny <= 0.18 && ax <= (ny + 0.82) * 0.44;
+              const sidePeak = ny >= -0.58 && ny <= 0.18 && ax >= 0.36 && ax <= 0.90 && Math.abs(ax - 0.72) <= (ny + 0.64) * 0.45;
+              inside = band || midPeak || sidePeak;
+            } else if (shape === "duck") {
+              const body = ((nx - 0.06) * (nx - 0.06)) / 0.62 + ((ny - 0.34) * (ny - 0.34)) / 0.36 <= 1;
+              const head = ((nx + 0.26) * (nx + 0.26)) / 0.24 + ((ny + 0.30) * (ny + 0.30)) / 0.24 <= 1;
+              const beak = nx >= -0.92 && nx <= -0.58 && ny >= -0.36 && ny <= -0.14;
+              inside = body || head || beak;
+            } else if (shape === "house") {
+              const roof = ny >= -0.92 && ny <= -0.02 && ax <= (ny + 0.98) * 1.05;
+              const walls = ny >= -0.06 && ny <= 0.92 && ax <= 0.72;
+              inside = roof || walls;
+            } else if (shape === "rocket") {
+              const nose = ny >= -0.94 && ny <= -0.25 && ax <= (ny + 0.98) * 0.58;
+              const hull = ny >= -0.28 && ny <= 0.68 && ax <= 0.42;
+              const fins = ny >= 0.22 && ny <= 0.88 && ax >= 0.36 && ax <= 0.88 && ax <= (ny + 0.26) * 0.95;
+              inside = nose || hull || fins;
+            } else if (shape === "cherry") {
+              const bL = ((nx + 0.42) * (nx + 0.42)) / 0.24 + ((ny - 0.40) * (ny - 0.40)) / 0.24 <= 1;
+              const bR = ((nx - 0.42) * (nx - 0.42)) / 0.24 + ((ny - 0.40) * (ny - 0.40)) / 0.24 <= 1;
+              const stemL = ny >= -0.82 && ny <= 0.16 && Math.abs(nx + 0.42 * (ny + 0.82) / 0.98) <= 0.14;
+              const stemR = ny >= -0.82 && ny <= 0.16 && Math.abs(nx - 0.42 * (ny + 0.82) / 0.98) <= 0.14;
+              inside = bL || bR || stemL || stemR;
+            } else {
+              inside = true;
+            }
             if (inside) { mask[y * W + x] = 1; count++; }
           }
         }
-        if (count < Math.floor(W * W * 0.38)) mask.fill(1);
+        if (count < Math.floor(W * W * 0.34)) mask.fill(1);
         return mask;
       }
 
@@ -2730,7 +2856,8 @@ git push -u origin main</pre>
             "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
           );
         }
-        document.getElementById("simSpecText").textContent = `Lưới ${simLevel.W}×${simLevel.W}`;
+        const shapeMeta = getShapeMeta(simTier, simStage);
+        document.getElementById("simSpecText").textContent = `${shapeMeta.label} • ${simLevel.W}×${simLevel.W}`;
         document.getElementById("simTotalArrowsBadge").textContent = `${simLevel.arrows.length} mũi tên`;
         document.getElementById("simLengthRangeBadge").textContent = `Dài ${simLevel.minLenObs}–${simLevel.maxLenObs} ô`;
         document.getElementById("simFillBadge").textContent = `Lấp kín: ${simLevel.fillPct}%`;
