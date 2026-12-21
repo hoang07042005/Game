@@ -54,42 +54,60 @@
     .room-card { background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 18px; padding: 18px; }
     .room-input { width: 100%; background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; }
     .room-input:focus { border-color: var(--play-green); }
+    .room-select { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 10px; padding: 5px 8px; font-size: 12px; font-weight: 600; outline: none; cursor: pointer; }
     .room-code-box { font-family: 'Consolas', 'Courier New', monospace; letter-spacing: 0.18em; font-size: 28px; font-weight: 800; color: var(--play-green); background: var(--play-green-soft); border: 2px dashed var(--play-green); border-radius: 14px; padding: 12px 18px; text-align: center; user-select: all; }
-    .game-pick { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--play-border); background: var(--play-bg); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; text-align: left; }
+    .role-tabs { display: inline-flex; gap: 6px; padding: 4px; background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 14px; }
+    .role-tab { border: none; background: transparent; color: var(--play-muted); font-weight: 700; font-size: 13px; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+    .role-tab.active { background: var(--play-green); color: #fff; }
+    .game-pick { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--play-border); background: var(--play-bg); transition: border-color 0.15s ease, background-color 0.15s ease; }
     .game-pick.selected { border-color: var(--play-green); background: var(--play-green-soft); }
-    .game-pick img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .game-pick-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .game-pick img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-active { background: var(--play-green-soft); color: var(--play-green); }
     .badge-spectator { background: var(--play-warn-soft); color: var(--play-warn); }
     .badge-host { background: rgba(59, 130, 246, 0.16); color: #3b82f6; }
+    .badge-hard { background: var(--play-danger-soft); color: var(--play-danger); }
     .room-grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .play-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
     .games-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 640px) {
-      .games-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (min-width: 900px) {
+    @media (min-width: 640px) { .games-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) {
       .room-grid-2 { grid-template-columns: 1.15fr 0.85fr; }
+      .play-layout { grid-template-columns: 1.45fr 0.85fr; align-items: start; }
     }
     .mode-option { border: 2px solid var(--play-border); border-radius: 14px; padding: 12px 14px; cursor: pointer; background: var(--play-bg); transition: border-color 0.15s ease, background-color 0.15s ease; }
     .mode-option.selected { border-color: var(--play-green); background: var(--play-green-soft); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-panel { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 20px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 20px; }
-    .toast-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #202124; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 80; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .toast-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #202124; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 90; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
     .dark .toast-bar { background: #e3e3e3; color: #131314; }
     .hidden { display: none !important; }
     .row-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow: visible; }
     table.room-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.room-table th, table.room-table td { padding: 10px 8px; border-bottom: 1px solid var(--play-border); text-align: left; }
+    table.room-table th, table.room-table td { padding: 9px 6px; border-bottom: 1px solid var(--play-border); text-align: left; vertical-align: middle; }
     table.room-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--play-muted); }
-    .score-input { width: 82px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--play-border); background: var(--play-bg); color: var(--play-text); font-weight: 700; text-align: right; }
-    .score-input:disabled { opacity: 0.45; cursor: not-allowed; }
-    .round-banner { width: 100%; height: 150px; border-radius: 14px; object-fit: cover; display: block; }
+    .frame-wrap { position: relative; width: 100%; height: 66vh; min-height: 460px; max-height: 760px; border-radius: 16px; overflow: hidden; border: 1px solid var(--play-border); background: #0b1120; }
+    .frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+    .frame-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.86); color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; z-index: 10; }
+    .timer-pill { display: inline-flex; align-items: center; gap: 6px; font-family: 'Consolas', monospace; font-size: 15px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); }
+    .timer-pill.urgent { background: var(--play-danger-soft); color: var(--play-danger); }
+    /* Three-dots action menu */
+    .menu-anchor { position: relative; display: inline-block; }
+    .dots-btn { width: 30px; height: 30px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--play-text); font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dots-btn:hover { background: var(--play-surface-hover); border-color: var(--play-border); }
+    .action-menu { position: absolute; right: 0; top: calc(100% + 4px); min-width: 170px; background: var(--play-bg); border: 1px solid var(--play-border); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); padding: 6px; z-index: 50; }
+    .action-menu-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: none; background: transparent; color: var(--play-text); font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; text-align: left; }
+    .action-menu-item:hover { background: var(--play-surface-hover); }
+    .action-menu-item.danger { color: var(--play-danger); }
+    .action-menu-item.danger:hover { background: var(--play-danger-soft); }
+    .action-menu-desc { display: block; font-size: 10px; font-weight: 500; color: var(--play-muted); }
   </style>
 </head>
 <body class="min-h-screen antialiased">
   <header class="sticky top-0 z-40 border-b play-border" style="background: var(--play-bg);">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <a href="index.html" class="play-btn-outline px-3 py-2 text-xs sm:text-sm" style="text-decoration:none;">← GameHub</a>
         <div class="flex items-center gap-2 min-w-0">
@@ -107,13 +125,16 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-20 space-y-6">
-    <!-- ==================== VIEW 1: CREATE / JOIN LANDING ==================== -->
-    <section id="landingView" class="space-y-6">
-      <div class="room-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-        <div>
-          <h1 style="margin:0;font-size:22px;font-weight:800;">Tạo &amp; Tham Gia Phòng Chơi</h1>
-          <p class="play-muted" style="margin:4px 0 0;font-size:13px;">Đồng bộ trực tiếp giữa các tab trên cùng trình duyệt (mã phòng 8 ký tự, tối đa 20 người).</p>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-20 space-y-5">
+    <!-- ==================== VIEW 1: LANDING (ROLE SEPARATED) ==================== -->
+    <section id="landingView" class="space-y-5">
+      <div class="room-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+        <div class="space-y-2">
+          <div class="role-tabs" role="tablist">
+            <button id="tabHostBtn" type="button" class="role-tab active">👑 Tạo phòng (Chủ phòng)</button>
+            <button id="tabPlayerBtn" type="button" class="role-tab">🔑 Vào phòng (Người chơi)</button>
+          </div>
+          <p class="play-muted" style="margin:0;font-size:12px;">Chơi trực tiếp trong phòng, tự động tính điểm &amp; chuyển màn theo cài đặt Top.</p>
         </div>
         <div style="min-width:220px;">
           <label for="playerNameInput" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;" class="play-muted">TÊN HIỂN THỊ CỦA BẠN</label>
@@ -121,14 +142,12 @@
         </div>
       </div>
 
-      <div class="room-grid-2">
-        <!-- Create Room Flow -->
+      <!-- HOST TAB: CREATE ROOM ONLY (NO JOIN BUTTON) -->
+      <div id="hostPanel" class="room-grid-2">
         <div class="room-card space-y-4">
-          <div class="row-flex">
-            <div>
-              <h2 style="margin:0;font-size:18px;font-weight:800;">🎮 Tạo phòng mới (Chủ phòng)</h2>
-              <p class="play-muted" style="margin:2px 0 0;font-size:12px;">Bước 1: Tạo mã code 8 ký tự → chọn số người → chọn game.</p>
-            </div>
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">🎮 Tạo phòng chơi mới</h2>
+            <p class="play-muted" style="margin:2px 0 0;font-size:12px;">Bước 1: Tạo mã 8 ký tự → chọn số người tối đa → chọn trò chơi &amp; mức khó.</p>
           </div>
 
           <div class="space-y-2">
@@ -139,22 +158,34 @@
             <div id="previewCodeBox" class="room-code-box">--------</div>
           </div>
 
-          <div class="space-y-2">
-            <div class="row-flex">
-              <label for="maxPlayersInput" style="font-size:12px;font-weight:700;" class="play-muted">BƯỚC 2: SỐ NGƯỜI CHƠI TỐI ĐA (2 – 20)</label>
-              <span id="maxPlayersLabel" style="font-size:14px;font-weight:800;color:var(--play-green);">20 người</span>
+          <div class="room-grid-2" style="gap:12px;">
+            <div class="space-y-2">
+              <div class="row-flex">
+                <label for="maxPlayersInput" style="font-size:12px;font-weight:700;" class="play-muted">SỐ NGƯỜI TỐI ĐA (2 – 20)</label>
+                <span id="maxPlayersLabel" style="font-size:13px;font-weight:800;color:var(--play-green);">20 người</span>
+              </div>
+              <input id="maxPlayersInput" type="range" min="2" max="20" value="20" style="width:100%;accent-color:var(--play-green);" />
             </div>
-            <input id="maxPlayersInput" type="range" min="2" max="20" value="20" style="width:100%;accent-color:var(--play-green);" />
+            <div class="space-y-1.5">
+              <label for="roundDurationSelect" style="display:block;font-size:12px;font-weight:700;" class="play-muted">THỜI GIAN TỰ CHUYỂN MÀN</label>
+              <select id="roundDurationSelect" class="room-input" style="padding:8px 12px;">
+                <option value="30">30 giây / màn (Nhanh)</option>
+                <option value="60">60 giây / màn</option>
+                <option value="90" selected>90 giây / màn</option>
+                <option value="120">120 giây / màn</option>
+                <option value="180">180 giây / màn</option>
+              </select>
+            </div>
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             <label for="roomNameInput" style="display:block;font-size:12px;font-weight:700;" class="play-muted">TÊN PHÒNG (TUỲ CHỌN)</label>
-            <input id="roomNameInput" type="text" maxlength="40" class="room-input" placeholder="VD: Phòng giải trí cuối tuần" />
+            <input id="roomNameInput" type="text" maxlength="40" class="room-input" placeholder="VD: Phòng thách đấu màn khó" />
           </div>
 
           <div class="space-y-2">
-            <div class="row-flex">
-              <span style="font-size:12px;font-weight:700;" class="play-muted">BƯỚC 3: CHỌN TRÒ CHƠI TRONG GAMEHUB</span>
+            <div class="row-flex" style="flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;" class="play-muted">BƯỚC 3: CHỌN GAME &amp; MÀN CHƠI KHÓ</span>
               <span id="selectedGamesCount" class="badge badge-active">Đã chọn: 0</span>
             </div>
             <div id="createGameList" class="games-grid"></div>
@@ -163,24 +194,33 @@
           <button id="createRoomBtn" type="button" class="play-btn w-full py-3 text-sm">🚀 Tạo phòng chơi ngay</button>
         </div>
 
-        <!-- Join Room Flow -->
-        <div class="space-y-4">
-          <div class="room-card space-y-4">
-            <div>
-              <h2 style="margin:0;font-size:18px;font-weight:800;">🔑 Tham gia bằng mã phòng</h2>
-              <p class="play-muted" style="margin:2px 0 0;font-size:12px;">Nhập đúng mã 8 ký tự phân biệt chữ hoa / thường.</p>
-            </div>
-            <input id="joinCodeInput" type="text" maxlength="8" class="room-input" placeholder="VD: aB3xK9pQ" style="font-family:Consolas,monospace;font-size:18px;letter-spacing:0.15em;text-align:center;" />
-            <button id="joinRoomBtn" type="button" class="play-btn w-full py-3 text-sm">Vào phòng</button>
+        <!-- Host's created rooms (Manage / Resume — no Join button) -->
+        <div class="room-card space-y-3" style="align-self:start;">
+          <div class="row-flex">
+            <h3 style="margin:0;font-size:15px;font-weight:800;">Phòng bạn đã tạo</h3>
+            <button id="refreshHostRoomsBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs">Làm mới</button>
           </div>
+          <div id="hostRoomsList" class="space-y-2 text-xs play-muted">Bạn chưa tạo phòng nào.</div>
+        </div>
+      </div>
 
-          <div class="room-card space-y-3">
-            <div class="row-flex">
-              <h3 style="margin:0;font-size:14px;font-weight:800;">Phòng gần đây trên máy này</h3>
-              <button id="refreshRecentBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs">Làm mới</button>
-            </div>
-            <div id="recentRoomsList" class="space-y-2 text-xs play-muted">Chưa có phòng nào.</div>
+      <!-- PLAYER TAB: JOIN ROOM ONLY -->
+      <div id="playerPanel" class="room-grid-2 hidden">
+        <div class="room-card space-y-4">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">🔑 Tham gia phòng bằng mã</h2>
+            <p class="play-muted" style="margin:2px 0 0;font-size:12px;">Nhập đúng mã 8 ký tự do chủ phòng cung cấp (phân biệt chữ hoa / thường).</p>
           </div>
+          <input id="joinCodeInput" type="text" maxlength="8" class="room-input" placeholder="VD: aB3xK9pQ" style="font-family:Consolas,monospace;font-size:20px;letter-spacing:0.15em;text-align:center;" />
+          <button id="joinRoomBtn" type="button" class="play-btn w-full py-3 text-sm">Vào phòng</button>
+        </div>
+
+        <div class="room-card space-y-3" style="align-self:start;">
+          <div class="row-flex">
+            <h3 style="margin:0;font-size:15px;font-weight:800;">Phòng đang mở trên máy này</h3>
+            <button id="refreshPlayerRoomsBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs">Làm mới</button>
+          </div>
+          <div id="playerRoomsList" class="space-y-2 text-xs play-muted">Chưa có phòng nào để tham gia.</div>
         </div>
       </div>
     </section>
@@ -203,26 +243,22 @@
       </div>
 
       <div class="room-grid-2">
-        <!-- Player List -->
         <div class="room-card space-y-3">
           <div class="row-flex">
             <h3 style="margin:0;font-size:16px;font-weight:800;">Danh sách người chơi (<span id="lobbyPlayerCount">0/20</span>)</h3>
-            <div style="display:flex;gap:6px;">
-              <button id="addDemoPlayerBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs hidden">+ Thêm người thử</button>
-            </div>
+            <button id="addDemoPlayerBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs hidden">+ Thêm người thử</button>
           </div>
           <div id="lobbyPlayersList" class="space-y-2"></div>
         </div>
 
-        <!-- Selected Games & Start -->
         <div class="room-card space-y-4">
           <div class="row-flex">
-            <h3 style="margin:0;font-size:16px;font-weight:800;">Danh sách màn / trò chơi</h3>
+            <h3 style="margin:0;font-size:16px;font-weight:800;">Danh sách màn chơi</h3>
             <button id="lobbySettingsBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs hidden">⚙️ Cài đặt luật</button>
           </div>
           <div id="lobbyGamesList" class="space-y-2"></div>
           <div class="play-surface" style="border:1px solid var(--play-border);border-radius:12px;padding:10px 12px;font-size:12px;">
-            <div style="font-weight:800;">Luật xét Top hiện tại:</div>
+            <div style="font-weight:800;">Luật xét Top &amp; Tự tính điểm:</div>
             <div id="lobbyModeSummary" class="play-muted" style="margin-top:2px;"></div>
           </div>
           <button id="startGameBtn" type="button" class="play-btn w-full py-3 text-sm hidden">▶️ Bắt đầu chơi ngay</button>
@@ -231,60 +267,70 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: IN-GAME / PLAYING ==================== -->
+    <!-- ==================== VIEW 3: DIRECT EMBEDDED PLAY ==================== -->
     <section id="playView" class="space-y-4 hidden">
-      <div class="room-card space-y-3">
-        <div class="row-flex" style="flex-wrap:wrap;">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span id="playRoundBadge" class="badge badge-active">Màn 1 / 1</span>
-              <span id="playModeBadge" class="badge badge-host">Luật</span>
-              <span id="playCodeMini" class="play-muted" style="font-family:Consolas,monospace;font-size:12px;font-weight:700;"></span>
-            </div>
-            <h2 id="playGameTitle" style="margin:6px 0 0;font-size:20px;font-weight:800;">Trò chơi</h2>
+      <div class="room-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;">
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="playRoundBadge" class="badge badge-active">Màn 1 / 1</span>
+            <span id="playDiffBadge" class="badge badge-hard">🔥 Khó</span>
+            <span id="playModeBadge" class="badge badge-host">Luật</span>
+            <span id="playCodeMini" class="play-muted" style="font-family:Consolas,monospace;font-size:12px;font-weight:700;"></span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="openSettingsInlineBtn" type="button" class="play-btn-outline px-3 py-2 text-xs hidden">⚙️ Setting luật Top</button>
-            <button id="backToLobbyBtn" type="button" class="play-btn-outline px-3 py-2 text-xs hidden">← Về sảnh</button>
-            <button id="leavePlayBtn" type="button" class="play-btn-danger px-3 py-2 text-xs">Rời phòng</button>
-          </div>
+          <h2 id="playGameTitle" style="margin:4px 0 0;font-size:18px;font-weight:800;">Trò chơi</h2>
         </div>
-
-        <img id="playGameBanner" src="" alt="" class="round-banner" />
-
-        <div id="spectatorBanner" class="hidden" style="background:var(--play-warn-soft);color:var(--play-warn);border:1px solid var(--play-warn);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;">
-          👀 Bạn đang ở chế độ <u>Chỉ Xem</u> (nằm ngoài Top ở màn trước). Bạn vẫn xem được bảng xếp hạng trực tiếp nhưng không thể chơi màn tiếp theo.
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a id="launchGameLink" href="#" target="_blank" rel="noopener" class="play-btn px-4 py-2.5 text-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">🎮 Mở trò chơi</a>
-            <button id="finishRoundBtn" type="button" class="play-btn px-4 py-2.5 text-sm hidden">✅ Chốt điểm màn này &amp; Xét Top</button>
-          </div>
-          <span id="playRuleHint" class="play-muted" style="font-size:12px;"></span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="roundTimerPill" class="timer-pill">⏱ 01:30</span>
+          <button id="fullscreenGameBtn" type="button" class="play-btn-outline px-3 py-1.5 text-xs">⛶ Toàn màn hình</button>
+          <button id="openSettingsInlineBtn" type="button" class="play-btn-outline px-3 py-1.5 text-xs hidden">⚙️ Setting</button>
+          <button id="backToLobbyBtn" type="button" class="play-btn-outline px-3 py-1.5 text-xs hidden">← Sảnh</button>
+          <button id="leavePlayBtn" type="button" class="play-btn-danger px-3 py-1.5 text-xs">Rời phòng</button>
         </div>
       </div>
 
-      <!-- Scoreboard & Player Control -->
-      <div class="room-card space-y-3">
-        <div class="row-flex" style="flex-wrap:wrap;">
-          <h3 style="margin:0;font-size:16px;font-weight:800;">Bảng điểm trực tiếp &amp; Quản lý người chơi</h3>
-          <button id="simulateScoresBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs hidden">🎲 Random điểm thử</button>
+      <div class="play-layout">
+        <!-- Direct Embedded Game Frame -->
+        <div class="space-y-2">
+          <div id="gameFrameWrap" class="frame-wrap">
+            <iframe id="roomGameFrame" title="Trò chơi trong phòng" allow="autoplay; fullscreen"></iframe>
+            <div id="spectatorOverlay" class="frame-overlay hidden">
+              <div style="font-size:40px;">👀</div>
+              <div style="font-size:18px;font-weight:800;">Chế độ Chỉ Xem</div>
+              <div style="font-size:13px;max-width:340px;opacity:0.85;">Bạn nằm ngoài Top ở màn trước nên không thể chơi màn tiếp theo. Theo dõi bảng xếp hạng trực tiếp bên cạnh.</div>
+            </div>
+            <div id="transitionOverlay" class="frame-overlay hidden">
+              <div style="font-size:36px;">⚡</div>
+              <div id="transitionTitle" style="font-size:18px;font-weight:800;">Tự động tổng kết màn...</div>
+              <div id="transitionDesc" style="font-size:13px;max-width:360px;opacity:0.88;"></div>
+            </div>
+          </div>
+          <div class="row-flex" style="flex-wrap:wrap;font-size:11px;" >
+            <span id="playRuleHint" class="play-muted"></span>
+            <span class="badge badge-active">🤖 Tự động tính điểm &amp; chuyển màn</span>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table class="room-table">
-            <thead>
-              <tr>
-                <th>Hạng</th>
-                <th>Người chơi</th>
-                <th>Trạng thái</th>
-                <th>Điểm màn này</th>
-                <th>Tổng điểm</th>
-                <th id="actionColHead" class="hidden">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="scoreboardBody"></tbody>
-          </table>
+
+        <!-- Live Auto Scoreboard -->
+        <div class="room-card space-y-3">
+          <div class="row-flex" style="flex-wrap:wrap;">
+            <h3 style="margin:0;font-size:15px;font-weight:800;">Bảng điểm tự động</h3>
+            <span id="myAutoScoreBadge" class="badge badge-active">Điểm bạn: 0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="room-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Người chơi</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right;">Màn</th>
+                  <th style="text-align:right;">Tổng</th>
+                  <th id="actionColHead" class="hidden" style="text-align:right;">⋮</th>
+                </tr>
+              </thead>
+              <tbody id="scoreboardBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -295,12 +341,12 @@
         <div class="row-flex" style="flex-wrap:wrap;">
           <div>
             <span class="badge badge-active">🏆 KẾT THÚC PHÒNG CHƠI</span>
-            <h2 id="resultTitle" style="margin:6px 0 0;font-size:22px;font-weight:800;">Bảng xếp hạng chung cuộc</h2>
+            <h2 style="margin:6px 0 0;font-size:22px;font-weight:800;">Bảng xếp hạng chung cuộc</h2>
             <p id="resultSubtitle" class="play-muted" style="margin:2px 0 0;font-size:13px;"></p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="playAgainBtn" type="button" class="play-btn px-4 py-2.5 text-sm hidden">🔁 Chơi lại từ đầu</button>
-            <button id="resultExitBtn" type="button" class="play-btn-outline px-4 py-2.5 text-sm">Về tạo phòng</button>
+            <button id="playAgainBtn" type="button" class="play-btn px-4 py-2.5 text-sm hidden">🔁 Chơi lại</button>
+            <button id="resultExitBtn" type="button" class="play-btn-outline px-4 py-2.5 text-sm">Về trang phòng</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -310,7 +356,7 @@
                 <th>Hạng</th>
                 <th>Người chơi</th>
                 <th>Trạng thái cuối</th>
-                <th>Tổng điểm các màn</th>
+                <th style="text-align:right;">Tổng điểm các màn</th>
               </tr>
             </thead>
             <tbody id="resultBody"></tbody>
@@ -331,25 +377,37 @@
       <div class="space-y-2.5">
         <div class="mode-option" id="modeEliminateCard" data-mode="top_eliminate">
           <div style="font-weight:800;font-size:14px;">🏅 Lấy Top để chơi trò tiếp theo</div>
-          <p class="play-muted" style="margin:4px 0 0;font-size:12px;">Sau mỗi màn, chỉ người trong <b>Top N</b> mới được chơi trò tiếp theo. Người ngoài Top tự động chuyển sang chế độ <b>Chỉ xem</b>.</p>
+          <p class="play-muted" style="margin:4px 0 0;font-size:12px;">Hết giờ màn chơi, chỉ người trong <b>Top N</b> được chơi trò tiếp theo. Người ngoài Top tự động chuyển sang chế độ <b>Chỉ xem</b>.</p>
           <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <label for="topCountInput" style="font-size:12px;font-weight:700;">Số người vào Top:</label>
-            <input id="topCountInput" type="number" min="1" max="19" value="3" class="score-input" style="width:72px;" />
+            <input id="topCountInput" type="number" min="1" max="19" value="3" class="room-input" style="width:74px;padding:6px 8px;text-align:right;" />
             <span class="play-muted" style="font-size:12px;">người / màn</span>
           </div>
         </div>
 
         <div class="mode-option" id="modeCollectiveCard" data-mode="top_collective">
           <div style="font-weight:800;font-size:14px;">📊 Lấy Top tập thể (Xét tổng điểm các màn)</div>
-          <p class="play-muted" style="margin:4px 0 0;font-size:12px;">Xét <b>điểm tổng thể</b> của tất cả người chơi cộng dồn qua tất cả các màn để xếp hạng chung cuộc. Mọi người đều được tham gia tích điểm qua các màn.</p>
+          <p class="play-muted" style="margin:4px 0 0;font-size:12px;">Xét <b>điểm tổng thể</b> của người chơi cộng dồn qua tất cả các màn. Mọi người đều được chơi và tích điểm qua các màn.</p>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <div style="font-size:12px;font-weight:700;" class="play-muted">QUẢN LÝ SỐ NGƯỜI TỐI ĐA (TỐI ĐA 20)</div>
-        <div class="row-flex">
-          <input id="modalMaxPlayersInput" type="range" min="2" max="20" value="20" style="flex:1;accent-color:var(--play-green);" />
-          <span id="modalMaxPlayersLabel" style="font-weight:800;font-size:13px;min-width:68px;text-align:right;">20 người</span>
+      <div class="room-grid-2" style="gap:12px;">
+        <div class="space-y-1.5">
+          <label for="modalMaxPlayersInput" style="font-size:12px;font-weight:700;" class="play-muted">SỐ NGƯỜI TỐI ĐA (≤ 20)</label>
+          <div class="row-flex">
+            <input id="modalMaxPlayersInput" type="range" min="2" max="20" value="20" style="flex:1;accent-color:var(--play-green);" />
+            <span id="modalMaxPlayersLabel" style="font-weight:800;font-size:12px;min-width:58px;text-align:right;">20 người</span>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="modalDurationSelect" style="font-size:12px;font-weight:700;" class="play-muted">THỜI GIAN MỖI MÀN</label>
+          <select id="modalDurationSelect" class="room-input" style="padding:7px 10px;">
+            <option value="30">30 giây</option>
+            <option value="60">60 giây</option>
+            <option value="90">90 giây</option>
+            <option value="120">120 giây</option>
+            <option value="180">180 giây</option>
+          </select>
         </div>
       </div>
 
@@ -364,14 +422,14 @@
 
   <script>
     const GAMES = [
-      { id: "fruit-ninja", title: "Chém Hoa Quả - Fruit Slash Dojo", category: "Hành động", badge: "50 Màn", url: "fruit-ninja.html", banner: "images/banner-fruit-ninja.jpg", logo: "images/logo-fruit-ninja.jpg" },
-      { id: "arrow-escape", title: "Arrow Escape", category: "Giải đố", badge: "2.000 Màn", url: "arrow-escape.html", banner: "images/banner-arrow-escape.jpg", logo: "images/logo-arrow-escape.svg" },
-      { id: "candy-kingdom", title: "Candy Kingdom", category: "Giải đố", badge: "2.000 Màn", url: "candy-kingdom.html", banner: "images/banner-candy-kingdom.jpg", logo: "images/logo-candy-kingdom.svg" },
-      { id: "classic-animal-matching", title: "Nối Thú Cổ Điển", category: "Cổ điển", badge: "1.000 Level", url: "classic-animal-matching-game.html", banner: "images/banner-classic-animal.svg", logo: "images/logo-classic-animal.svg" },
-      { id: "blockudoku", title: "Xếp Khối Gỗ - Blockudoku", category: "Giải đố", badge: "50 Màn + Cổ Điển", url: "blockudoku.html", banner: "images/banner-blockudoku.svg", logo: "images/logo-blockudoku.svg" },
-      { id: "parking-jam", title: "Mở Khóa Bãi Đỗ Xe - Parking Jam", category: "Giải đố", badge: "50 Bãi Đỗ", url: "parking-jam.html", banner: "images/banner-parking-jam.svg", logo: "images/logo-parking-jam.svg" },
-      { id: "water-sort", title: "Đổ Nước Phân Loại Màu - Water Sort", category: "Giải đố", badge: "300 Cấp Độ", url: "water-sort.html", banner: "images/banner-water-sort.svg", logo: "images/logo-water-sort.svg" },
-      { id: "tower-defense", title: "Thành Cổ Sa Mạc 3D - Tower Defense", category: "Chiến thuật", badge: "20 Màn", url: "tower-defense.html", banner: "images/td-bg-campaign.webp", logo: "images/logo-tower-defense.png" }
+      { id: "fruit-ninja", title: "Chém Hoa Quả", category: "Hành động", url: "fruit-ninja.html", logo: "images/logo-fruit-ninja.jpg", presets: { hard: "Màn 40 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
+      { id: "arrow-escape", title: "Arrow Escape", category: "Giải đố", url: "arrow-escape.html", logo: "images/logo-arrow-escape.svg", presets: { hard: "Level 60 (Khó)", extreme: "Level 100 (Siêu khó)", normal: "Level 1" } },
+      { id: "candy-kingdom", title: "Candy Kingdom", category: "Giải đố", url: "candy-kingdom.html", logo: "images/logo-candy-kingdom.svg", presets: { hard: "Màn 1000 (Khó)", extreme: "Màn 1950 (Siêu khó)", normal: "Màn 1" } },
+      { id: "classic-animal-matching", title: "Nối Thú Cổ Điển", category: "Cổ điển", url: "classic-animal-matching-game.html", logo: "images/logo-classic-animal.svg", presets: { hard: "Level 500 (Khó)", extreme: "Level 990 (Siêu khó)", normal: "Level 1" } },
+      { id: "blockudoku", title: "Blockudoku", category: "Giải đố", url: "blockudoku.html", logo: "images/logo-blockudoku.svg", presets: { hard: "Màn 35 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
+      { id: "parking-jam", title: "Parking Jam", category: "Giải đố", url: "parking-jam.html", logo: "images/logo-parking-jam.svg", presets: { hard: "Bãi 35 (Khó)", extreme: "Bãi 50 (Siêu khó)", normal: "Bãi 1" } },
+      { id: "water-sort", title: "Water Sort", category: "Giải đố", url: "water-sort.html", logo: "images/logo-water-sort.svg", presets: { hard: "Cấp 180 (Khó)", extreme: "Cấp 290 (Siêu khó)", normal: "Cấp 1" } },
+      { id: "tower-defense", title: "Tower Defense 3D", category: "Chiến thuật", url: "tower-defense.html", logo: "images/logo-tower-defense.png", presets: { hard: "Màn 15 (Khó)", extreme: "Màn 20 (Siêu khó)", normal: "Màn 1" } }
     ];
 
     const ROOMS_KEY = "gamehub_rooms_v1";
@@ -386,10 +444,21 @@
 
     let profile = loadProfile();
     let previewCode = generateRoomCode();
-    let selectedGameIds = [GAMES[0].id, GAMES[1].id];
+    // Default selected games preset to HARD mode per user request
+    let selectedRounds = [
+      { gameId: GAMES[0].id, difficulty: "hard" },
+      { gameId: GAMES[1].id, difficulty: "hard" }
+    ];
     let currentRoomCode = null;
+    let landingRole = "host";
     let draftMode = "top_eliminate";
+    let openMenuPlayerId = null;
     let toastTimer = null;
+    let roundLoopTimer = null;
+    let loadedFrameKey = "";
+    let baselineStorageScore = 0;
+    let externalReportedScore = 0;
+    let lastAutoPushAt = 0;
 
     /* ==================== HELPERS ==================== */
     function escapeHtml(str) {
@@ -404,7 +473,6 @@
       return Math.floor(Math.random() * max);
     }
     function generateRoomCode() {
-      // Guarantees at least 1 lowercase, 1 uppercase, 1 digit, total exactly 8 chars
       const chars = [LOWER[randomInt(LOWER.length)], UPPER[randomInt(UPPER.length)], DIGITS[randomInt(DIGITS.length)]];
       while (chars.length < 8) chars.push(ALL_CHARS[randomInt(ALL_CHARS.length)]);
       for (let i = chars.length - 1; i > 0; i--) {
@@ -454,22 +522,171 @@
     function getGameById(id) {
       return GAMES.find(g => g.id === id) || GAMES[0];
     }
+    function getRoomRounds(room) {
+      if (Array.isArray(room.rounds) && room.rounds.length) return room.rounds;
+      return (room.gameIds || [GAMES[0].id]).map(id => ({ gameId: id, difficulty: "hard" }));
+    }
+    function getDifficultyMeta(game, diff) {
+      const key = diff === "normal" || diff === "extreme" ? diff : "hard";
+      const icon = key === "extreme" ? "💀" : key === "hard" ? "🔥" : "🌱";
+      return { key, label: `${icon} ${(game.presets && game.presets[key]) || "Khó"}` };
+    }
     function isHost(room) {
       return Boolean(room && room.hostId === profile.id);
     }
     function getMe(room) {
       return room ? room.players.find(p => p.id === profile.id) || null : null;
     }
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
     function sortedPlayers(room, modeOverride) {
       const mode = modeOverride || room.settings.mode;
       return [...room.players].sort((a, b) => {
-        if (mode === "top_eliminate") {
-          if (a.spectator !== b.spectator) return a.spectator ? 1 : -1;
-          if ((b.roundScore || 0) !== (a.roundScore || 0)) return (b.roundScore || 0) - (a.roundScore || 0);
-        }
+        if (mode === "top_eliminate" && a.spectator !== b.spectator) return a.spectator ? 1 : -1;
+        if (mode === "top_eliminate" && (b.roundScore || 0) !== (a.roundScore || 0)) return (b.roundScore || 0) - (a.roundScore || 0);
         if ((b.totalScore || 0) !== (a.totalScore || 0)) return (b.totalScore || 0) - (a.totalScore || 0);
         return (a.joinedAt || 0) - (b.joinedAt || 0);
       });
+    }
+
+    /* ==================== AUTO SCORE SCANNER ==================== */
+    function readNumericStorageSum() {
+      let total = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === ROOMS_KEY || k === PROFILE_KEY || k === "gamehub_theme") continue;
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        if (/^\d+$/.test(raw)) {
+          total += Math.min(Number(raw), 100000);
+          continue;
+        }
+        try {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === "object") {
+            for (const f of ["score", "bestScore", "highScore", "points", "coins", "level", "stage"]) {
+              if (typeof obj[f] === "number" && Number.isFinite(obj[f])) total += Math.min(Math.max(0, obj[f]), 100000);
+            }
+          }
+        } catch {}
+      }
+      return total;
+    }
+
+    function computeMyAutoScore(room) {
+      const diffMult = (() => {
+        const r = getRoomRounds(room)[room.currentRound];
+        return r && r.difficulty === "extreme" ? 1.5 : r && r.difficulty === "hard" ? 1.25 : 1;
+      })();
+      const storageDelta = Math.max(0, readNumericStorageSum() - baselineStorageScore);
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - (room.roundStartedAt || Date.now())) / 1000));
+      const survivalPts = Math.floor(elapsedSec * 2 * diffMult);
+      return Math.max(externalReportedScore, Math.floor(storageDelta * diffMult) + survivalPts);
+    }
+
+    function tickAutoPlay() {
+      const room = currentRoomCode ? getRoom(currentRoomCode) : null;
+      if (!room || room.status !== "playing") return;
+      const me = getMe(room);
+      if (!me) return;
+
+      const duration = room.roundDurationSec || 90;
+      const now = Date.now();
+
+      // Transition phase between rounds
+      if (room.transitionUntil && room.transitionUntil > now) {
+        const rem = Math.ceil((room.transitionUntil - now) / 1000);
+        document.getElementById("transitionOverlay").classList.remove("hidden");
+        document.getElementById("transitionTitle").textContent = room.transitionTitle || "Đang tổng kết màn...";
+        document.getElementById("transitionDesc").textContent = `${room.transitionDesc || ""} (Tự chuyển sau ${rem}s)`;
+        return;
+      } else if (room.transitionUntil && room.transitionUntil <= now && isHost(room)) {
+        room.transitionUntil = 0;
+        room.transitionTitle = "";
+        room.transitionDesc = "";
+        if (room.currentRound + 1 >= getRoomRounds(room).length) {
+          room.status = "finished";
+        } else {
+          room.currentRound += 1;
+          room.roundStartedAt = Date.now();
+          room.roundEndsAt = room.roundStartedAt + duration * 1000;
+        }
+        baselineStorageScore = readNumericStorageSum();
+        externalReportedScore = 0;
+        loadedFrameKey = "";
+        putRoom(room);
+        renderActiveRoom();
+        return;
+      } else {
+        document.getElementById("transitionOverlay").classList.add("hidden");
+      }
+
+      // Countdown timer UI
+      const endsAt = room.roundEndsAt || (now + duration * 1000);
+      const remaining = Math.max(0, (endsAt - now) / 1000);
+      const pill = document.getElementById("roundTimerPill");
+      pill.textContent = `⏱ ${formatMMSS(remaining)}`;
+      pill.classList.toggle("urgent", remaining <= 15);
+
+      // Update my own automatic score if active
+      if (!me.spectator && now - lastAutoPushAt >= 1500) {
+        const newScore = computeMyAutoScore(room);
+        let changed = false;
+        if (newScore > (me.roundScore || 0)) {
+          me.roundScore = newScore;
+          changed = true;
+        }
+        // Host also auto-updates demo/bot players so testing is fully automatic
+        if (isHost(room)) {
+          for (const p of room.players) {
+            if (p.id.startsWith("bot_") && !p.spectator) {
+              p.roundScore = (p.roundScore || 0) + randomInt(9) + 2;
+              changed = true;
+            }
+          }
+        }
+        if (changed) {
+          lastAutoPushAt = now;
+          putRoom(room);
+          renderScoreboardOnly(room);
+        }
+      }
+
+      // Auto-advance round when timer expires (host triggers final calculation)
+      if (remaining <= 0 && isHost(room) && !room.transitionUntil) {
+        autoFinalizeRound(room);
+      }
+    }
+
+    function autoFinalizeRound(room) {
+      const rounds = getRoomRounds(room);
+      const activePlayers = room.players.filter(p => !p.spectator);
+      for (const p of activePlayers) {
+        p.totalScore = (p.totalScore || 0) + (p.roundScore || 0);
+      }
+      let desc = "";
+      if (room.settings.mode === "top_eliminate") {
+        const ranked = [...activePlayers].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0) || (b.totalScore || 0) - (a.totalScore || 0));
+        const cutoff = Math.max(1, Math.min(room.settings.topCount || 1, ranked.length));
+        const passIds = new Set(ranked.slice(0, cutoff).map(p => p.id));
+        let outCount = 0;
+        for (const p of activePlayers) {
+          if (!passIds.has(p.id)) { p.spectator = true; outCount++; }
+        }
+        desc = `Giữ Top ${cutoff} đi tiếp. ${outCount} người ngoài Top chuyển sang Chỉ xem.`;
+      } else {
+        for (const p of room.players) p.spectator = false;
+        desc = `Đã cộng điểm tổng thể qua màn ${room.currentRound + 1}.`;
+      }
+      for (const p of room.players) p.roundScore = 0;
+      const isLast = room.currentRound + 1 >= rounds.length;
+      room.transitionTitle = isLast ? "Hoàn thành tất cả màn chơi!" : `Xong màn ${room.currentRound + 1}/${rounds.length}!`;
+      room.transitionDesc = desc;
+      room.transitionUntil = Date.now() + 4500;
+      putRoom(room);
+      renderActiveRoom();
     }
 
     /* ==================== THEME ==================== */
@@ -487,6 +704,58 @@
       document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
     });
 
+    /* ==================== THREE-DOTS ACTION MENU ==================== */
+    function buildActionMenuHtml(playerId, playerName) {
+      const open = openMenuPlayerId === playerId;
+      return `
+        <div class="menu-anchor" data-menu-anchor="${playerId}">
+          <button type="button" class="dots-btn" data-menu-toggle="${playerId}" title="Thao tác" aria-label="Thao tác">⋮</button>
+          <div class="action-menu ${open ? "" : "hidden"}" data-menu-box="${playerId}">
+            <button type="button" class="action-menu-item danger" data-act-block="${playerId}">
+              <span>🚫</span>
+              <span>Chặn<span class="action-menu-desc">Kích ngay &amp; cấm vào lại bằng mã</span></span>
+            </button>
+            <button type="button" class="action-menu-item" data-act-kick="${playerId}">
+              <span>👢</span>
+              <span>Kích<span class="action-menu-desc">Đưa ra ngoài (vẫn vào lại được)</span></span>
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function bindActionMenuEvents(container) {
+      container.querySelectorAll("button[data-menu-toggle]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const pid = btn.dataset.menuToggle;
+          openMenuPlayerId = openMenuPlayerId === pid ? null : pid;
+          container.querySelectorAll("[data-menu-box]").forEach(box => {
+            box.classList.toggle("hidden", box.dataset.menuBox !== openMenuPlayerId);
+          });
+        });
+      });
+      container.querySelectorAll("button[data-act-kick]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          openMenuPlayerId = null;
+          removePlayer(btn.dataset.actKick, false);
+        });
+      });
+      container.querySelectorAll("button[data-act-block]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          openMenuPlayerId = null;
+          removePlayer(btn.dataset.actBlock, true);
+        });
+      });
+    }
+
+    document.addEventListener("click", () => {
+      if (!openMenuPlayerId) return;
+      openMenuPlayerId = null;
+      document.querySelectorAll("[data-menu-box]").forEach(box => box.classList.add("hidden"));
+    });
+
     /* ==================== RENDERING ==================== */
     function showView(viewId) {
       for (const id of ["landingView", "lobbyView", "playView", "resultView"]) {
@@ -494,63 +763,141 @@
       }
     }
 
+    function setLandingRole(role) {
+      landingRole = role;
+      document.getElementById("tabHostBtn").classList.toggle("active", role === "host");
+      document.getElementById("tabPlayerBtn").classList.toggle("active", role === "player");
+      document.getElementById("hostPanel").classList.toggle("hidden", role !== "host");
+      document.getElementById("playerPanel").classList.toggle("hidden", role !== "player");
+      renderLandingRooms();
+    }
+
     function renderCreateGames() {
       document.getElementById("previewCodeBox").textContent = previewCode;
-      document.getElementById("selectedGamesCount").textContent = `Đã chọn: ${selectedGameIds.length}`;
+      document.getElementById("selectedGamesCount").textContent = `Đã chọn: ${selectedRounds.length}`;
       const list = document.getElementById("createGameList");
       list.innerHTML = GAMES.map(g => {
-        const idx = selectedGameIds.indexOf(g.id);
+        const idx = selectedRounds.findIndex(r => r.gameId === g.id);
         const sel = idx !== -1;
+        const diff = sel ? selectedRounds[idx].difficulty : "hard";
         return `
-          <button type="button" data-pick="${g.id}" class="game-pick ${sel ? "selected" : ""}">
-            <img src="${g.logo}" alt="${escapeHtml(g.title)}" />
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.title)}</div>
-              <div class="play-muted" style="font-size:11px;">${escapeHtml(g.category)} • ${escapeHtml(g.badge)}</div>
+          <div class="game-pick ${sel ? "selected" : ""}">
+            <div class="game-pick-head" data-pick="${g.id}">
+              <img src="${g.logo}" alt="${escapeHtml(g.title)}" />
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.title)}</div>
+                <div class="play-muted" style="font-size:11px;">${escapeHtml(g.category)}</div>
+              </div>
+              <span class="badge ${sel ? "badge-active" : ""}" style="${sel ? "" : "border:1px solid var(--play-border);color:var(--play-muted);"}">${sel ? `#${idx + 1}` : "+"}</span>
             </div>
-            <span class="badge ${sel ? "badge-active" : ""}" style="${sel ? "" : "border:1px solid var(--play-border);color:var(--play-muted);"}">${sel ? `#${idx + 1}` : "+"}</span>
-          </button>`;
+            ${sel ? `
+              <div class="row-flex" style="padding-top:4px;border-top:1px solid var(--play-border);">
+                <span style="font-size:11px;font-weight:700;" class="play-muted">Chọn màn:</span>
+                <select class="room-select" data-diff="${g.id}">
+                  <option value="hard" ${diff === "hard" ? "selected" : ""}>🔥 ${escapeHtml(g.presets.hard)}</option>
+                  <option value="extreme" ${diff === "extreme" ? "selected" : ""}>💀 ${escapeHtml(g.presets.extreme)}</option>
+                  <option value="normal" ${diff === "normal" ? "selected" : ""}>🌱 ${escapeHtml(g.presets.normal)}</option>
+                </select>
+              </div>` : ""}
+          </div>`;
       }).join("");
-      list.querySelectorAll("button[data-pick]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.pick;
-          const pos = selectedGameIds.indexOf(id);
-          if (pos === -1) selectedGameIds.push(id);
-          else if (selectedGameIds.length > 1) selectedGameIds.splice(pos, 1);
+
+      list.querySelectorAll("[data-pick]").forEach(el => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.pick;
+          const pos = selectedRounds.findIndex(r => r.gameId === id);
+          if (pos === -1) selectedRounds.push({ gameId: id, difficulty: "hard" });
+          else if (selectedRounds.length > 1) selectedRounds.splice(pos, 1);
           else showToast("Cần chọn ít nhất 1 trò chơi!");
           renderCreateGames();
         });
       });
-    }
-
-    function renderRecentRooms() {
-      const rooms = Object.values(loadRooms()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 6);
-      const el = document.getElementById("recentRoomsList");
-      if (!rooms.length) {
-        el.innerHTML = `<div class="play-muted">Chưa có phòng nào trên trình duyệt này.</div>`;
-        return;
-      }
-      el.innerHTML = rooms.map(r => {
-        const stText = r.status === "lobby" ? "Đang chờ" : r.status === "playing" ? `Màn ${r.currentRound + 1}/${r.gameIds.length}` : "Kết thúc";
-        return `
-          <div class="row-flex" style="padding:8px 10px;border:1px solid var(--play-border);border-radius:12px;background:var(--play-bg);">
-            <div style="min-width:0;">
-              <div style="font-weight:700;font-size:13px;color:var(--play-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.name)}</div>
-              <div class="play-muted" style="font-size:11px;font-family:Consolas,monospace;">${r.code} • ${r.players.length}/${r.maxPlayers} • ${stText}</div>
-            </div>
-            <button type="button" data-join-recent="${r.code}" class="play-btn-outline px-3 py-1 text-xs">Vào</button>
-          </div>`;
-      }).join("");
-      el.querySelectorAll("button[data-join-recent]").forEach(btn => {
-        btn.addEventListener("click", () => joinRoom(btn.dataset.joinRecent));
+      list.querySelectorAll("select[data-diff]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const target = selectedRounds.find(r => r.gameId === sel.dataset.diff);
+          if (target) target.difficulty = sel.value;
+        });
       });
     }
 
-    function modeSummaryText(settings) {
-      if (settings.mode === "top_eliminate") {
-        return `🏅 Lấy Top ${settings.topCount} người mỗi màn để chơi trò tiếp theo — người ngoài Top chỉ xem.`;
+    function renderLandingRooms() {
+      const all = Object.values(loadRooms()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      // Host rooms: rooms created by me — shows "Mở quản lý" (NO "Vào phòng")
+      const hostRooms = all.filter(r => r.hostId === profile.id).slice(0, 6);
+      const hostEl = document.getElementById("hostRoomsList");
+      hostEl.innerHTML = hostRooms.length ? hostRooms.map(r => {
+        const rounds = getRoomRounds(r);
+        const st = r.status === "lobby" ? "Đang chờ" : r.status === "playing" ? `Màn ${r.currentRound + 1}/${rounds.length}` : "Kết thúc";
+        return `
+          <div class="row-flex" style="padding:9px 11px;border:1px solid var(--play-border);border-radius:12px;background:var(--play-bg);">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:13px;color:var(--play-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.name)}</div>
+              <div class="play-muted" style="font-size:11px;font-family:Consolas,monospace;">${r.code} • ${r.players.length}/${r.maxPlayers} • ${st}</div>
+            </div>
+            <button type="button" data-open-host="${r.code}" class="play-btn-outline px-3 py-1 text-xs">Mở quản lý</button>
+          </div>`;
+      }).join("") : `<div class="play-muted">Bạn chưa tạo phòng nào.</div>`;
+      hostEl.querySelectorAll("button[data-open-host]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentRoomCode = btn.dataset.openHost;
+          history.replaceState({}, "", `?code=${encodeURIComponent(currentRoomCode)}`);
+          renderActiveRoom();
+        });
+      });
+
+      // Player rooms: rooms NOT hosted by me — shows "Vào phòng"
+      const joinable = all.filter(r => r.hostId !== profile.id).slice(0, 6);
+      const playerEl = document.getElementById("playerRoomsList");
+      playerEl.innerHTML = joinable.length ? joinable.map(r => {
+        const blocked = (r.blockedIds || []).includes(profile.id);
+        return `
+          <div class="row-flex" style="padding:9px 11px;border:1px solid var(--play-border);border-radius:12px;background:var(--play-bg);">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:13px;color:var(--play-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.name)}</div>
+              <div class="play-muted" style="font-size:11px;font-family:Consolas,monospace;">${r.code} • ${r.players.length}/${r.maxPlayers}</div>
+            </div>
+            ${blocked
+              ? `<span class="badge badge-hard">Đã bị chặn</span>`
+              : `<button type="button" data-join-player="${r.code}" class="play-btn px-3 py-1 text-xs">Vào phòng</button>`}
+          </div>`;
+      }).join("") : `<div class="play-muted">Chưa có phòng nào của người khác đang mở.</div>`;
+      playerEl.querySelectorAll("button[data-join-player]").forEach(btn => {
+        btn.addEventListener("click", () => joinRoom(btn.dataset.joinPlayer));
+      });
+    }
+
+    function modeSummaryText(room) {
+      const sec = room.roundDurationSec || 90;
+      if (room.settings.mode === "top_eliminate") {
+        return `🏅 Top ${room.settings.topCount} đi tiếp (${sec}s/màn) — ngoài Top chỉ xem.`;
       }
-      return `📊 Lấy Top tập thể — xét điểm tổng thể cộng dồn qua tất cả các màn chơi.`;
+      return `📊 Top tập thể (${sec}s/màn) — xét tổng điểm cộng dồn qua các màn.`;
+    }
+
+    function renderScoreboardOnly(room) {
+      const host = isHost(room);
+      const me = getMe(room);
+      if (me) document.getElementById("myAutoScoreBadge").textContent = `Điểm bạn: ${me.roundScore || 0}`;
+      const list = sortedPlayers(room);
+      const body = document.getElementById("scoreboardBody");
+      body.innerHTML = list.map((p, idx) => {
+        const pIsHost = p.id === room.hostId;
+        const canAct = host && !pIsHost;
+        return `
+          <tr>
+            <td style="font-weight:800;">#${idx + 1}</td>
+            <td>
+              <span style="font-weight:700;">${escapeHtml(p.name)}</span>
+              ${pIsHost ? `<span class="badge badge-host" style="margin-left:4px;">👑</span>` : ""}
+              ${p.id === profile.id ? `<span class="play-muted" style="font-size:11px;"> (Bạn)</span>` : ""}
+            </td>
+            <td>${p.spectator ? `<span class="badge badge-spectator">👀 Chỉ xem</span>` : `<span class="badge badge-active">🎮 Đang chơi</span>`}</td>
+            <td style="text-align:right;font-weight:700;">${p.roundScore || 0}</td>
+            <td style="text-align:right;font-weight:800;color:var(--play-green);">${p.totalScore || 0}</td>
+            ${host ? `<td style="text-align:right;">${canAct ? buildActionMenuHtml(p.id, p.name) : `<span class="play-muted text-xs">—</span>`}</td>` : ""}
+          </tr>`;
+      }).join("");
+      if (host) bindActionMenuEvents(body);
     }
 
     function renderActiveRoom() {
@@ -558,31 +905,35 @@
       const settingsBtn = document.getElementById("roomSettingsBtn");
       if (!room) {
         currentRoomCode = null;
+        loadedFrameKey = "";
         settingsBtn.classList.add("hidden");
         showView("landingView");
-        renderRecentRooms();
+        renderLandingRooms();
         return;
       }
       const me = getMe(room);
       if (!me) {
-        const kicked = (room.kickedIds || []).includes(profile.id);
+        const blocked = (room.blockedIds || []).includes(profile.id);
         currentRoomCode = null;
+        loadedFrameKey = "";
         settingsBtn.classList.add("hidden");
         showView("landingView");
-        renderRecentRooms();
-        if (kicked) showToast("Bạn đã bị chủ phòng kích khỏi phòng.");
+        renderLandingRooms();
+        showToast(blocked ? "Bạn đã bị chủ phòng CHẶN khỏi phòng này." : "Bạn đã bị chủ phòng kích khỏi phòng.");
         return;
       }
       const host = isHost(room);
       settingsBtn.classList.toggle("hidden", !host);
+      const rounds = getRoomRounds(room);
 
       if (room.status === "lobby") {
+        loadedFrameKey = "";
         showView("lobbyView");
         document.getElementById("lobbyRoomTitle").textContent = room.name;
-        document.getElementById("lobbyMeta").textContent = `Tối đa ${room.maxPlayers} người • ${room.gameIds.length} trò chơi`;
+        document.getElementById("lobbyMeta").textContent = `Tối đa ${room.maxPlayers} người • ${rounds.length} màn • ${room.roundDurationSec || 90}s/màn`;
         document.getElementById("lobbyCodeBadge").textContent = room.code;
         document.getElementById("lobbyPlayerCount").textContent = `${room.players.length}/${room.maxPlayers}`;
-        document.getElementById("lobbyModeSummary").textContent = modeSummaryText(room.settings);
+        document.getElementById("lobbyModeSummary").textContent = modeSummaryText(room);
         document.getElementById("addDemoPlayerBtn").classList.toggle("hidden", !host || room.players.length >= room.maxPlayers);
         document.getElementById("lobbySettingsBtn").classList.toggle("hidden", !host);
         document.getElementById("startGameBtn").classList.toggle("hidden", !host);
@@ -591,7 +942,7 @@
         const pList = document.getElementById("lobbyPlayersList");
         pList.innerHTML = room.players.map(p => {
           const pIsHost = p.id === room.hostId;
-          const canKick = host && !pIsHost;
+          const canAct = host && !pIsHost;
           return `
             <div class="row-flex" style="padding:10px 12px;border:1px solid var(--play-border);border-radius:12px;background:var(--play-bg);">
               <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -599,23 +950,25 @@
                 <span style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}${p.id === profile.id ? " (Bạn)" : ""}</span>
                 ${pIsHost ? `<span class="badge badge-host">👑 Chủ phòng</span>` : ""}
               </div>
-              ${canKick ? `<button type="button" data-kick="${p.id}" class="play-btn-danger px-2.5 py-1 text-xs">Kích</button>` : ""}
+              ${canAct ? buildActionMenuHtml(p.id, p.name) : ""}
             </div>`;
         }).join("");
-        pList.querySelectorAll("button[data-kick]").forEach(btn => {
-          btn.addEventListener("click", () => kickPlayer(btn.dataset.kick));
-        });
+        if (host) bindActionMenuEvents(pList);
 
-        document.getElementById("lobbyGamesList").innerHTML = room.gameIds.map((id, i) => {
-          const g = getGameById(id);
+        document.getElementById("lobbyGamesList").innerHTML = rounds.map((rd, i) => {
+          const g = getGameById(rd.gameId);
+          const dm = getDifficultyMeta(g, rd.difficulty);
           return `
-            <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--play-border);border-radius:12px;background:var(--play-bg);">
-              <span class="badge badge-active">#${i + 1}</span>
-              <img src="${g.logo}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" />
-              <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.title)}</div>
-                <div class="play-muted" style="font-size:11px;">${escapeHtml(g.category)} • ${escapeHtml(g.badge)}</div>
+            <div class="row-flex" style="padding:8px 10px;border:1px solid var(--play-border);border-radius:12px;background:var(--play-bg);">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span class="badge badge-active">#${i + 1}</span>
+                <img src="${g.logo}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" />
+                <div style="min-width:0;">
+                  <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.title)}</div>
+                  <div class="play-muted" style="font-size:11px;">${escapeHtml(dm.label)}</div>
+                </div>
               </div>
+              <span class="badge ${dm.key === "normal" ? "badge-active" : "badge-hard"}">${dm.key === "extreme" ? "Siêu khó" : dm.key === "hard" ? "Khó" : "Thường"}</span>
             </div>`;
         }).join("");
         return;
@@ -623,81 +976,42 @@
 
       if (room.status === "playing") {
         showView("playView");
-        const g = getGameById(room.gameIds[room.currentRound] || room.gameIds[0]);
+        const rd = rounds[room.currentRound] || rounds[0];
+        const g = getGameById(rd.gameId);
+        const dm = getDifficultyMeta(g, rd.difficulty);
         const isSpec = Boolean(me.spectator);
-        document.getElementById("playRoundBadge").textContent = `Màn ${room.currentRound + 1} / ${room.gameIds.length}`;
-        document.getElementById("playModeBadge").textContent = room.settings.mode === "top_eliminate" ? `🏅 Top ${room.settings.topCount} đi tiếp` : "📊 Top tập thể";
+
+        document.getElementById("playRoundBadge").textContent = `Màn ${room.currentRound + 1} / ${rounds.length}`;
+        document.getElementById("playDiffBadge").textContent = dm.label;
+        document.getElementById("playModeBadge").textContent = room.settings.mode === "top_eliminate" ? `🏅 Top ${room.settings.topCount}` : "📊 Top tập thể";
         document.getElementById("playCodeMini").textContent = `Mã: ${room.code}`;
         document.getElementById("playGameTitle").textContent = g.title;
-        document.getElementById("playGameBanner").src = g.banner;
-        document.getElementById("playGameBanner").alt = g.title;
-        document.getElementById("playRuleHint").textContent = modeSummaryText(room.settings);
+        document.getElementById("playRuleHint").textContent = modeSummaryText(room);
 
         document.getElementById("openSettingsInlineBtn").classList.toggle("hidden", !host);
         document.getElementById("backToLobbyBtn").classList.toggle("hidden", !host);
-        document.getElementById("finishRoundBtn").classList.toggle("hidden", !host);
-        document.getElementById("simulateScoresBtn").classList.toggle("hidden", !host);
         document.getElementById("actionColHead").classList.toggle("hidden", !host);
-        document.getElementById("spectatorBanner").classList.toggle("hidden", !isSpec);
+        document.getElementById("spectatorOverlay").classList.toggle("hidden", !isSpec);
 
-        const launch = document.getElementById("launchGameLink");
+        // Load game directly inside iframe (only reload when round changes)
+        const desiredKey = `${room.code}_${room.currentRound}_${rd.gameId}_${rd.difficulty}`;
+        const frame = document.getElementById("roomGameFrame");
         if (isSpec) {
-          launch.href = "#";
-          launch.style.pointerEvents = "none";
-          launch.style.opacity = "0.45";
-          launch.textContent = "👀 Chỉ xem (Ngoài Top)";
-        } else {
-          launch.href = `${g.url}?room=${encodeURIComponent(room.code)}`;
-          launch.style.pointerEvents = "auto";
-          launch.style.opacity = "1";
-          launch.textContent = `🎮 Chơi ${g.title}`;
+          if (loadedFrameKey !== "SPEC") { frame.src = "about:blank"; loadedFrameKey = "SPEC"; }
+        } else if (loadedFrameKey !== desiredKey) {
+          baselineStorageScore = readNumericStorageSum();
+          externalReportedScore = 0;
+          loadedFrameKey = desiredKey;
+          frame.src = `${g.url}?room=${encodeURIComponent(room.code)}&difficulty=${encodeURIComponent(rd.difficulty)}&embed=1`;
         }
 
-        const list = sortedPlayers(room);
-        const body = document.getElementById("scoreboardBody");
-        body.innerHTML = list.map((p, idx) => {
-          const pIsHost = p.id === room.hostId;
-          const canEditScore = !p.spectator && (host || p.id === profile.id);
-          const canKick = host && !pIsHost;
-          const badgeHtml = p.spectator
-            ? `<span class="badge badge-spectator">👀 Chỉ xem</span>`
-            : `<span class="badge badge-active">🎮 Đang chơi</span>`;
-          return `
-            <tr>
-              <td style="font-weight:800;">#${idx + 1}</td>
-              <td>
-                <span style="font-weight:700;">${escapeHtml(p.name)}</span>
-                ${pIsHost ? `<span class="badge badge-host" style="margin-left:4px;">👑</span>` : ""}
-                ${p.id === profile.id ? `<span class="play-muted" style="font-size:11px;"> (Bạn)</span>` : ""}
-              </td>
-              <td>${badgeHtml}</td>
-              <td>
-                <input type="number" min="0" step="1" class="score-input" data-score="${p.id}" value="${p.roundScore || 0}" ${canEditScore ? "" : "disabled"} />
-              </td>
-              <td style="font-weight:800;">${p.totalScore || 0}</td>
-              ${host ? `<td>${canKick ? `<button type="button" data-kick="${p.id}" class="play-btn-danger px-2.5 py-1 text-xs">Kích</button>` : `<span class="play-muted text-xs">—</span>`}</td>` : ""}
-            </tr>`;
-        }).join("");
-
-        body.querySelectorAll("input[data-score]").forEach(inp => {
-          inp.addEventListener("change", () => {
-            const val = Math.max(0, Math.floor(Number(inp.value) || 0));
-            const r = getRoom(currentRoomCode);
-            if (!r) return;
-            const target = r.players.find(pl => pl.id === inp.dataset.score);
-            if (!target || target.spectator) return;
-            target.roundScore = val;
-            putRoom(r);
-            renderActiveRoom();
-          });
-        });
-        body.querySelectorAll("button[data-kick]").forEach(btn => {
-          btn.addEventListener("click", () => kickPlayer(btn.dataset.kick));
-        });
+        renderScoreboardOnly(room);
         return;
       }
 
-      // Finished / Final Result
+      // Finished results
+      loadedFrameKey = "";
+      document.getElementById("roomGameFrame").src = "about:blank";
       showView("resultView");
       document.getElementById("resultSubtitle").textContent = room.settings.mode === "top_collective"
         ? "Xếp hạng theo Top tập thể (tổng điểm cộng dồn qua tất cả các màn)."
@@ -711,7 +1025,7 @@
             <td style="font-weight:800;font-size:15px;">${medal}</td>
             <td style="font-weight:700;">${escapeHtml(p.name)}${p.id === profile.id ? " (Bạn)" : ""}</td>
             <td>${p.spectator ? `<span class="badge badge-spectator">👀 Ngoài Top (Chỉ xem)</span>` : `<span class="badge badge-active">✅ Vào vòng cuối</span>`}</td>
-            <td style="font-weight:800;color:var(--play-green);">${p.totalScore || 0}</td>
+            <td style="text-align:right;font-weight:800;color:var(--play-green);">${p.totalScore || 0}</td>
           </tr>`;
       }).join("");
     }
@@ -720,7 +1034,8 @@
     function createRoom() {
       const name = saveProfileName(document.getElementById("playerNameInput").value);
       const maxPlayers = Math.min(20, Math.max(2, Number(document.getElementById("maxPlayersInput").value) || 20));
-      if (!selectedGameIds.length) {
+      const roundDurationSec = Number(document.getElementById("roundDurationSelect").value) || 90;
+      if (!selectedRounds.length) {
         showToast("Hãy chọn ít nhất 1 trò chơi trong GameHub!");
         return;
       }
@@ -731,12 +1046,17 @@
         name: roomName,
         hostId: profile.id,
         maxPlayers,
+        roundDurationSec,
         status: "lobby",
-        gameIds: [...selectedGameIds],
+        rounds: selectedRounds.map(r => ({ gameId: r.gameId, difficulty: r.difficulty })),
+        gameIds: selectedRounds.map(r => r.gameId),
         currentRound: 0,
+        roundStartedAt: 0,
+        roundEndsAt: 0,
+        transitionUntil: 0,
         settings: { mode: "top_eliminate", topCount: Math.min(3, maxPlayers - 1) },
         players: [{ id: profile.id, name, joinedAt: Date.now(), roundScore: 0, totalScore: 0, spectator: false }],
-        kickedIds: [],
+        blockedIds: [],
         updatedAt: Date.now()
       };
       putRoom(room);
@@ -759,8 +1079,8 @@
         showToast("Không tìm thấy phòng với mã này trên trình duyệt.");
         return;
       }
-      if ((room.kickedIds || []).includes(profile.id)) {
-        showToast("Bạn đã bị chủ phòng kích khỏi phòng này.");
+      if ((room.blockedIds || []).includes(profile.id)) {
+        showToast("Bạn đã bị chủ phòng CHẶN khỏi phòng này và không thể vào lại!");
         return;
       }
       const name = saveProfileName(document.getElementById("playerNameInput").value);
@@ -811,20 +1131,26 @@
         }
       }
       currentRoomCode = null;
+      loadedFrameKey = "";
+      document.getElementById("roomGameFrame").src = "about:blank";
       history.replaceState({}, "", location.pathname);
       renderActiveRoom();
     }
 
-    function kickPlayer(targetId) {
+    // block = true: kick immediately AND permanently block from rejoining with code
+    // block = false: kick only (can rejoin with the same room code)
+    function removePlayer(targetId, block) {
       const room = getRoom(currentRoomCode);
       if (!room || !isHost(room) || targetId === room.hostId) return;
       const target = room.players.find(p => p.id === targetId);
       if (!target) return;
       room.players = room.players.filter(p => p.id !== targetId);
-      room.kickedIds = [...new Set([...(room.kickedIds || []), targetId])];
-      putRoom(room, "kick");
+      if (block) {
+        room.blockedIds = [...new Set([...(room.blockedIds || []), targetId])];
+      }
+      putRoom(room, block ? "block" : "kick");
       renderActiveRoom();
-      showToast(`Đã kích ${target.name} khỏi phòng.`);
+      showToast(block ? `Đã CHẶN ${target.name} (không thể vào lại bằng mã).` : `Đã kích ${target.name} (vẫn có thể vào lại bằng mã).`);
     }
 
     function addDemoPlayer() {
@@ -843,47 +1169,6 @@
       renderActiveRoom();
     }
 
-    function finishRound() {
-      const room = getRoom(currentRoomCode);
-      if (!room || !isHost(room) || room.status !== "playing") return;
-
-      // Accumulate round scores into total scores
-      const activePlayers = room.players.filter(p => !p.spectator);
-      for (const p of activePlayers) {
-        p.totalScore = (p.totalScore || 0) + (p.roundScore || 0);
-      }
-
-      if (room.settings.mode === "top_eliminate") {
-        // Rank only active players by this round score (tie-break by total score)
-        const ranked = [...activePlayers].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0) || (b.totalScore || 0) - (a.totalScore || 0));
-        const cutoff = Math.max(1, Math.min(room.settings.topCount || 1, ranked.length));
-        const passIds = new Set(ranked.slice(0, cutoff).map(p => p.id));
-        for (const p of activePlayers) {
-          if (!passIds.has(p.id)) p.spectator = true;
-        }
-      } else {
-        // Collective mode: everyone stays active across rounds, evaluated by totalScore
-        for (const p of room.players) p.spectator = false;
-      }
-
-      // Reset roundScore for next round
-      for (const p of room.players) p.roundScore = 0;
-
-      if (room.currentRound + 1 >= room.gameIds.length) {
-        room.status = "finished";
-        putRoom(room);
-        renderActiveRoom();
-        showToast("Đã hoàn thành tất cả các màn chơi!");
-      } else {
-        room.currentRound += 1;
-        putRoom(room);
-        renderActiveRoom();
-        showToast(room.settings.mode === "top_eliminate"
-          ? `Sang màn ${room.currentRound + 1}! Người ngoài Top chuyển sang Chỉ xem.`
-          : `Sang màn ${room.currentRound + 1}! Điểm tổng thể đã được cộng dồn.`);
-      }
-    }
-
     /* ==================== SETTINGS MODAL ==================== */
     function openSettingsModal() {
       const room = getRoom(currentRoomCode);
@@ -893,6 +1178,7 @@
       document.getElementById("topCountInput").max = Math.max(1, room.maxPlayers - 1);
       document.getElementById("modalMaxPlayersInput").value = room.maxPlayers;
       document.getElementById("modalMaxPlayersLabel").textContent = `${room.maxPlayers} người`;
+      document.getElementById("modalDurationSelect").value = String(room.roundDurationSec || 90);
       syncModeCards();
       document.getElementById("settingsModal").classList.remove("hidden");
     }
@@ -906,6 +1192,8 @@
     }
 
     /* ==================== EVENT BINDINGS ==================== */
+    document.getElementById("tabHostBtn").addEventListener("click", () => setLandingRole("host"));
+    document.getElementById("tabPlayerBtn").addEventListener("click", () => setLandingRole("player"));
     document.getElementById("regenCodeBtn").addEventListener("click", () => {
       previewCode = generateRoomCode();
       document.getElementById("previewCodeBox").textContent = previewCode;
@@ -915,7 +1203,8 @@
     });
     document.getElementById("createRoomBtn").addEventListener("click", createRoom);
     document.getElementById("joinRoomBtn").addEventListener("click", () => joinRoom(document.getElementById("joinCodeInput").value));
-    document.getElementById("refreshRecentBtn").addEventListener("click", renderRecentRooms);
+    document.getElementById("refreshHostRoomsBtn").addEventListener("click", renderLandingRooms);
+    document.getElementById("refreshPlayerRoomsBtn").addEventListener("click", renderLandingRooms);
     document.getElementById("copyCodeBtn").addEventListener("click", () => {
       if (!currentRoomCode) return;
       if (navigator.clipboard) navigator.clipboard.writeText(currentRoomCode).catch(() => {});
@@ -925,30 +1214,30 @@
     document.getElementById("leavePlayBtn").addEventListener("click", leaveRoom);
     document.getElementById("resultExitBtn").addEventListener("click", leaveRoom);
     document.getElementById("addDemoPlayerBtn").addEventListener("click", addDemoPlayer);
+    document.getElementById("fullscreenGameBtn").addEventListener("click", () => {
+      const wrap = document.getElementById("gameFrameWrap");
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+    });
     document.getElementById("startGameBtn").addEventListener("click", () => {
       const room = getRoom(currentRoomCode);
       if (!room || !isHost(room)) return;
+      const now = Date.now();
       room.status = "playing";
       room.currentRound = 0;
+      room.roundStartedAt = now;
+      room.roundEndsAt = now + (room.roundDurationSec || 90) * 1000;
+      room.transitionUntil = 0;
       for (const p of room.players) { p.roundScore = 0; p.totalScore = 0; p.spectator = false; }
       putRoom(room);
+      loadedFrameKey = "";
       renderActiveRoom();
-    });
-    document.getElementById("finishRoundBtn").addEventListener("click", finishRound);
-    document.getElementById("simulateScoresBtn").addEventListener("click", () => {
-      const room = getRoom(currentRoomCode);
-      if (!room || !isHost(room)) return;
-      for (const p of room.players) {
-        if (!p.spectator) p.roundScore = randomInt(901) + 100;
-      }
-      putRoom(room);
-      renderActiveRoom();
-      showToast("Đã tạo điểm thử cho người chơi đang thi đấu.");
     });
     document.getElementById("backToLobbyBtn").addEventListener("click", () => {
       const room = getRoom(currentRoomCode);
       if (!room || !isHost(room)) return;
       room.status = "lobby";
+      room.transitionUntil = 0;
       putRoom(room);
       renderActiveRoom();
     });
@@ -957,6 +1246,7 @@
       if (!room || !isHost(room)) return;
       room.status = "lobby";
       room.currentRound = 0;
+      room.transitionUntil = 0;
       for (const p of room.players) { p.roundScore = 0; p.totalScore = 0; p.spectator = false; }
       putRoom(room);
       renderActiveRoom();
@@ -979,28 +1269,36 @@
       const maxPlayers = Math.min(20, Math.max(Math.max(2, room.players.length), Number(document.getElementById("modalMaxPlayersInput").value) || 20));
       const topCount = Math.min(maxPlayers - 1, Math.max(1, Number(document.getElementById("topCountInput").value) || 1));
       room.maxPlayers = maxPlayers;
+      room.roundDurationSec = Number(document.getElementById("modalDurationSelect").value) || 90;
       room.settings = { mode: draftMode, topCount };
       if (draftMode === "top_collective") {
-        // Switching to collective mode lets everyone participate based on total score
         for (const p of room.players) p.spectator = false;
       }
       putRoom(room);
       closeSettingsModal();
       renderActiveRoom();
-      showToast("Đã cập nhật cài đặt luật phòng!");
+      showToast("Đã lưu cài đặt luật phòng!");
+    });
+
+    // Listen for optional live score messages from embedded games
+    window.addEventListener("message", ev => {
+      if (ev.origin !== location.origin || !ev.data) return;
+      if (ev.data.type === "GAMEHUB_SCORE" && Number.isFinite(Number(ev.data.score))) {
+        externalReportedScore = Math.max(externalReportedScore, Math.floor(Number(ev.data.score)));
+      }
     });
 
     if (channel) {
       channel.onmessage = ev => {
         if (!ev.data) return;
         if (currentRoomCode && ev.data.code === currentRoomCode) renderActiveRoom();
-        else if (!currentRoomCode) renderRecentRooms();
+        else if (!currentRoomCode) renderLandingRooms();
       };
     }
     window.addEventListener("storage", ev => {
       if (ev.key === ROOMS_KEY) {
         if (currentRoomCode) renderActiveRoom();
-        else renderRecentRooms();
+        else renderLandingRooms();
       }
     });
 
@@ -1008,9 +1306,14 @@
     initTheme();
     document.getElementById("playerNameInput").value = profile.name;
     renderCreateGames();
-    renderRecentRooms();
+    renderLandingRooms();
+    roundLoopTimer = setInterval(tickAutoPlay, 500);
     const urlCode = new URLSearchParams(location.search).get("code");
-    if (urlCode && getRoom(urlCode)) joinRoom(urlCode);
+    if (urlCode && getRoom(urlCode)) {
+      const r = getRoom(urlCode);
+      if (r.hostId === profile.id) { currentRoomCode = urlCode; renderActiveRoom(); }
+      else { setLandingRole("player"); joinRoom(urlCode); }
+    }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="cloud-save.js"></script>

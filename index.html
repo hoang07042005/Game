@@ -78,21 +78,29 @@
         <span class="text-lg sm:text-xl font-extrabold tracking-tight">Game<span style="color: var(--play-green);">Hub</span></span>
       </a>
 
-      <!-- Center: Signature CH Play Pill Search -->
-      <form id="searchForm" class="flex-1 max-w-lg flex items-center play-surface rounded-full px-4 h-10 sm:h-11 focus-within:ring-2 focus-within:ring-emerald-500/40 transition">
-        <span class="text-sm play-muted mr-2.5">🔍</span>
-        <input id="searchInput" type="search" placeholder="Tìm kiếm trò chơi..." autocomplete="off" class="w-full text-xs sm:text-sm bg-transparent focus:outline-none placeholder:opacity-65" />
-      </form>
-
-      <!-- Right: Create Room & Theme Toggle -->
+      <!-- Right: Search, Room & Theme Icon Buttons -->
       <div class="flex items-center gap-2 shrink-0">
-        <a href="room.html" class="play-btn px-3 sm:px-4 h-10 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap" style="text-decoration:none;">
-          <span>👥</span><span class="hidden sm:inline">Tạo phòng</span>
+        <button id="searchToggleBtn" type="button" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" title="Tìm kiếm trò chơi" aria-label="Tìm kiếm trò chơi" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <a href="room.html" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" style="color:var(--play-green);text-decoration:none;" title="Tạo / Vào phòng chơi" aria-label="Tạo / Vào phòng chơi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
         </a>
         <button id="themeToggleBtn" type="button" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" title="Đổi giao diện Sáng / Tối">
           <span id="themeIconSun" class="text-base hidden">☀️</span>
           <span id="themeIconMoon" class="text-base">🌙</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Search Form Drawer -->
+    <div id="searchDrawer" class="hidden border-t play-border" style="background: var(--play-bg);">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5">
+        <form id="searchForm" class="flex items-center play-surface rounded-full px-4 h-10 sm:h-11 focus-within:ring-2 focus-within:ring-emerald-500/40 transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="play-muted mr-2.5 shrink-0"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="searchInput" type="search" placeholder="Tìm kiếm trò chơi..." autocomplete="off" class="w-full text-xs sm:text-sm bg-transparent focus:outline-none placeholder:opacity-65" />
+          <button id="searchCloseBtn" type="button" class="ml-2 w-7 h-7 rounded-full flex items-center justify-center play-muted hover:opacity-80 cursor-pointer shrink-0" title="Đóng ô tìm kiếm" aria-label="Đóng ô tìm kiếm">✕</button>
+        </form>
       </div>
     </div>
 
@@ -626,6 +634,22 @@
       else showStorefront(false);
     });
 
+    const searchToggleBtn = document.getElementById("searchToggleBtn");
+    const searchDrawer = document.getElementById("searchDrawer");
+    const searchCloseBtn = document.getElementById("searchCloseBtn");
+    function setSearchOpen(open) {
+      searchDrawer.classList.toggle("hidden", !open);
+      searchToggleBtn.setAttribute("aria-expanded", String(open));
+      if (open) setTimeout(() => searchInput.focus(), 20);
+    }
+    searchToggleBtn.addEventListener("click", () => setSearchOpen(searchDrawer.classList.contains("hidden")));
+    searchCloseBtn.addEventListener("click", () => {
+      if (searchInput.value) { searchInput.value = ""; renderStore(); }
+      setSearchOpen(false);
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !searchDrawer.classList.contains("hidden")) setSearchOpen(false);
+    });
     document.getElementById("searchForm").addEventListener("submit", e => { e.preventDefault(); if (currentDetailId) showStorefront(true); renderStore(); });
     searchInput.addEventListener("input", () => { if (currentDetailId) showStorefront(true); renderStore(); });
 
