@@ -352,6 +352,15 @@
   }
 
   async function init(options) {
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      if (!document.getElementById("gamehub-embed-style")) {
+        const s = document.createElement("style");
+        s.id = "gamehub-embed-style";
+        s.textContent = 'a[href="index.html"],a[href="./index.html"]{display:none!important;}';
+        document.head.appendChild(s);
+      }
+      return;
+    }
     cfg = { ...cfg, ...options };
     injectUI();
     wrapLocalStorage();

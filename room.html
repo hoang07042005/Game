@@ -557,11 +557,34 @@
     function sortedPlayers(room, modeOverride) {
       const mode = modeOverride || room.settings.mode;
       return [...room.players].sort((a, b) => {
-        if (mode === "top_eliminate" && a.spectator !== b.spectator) return a.spectator ? 1 : -1;
-        if (mode === "top_eliminate" && (b.roundScore || 0) !== (a.roundScore || 0)) return (b.roundScore || 0) - (a.roundScore || 0);
+        if (a.spectator !== b.spectator) return a.spectator ? 1 : -1;
+        if (mode === "top_eliminate") {
+          if (Boolean(a.passed) !== Boolean(b.passed)) return a.passed ? -1 : 1;
+          if ((b.roundScore || 0) !== (a.roundScore || 0)) return (b.roundScore || 0) - (a.roundScore || 0);
+        }
         if ((b.totalScore || 0) !== (a.totalScore || 0)) return (b.totalScore || 0) - (a.totalScore || 0);
         return (a.joinedAt || 0) - (b.joinedAt || 0);
       });
+    }
+
+    function detectFrameWin() {
+      const frame = document.getElementById("roomGameFrame");
+      if (!frame) return false;
+      try {
+        const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+        if (!doc) return false;
+        const ids = ["modal-win", "endLevelModal", "modal-end", "modal-victory", "victory-modal"];
+        for (const id of ids) {
+          const el = doc.getElementById(id);
+          if (!el || el.classList.contains("hidden")) continue;
+          const st = doc.defaultView ? doc.defaultView.getComputedStyle(el) : null;
+          if (st && (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0)) continue;
+          const txt = (el.textContent || "").toLowerCase();
+          if (/thua|thất bại|game over|3\/3/.test(txt)) return false;
+          if (/thắng|hoàn thành|vượt màn|xuất sắc|chiến thắng|victory|win/.test(txt)) return true;
+        }
+      } catch {}
+      return false;
     }
 
     /* ==================== AUTO SCORE SCANNER ==================== */
@@ -643,7 +666,7 @@
       pill.textContent = `⏱ ${formatMMSS(remaining)}`;
       pill.classList.toggle("urgent", remaining <= 15);
 
-      // Update my own automatic score if active
+      // Update my own automatic score & stage-clear status if active
       if (!me.spectator && now - lastAutoPushAt >= 1500) {
         const newScore = computeMyAutoScore(room);
         let changed = false;
@@ -651,11 +674,17 @@
           me.roundScore = newScore;
           changed = true;
         }
+        if (!me.passed && detectFrameWin()) {
+          me.passed = true;
+          changed = true;
+          showToast("🎉 Bạn đã qua màn! Được tính vào xét Top.");
+        }
         // Host also auto-updates demo/bot players so testing is fully automatic
         if (isHost(room)) {
           for (const p of room.players) {
             if (p.id.startsWith("bot_") && !p.spectator) {
               p.roundScore = (p.roundScore || 0) + randomInt(9) + 2;
+              if (!p.passed && remaining <= (duration * 0.4) && randomInt(10) < 3) p.passed = true;
               changed = true;
             }
           }
@@ -676,24 +705,35 @@
     function autoFinalizeRound(room) {
       const rounds = getRoomRounds(room);
       const activePlayers = room.players.filter(p => !p.spectator);
-      for (const p of activePlayers) {
+      // Only players who PASSED/CLEARED the stage qualify for scoring & Top ranking
+      const passedPlayers = activePlayers.filter(p => p.passed);
+      const failedPlayers = activePlayers.filter(p => !p.passed);
+      for (const p of failedPlayers) {
+        p.spectator = true;
+        p.eliminatedReason = "Không qua màn";
+      }
+      for (const p of passedPlayers) {
         p.totalScore = (p.totalScore || 0) + (p.roundScore || 0);
+        p.passedRounds = (p.passedRounds || 0) + 1;
       }
       let desc = "";
       if (room.settings.mode === "top_eliminate") {
-        const ranked = [...activePlayers].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0) || (b.totalScore || 0) - (a.totalScore || 0));
+        const ranked = [...passedPlayers].sort((a, b) => (b.roundScore || 0) - (a.roundScore || 0) || (b.totalScore || 0) - (a.totalScore || 0));
         const cutoff = Math.max(1, Math.min(room.settings.topCount || 1, ranked.length));
         const passIds = new Set(ranked.slice(0, cutoff).map(p => p.id));
-        let outCount = 0;
-        for (const p of activePlayers) {
-          if (!passIds.has(p.id)) { p.spectator = true; outCount++; }
+        let outTopCount = 0;
+        for (const p of passedPlayers) {
+          if (!passIds.has(p.id)) {
+            p.spectator = true;
+            p.eliminatedReason = "Ngoài Top";
+            outTopCount++;
+          }
         }
-        desc = `Giữ Top ${cutoff} đi tiếp. ${outCount} người ngoài Top chuyển sang Chỉ xem.`;
+        desc = `${passedPlayers.length} người qua màn (giữ Top ${passedPlayers.length ? cutoff : 0} đi tiếp). Loại ${failedPlayers.length} không qua màn, ${outTopCount} ngoài Top.`;
       } else {
-        for (const p of room.players) p.spectator = false;
-        desc = `Đã cộng điểm tổng thể qua màn ${room.currentRound + 1}.`;
+        desc = `Đã tính điểm cho ${passedPlayers.length} người qua màn. Loại ${failedPlayers.length} người không qua màn.`;
       }
-      for (const p of room.players) p.roundScore = 0;
+      for (const p of room.players) { p.roundScore = 0; p.passed = false; }
       const isLast = room.currentRound + 1 >= rounds.length;
       room.transitionTitle = isLast ? "Hoàn thành tất cả màn chơi!" : `Xong màn ${room.currentRound + 1}/${rounds.length}!`;
       room.transitionDesc = desc;
@@ -882,29 +922,34 @@
     function modeSummaryText(room) {
       const sec = room.roundDurationSec || 90;
       if (room.settings.mode === "top_eliminate") {
-        return `🏅 Top ${room.settings.topCount} đi tiếp (${sec}s/màn) — ngoài Top chỉ xem.`;
+        return `🏅 Chỉ tính người qua màn • Top ${room.settings.topCount} đi tiếp (${sec}s/màn) — không qua / ngoài Top bị loại.`;
       }
-      return `📊 Top tập thể (${sec}s/màn) — xét tổng điểm cộng dồn qua các màn.`;
+      return `📊 Chỉ tính người qua màn • Top tập thể (${sec}s/màn) — cộng dồn tổng điểm người vượt màn.`;
     }
 
     function renderScoreboardOnly(room) {
       const host = isHost(room);
       const me = getMe(room);
-      if (me) document.getElementById("myAutoScoreBadge").textContent = `Điểm bạn: ${me.roundScore || 0}`;
+      if (me) document.getElementById("myAutoScoreBadge").textContent = me.passed ? `✅ Qua màn • ${me.roundScore || 0}đ` : `Điểm bạn: ${me.roundScore || 0}`;
       const list = sortedPlayers(room);
       const body = document.getElementById("scoreboardBody");
       body.innerHTML = list.map((p, idx) => {
         const pIsHost = p.id === room.hostId;
         const canAct = host && !pIsHost;
+        const statusHtml = p.spectator
+          ? `<span class="badge badge-hard">${p.eliminatedReason === "Không qua màn" ? "❌ Loại (Không qua)" : "👀 Ngoài Top"}</span>`
+          : p.passed
+            ? `<span class="badge badge-active">✅ Qua màn</span>`
+            : `<span class="badge badge-spectator">⏳ Chưa qua</span>`;
         return `
           <tr>
-            <td style="font-weight:800;">#${idx + 1}</td>
+            <td style="font-weight:800;">${p.spectator ? "—" : `#${idx + 1}`}</td>
             <td>
               <span style="font-weight:700;">${escapeHtml(p.name)}</span>
               ${pIsHost ? `<span class="badge badge-host" style="margin-left:4px;">👑</span>` : ""}
               ${p.id === profile.id ? `<span class="play-muted" style="font-size:11px;"> (Bạn)</span>` : ""}
             </td>
-            <td>${p.spectator ? `<span class="badge badge-spectator">👀 Chỉ xem</span>` : `<span class="badge badge-active">🎮 Đang chơi</span>`}</td>
+            <td>${statusHtml}</td>
             <td style="text-align:right;font-weight:700;">${p.roundScore || 0}</td>
             <td style="text-align:right;font-weight:800;color:var(--play-green);">${p.totalScore || 0}</td>
             ${host ? `<td style="text-align:right;">${canAct ? buildActionMenuHtml(p.id, p.name) : `<span class="play-muted text-xs">—</span>`}</td>` : ""}
@@ -1017,7 +1062,7 @@
           baselineStorageScore = readNumericStorageSum();
           externalReportedScore = 0;
           loadedFrameKey = desiredKey;
-          frame.src = `${g.url}?room=${encodeURIComponent(room.code)}&difficulty=${encodeURIComponent(rd.difficulty)}&embed=1`;
+          frame.src = `${g.url}?room=${encodeURIComponent(room.code)}&difficulty=${encodeURIComponent(rd.difficulty)}&embed=1&v=${Date.now()}`;
         }
 
         renderScoreboardOnly(room);
@@ -1243,7 +1288,7 @@
       room.roundStartedAt = now;
       room.roundEndsAt = now + (room.roundDurationSec || 90) * 1000;
       room.transitionUntil = 0;
-      for (const p of room.players) { p.roundScore = 0; p.totalScore = 0; p.spectator = false; }
+      for (const p of room.players) { p.roundScore = 0; p.totalScore = 0; p.spectator = false; p.passed = false; p.passedRounds = 0; p.eliminatedReason = ""; }
       putRoom(room);
       loadedFrameKey = "";
       renderActiveRoom();
@@ -1262,7 +1307,7 @@
       room.status = "lobby";
       room.currentRound = 0;
       room.transitionUntil = 0;
-      for (const p of room.players) { p.roundScore = 0; p.totalScore = 0; p.spectator = false; }
+      for (const p of room.players) { p.roundScore = 0; p.totalScore = 0; p.spectator = false; p.passed = false; p.passedRounds = 0; p.eliminatedReason = ""; }
       putRoom(room);
       renderActiveRoom();
     });
@@ -1295,11 +1340,22 @@
       showToast("Đã lưu cài đặt luật phòng!");
     });
 
-    // Listen for optional live score messages from embedded games
+    // Listen for optional live score & stage-clear messages from embedded games
     window.addEventListener("message", ev => {
       if (ev.origin !== location.origin || !ev.data) return;
       if (ev.data.type === "GAMEHUB_SCORE" && Number.isFinite(Number(ev.data.score))) {
         externalReportedScore = Math.max(externalReportedScore, Math.floor(Number(ev.data.score)));
+      }
+      if (ev.data.type === "GAMEHUB_WIN" && currentRoomCode) {
+        const r = getRoom(currentRoomCode);
+        const m = getMe(r);
+        if (r && m && !m.spectator) {
+          m.passed = true;
+          if (Number.isFinite(Number(ev.data.score))) m.roundScore = Math.max(m.roundScore || 0, Math.floor(Number(ev.data.score)));
+          putRoom(r);
+          renderScoreboardOnly(r);
+          showToast("🎉 Bạn đã qua màn! Được tính vào xét Top.");
+        }
       }
     });
 
