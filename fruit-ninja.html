@@ -1557,6 +1557,8 @@
             loadSave(); initCanvasEvents(); renderHome();
             lastFrameTime = performance.now();
             requestAnimationFrame(mainLoop);
+            const _ep = new URLSearchParams(location.search);
+            if (_ep.get('embed') === '1') { const _d = _ep.get('difficulty'); startStageMode(_d === 'extreme' ? 50 : _d === 'hard' ? 40 : 1); }
             if (window.CloudSave) {
                 CloudSave.init({
                     gameId: 'fruit-ninja',

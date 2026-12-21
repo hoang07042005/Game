@@ -3577,7 +3577,14 @@ git push -u origin main</pre>
       applySoundState(savedSoundEnabled);
 
       applyAuthUIState(false);
-      switchView("home");
+      const _ep = new URLSearchParams(location.search);
+      if (_ep.get("embed") === "1") {
+        const _d = _ep.get("difficulty");
+        switchView("game");
+        startSimStage(_d === "extreme" ? 100 : _d === "hard" ? 60 : 1, 1);
+      } else {
+        switchView("home");
+      }
       requestAnimationFrame(renderSim);
     })();
   </script>

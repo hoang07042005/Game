@@ -1456,6 +1456,8 @@
             canvas.addEventListener('pointerdown', handleCanvasPointer);
             window.addEventListener('resize', resizeCanvas);
             renderHome(); lastTime = performance.now(); requestAnimationFrame(loop);
+            const _ep = new URLSearchParams(location.search);
+            if (_ep.get('embed') === '1') { const _d = _ep.get('difficulty'); startStage(_d === 'extreme' ? 20 : _d === 'hard' ? 15 : 1); }
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

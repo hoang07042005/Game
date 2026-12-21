@@ -56,9 +56,18 @@
     .room-input:focus { border-color: var(--play-green); }
     .room-select { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 10px; padding: 5px 8px; font-size: 12px; font-weight: 600; outline: none; cursor: pointer; }
     .room-code-box { font-family: 'Consolas', 'Courier New', monospace; letter-spacing: 0.18em; font-size: 28px; font-weight: 800; color: var(--play-green); background: var(--play-green-soft); border: 2px dashed var(--play-green); border-radius: 14px; padding: 12px 18px; text-align: center; user-select: all; }
-    .role-tabs { display: inline-flex; gap: 6px; padding: 4px; background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 14px; }
-    .role-tab { border: none; background: transparent; color: var(--play-muted); font-weight: 700; font-size: 13px; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
-    .role-tab.active { background: var(--play-green); color: #fff; }
+    .room-shell { width: 100%; padding: 18px 16px 48px; }
+    @media (min-width: 768px) { .room-shell { padding: 20px 28px 56px; } }
+    @media (min-width: 1280px) { .room-shell { padding: 22px 40px 64px; } }
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 16px; padding: 5px; gap: 6px; }
+    .role-tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; background: transparent; color: var(--play-muted); font-weight: 700; font-size: 14px; padding: 12px 16px; border-radius: 12px; cursor: pointer; transition: all 0.18s ease; }
+    .role-tab:hover:not(.active) { background: var(--play-surface-hover); color: var(--play-text); }
+    .role-tab.active { background: var(--play-bg); color: var(--play-green); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .player-tile { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--play-border); border-radius: 14px; background: var(--play-bg); transition: border-color 0.15s ease; }
+    .player-tile:hover { border-color: var(--play-green); }
+    .landing-top-bar { display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 900px) { .landing-top-bar { flex-direction: row; align-items: center; justify-content: space-between; } .landing-top-bar .role-tabs { max-width: 520px; } }
     .game-pick { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--play-border); background: var(--play-bg); transition: border-color 0.15s ease, background-color 0.15s ease; }
     .game-pick.selected { border-color: var(--play-green); background: var(--play-green-soft); }
     .game-pick-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
@@ -73,8 +82,9 @@
     .games-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 640px) { .games-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 960px) {
-      .room-grid-2 { grid-template-columns: 1.15fr 0.85fr; }
-      .play-layout { grid-template-columns: 1.45fr 0.85fr; align-items: start; }
+      .room-grid-2 { grid-template-columns: 1.35fr 0.65fr; }
+      .lobby-grid { grid-template-columns: 1.55fr 0.65fr; }
+      .play-layout { grid-template-columns: 1.6fr 0.65fr; align-items: start; }
     }
     .mode-option { border: 2px solid var(--play-border); border-radius: 14px; padding: 12px 14px; cursor: pointer; background: var(--play-bg); transition: border-color 0.15s ease, background-color 0.15s ease; }
     .mode-option.selected { border-color: var(--play-green); background: var(--play-green-soft); }
@@ -107,7 +117,7 @@
 </head>
 <body class="min-h-screen antialiased">
   <header class="sticky top-0 z-40 border-b play-border" style="background: var(--play-bg);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <a href="index.html" class="play-btn-outline px-3 py-2 text-xs sm:text-sm" style="text-decoration:none;">← GameHub</a>
         <div class="flex items-center gap-2 min-w-0">
@@ -125,19 +135,22 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-20 space-y-5">
+  <main class="room-shell space-y-5">
     <!-- ==================== VIEW 1: LANDING (ROLE SEPARATED) ==================== -->
     <section id="landingView" class="space-y-5">
-      <div class="room-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
-        <div class="space-y-2">
-          <div class="role-tabs" role="tablist">
-            <button id="tabHostBtn" type="button" class="role-tab active">👑 Tạo phòng (Chủ phòng)</button>
-            <button id="tabPlayerBtn" type="button" class="role-tab">🔑 Vào phòng (Người chơi)</button>
-          </div>
-          <p class="play-muted" style="margin:0;font-size:12px;">Chơi trực tiếp trong phòng, tự động tính điểm &amp; chuyển màn theo cài đặt Top.</p>
+      <div class="room-card landing-top-bar">
+        <div class="role-tabs" role="tablist">
+          <button id="tabHostBtn" type="button" class="role-tab active">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+            <span>Tạo phòng (Chủ phòng)</span>
+          </button>
+          <button id="tabPlayerBtn" type="button" class="role-tab">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+            <span>Vào phòng (Người chơi)</span>
+          </button>
         </div>
-        <div style="min-width:220px;">
-          <label for="playerNameInput" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;" class="play-muted">TÊN HIỂN THỊ CỦA BẠN</label>
+        <div style="display:flex;align-items:center;gap:10px;min-width:260px;">
+          <label for="playerNameInput" style="font-size:11px;font-weight:700;white-space:nowrap;" class="play-muted">TÊN BẠN</label>
           <input id="playerNameInput" type="text" maxlength="24" class="room-input" placeholder="Nhập tên người chơi..." />
         </div>
       </div>
@@ -242,13 +255,13 @@
         </div>
       </div>
 
-      <div class="room-grid-2">
+      <div class="room-grid-2 lobby-grid">
         <div class="room-card space-y-3">
           <div class="row-flex">
             <h3 style="margin:0;font-size:16px;font-weight:800;">Danh sách người chơi (<span id="lobbyPlayerCount">0/20</span>)</h3>
             <button id="addDemoPlayerBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs hidden">+ Thêm người thử</button>
           </div>
-          <div id="lobbyPlayersList" class="space-y-2"></div>
+          <div id="lobbyPlayersList" class="players-grid"></div>
         </div>
 
         <div class="room-card space-y-4">
@@ -944,11 +957,13 @@
           const pIsHost = p.id === room.hostId;
           const canAct = host && !pIsHost;
           return `
-            <div class="row-flex" style="padding:10px 12px;border:1px solid var(--play-border);border-radius:12px;background:var(--play-bg);">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <span style="width:28px;height:28px;border-radius:999px;background:var(--play-green-soft);color:var(--play-green);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${escapeHtml(p.name.charAt(0).toUpperCase())}</span>
-                <span style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}${p.id === profile.id ? " (Bạn)" : ""}</span>
-                ${pIsHost ? `<span class="badge badge-host">👑 Chủ phòng</span>` : ""}
+            <div class="player-tile">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span style="width:36px;height:36px;border-radius:999px;background:var(--play-green-soft);color:var(--play-green);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${escapeHtml(p.name.charAt(0).toUpperCase())}</span>
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}${p.id === profile.id ? " (Bạn)" : ""}</div>
+                  <div style="margin-top:2px;">${pIsHost ? `<span class="badge badge-host">👑 Chủ phòng</span>` : `<span class="badge badge-active">Sẵn sàng</span>`}</div>
+                </div>
               </div>
               ${canAct ? buildActionMenuHtml(p.id, p.name) : ""}
             </div>`;

@@ -806,7 +806,11 @@
         }
         function handleNextLevel() { if (game.level < 50) startLevel(game.level + 1); }
 
-        window.addEventListener('DOMContentLoaded', () => { loadSave(); renderHome(); });
+        window.addEventListener('DOMContentLoaded', () => {
+    loadSave(); renderHome();
+    const _ep = new URLSearchParams(location.search);
+    if (_ep.get('embed') === '1') { const _d = _ep.get('difficulty'); startLevel(_d === 'extreme' ? 50 : _d === 'hard' ? 35 : 1); }
+});
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="cloud-save.js"></script>

@@ -2165,7 +2165,13 @@
 
     window.onload = function () {
       loadSaveData();
-      showHomeView();
+      const _ep = new URLSearchParams(location.search);
+      if (_ep.get('embed') === '1') {
+        const _d = _ep.get('difficulty');
+        startLevel(_d === 'extreme' ? 990 : _d === 'hard' ? 500 : 1);
+      } else {
+        showHomeView();
+      }
     };
   </script>
   <div id="pauseBoardOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;text-align:center;padding:24px;">

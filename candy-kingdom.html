@@ -2613,6 +2613,14 @@ window.onload = () => {
     loadPlayer();
     refreshTopBars();
     requestAnimationFrame(renderLoop);
+    const _ep = new URLSearchParams(location.search);
+    if (_ep.get('embed') === '1') {
+        const _d = _ep.get('difficulty');
+        document.getElementById('titleScreen')?.classList.add('hidden');
+        document.getElementById('sagaScreen')?.classList.add('hidden');
+        document.getElementById('gameScreen')?.classList.remove('hidden');
+        startLevelGameplay(_d === 'extreme' ? 1950 : _d === 'hard' ? 1000 : 1);
+    }
 };
 document.getElementById('exportSaveBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(player, null, 2)], { type: 'application/json' });
