@@ -84,8 +84,11 @@
         <input id="searchInput" type="search" placeholder="Tìm kiếm trò chơi..." autocomplete="off" class="w-full text-xs sm:text-sm bg-transparent focus:outline-none placeholder:opacity-65" />
       </form>
 
-      <!-- Right: Theme Toggle -->
+      <!-- Right: Create Room & Theme Toggle -->
       <div class="flex items-center gap-2 shrink-0">
+        <a href="room.html" class="play-btn px-3 sm:px-4 h-10 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap" style="text-decoration:none;">
+          <span>👥</span><span class="hidden sm:inline">Tạo phòng</span>
+        </a>
         <button id="themeToggleBtn" type="button" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" title="Đổi giao diện Sáng / Tối">
           <span id="themeIconSun" class="text-base hidden">☀️</span>
           <span id="themeIconMoon" class="text-base">🌙</span>
