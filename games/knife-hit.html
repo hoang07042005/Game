@@ -82,6 +82,9 @@
       <div id="stageBadge" style="pointer-events:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(0,0,0,0.52);border:1px solid rgba(251,191,36,0.32);color:#fde68a;white-space:nowrap;">
         MÀN 1 • KHÚC GỖ SỒI
       </div>
+      <div id="patternBadge" style="pointer-events:none;position:absolute;top:42px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(28,25,23,0.72);border:1px solid rgba(251,191,36,0.22);color:#fde68a;white-space:nowrap;">
+        ↻ Xoay đều
+      </div>
 
       <div style="pointer-events:none;position:absolute;top:12px;right:12px;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:700;color:#e7e5e4;">
         Dao: <span id="hudKnifeName" style="color:#fcd34d;">Dao Bếp Thép</span>
@@ -158,42 +161,42 @@
       'use strict';
 
       const KNIFE_SKINS = [
-        { id: 'steel_classic', name: 'Dao Bếp Thép', rarity: 'Cơ bản', milestoneStage: 0, milestoneLabel: 'Mặc định ban đầu', shape: 'classic', bladeMain: '#e2e8f0', bladeEdge: '#ffffff', bladeDark: '#94a3b8', guard: '#b45309', handle: '#78350f', accent: '#f59e0b', glow: null },
-        { id: 'crimson_kunai', name: 'Kunai Ninja Đỏ', rarity: 'Phổ thông', milestoneStage: 2, milestoneLabel: 'Vượt Màn 2', shape: 'kunai', bladeMain: '#cbd5e1', bladeEdge: '#f8fafc', bladeDark: '#475569', guard: '#1e293b', handle: '#dc2626', accent: '#ef4444', glow: null },
-        { id: 'jade_dagger', name: 'Dao Găm Ngọc Bích', rarity: 'Phổ thông', milestoneStage: 3, milestoneLabel: 'Vượt Màn 3', shape: 'dagger', bladeMain: '#10b981', bladeEdge: '#a7f3d0', bladeDark: '#047857', guard: '#f59e0b', handle: '#064e3b', accent: '#34d399', glow: 'rgba(16,185,129,0.35)' },
-        { id: 'flame_blade', name: 'Kiếm Đoản Lửa Đỏ', rarity: 'Hiếm', milestoneStage: 5, milestoneLabel: 'Hạ Boss Màn 5', shape: 'flame', bladeMain: '#f97316', bladeEdge: '#fef08a', bladeDark: '#b91c1c', guard: '#fbbf24', handle: '#450a0a', accent: '#fb923c', glow: 'rgba(249,115,22,0.5)' },
-        { id: 'frost_spear', name: 'Phi Tiêu Băng Giá', rarity: 'Hiếm', milestoneStage: 7, milestoneLabel: 'Vượt Màn 7', shape: 'crystal', bladeMain: '#38bdf8', bladeEdge: '#e0f2fe', bladeDark: '#0369a1', guard: '#bae6fd', handle: '#0c4a6e', accent: '#7dd3fc', glow: 'rgba(56,189,248,0.45)' },
-        { id: 'hunter_saw', name: 'Dao Răng Cưa Thợ Săn', rarity: 'Hiếm', milestoneStage: 9, milestoneLabel: 'Vượt Màn 9', shape: 'saw', bladeMain: '#9ca3af', bladeEdge: '#f3f4f6', bladeDark: '#374151', guard: '#4d7c0f', handle: '#365314', accent: '#a3e635', glow: null },
-        { id: 'shadow_tanto', name: 'Katana Mini Hắc Ám', rarity: 'Sử thi', milestoneStage: 10, milestoneLabel: 'Hạ Boss Màn 10', shape: 'tanto', bladeMain: '#312e81', bladeEdge: '#c084fc', bladeDark: '#1e1b4b', guard: '#a855f7', handle: '#0f172a', accent: '#d8b4fe', glow: 'rgba(168,85,247,0.5)' },
-        { id: 'golden_crescent', name: 'Lưỡi Hái Hoàng Kim', rarity: 'Sử thi', milestoneStage: 12, milestoneLabel: 'Vượt Màn 12', shape: 'crescent', bladeMain: '#fbbf24', bladeEdge: '#fef9c3', bladeDark: '#b45309', guard: '#fef08a', handle: '#78350f', accent: '#fde047', glow: 'rgba(251,191,36,0.45)' },
-        { id: 'thunder_bolt', name: 'Dao Tia Sét Plasma', rarity: 'Sử thi', milestoneStage: 15, milestoneLabel: 'Hạ Boss Màn 15', shape: 'lightning', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#38bdf8', handle: '#1e293b', accent: '#fef08a', glow: 'rgba(250,204,21,0.55)' },
-        { id: 'imperial_bronze', name: 'Cổ Kiếm Hoàng Triều', rarity: 'Sử thi', milestoneStage: 17, milestoneLabel: 'Vượt Màn 17', shape: 'royal', bladeMain: '#d97706', bladeEdge: '#fde68a', bladeDark: '#78350f', guard: '#10b981', handle: '#451a03', accent: '#34d399', glow: 'rgba(217,119,6,0.4)' },
-        { id: 'venom_kris', name: 'Dao Găm Độc Xà', rarity: 'Huyền thoại', milestoneStage: 20, milestoneLabel: 'Hạ Boss Màn 20', shape: 'kris', bladeMain: '#22c55e', bladeEdge: '#dcfce7', bladeDark: '#14532d', guard: '#a3e635', handle: '#1c1917', accent: '#86efac', glow: 'rgba(34,197,94,0.55)' },
-        { id: 'amethyst_shard', name: 'Lưỡi Pha Lê Tím', rarity: 'Huyền thoại', milestoneStage: 22, milestoneLabel: 'Vượt Màn 22', shape: 'crystal', bladeMain: '#e879f9', bladeEdge: '#fdf4ff', bladeDark: '#86198f', guard: '#f0abfc', handle: '#4a044e', accent: '#f5d0fe', glow: 'rgba(232,121,249,0.5)' },
-        { id: 'cyber_saber', name: 'Dao Laser Không Gian', rarity: 'Huyền thoại', milestoneStage: 25, milestoneLabel: 'Hạ Boss Màn 25', shape: 'cyber', bladeMain: '#06b6d4', bladeEdge: '#ecfeff', bladeDark: '#0e7490', guard: '#f43f5e', handle: '#0f172a', accent: '#22d3ee', glow: 'rgba(6,182,212,0.6)' },
-        { id: 'phoenix_wing', name: 'Dao Hỏa Phượng', rarity: 'Huyền thoại', milestoneStage: 28, milestoneLabel: 'Vượt Màn 28', shape: 'flame', bladeMain: '#e11d48', bladeEdge: '#fde047', bladeDark: '#881337', guard: '#f59e0b', handle: '#4c0519', accent: '#fb7185', glow: 'rgba(225,29,72,0.6)' },
-        { id: 'trident_ocean', name: 'Thần Kích Hải Vương', rarity: 'Thần thoại', milestoneStage: 30, milestoneLabel: 'Hạ Boss Màn 30', shape: 'trident', bladeMain: '#0ea5e9', bladeEdge: '#e0f2fe', bladeDark: '#1d4ed8', guard: '#fbbf24', handle: '#172554', accent: '#38bdf8', glow: 'rgba(14,165,233,0.65)' },
-        { id: 'galaxy_excalibur', name: 'Thánh Kiếm Thiên Hà', rarity: 'Thần thoại', milestoneStage: 35, milestoneLabel: 'Hạ Boss Màn 35', shape: 'royal', bladeMain: '#818cf8', bladeEdge: '#ffffff', bladeDark: '#312e81', guard: '#fbbf24', handle: '#1e1b4b', accent: '#f472b6', glow: 'rgba(129,140,248,0.7)' },
-        { id: 'bamboo_kunai', name: 'Kunai Rừng Trúc', rarity: 'Phổ thông', milestoneStage: 4, milestoneLabel: 'Vượt Màn 4', shape: 'kunai', bladeMain: '#84cc16', bladeEdge: '#ecfccb', bladeDark: '#3f6212', guard: '#a16207', handle: '#365314', accent: '#bef264', glow: null },
-        { id: 'sand_dagger', name: 'Dao Sa Mạc Hoàng Kim', rarity: 'Phổ thông', milestoneStage: 6, milestoneLabel: 'Vượt Màn 6', shape: 'dagger', bladeMain: '#eab308', bladeEdge: '#fef9c3', bladeDark: '#854d0e', guard: '#92400e', handle: '#451a03', accent: '#fde047', glow: null },
-        { id: 'ruby_tanto', name: 'Tanto Hồng Ngọc', rarity: 'Hiếm', milestoneStage: 8, milestoneLabel: 'Vượt Màn 8', shape: 'tanto', bladeMain: '#f43f5e', bladeEdge: '#ffe4e6', bladeDark: '#881337', guard: '#fbbf24', handle: '#4c0519', accent: '#fda4af', glow: 'rgba(244,63,94,0.45)' },
-        { id: 'obsidian_saw', name: 'Cưa Hắc Diện Thạch', rarity: 'Hiếm', milestoneStage: 11, milestoneLabel: 'Vượt Màn 11', shape: 'saw', bladeMain: '#334155', bladeEdge: '#94a3b8', bladeDark: '#0f172a', guard: '#f97316', handle: '#020617', accent: '#fb923c', glow: 'rgba(249,115,22,0.35)' },
-        { id: 'moon_crescent', name: 'Nguyệt Đao Bạc', rarity: 'Hiếm', milestoneStage: 13, milestoneLabel: 'Vượt Màn 13', shape: 'crescent', bladeMain: '#cbd5e1', bladeEdge: '#ffffff', bladeDark: '#475569', guard: '#60a5fa', handle: '#1e3a8a', accent: '#bfdbfe', glow: 'rgba(96,165,250,0.45)' },
-        { id: 'copper_classic', name: 'Dao Đồng Cổ Điển', rarity: 'Phổ thông', milestoneStage: 14, milestoneLabel: 'Vượt Màn 14', shape: 'classic', bladeMain: '#ea580c', bladeEdge: '#fed7aa', bladeDark: '#7c2d12', guard: '#f59e0b', handle: '#431407', accent: '#fb923c', glow: null },
-        { id: 'sakura_blade', name: 'Đoản Kiếm Anh Đào', rarity: 'Sử thi', milestoneStage: 16, milestoneLabel: 'Vượt Màn 16', shape: 'tanto', bladeMain: '#f472b6', bladeEdge: '#fdf2f8', bladeDark: '#9d174d', guard: '#fde68a', handle: '#500724', accent: '#fbcfe8', glow: 'rgba(244,114,182,0.5)' },
-        { id: 'emerald_kris', name: 'Kris Rừng Xanh', rarity: 'Sử thi', milestoneStage: 18, milestoneLabel: 'Vượt Màn 18', shape: 'kris', bladeMain: '#10b981', bladeEdge: '#d1fae5', bladeDark: '#065f46', guard: '#facc15', handle: '#022c22', accent: '#6ee7b7', glow: 'rgba(16,185,129,0.5)' },
-        { id: 'neon_cyber', name: 'Saber Neon Hồng', rarity: 'Sử thi', milestoneStage: 19, milestoneLabel: 'Vượt Màn 19', shape: 'cyber', bladeMain: '#ec4899', bladeEdge: '#fdf2f8', bladeDark: '#831843', guard: '#22d3ee', handle: '#0f172a', accent: '#f9a8d4', glow: 'rgba(236,72,153,0.6)' },
-        { id: 'storm_trident', name: 'Đinh Ba Bão Tố', rarity: 'Sử thi', milestoneStage: 21, milestoneLabel: 'Vượt Màn 21', shape: 'trident', bladeMain: '#6366f1', bladeEdge: '#e0e7ff', bladeDark: '#312e81', guard: '#38bdf8', handle: '#0f172a', accent: '#a5b4fc', glow: 'rgba(99,102,241,0.55)' },
-        { id: 'magma_saw', name: 'Cưa Dung Nham', rarity: 'Huyền thoại', milestoneStage: 23, milestoneLabel: 'Vượt Màn 23', shape: 'saw', bladeMain: '#dc2626', bladeEdge: '#fef08a', bladeDark: '#7f1d1d', guard: '#f59e0b', handle: '#1c1917', accent: '#fb923c', glow: 'rgba(220,38,38,0.6)' },
-        { id: 'aurora_crystal', name: 'Pha Lê Cực Quang', rarity: 'Huyền thoại', milestoneStage: 24, milestoneLabel: 'Vượt Màn 24', shape: 'crystal', bladeMain: '#2dd4bf', bladeEdge: '#f0fdfa', bladeDark: '#0f766e', guard: '#c084fc', handle: '#134e4a', accent: '#99f6e4', glow: 'rgba(45,212,191,0.6)' },
-        { id: 'solar_lightning', name: 'Tia Sét Mặt Trời', rarity: 'Huyền thoại', milestoneStage: 26, milestoneLabel: 'Vượt Màn 26', shape: 'lightning', bladeMain: '#fb923c', bladeEdge: '#fef9c3', bladeDark: '#c2410c', guard: '#facc15', handle: '#431407', accent: '#fde047', glow: 'rgba(251,146,60,0.65)' },
-        { id: 'void_kunai', name: 'Kunai Hư Không', rarity: 'Huyền thoại', milestoneStage: 27, milestoneLabel: 'Vượt Màn 27', shape: 'kunai', bladeMain: '#4c1d95', bladeEdge: '#ddd6fe', bladeDark: '#1e1b4b', guard: '#e879f9', handle: '#09090b', accent: '#c084fc', glow: 'rgba(139,92,246,0.65)' },
-        { id: 'blood_crescent', name: 'Huyết Nguyệt Đao', rarity: 'Huyền thoại', milestoneStage: 29, milestoneLabel: 'Vượt Màn 29', shape: 'crescent', bladeMain: '#be123c', bladeEdge: '#fecdd3', bladeDark: '#4c0519', guard: '#fbbf24', handle: '#1c1917', accent: '#fb7185', glow: 'rgba(190,18,60,0.6)' },
-        { id: 'jade_dragon', name: 'Thanh Long Bảo Kiếm', rarity: 'Thần thoại', milestoneStage: 32, milestoneLabel: 'Vượt Màn 32', shape: 'royal', bladeMain: '#059669', bladeEdge: '#a7f3d0', bladeDark: '#064e3b', guard: '#fbbf24', handle: '#022c22', accent: '#fde047', glow: 'rgba(16,185,129,0.7)' },
-        { id: 'ghost_cyber', name: 'Lưỡi Quang Tử Trắng', rarity: 'Thần thoại', milestoneStage: 34, milestoneLabel: 'Vượt Màn 34', shape: 'cyber', bladeMain: '#f8fafc', bladeEdge: '#ffffff', bladeDark: '#94a3b8', guard: '#38bdf8', handle: '#0f172a', accent: '#7dd3fc', glow: 'rgba(248,250,252,0.7)' },
-        { id: 'inferno_trident', name: 'Thần Kích Địa Ngục', rarity: 'Thần thoại', milestoneStage: 40, milestoneLabel: 'Hạ Boss Màn 40', shape: 'trident', bladeMain: '#ef4444', bladeEdge: '#fef08a', bladeDark: '#7f1d1d', guard: '#f59e0b', handle: '#1c1917', accent: '#fb923c', glow: 'rgba(239,68,68,0.72)' },
-        { id: 'diamond_kris', name: 'Thánh Kris Kim Cương', rarity: 'Tối thượng', milestoneStage: 45, milestoneLabel: 'Hạ Boss Màn 45', shape: 'kris', bladeMain: '#e0f2fe', bladeEdge: '#ffffff', bladeDark: '#38bdf8', guard: '#f472b6', handle: '#0c4a6e', accent: '#bae6fd', glow: 'rgba(186,230,253,0.8)' },
-        { id: 'imperial_omega', name: 'Vương Kiếm Tối Thượng', rarity: 'Tối thượng', milestoneStage: 50, milestoneLabel: 'Hạ Boss Màn 50', shape: 'royal', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#b45309', guard: '#ef4444', handle: '#1c1917', accent: '#fde047', glow: 'rgba(250,204,21,0.85)' }
+        { id: 'steel_classic', name: 'Dao Bếp Thép', rarity: 'Cơ bản', milestoneStage: 0, milestoneLabel: 'Mặc định ban đầu', shape: 'classic', guardStyle: 'bar', pommel: 'dot', pattern: 'line', bladeMain: '#e2e8f0', bladeEdge: '#ffffff', bladeDark: '#64748b', guard: '#b45309', handle: '#78350f', accent: '#f59e0b', glow: null },
+        { id: 'crimson_kunai', name: 'Kunai Ninja Đỏ', rarity: 'Phổ thông', milestoneStage: 2, milestoneLabel: 'Vượt Màn 2', shape: 'kunai', guardStyle: 'ring', pommel: 'ring', pattern: 'split', bladeMain: '#94a3b8', bladeEdge: '#f8fafc', bladeDark: '#334155', guard: '#0f172a', handle: '#dc2626', accent: '#ef4444', glow: null },
+        { id: 'jade_dagger', name: 'Dao Găm Ngọc Bích', rarity: 'Phổ thông', milestoneStage: 3, milestoneLabel: 'Vượt Màn 3', shape: 'dagger', guardStyle: 'wings', pommel: 'gem', pattern: 'runes', bladeMain: '#10b981', bladeEdge: '#a7f3d0', bladeDark: '#047857', guard: '#f59e0b', handle: '#064e3b', accent: '#34d399', glow: 'rgba(16,185,129,0.4)' },
+        { id: 'bamboo_kunai', name: 'Dao Phay Rừng Trúc', rarity: 'Phổ thông', milestoneStage: 4, milestoneLabel: 'Vượt Màn 4', shape: 'cleaver', guardStyle: 'bar', pommel: 'ring', pattern: 'holes', bladeMain: '#84cc16', bladeEdge: '#ecfccb', bladeDark: '#3f6212', guard: '#a16207', handle: '#365314', accent: '#bef264', glow: null },
+        { id: 'flame_blade', name: 'Lưỡi Lửa Địa Ngục', rarity: 'Hiếm', milestoneStage: 5, milestoneLabel: 'Hạ Boss Màn 5', shape: 'flame', guardStyle: 'spikes', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#f97316', bladeEdge: '#fef08a', bladeDark: '#991b1b', guard: '#fbbf24', handle: '#450a0a', accent: '#fde047', glow: 'rgba(249,115,22,0.55)' },
+        { id: 'sand_dagger', name: 'Đao Cong Sa Mạc', rarity: 'Phổ thông', milestoneStage: 6, milestoneLabel: 'Vượt Màn 6', shape: 'scimitar', guardStyle: 'crescent', pommel: 'tassel', pattern: 'dots', bladeMain: '#eab308', bladeEdge: '#fef9c3', bladeDark: '#854d0e', guard: '#78350f', handle: '#451a03', accent: '#fde047', glow: null },
+        { id: 'frost_spear', name: 'Thương Băng Vĩnh Cửu', rarity: 'Hiếm', milestoneStage: 7, milestoneLabel: 'Vượt Màn 7', shape: 'spear', guardStyle: 'diamond', pommel: 'spike', pattern: 'split', bladeMain: '#38bdf8', bladeEdge: '#e0f2fe', bladeDark: '#0369a1', guard: '#bae6fd', handle: '#0c4a6e', accent: '#7dd3fc', glow: 'rgba(56,189,248,0.5)' },
+        { id: 'ruby_tanto', name: 'Tanto Hồng Ngọc', rarity: 'Hiếm', milestoneStage: 8, milestoneLabel: 'Vượt Màn 8', shape: 'tanto', guardStyle: 'bar', pommel: 'tassel', pattern: 'dots', bladeMain: '#f43f5e', bladeEdge: '#ffe4e6', bladeDark: '#881337', guard: '#fbbf24', handle: '#4c0519', accent: '#fda4af', glow: 'rgba(244,63,94,0.45)' },
+        { id: 'hunter_saw', name: 'Rìu Chiến Thợ Săn', rarity: 'Hiếm', milestoneStage: 9, milestoneLabel: 'Vượt Màn 9', shape: 'axe', guardStyle: 'spikes', pommel: 'ring', pattern: 'holes', bladeMain: '#9ca3af', bladeEdge: '#f3f4f6', bladeDark: '#374151', guard: '#65a30d', handle: '#365314', accent: '#a3e635', glow: null },
+        { id: 'shadow_tanto', name: 'Cánh Dơi Hắc Ám', rarity: 'Sử thi', milestoneStage: 10, milestoneLabel: 'Hạ Boss Màn 10', shape: 'bat', guardStyle: 'wings', pommel: 'gem', pattern: 'runes', bladeMain: '#4c1d95', bladeEdge: '#e9d5ff', bladeDark: '#1e1b4b', guard: '#a855f7', handle: '#09090b', accent: '#d8b4fe', glow: 'rgba(168,85,247,0.55)' },
+        { id: 'obsidian_saw', name: 'Cưa Hắc Diện Thạch', rarity: 'Hiếm', milestoneStage: 11, milestoneLabel: 'Vượt Màn 11', shape: 'saw', guardStyle: 'spikes', pommel: 'dot', pattern: 'zigzag', bladeMain: '#334155', bladeEdge: '#cbd5e1', bladeDark: '#0f172a', guard: '#f97316', handle: '#020617', accent: '#fb923c', glow: 'rgba(249,115,22,0.38)' },
+        { id: 'golden_crescent', name: 'Lưỡi Hái Hoàng Kim', rarity: 'Sử thi', milestoneStage: 12, milestoneLabel: 'Vượt Màn 12', shape: 'hook', guardStyle: 'crescent', pommel: 'gem', pattern: 'line', bladeMain: '#fbbf24', bladeEdge: '#fef9c3', bladeDark: '#b45309', guard: '#fef08a', handle: '#78350f', accent: '#fde047', glow: 'rgba(251,191,36,0.5)' },
+        { id: 'moon_crescent', name: 'Nguyệt Đao Bạc', rarity: 'Hiếm', milestoneStage: 13, milestoneLabel: 'Vượt Màn 13', shape: 'crescent', guardStyle: 'halo', pommel: 'ring', pattern: 'dots', bladeMain: '#cbd5e1', bladeEdge: '#ffffff', bladeDark: '#475569', guard: '#60a5fa', handle: '#1e3a8a', accent: '#bfdbfe', glow: 'rgba(96,165,250,0.48)' },
+        { id: 'copper_classic', name: 'Mỏ Neo Đồng Cổ', rarity: 'Phổ thông', milestoneStage: 14, milestoneLabel: 'Vượt Màn 14', shape: 'anchor', guardStyle: 'ring', pommel: 'ring', pattern: 'holes', bladeMain: '#ea580c', bladeEdge: '#fed7aa', bladeDark: '#7c2d12', guard: '#f59e0b', handle: '#431407', accent: '#fb923c', glow: null },
+        { id: 'thunder_bolt', name: 'Dao Tia Sét Plasma', rarity: 'Sử thi', milestoneStage: 15, milestoneLabel: 'Hạ Boss Màn 15', shape: 'lightning', guardStyle: 'diamond', pommel: 'spike', pattern: 'zigzag', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#38bdf8', handle: '#0f172a', accent: '#fef08a', glow: 'rgba(250,204,21,0.6)' },
+        { id: 'sakura_blade', name: 'Quạt Thép Anh Đào', rarity: 'Sử thi', milestoneStage: 16, milestoneLabel: 'Vượt Màn 16', shape: 'fan', guardStyle: 'wings', pommel: 'tassel', pattern: 'dots', bladeMain: '#f472b6', bladeEdge: '#fdf2f8', bladeDark: '#9d174d', guard: '#fde68a', handle: '#500724', accent: '#fbcfe8', glow: 'rgba(244,114,182,0.52)' },
+        { id: 'imperial_bronze', name: 'Kiếm Chìa Khóa Cổ', rarity: 'Sử thi', milestoneStage: 17, milestoneLabel: 'Vượt Màn 17', shape: 'key', guardStyle: 'cross', pommel: 'ring', pattern: 'runes', bladeMain: '#d97706', bladeEdge: '#fde68a', bladeDark: '#78350f', guard: '#10b981', handle: '#451a03', accent: '#34d399', glow: 'rgba(217,119,6,0.45)' },
+        { id: 'emerald_kris', name: 'Kris Xương Rồng', rarity: 'Sử thi', milestoneStage: 18, milestoneLabel: 'Vượt Màn 18', shape: 'kris', guardStyle: 'spikes', pommel: 'spike', pattern: 'zigzag', bladeMain: '#10b981', bladeEdge: '#d1fae5', bladeDark: '#065f46', guard: '#facc15', handle: '#022c22', accent: '#6ee7b7', glow: 'rgba(16,185,129,0.5)' },
+        { id: 'neon_cyber', name: 'Saber Neon Hồng', rarity: 'Sử thi', milestoneStage: 19, milestoneLabel: 'Vượt Màn 19', shape: 'cyber', guardStyle: 'bar', pommel: 'dot', pattern: 'core', bladeMain: '#ec4899', bladeEdge: '#fdf2f8', bladeDark: '#831843', guard: '#22d3ee', handle: '#0f172a', accent: '#67e8f9', glow: 'rgba(236,72,153,0.65)' },
+        { id: 'venom_kris', name: 'Vuốt Độc Xà Vương', rarity: 'Huyền thoại', milestoneStage: 20, milestoneLabel: 'Hạ Boss Màn 20', shape: 'claw', guardStyle: 'spikes', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#22c55e', bladeEdge: '#dcfce7', bladeDark: '#14532d', guard: '#a3e635', handle: '#0c0a09', accent: '#86efac', glow: 'rgba(34,197,94,0.6)' },
+        { id: 'storm_trident', name: 'Đinh Ba Bão Tố', rarity: 'Sử thi', milestoneStage: 21, milestoneLabel: 'Vượt Màn 21', shape: 'trident', guardStyle: 'wings', pommel: 'gem', pattern: 'split', bladeMain: '#6366f1', bladeEdge: '#e0e7ff', bladeDark: '#312e81', guard: '#38bdf8', handle: '#0f172a', accent: '#a5b4fc', glow: 'rgba(99,102,241,0.58)' },
+        { id: 'amethyst_shard', name: 'Pha Lê Tím Hoàng Gia', rarity: 'Huyền thoại', milestoneStage: 22, milestoneLabel: 'Vượt Màn 22', shape: 'crystal', guardStyle: 'diamond', pommel: 'gem', pattern: 'split', bladeMain: '#e879f9', bladeEdge: '#fdf4ff', bladeDark: '#86198f', guard: '#f0abfc', handle: '#4a044e', accent: '#f5d0fe', glow: 'rgba(232,121,249,0.55)' },
+        { id: 'magma_saw', name: 'Kích Nguyệt Dung Nham', rarity: 'Huyền thoại', milestoneStage: 23, milestoneLabel: 'Vượt Màn 23', shape: 'halberd', guardStyle: 'spikes', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#dc2626', bladeEdge: '#fef08a', bladeDark: '#7f1d1d', guard: '#f59e0b', handle: '#1c1917', accent: '#fb923c', glow: 'rgba(220,38,38,0.65)' },
+        { id: 'aurora_crystal', name: 'Kiếm Liễu Cực Quang', rarity: 'Huyền thoại', milestoneStage: 24, milestoneLabel: 'Vượt Màn 24', shape: 'rapier', guardStyle: 'halo', pommel: 'gem', pattern: 'core', bladeMain: '#2dd4bf', bladeEdge: '#f0fdfa', bladeDark: '#0f766e', guard: '#c084fc', handle: '#134e4a', accent: '#99f6e4', glow: 'rgba(45,212,191,0.62)' },
+        { id: 'cyber_saber', name: 'Khoan Xoắn Không Gian', rarity: 'Huyền thoại', milestoneStage: 25, milestoneLabel: 'Hạ Boss Màn 25', shape: 'spiral', guardStyle: 'diamond', pommel: 'dot', pattern: 'core', bladeMain: '#06b6d4', bladeEdge: '#ecfeff', bladeDark: '#0e7490', guard: '#f43f5e', handle: '#0f172a', accent: '#22d3ee', glow: 'rgba(6,182,212,0.65)' },
+        { id: 'solar_lightning', name: 'Mũi Tên Mặt Trời', rarity: 'Huyền thoại', milestoneStage: 26, milestoneLabel: 'Vượt Màn 26', shape: 'arrow', guardStyle: 'wings', pommel: 'tassel', pattern: 'split', bladeMain: '#fb923c', bladeEdge: '#fef9c3', bladeDark: '#c2410c', guard: '#facc15', handle: '#431407', accent: '#fde047', glow: 'rgba(251,146,60,0.65)' },
+        { id: 'void_kunai', name: 'Hoa Sen Hư Không', rarity: 'Huyền thoại', milestoneStage: 27, milestoneLabel: 'Vượt Màn 27', shape: 'lotus', guardStyle: 'halo', pommel: 'gem', pattern: 'runes', bladeMain: '#6d28d9', bladeEdge: '#ede9fe', bladeDark: '#2e1065', guard: '#e879f9', handle: '#09090b', accent: '#f0abfc', glow: 'rgba(139,92,246,0.65)' },
+        { id: 'phoenix_wing', name: 'Lông Vũ Hỏa Phượng', rarity: 'Huyền thoại', milestoneStage: 28, milestoneLabel: 'Vượt Màn 28', shape: 'feather', guardStyle: 'wings', pommel: 'tassel', pattern: 'flame_vein', bladeMain: '#e11d48', bladeEdge: '#fde047', bladeDark: '#881337', guard: '#f59e0b', handle: '#4c0519', accent: '#fb7185', glow: 'rgba(225,29,72,0.62)' },
+        { id: 'blood_crescent', name: 'Kiếm Sóng Huyết Hải', rarity: 'Huyền thoại', milestoneStage: 29, milestoneLabel: 'Vượt Màn 29', shape: 'wave', guardStyle: 'crescent', pommel: 'spike', pattern: 'zigzag', bladeMain: '#be123c', bladeEdge: '#fecdd3', bladeDark: '#4c0519', guard: '#fbbf24', handle: '#1c1917', accent: '#fb7185', glow: 'rgba(190,18,60,0.62)' },
+        { id: 'trident_ocean', name: 'Chỉa Ba Hải Vương', rarity: 'Thần thoại', milestoneStage: 30, milestoneLabel: 'Hạ Boss Màn 30', shape: 'fork', guardStyle: 'crescent', pommel: 'gem', pattern: 'core', bladeMain: '#0ea5e9', bladeEdge: '#e0f2fe', bladeDark: '#1d4ed8', guard: '#fbbf24', handle: '#172554', accent: '#38bdf8', glow: 'rgba(14,165,233,0.68)' },
+        { id: 'jade_dragon', name: 'Xương Rồng Ngọc Lục', rarity: 'Thần thoại', milestoneStage: 32, milestoneLabel: 'Vượt Màn 32', shape: 'bone', guardStyle: 'spikes', pommel: 'ring', pattern: 'holes', bladeMain: '#059669', bladeEdge: '#a7f3d0', bladeDark: '#064e3b', guard: '#fbbf24', handle: '#022c22', accent: '#fde047', glow: 'rgba(16,185,129,0.72)' },
+        { id: 'ghost_cyber', name: 'Lưỡi Quang Tử Trắng', rarity: 'Thần thoại', milestoneStage: 34, milestoneLabel: 'Vượt Màn 34', shape: 'diamond', guardStyle: 'halo', pommel: 'dot', pattern: 'core', bladeMain: '#f8fafc', bladeEdge: '#ffffff', bladeDark: '#94a3b8', guard: '#38bdf8', handle: '#0f172a', accent: '#7dd3fc', glow: 'rgba(248,250,252,0.75)' },
+        { id: 'galaxy_excalibur', name: 'Thánh Kiếm Thiên Hà', rarity: 'Thần thoại', milestoneStage: 35, milestoneLabel: 'Hạ Boss Màn 35', shape: 'cross', guardStyle: 'cross', pommel: 'gem', pattern: 'runes', bladeMain: '#818cf8', bladeEdge: '#ffffff', bladeDark: '#312e81', guard: '#fbbf24', handle: '#1e1b4b', accent: '#f472b6', glow: 'rgba(129,140,248,0.72)' },
+        { id: 'inferno_trident', name: 'Thiên Thạch Viêm Đế', rarity: 'Thần thoại', milestoneStage: 40, milestoneLabel: 'Hạ Boss Màn 40', shape: 'meteor', guardStyle: 'spikes', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#ef4444', bladeEdge: '#fef08a', bladeDark: '#7f1d1d', guard: '#f59e0b', handle: '#1c1917', accent: '#fb923c', glow: 'rgba(239,68,68,0.75)' },
+        { id: 'diamond_kris', name: 'Thánh Kiếm Kim Cương', rarity: 'Tối thượng', milestoneStage: 45, milestoneLabel: 'Hạ Boss Màn 45', shape: 'royal', guardStyle: 'wings', pommel: 'gem', pattern: 'split', bladeMain: '#e0f2fe', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#f472b6', handle: '#0c4a6e', accent: '#fde047', glow: 'rgba(186,230,253,0.85)' },
+        { id: 'imperial_omega', name: 'Vương Kiếm Tối Thượng', rarity: 'Tối thượng', milestoneStage: 50, milestoneLabel: 'Hạ Boss Màn 50', shape: 'excalibur', guardStyle: 'halo', pommel: 'gem', pattern: 'runes', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#b45309', guard: '#ef4444', handle: '#1c1917', accent: '#fef08a', glow: 'rgba(250,204,21,0.9)' }
       ];
 
       const BOSS_THEMES = [
@@ -292,34 +295,104 @@
         const pal = locked
           ? { bladeMain: '#52525b', bladeEdge: '#71717a', bladeDark: '#3f3f46', guard: '#52525b', handle: '#27272a', accent: '#71717a', glow: null }
           : skin;
-        if (pal.glow) { ctx.shadowColor = pal.glow; ctx.shadowBlur = 12; }
+        if (pal.glow) { ctx.shadowColor = pal.glow; ctx.shadowBlur = 14; }
         ctx.fillStyle = pal.bladeMain;
         ctx.beginPath();
-        if (skin.shape === 'kunai') { ctx.moveTo(0, -44); ctx.lineTo(10, -14); ctx.lineTo(0, 4); ctx.lineTo(-10, -14); ctx.closePath(); }
-        else if (skin.shape === 'dagger') { ctx.moveTo(0, -45); ctx.quadraticCurveTo(9, -22, 6, 6); ctx.lineTo(-6, 6); ctx.quadraticCurveTo(-9, -22, 0, -45); ctx.closePath(); }
-        else if (skin.shape === 'flame') { ctx.moveTo(0, -46); ctx.lineTo(7, -32); ctx.lineTo(4, -24); ctx.lineTo(10, -14); ctx.lineTo(5, -6); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-5, -8); ctx.lineTo(-9, -18); ctx.lineTo(-4, -28); ctx.closePath(); }
-        else if (skin.shape === 'crystal') { ctx.moveTo(0, -46); ctx.lineTo(9, -26); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-9, -26); ctx.closePath(); }
-        else if (skin.shape === 'saw') { ctx.moveTo(0, -44); ctx.lineTo(8, -32); ctx.lineTo(8, 6); ctx.lineTo(-7, 6); ctx.lineTo(-7, -2); ctx.lineTo(-10, -6); ctx.lineTo(-7, -10); ctx.lineTo(-10, -14); ctx.lineTo(-7, -18); ctx.lineTo(-10, -22); ctx.lineTo(-6, -30); ctx.closePath(); }
-        else if (skin.shape === 'tanto') { ctx.moveTo(-2, -46); ctx.lineTo(7, -30); ctx.lineTo(6, 6); ctx.lineTo(-5, 6); ctx.lineTo(-6, -34); ctx.closePath(); }
-        else if (skin.shape === 'crescent') { ctx.moveTo(-2, -45); ctx.quadraticCurveTo(15, -24, 7, 6); ctx.lineTo(-5, 6); ctx.quadraticCurveTo(3, -18, -2, -45); ctx.closePath(); }
-        else if (skin.shape === 'lightning') { ctx.moveTo(1, -46); ctx.lineTo(10, -24); ctx.lineTo(2, -20); ctx.lineTo(9, -4); ctx.lineTo(4, 6); ctx.lineTo(-6, 6); ctx.lineTo(-1, -12); ctx.lineTo(-9, -16); ctx.closePath(); }
-        else if (skin.shape === 'kris') { ctx.moveTo(0, -46); ctx.bezierCurveTo(10, -34, -6, -24, 7, -12); ctx.bezierCurveTo(10, -4, 4, 2, 5, 6); ctx.lineTo(-5, 6); ctx.bezierCurveTo(-10, -6, 4, -16, -7, -28); ctx.closePath(); }
-        else if (skin.shape === 'cyber') { ctx.moveTo(0, -46); ctx.lineTo(7, -34); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-7, -34); ctx.closePath(); }
-        else if (skin.shape === 'trident') { ctx.moveTo(0, -46); ctx.lineTo(4, -22); ctx.lineTo(10, -34); ctx.lineTo(11, -14); ctx.lineTo(5, -8); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-5, -8); ctx.lineTo(-11, -14); ctx.lineTo(-10, -34); ctx.lineTo(-4, -22); ctx.closePath(); }
-        else if (skin.shape === 'royal') { ctx.moveTo(0, -47); ctx.lineTo(8, -32); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-8, -32); ctx.closePath(); }
+        const sh = skin.shape;
+        if (sh === 'kunai') { ctx.moveTo(0, -46); ctx.lineTo(13, -14); ctx.lineTo(0, 5); ctx.lineTo(-13, -14); ctx.closePath(); }
+        else if (sh === 'cleaver') { ctx.moveTo(-11, -40); ctx.lineTo(13, -40); ctx.lineTo(14, 5); ctx.lineTo(-11, 5); ctx.closePath(); }
+        else if (sh === 'dagger') { ctx.moveTo(0, -46); ctx.quadraticCurveTo(10, -22, 6, 6); ctx.lineTo(-6, 6); ctx.quadraticCurveTo(-10, -22, 0, -46); ctx.closePath(); }
+        else if (sh === 'scimitar') { ctx.moveTo(-8, -45); ctx.quadraticCurveTo(19, -28, 10, 6); ctx.lineTo(-4, 6); ctx.quadraticCurveTo(4, -20, -8, -45); ctx.closePath(); }
+        else if (sh === 'flame') { ctx.moveTo(0, -48); ctx.lineTo(8, -32); ctx.lineTo(3, -25); ctx.lineTo(12, -14); ctx.lineTo(5, -6); ctx.lineTo(8, 6); ctx.lineTo(-8, 6); ctx.lineTo(-5, -8); ctx.lineTo(-11, -19); ctx.lineTo(-3, -28); ctx.closePath(); }
+        else if (sh === 'spear') { ctx.moveTo(0, -49); ctx.lineTo(8, -28); ctx.lineTo(4, -22); ctx.lineTo(4, 6); ctx.lineTo(-4, 6); ctx.lineTo(-4, -22); ctx.lineTo(-8, -28); ctx.closePath(); }
+        else if (sh === 'axe') { ctx.moveTo(0, -44); ctx.lineTo(17, -36); ctx.quadraticCurveTo(21, -22, 13, -10); ctx.lineTo(4, -14); ctx.lineTo(4, 6); ctx.lineTo(-4, 6); ctx.lineTo(-4, -14); ctx.lineTo(-13, -10); ctx.quadraticCurveTo(-21, -22, -17, -36); ctx.closePath(); }
+        else if (sh === 'bat') { ctx.moveTo(0, -46); ctx.lineTo(5, -30); ctx.lineTo(18, -24); ctx.lineTo(11, -12); ctx.lineTo(15, -4); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-15, -4); ctx.lineTo(-11, -12); ctx.lineTo(-18, -24); ctx.lineTo(-5, -30); ctx.closePath(); }
+        else if (sh === 'crystal') { ctx.moveTo(0, -48); ctx.lineTo(11, -26); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-11, -26); ctx.closePath(); }
+        else if (sh === 'saw') { ctx.moveTo(0, -45); ctx.lineTo(9, -32); ctx.lineTo(9, 6); ctx.lineTo(-6, 6); ctx.lineTo(-6, -2); ctx.lineTo(-12, -6); ctx.lineTo(-6, -10); ctx.lineTo(-12, -14); ctx.lineTo(-6, -18); ctx.lineTo(-12, -22); ctx.lineTo(-12, -28); ctx.lineTo(-5, -32); ctx.closePath(); }
+        else if (sh === 'hook') { ctx.moveTo(-14, -42); ctx.quadraticCurveTo(18, -46, 15, -16); ctx.quadraticCurveTo(8, -4, 6, 6); ctx.lineTo(-5, 6); ctx.quadraticCurveTo(0, -14, -1, -26); ctx.quadraticCurveTo(-6, -34, -14, -42); ctx.closePath(); }
+        else if (sh === 'tanto') { ctx.moveTo(-3, -47); ctx.lineTo(8, -32); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-7, -36); ctx.closePath(); }
+        else if (sh === 'crescent') { ctx.moveTo(-14, -42); ctx.quadraticCurveTo(18, -34, 9, 6); ctx.lineTo(-3, 6); ctx.quadraticCurveTo(4, -22, -14, -42); ctx.closePath(); }
+        else if (sh === 'anchor') { ctx.moveTo(0, -46); ctx.lineTo(5, -34); ctx.lineTo(5, -14); ctx.lineTo(16, -20); ctx.lineTo(17, -6); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-17, -6); ctx.lineTo(-16, -20); ctx.lineTo(-5, -14); ctx.lineTo(-5, -34); ctx.closePath(); }
+        else if (sh === 'lightning') { ctx.moveTo(2, -48); ctx.lineTo(12, -24); ctx.lineTo(2, -20); ctx.lineTo(11, -3); ctx.lineTo(4, 6); ctx.lineTo(-7, 6); ctx.lineTo(-1, -12); ctx.lineTo(-11, -17); ctx.closePath(); }
+        else if (sh === 'fan') { ctx.moveTo(0, 6); ctx.lineTo(-18, -28); ctx.quadraticCurveTo(0, -48, 18, -28); ctx.closePath(); }
+        else if (sh === 'key') { ctx.moveTo(-3, -46); ctx.lineTo(4, -46); ctx.lineTo(4, -36); ctx.lineTo(13, -36); ctx.lineTo(13, -30); ctx.lineTo(4, -30); ctx.lineTo(4, -24); ctx.lineTo(10, -24); ctx.lineTo(10, -18); ctx.lineTo(4, -18); ctx.lineTo(4, 6); ctx.lineTo(-3, 6); ctx.closePath(); }
+        else if (sh === 'kris') { ctx.moveTo(0, -47); ctx.bezierCurveTo(12, -34, -7, -24, 9, -12); ctx.bezierCurveTo(12, -4, 4, 2, 5, 6); ctx.lineTo(-5, 6); ctx.bezierCurveTo(-12, -6, 6, -16, -9, -28); ctx.closePath(); }
+        else if (sh === 'cyber') { ctx.moveTo(-4, -47); ctx.lineTo(4, -47); ctx.lineTo(6, -34); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-6, -34); ctx.closePath(); }
+        else if (sh === 'claw') { ctx.moveTo(0, -47); ctx.lineTo(5, -24); ctx.lineTo(14, -36); ctx.lineTo(11, -8); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-11, -8); ctx.lineTo(-14, -36); ctx.lineTo(-5, -24); ctx.closePath(); }
+        else if (sh === 'trident') { ctx.moveTo(0, -48); ctx.lineTo(4, -22); ctx.lineTo(12, -36); ctx.lineTo(13, -14); ctx.lineTo(5, -8); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-5, -8); ctx.lineTo(-13, -14); ctx.lineTo(-12, -36); ctx.lineTo(-4, -22); ctx.closePath(); }
+        else if (sh === 'halberd') { ctx.moveTo(0, -49); ctx.lineTo(5, -34); ctx.lineTo(17, -28); ctx.quadraticCurveTo(16, -12, 5, -10); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-5, -34); ctx.closePath(); }
+        else if (sh === 'rapier') { ctx.moveTo(0, -50); ctx.lineTo(3, -10); ctx.lineTo(3, 6); ctx.lineTo(-3, 6); ctx.lineTo(-3, -10); ctx.closePath(); }
+        else if (sh === 'spiral') { ctx.moveTo(0, -47); ctx.lineTo(8, -36); ctx.lineTo(-5, -28); ctx.lineTo(8, -20); ctx.lineTo(-5, -12); ctx.lineTo(8, -4); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-8, -4); ctx.lineTo(5, -12); ctx.lineTo(-8, -20); ctx.lineTo(5, -28); ctx.lineTo(-8, -36); ctx.closePath(); }
+        else if (sh === 'arrow') { ctx.moveTo(0, -48); ctx.lineTo(12, -26); ctx.lineTo(4, -28); ctx.lineTo(4, 6); ctx.lineTo(-4, 6); ctx.lineTo(-4, -28); ctx.lineTo(-12, -26); ctx.closePath(); }
+        else if (sh === 'lotus') { ctx.moveTo(0, -47); ctx.quadraticCurveTo(9, -30, 5, -18); ctx.quadraticCurveTo(17, -20, 12, -4); ctx.quadraticCurveTo(7, 4, 4, 6); ctx.lineTo(-4, 6); ctx.quadraticCurveTo(-7, 4, -12, -4); ctx.quadraticCurveTo(-17, -20, -5, -18); ctx.quadraticCurveTo(-9, -30, 0, -47); ctx.closePath(); }
+        else if (sh === 'feather') { ctx.moveTo(0, -48); ctx.bezierCurveTo(14, -34, 12, -14, 4, 6); ctx.lineTo(-4, 6); ctx.bezierCurveTo(-12, -14, -14, -34, 0, -48); ctx.closePath(); }
+        else if (sh === 'wave') { ctx.moveTo(0, -47); ctx.quadraticCurveTo(11, -38, -2, -28); ctx.quadraticCurveTo(-12, -18, 8, -8); ctx.quadraticCurveTo(12, 0, 5, 6); ctx.lineTo(-5, 6); ctx.quadraticCurveTo(-10, -4, 0, -14); ctx.quadraticCurveTo(8, -24, -6, -34); ctx.closePath(); }
+        else if (sh === 'fork') { ctx.moveTo(-10, -46); ctx.lineTo(-6, -18); ctx.lineTo(-2, -18); ctx.lineTo(0, -48); ctx.lineTo(2, -18); ctx.lineTo(6, -18); ctx.lineTo(10, -46); ctx.lineTo(12, -12); ctx.lineTo(4, -6); ctx.lineTo(4, 6); ctx.lineTo(-4, 6); ctx.lineTo(-4, -6); ctx.lineTo(-12, -12); ctx.closePath(); }
+        else if (sh === 'bone') { ctx.moveTo(-4, -46); ctx.lineTo(4, -46); ctx.lineTo(7, -34); ctx.lineTo(4, -28); ctx.lineTo(9, -18); ctx.lineTo(5, -10); ctx.lineTo(8, 6); ctx.lineTo(-8, 6); ctx.lineTo(-5, -10); ctx.lineTo(-9, -18); ctx.lineTo(-4, -28); ctx.lineTo(-7, -34); ctx.closePath(); }
+        else if (sh === 'diamond') { ctx.moveTo(0, -48); ctx.lineTo(13, -22); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-13, -22); ctx.closePath(); }
+        else if (sh === 'cross') { ctx.moveTo(0, -48); ctx.lineTo(5, -34); ctx.lineTo(14, -34); ctx.lineTo(14, -26); ctx.lineTo(5, -26); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-5, -26); ctx.lineTo(-14, -26); ctx.lineTo(-14, -34); ctx.lineTo(-5, -34); ctx.closePath(); }
+        else if (sh === 'meteor') { ctx.moveTo(0, -48); ctx.lineTo(14, -28); ctx.lineTo(8, -22); ctx.lineTo(15, -10); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-14, -12); ctx.lineTo(-8, -22); ctx.lineTo(-13, -30); ctx.closePath(); }
+        else if (sh === 'royal') { ctx.moveTo(0, -48); ctx.lineTo(9, -32); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-9, -32); ctx.closePath(); }
+        else if (sh === 'excalibur') { ctx.moveTo(0, -50); ctx.lineTo(10, -34); ctx.lineTo(7, -8); ctx.lineTo(12, -2); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-12, -2); ctx.lineTo(-7, -8); ctx.lineTo(-10, -34); ctx.closePath(); }
         else { ctx.moveTo(0, -44); ctx.quadraticCurveTo(8, -28, 7, 6); ctx.lineTo(-6, 6); ctx.lineTo(-6, -30); ctx.closePath(); }
         ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(0, 4); ctx.stroke();
-        ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.32; ctx.fillRect(-5, -24, 5, 29); ctx.globalAlpha = 1;
-        ctx.fillStyle = pal.guard;
-        if (skin.shape === 'royal' || skin.shape === 'trident') { ctx.beginPath(); ctx.moveTo(-14, 5); ctx.lineTo(14, 5); ctx.lineTo(10, 12); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); }
-        else ctx.fillRect(-10, 5, 20, 6);
+
+        // Blade inner pattern / engraving
+        const pat = skin.pattern || 'line';
+        ctx.strokeStyle = pal.bladeEdge; ctx.fillStyle = pal.accent;
+        if (pat === 'holes') {
+          for (const hy of [-32, -22, -12]) { ctx.beginPath(); ctx.arc(0, hy, 2.3, 0, Math.PI * 2); ctx.fill(); }
+        } else if (pat === 'runes') {
+          ctx.lineWidth = 1.6;
+          for (const ry of [-32, -22, -12]) { ctx.beginPath(); ctx.moveTo(-3, ry); ctx.lineTo(0, ry - 3); ctx.lineTo(3, ry); ctx.lineTo(0, ry + 3); ctx.closePath(); ctx.stroke(); }
+        } else if (pat === 'core') {
+          ctx.fillStyle = pal.bladeEdge; ctx.fillRect(-1.8, -40, 3.6, 42);
+        } else if (pat === 'flame_vein') {
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(-3, -28); ctx.lineTo(3, -18); ctx.lineTo(-2, -6); ctx.lineTo(0, 4); ctx.stroke();
+        } else if (pat === 'zigzag') {
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(3, -30); ctx.lineTo(-3, -22); ctx.lineTo(3, -14); ctx.lineTo(-3, -6); ctx.lineTo(0, 2); ctx.stroke();
+        } else if (pat === 'dots') {
+          for (const dy of [-34, -24, -14, -4]) { ctx.beginPath(); ctx.arc(0, dy, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        } else {
+          ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(0, 4); ctx.stroke();
+        }
+        ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.25; ctx.fillRect(-5, -24, 4, 29); ctx.globalAlpha = 1;
+
+        // Custom Guard Styles
+        const gs = skin.guardStyle || 'bar';
+        ctx.fillStyle = pal.guard; ctx.strokeStyle = pal.accent;
+        if (gs === 'wings') {
+          ctx.beginPath(); ctx.moveTo(-18, 2); ctx.lineTo(-4, 7); ctx.lineTo(4, 7); ctx.lineTo(18, 2); ctx.lineTo(12, 12); ctx.lineTo(-12, 12); ctx.closePath(); ctx.fill();
+        } else if (gs === 'diamond') {
+          ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(14, 8); ctx.lineTo(0, 15); ctx.lineTo(-14, 8); ctx.closePath(); ctx.fill();
+        } else if (gs === 'cross') {
+          ctx.fillRect(-15, 5, 30, 6); ctx.fillRect(-5, 2, 10, 12);
+        } else if (gs === 'crescent') {
+          ctx.beginPath(); ctx.arc(0, 2, 13, 0.15 * Math.PI, 0.85 * Math.PI); ctx.lineTo(-8, 12); ctx.lineTo(8, 12); ctx.closePath(); ctx.fill();
+        } else if (gs === 'spikes') {
+          ctx.beginPath(); ctx.moveTo(-16, 4); ctx.lineTo(-10, 11); ctx.lineTo(-4, 5); ctx.lineTo(0, 12); ctx.lineTo(4, 5); ctx.lineTo(10, 11); ctx.lineTo(16, 4); ctx.lineTo(10, 13); ctx.lineTo(-10, 13); ctx.closePath(); ctx.fill();
+        } else if (gs === 'halo') {
+          ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 8, 9, 0, Math.PI * 2); ctx.stroke(); ctx.fillRect(-12, 6, 24, 4);
+        } else if (gs === 'ring') {
+          ctx.fillRect(-9, 5, 18, 5);
+        } else {
+          ctx.fillRect(-11, 5, 22, 6);
+        }
+
+        // Handle
         ctx.fillStyle = pal.handle; ctx.beginPath(); ctx.roundRect(-4.5, 11, 9, 24, 3); ctx.fill();
         ctx.fillStyle = pal.accent;
         for (let y = 15; y <= 29; y += 6) ctx.fillRect(-4.5, y, 9, 2.2);
-        if (skin.shape === 'kunai') { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 39, 5.2, 0, Math.PI * 2); ctx.stroke(); }
+
+        // Pommel Style
+        const pm = skin.pommel || 'dot';
+        if (pm === 'ring') { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 39, 5.2, 0, Math.PI * 2); ctx.stroke(); }
+        else if (pm === 'gem') { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(0, 33); ctx.lineTo(6, 39); ctx.lineTo(0, 45); ctx.lineTo(-6, 39); ctx.closePath(); ctx.fill(); }
+        else if (pm === 'spike') { ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.moveTo(-5, 34); ctx.lineTo(5, 34); ctx.lineTo(0, 45); ctx.closePath(); ctx.fill(); }
+        else if (pm === 'tassel') { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(-3, 35); ctx.lineTo(3, 35); ctx.lineTo(6, 46); ctx.lineTo(-6, 46); ctx.closePath(); ctx.fill(); }
         else { ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, 36, 4.5, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
@@ -329,6 +402,7 @@
       const game = {
         activeView: 'play', armoryFilter: 'all', width: 400, height: 520, cx: 200, logY: 175, logRadius: 74, knifeY: 425,
         stage: 1, baseStage: 1, score: 0, knivesToThrow: 7, knivesLeft: 7, logAngle: 0, logSpeed: 0.028, speedTimer: 0, targetSpeed: 0.028,
+        patterns: ['steady'], patternIdx: 0, patternMode: 'steady', patternDur: 180, logDir: 1, brakeFlash: 0,
         logRecoil: 0, shake: 0, isBoss: false, bossTheme: null, stuckKnives: [], apples: [], flyingKnife: null, bouncingKnife: null,
         particles: [], shatterPieces: [], phase: 'playing', pendingUnlockSkin: null, rafId: null
       };
@@ -366,6 +440,54 @@
         return Math.abs(d);
       }
 
+      function buildStagePatterns(stageNum, isBoss) {
+        if (stageNum <= 2) return ['steady'];
+        if (stageNum <= 4) return ['steady', 'alternate'];
+        if (stageNum <= 7) return ['alternate', 'brake', 'steady'];
+        if (stageNum <= 11 && !isBoss) return ['alternate', 'burst', 'brake'];
+        return ['burst', 'brake', 'alternate', 'jitter'];
+      }
+      const PATTERN_LABELS = {
+        steady: '↻ Xoay đều',
+        alternate: '⇄ Xuôi / Ngược',
+        brake: '⏸ Dừng đột ngột!',
+        burst: '⚡ Tăng tốc!',
+        jitter: '〜 Giật nhịp!'
+      };
+      function applyPatternStep(initFirst) {
+        const mode = game.patterns[game.patternIdx % game.patterns.length];
+        game.patternMode = mode;
+        const base = 0.026 + Math.min(game.stage * 0.0022, 0.044);
+        if (mode === 'steady') {
+          game.targetSpeed = base * game.logDir;
+          game.patternDur = 140 + Math.floor(Math.random() * 60);
+        } else if (mode === 'alternate') {
+          if (!initFirst) game.logDir *= -1;
+          game.targetSpeed = base * (1.05 + Math.random() * 0.25) * game.logDir;
+          game.patternDur = 95 + Math.floor(Math.random() * 55);
+        } else if (mode === 'brake') {
+          game.targetSpeed = 0;
+          game.logSpeed *= 0.2;
+          game.brakeFlash = 1;
+          game.patternDur = 36 + Math.floor(Math.random() * 34);
+        } else if (mode === 'burst') {
+          if (Math.random() < 0.45) game.logDir *= -1;
+          game.targetSpeed = base * (2.15 + Math.random() * 0.55) * game.logDir;
+          game.patternDur = 58 + Math.floor(Math.random() * 36);
+        } else {
+          // jitter
+          game.logDir *= -1;
+          game.targetSpeed = base * (1.5 + Math.random() * 0.7) * game.logDir;
+          game.patternDur = 30 + Math.floor(Math.random() * 24);
+        }
+        const pb = document.getElementById('patternBadge');
+        if (pb) {
+          pb.textContent = PATTERN_LABELS[mode] || '↻ Xoay đều';
+          pb.style.color = mode === 'brake' ? '#fda4af' : mode === 'burst' ? '#fde047' : mode === 'jitter' ? '#c4b5fd' : '#fde68a';
+          pb.style.borderColor = mode === 'brake' ? 'rgba(244,63,94,0.55)' : mode === 'burst' ? 'rgba(250,204,21,0.55)' : 'rgba(251,191,36,0.22)';
+        }
+      }
+
       function setupStage(stageNum) {
         game.stage = stageNum;
         game.isBoss = stageNum % 5 === 0;
@@ -373,8 +495,13 @@
         game.knivesToThrow = game.isBoss ? Math.min(12, 8 + Math.floor(stageNum / 10)) : Math.min(11, 6 + Math.floor((stageNum - 1) / 3));
         game.knivesLeft = game.knivesToThrow;
         game.flyingKnife = null; game.bouncingKnife = null; game.shatterPieces = []; game.logRecoil = 0; game.phase = 'playing';
-        const base = 0.026 + Math.min(stageNum * 0.0022, 0.042);
-        game.logSpeed = stageNum % 2 === 0 ? -base : base; game.targetSpeed = game.logSpeed; game.speedTimer = 0;
+        game.patterns = buildStagePatterns(stageNum, game.isBoss);
+        game.patternIdx = 0;
+        game.logDir = stageNum % 2 === 0 ? -1 : 1;
+        game.speedTimer = 0;
+        game.brakeFlash = 0;
+        applyPatternStep(true);
+        game.logSpeed = game.targetSpeed;
         game.stuckKnives = [];
         const preCount = stageNum === 1 ? 0 : Math.min(3, 1 + Math.floor(stageNum / 4));
         const usedAngles = [];
@@ -466,15 +593,18 @@
 
       function updatePhysics() {
         if (game.phase === 'playing') {
-          game.speedTimer += 1;
-          if (game.stage >= 3 && game.speedTimer > (game.isBoss ? 85 : 130)) {
-            game.speedTimer = 0;
-            const mag = 0.022 + Math.random() * (0.028 + Math.min(game.stage * 0.0018, 0.032));
-            const reverse = game.isBoss || game.stage >= 5 ? (Math.random() < 0.55 ? -1 : 1) : 1;
-            game.targetSpeed = mag * (game.targetSpeed >= 0 ? reverse : -reverse);
+          if (game.patterns.length > 1) {
+            game.speedTimer += 1;
+            if (game.speedTimer >= game.patternDur) {
+              game.speedTimer = 0;
+              game.patternIdx = (game.patternIdx + 1) % game.patterns.length;
+              applyPatternStep(false);
+            }
           }
-          game.logSpeed += (game.targetSpeed - game.logSpeed) * 0.04;
+          const lerpRate = game.patternMode === 'brake' ? 0.28 : game.patternMode === 'burst' ? 0.14 : game.patternMode === 'jitter' ? 0.22 : 0.06;
+          game.logSpeed += (game.targetSpeed - game.logSpeed) * lerpRate;
           game.logAngle += game.logSpeed;
+          if (game.brakeFlash > 0) game.brakeFlash = Math.max(0, game.brakeFlash - 0.04);
         }
         game.logRecoil = game.logRecoil > 0.1 ? game.logRecoil * 0.78 : 0;
         game.shake = game.shake > 0.2 ? game.shake * 0.82 : 0;
