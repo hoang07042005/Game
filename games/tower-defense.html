@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Thành Cổ Sa Mạc 3D - Thủ Thành Chiến Thuật</title>
     <meta name="description" content="Thành Cổ Sa Mạc 3D: 20 màn chiến dịch thủ thành chiến thuật với 4 tháp và bẫy 3D miễn phí trên GameHub.">
-    <link rel="icon" type="image/png" href="images/logo-tower-defense.png">
-    <link rel="stylesheet" href="styles/tailwind.css">
+    <link rel="icon" type="image/png" href="../images/hub/$1">
+    <link rel="stylesheet" href="../styles/tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <style>
@@ -44,8 +44,8 @@
         }
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: 'Inter', sans-serif; }
         html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; color: var(--text-main); transition: background-color 0.2s ease, color 0.2s ease; }
-        body { background: linear-gradient(180deg, rgba(24,14,6,0.14), rgba(24,14,6,0.28)), url('images/td-bg-home.webp') center center / cover no-repeat fixed; }
-        .dark body { background: linear-gradient(180deg, rgba(12,14,18,0.34), rgba(12,14,18,0.52)), url('images/td-bg-home.webp') center center / cover no-repeat fixed; }
+        body { background: linear-gradient(180deg, rgba(24,14,6,0.14), rgba(24,14,6,0.28)), url('../images/tower-defense/$1') center center / cover no-repeat fixed; }
+        .dark body { background: linear-gradient(180deg, rgba(12,14,18,0.34), rgba(12,14,18,0.52)), url('../images/tower-defense/$1') center center / cover no-repeat fixed; }
         .font-display { font-family: 'Outfit', sans-serif; }
         .font-mono-num { font-family: 'Fira Code', monospace; }
         .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
@@ -62,8 +62,8 @@
         .board-2d { transform: rotateX(0deg) scale(1); transition: transform 0.28s ease, box-shadow 0.28s ease; }
         canvas { display: block; touch-action: none; cursor: pointer; }
         @keyframes pulseCrimson { 0%, 100% { box-shadow: 0 6px 16px rgba(147, 0, 11, 0.3); } 50% { box-shadow: 0 8px 24px rgba(185, 28, 28, 0.58); } }
-        .home-bg { background: linear-gradient(180deg, rgba(244,245,247,0.06) 0%, rgba(244,245,247,0.22) 55%, rgba(244,245,247,0.46) 100%), url('images/td-bg-home.webp') center center / cover no-repeat; }
-        .dark .home-bg { background: linear-gradient(180deg, rgba(19,22,26,0.14) 0%, rgba(19,22,26,0.34) 55%, rgba(19,22,26,0.56) 100%), url('images/td-bg-home.webp') center center / cover no-repeat; }
+        .home-bg { background: linear-gradient(180deg, rgba(244,245,247,0.06) 0%, rgba(244,245,247,0.22) 55%, rgba(244,245,247,0.46) 100%), url('../images/tower-defense/$1') center center / cover no-repeat; }
+        .dark .home-bg { background: linear-gradient(180deg, rgba(19,22,26,0.14) 0%, rgba(19,22,26,0.34) 55%, rgba(19,22,26,0.56) 100%), url('../images/tower-defense/$1') center center / cover no-repeat; }
         .btn-wave-ready { animation: pulseCrimson 1.6s ease-in-out infinite; }
     </style>
 </head>
@@ -77,7 +77,7 @@
             <!-- Top Bar -->
             <header class="flex items-center justify-between px-4 pt-3.5 pb-2.5 shrink-0">
                 <div class="flex items-center gap-2">
-                    <a href="index.html" class="h-9 px-3 rounded-xl desert-card flex items-center gap-1 text-xs font-bold active:scale-95 transition no-underline text-[var(--text-main)] shadow-xs">← Hub</a>
+                    <a href="../index.html" class="h-9 px-3 rounded-xl desert-card flex items-center gap-1 text-xs font-bold active:scale-95 transition no-underline text-[var(--text-main)] shadow-xs">← Hub</a>
                     <div class="h-9 px-2.5 rounded-xl pill-gold flex items-center gap-1 text-xs font-extrabold font-mono-num">
                         <span class="material-symbols-outlined text-[16px]">star</span>
                         <span id="home-stars-pill">0/60</span>
@@ -100,7 +100,7 @@
 
             <div class="px-4 pb-5 flex-1 flex flex-col gap-3.5">
                 <!-- 3D Desert Key Art Showcase Card -->
-                <div class="relative rounded-3xl overflow-hidden shadow-lg border border-amber-900/25 min-h-[260px] flex flex-col justify-between p-4" style="background: url('images/td-bg-home.webp') center 42%/cover no-repeat;">
+                <div class="relative rounded-3xl overflow-hidden shadow-lg border border-amber-900/25 min-h-[260px] flex flex-col justify-between p-4" style="background: url('../images/tower-defense/$1') center 42%/cover no-repeat;">
                     <div class="absolute inset-0 bg-gradient-to-t from-[#1A0D07]/70 via-transparent to-transparent pointer-events-none"></div>
                     <div class="relative z-10 flex items-center justify-between">
                         <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-xs text-[10px] font-bold uppercase tracking-wider text-amber-200 border border-amber-300/30">Phiên bản 3D · Lưới 9×11</span>
@@ -193,7 +193,7 @@
 
             <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3">
                 <!-- Desert Diorama Hero Banner -->
-                <div class="relative rounded-2xl overflow-hidden min-h-[175px] flex flex-col justify-end p-4 border border-amber-900/25 shadow-md" style="background: url('images/td-bg-campaign.webp') center/cover no-repeat;">
+                <div class="relative rounded-2xl overflow-hidden min-h-[175px] flex flex-col justify-end p-4 border border-amber-900/25 shadow-md" style="background: url('../images/tower-defense/$1') center/cover no-repeat;">
                     <div class="absolute inset-0 bg-gradient-to-t from-[#1A0D07]/72 via-transparent to-transparent"></div>
                     <div class="relative z-10">
                         <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">Chương 1 · Vùng Cát Đỏ 3D</span>
@@ -323,22 +323,22 @@
                 <div id="build-bar" class="flex flex-col gap-2">
                     <div class="grid grid-cols-4 gap-1.5">
                         <button id="tower-btn-gun" onclick="selectTowerType('gun')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
-                            <img src="images/td-tower-gun.png" alt="Nỏ Cát" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
+                            <img src="../images/tower-defense/$1" alt="Nỏ Cát" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
                             <span class="text-[10px] font-extrabold truncate w-full text-center">Nỏ Cát</span>
                             <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">40 Xu</span>
                         </button>
                         <button id="tower-btn-splash" onclick="selectTowerType('splash')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
-                            <img src="images/td-tower-splash.png" alt="Pháo Cối" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
+                            <img src="../images/tower-defense/$1" alt="Pháo Cối" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
                             <span class="text-[10px] font-extrabold truncate w-full text-center">Pháo Cối</span>
                             <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">85 Xu</span>
                         </button>
                         <button id="tower-btn-frost" onclick="selectTowerType('frost')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
-                            <img src="images/td-tower-frost.png" alt="Bẫy Gai" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
+                            <img src="../images/tower-defense/$1" alt="Bẫy Gai" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
                             <span class="text-[10px] font-extrabold truncate w-full text-center">Bẫy Gai</span>
                             <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">60 Xu</span>
                         </button>
                         <button id="tower-btn-laser" onclick="selectTowerType('laser')" class="tower-card p-1.5 rounded-2xl border-2 border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center active:scale-95 transition cursor-pointer shadow-xs">
-                            <img src="images/td-tower-laser.png" alt="Mặt Trời" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
+                            <img src="../images/tower-defense/$1" alt="Mặt Trời" class="w-10 h-10 rounded-xl object-cover mb-1 bg-[#FAF1DF]">
                             <span class="text-[10px] font-extrabold truncate w-full text-center">Mặt Trời</span>
                             <span class="font-mono-num text-[10px] font-bold text-[#805600] dark:text-amber-400">110 Xu</span>
                         </button>
@@ -350,7 +350,7 @@
                 <div id="upgrade-bar" class="hidden flex flex-col gap-2">
                     <div class="flex items-center justify-between desert-soft px-3 py-2 rounded-xl">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <img id="sel-tower-icon" src="images/td-tower-gun.png" alt="Tower" class="w-10 h-10 rounded-xl object-cover bg-[#FAF1DF] border border-[var(--border-card)] shrink-0">
+                            <img id="sel-tower-icon" src="../images/tower-defense/$1" alt="Tower" class="w-10 h-10 rounded-xl object-cover bg-[#FAF1DF] border border-[var(--border-card)] shrink-0">
                             <div class="min-w-0">
                                 <div id="sel-tower-name" class="font-display font-extrabold text-xs truncate">Nỏ Cát · Cấp 1</div>
                                 <div id="sel-tower-stats" class="font-mono-num text-[11px] text-[var(--text-muted)]">ST: 14 | Tầm: 2.4</div>
@@ -387,7 +387,7 @@
         <div id="modal-end" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex items-center justify-center p-4">
             <div class="desert-card w-full max-w-[360px] rounded-3xl overflow-hidden shadow-2xl">
                 <!-- Desert Diorama Header -->
-                <div class="relative h-28 flex flex-col items-center justify-center text-center px-4" style="background: url('images/td-bg-campaign.webp') center/cover no-repeat;">
+                <div class="relative h-28 flex flex-col items-center justify-center text-center px-4" style="background: url('../images/tower-defense/$1') center/cover no-repeat;">
                     <div class="absolute inset-0 bg-gradient-to-t from-[#1A0D07]/90 via-[#1A0D07]/55 to-[#1A0D07]/30"></div>
                     <span id="end-badge" class="relative z-10 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-extrabold uppercase tracking-wider">MÀN 1 · ỐC ĐẢO CÁT</span>
                     <h2 id="end-title" class="relative z-10 font-display text-2xl font-black text-white mt-1">CHIẾN THẮNG!</h2>
@@ -442,15 +442,15 @@
         const SPAWN = { c: 4, r: 0 }, BASE = { c: 4, r: 10 };
 
         const TOWER_DEFS = {
-            gun:    { id: 'gun',    name: 'Nỏ Cát',        img: 'images/td-tower-gun.png',    border: '#93000B', cost: 40,  color: '#B91C1C', accent: '#F59E0B', dmg: 14, range: 2.4, rate: 0.48, projSpeed: 9.5, splash: 0,    slow: 0,    isTrap: false, desc: 'Bắn tên nhanh, tầm trung ổn định.' },
-            frost:  { id: 'frost',  name: 'Bẫy Gai',       img: 'images/td-tower-frost.png',  border: '#00497F', cost: 60,  color: '#0284C7', accent: '#7DD3FC', dmg: 9,  range: 1.5, rate: 0.75, projSpeed: 8.5, splash: 0.85, slow: 0.48, isTrap: true,  desc: 'Đặt ngay trên đường đi để làm chậm & gây sát thương.' },
-            splash: { id: 'splash', name: 'Pháo Cối',      img: 'images/td-tower-splash.png', border: '#805600', cost: 85,  color: '#EA580C', accent: '#FDBA74', dmg: 28, range: 2.5, rate: 1.35, projSpeed: 6.2, splash: 1.35, slow: 0,    isTrap: false, desc: 'Nổ diện rộng tiêu diệt nhóm quái.' },
-            laser:  { id: 'laser',  name: 'Tháp Mặt Trời', img: 'images/td-tower-laser.png',  border: '#D97706', cost: 110, color: '#D97706', accent: '#FEF08A', dmg: 52, range: 3.4, rate: 1.45, projSpeed: 0,   splash: 0,    slow: 0,    isTrap: false, chain: true, desc: 'Tia nắng xuyên giáp, nhảy 2 mục tiêu.' }
+            gun:    { id: 'gun',    name: 'Nỏ Cát',        img: '../images/tower-defense/$1',    border: '#93000B', cost: 40,  color: '#B91C1C', accent: '#F59E0B', dmg: 14, range: 2.4, rate: 0.48, projSpeed: 9.5, splash: 0,    slow: 0,    isTrap: false, desc: 'Bắn tên nhanh, tầm trung ổn định.' },
+            frost:  { id: 'frost',  name: 'Bẫy Gai',       img: '../images/tower-defense/$1',  border: '#00497F', cost: 60,  color: '#0284C7', accent: '#7DD3FC', dmg: 9,  range: 1.5, rate: 0.75, projSpeed: 8.5, splash: 0.85, slow: 0.48, isTrap: true,  desc: 'Đặt ngay trên đường đi để làm chậm & gây sát thương.' },
+            splash: { id: 'splash', name: 'Pháo Cối',      img: '../images/tower-defense/$1', border: '#805600', cost: 85,  color: '#EA580C', accent: '#FDBA74', dmg: 28, range: 2.5, rate: 1.35, projSpeed: 6.2, splash: 1.35, slow: 0,    isTrap: false, desc: 'Nổ diện rộng tiêu diệt nhóm quái.' },
+            laser:  { id: 'laser',  name: 'Tháp Mặt Trời', img: '../images/tower-defense/$1',  border: '#D97706', cost: 110, color: '#D97706', accent: '#FEF08A', dmg: 52, range: 3.4, rate: 1.45, projSpeed: 0,   splash: 0,    slow: 0,    isTrap: false, chain: true, desc: 'Tia nắng xuyên giáp, nhảy 2 mục tiêu.' }
         };
 
         const ENEMY_DEFS = {
-            slime:    { id: 'slime',    name: 'Lính Sa Mạc',        hp: 42,  speed: 1.45, reward: 10, color: '#65A30D', radius: 0.30, img: 'images/td-enemy-scout.png' },
-            goblin:   { id: 'goblin',   name: 'Sát Thủ Cát',        hp: 28,  speed: 2.35, reward: 12, color: '#EA580C', radius: 0.28, img: 'images/td-enemy-raider.png' },
+            slime:    { id: 'slime',    name: 'Lính Sa Mạc',        hp: 42,  speed: 1.45, reward: 10, color: '#65A30D', radius: 0.30, img: '../images/tower-defense/$1' },
+            goblin:   { id: 'goblin',   name: 'Sát Thủ Cát',        hp: 28,  speed: 2.35, reward: 12, color: '#EA580C', radius: 0.28, img: '../images/tower-defense/$1' },
             golem:    { id: 'golem',    name: 'Chiến Binh Giáp Đá', hp: 135, speed: 0.92, reward: 22, color: '#64748B', radius: 0.35, img: null },
             miniboss: { id: 'miniboss', name: 'Trùm Tiên Phong',    hp: 180, speed: 0.82, reward: 45, color: '#7C3AED', radius: 0.40, img: null },
             boss:     { id: 'boss',     name: 'Tướng Quân Sa Mạc',  hp: 360, speed: 0.72, reward: 85, color: '#93000B', radius: 0.46, img: null }
@@ -498,13 +498,13 @@
 
         const SHOP_CATALOG = {
             towers: [
-                { key: 'gun',        name: 'Nỏ Cát 3D',       img: 'images/td-tower-gun.png',    maxLv: 5, baseCost: 40, stepCost: 45, desc: '+15% sát thương bắn tên mỗi cấp.' },
-                { key: 'splash',     name: 'Pháo Cối Sa Mạc', img: 'images/td-tower-splash.png', maxLv: 5, baseCost: 55, stepCost: 55, desc: '+15% sát thương nổ diện rộng.' },
-                { key: 'laser',      name: 'Tháp Mặt Trời',   img: 'images/td-tower-laser.png',  maxLv: 5, baseCost: 70, stepCost: 65, desc: '+15% sát thương tia nắng xuyên giáp.' },
+                { key: 'gun',        name: 'Nỏ Cát 3D',       img: '../images/tower-defense/$1',    maxLv: 5, baseCost: 40, stepCost: 45, desc: '+15% sát thương bắn tên mỗi cấp.' },
+                { key: 'splash',     name: 'Pháo Cối Sa Mạc', img: '../images/tower-defense/$1', maxLv: 5, baseCost: 55, stepCost: 55, desc: '+15% sát thương nổ diện rộng.' },
+                { key: 'laser',      name: 'Tháp Mặt Trời',   img: '../images/tower-defense/$1',  maxLv: 5, baseCost: 70, stepCost: 65, desc: '+15% sát thương tia nắng xuyên giáp.' },
                 { key: 'rangeBonus', name: 'Đài Quan Sát 3D', img: null,                         maxLv: 5, baseCost: 60, stepCost: 55, desc: '+6% tầm bắn cho toàn bộ tháp.' }
             ],
             traps: [
-                { key: 'frost',    name: 'Bẫy Gai Sa Mạc',  img: 'images/td-tower-frost.png', maxLv: 5, baseCost: 50, stepCost: 50, desc: '+15% sát thương & +0.25s làm chậm.' },
+                { key: 'frost',    name: 'Bẫy Gai Sa Mạc',  img: '../images/tower-defense/$1', maxLv: 5, baseCost: 50, stepCost: 50, desc: '+15% sát thương & +0.25s làm chậm.' },
                 { key: 'trapSlow', name: 'Cát Lún Huyền Bí',img: null,                        maxLv: 5, baseCost: 45, stepCost: 50, desc: 'Tăng +8% hiệu lực làm chậm của Bẫy Gai.' },
                 { key: 'trapBurn', name: 'Dầu Lửa Sa Mạc',  img: null,                        maxLv: 5, baseCost: 65, stepCost: 60, desc: 'Bẫy Gai đốt cháy địch gây sát thương theo giây.' }
             ],
@@ -1462,7 +1462,7 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="cloud-save.js"></script>
+    <script src="../js/cloud-save.js"></script>
     <script>
         if (window.CloudSave) {
             CloudSave.init({

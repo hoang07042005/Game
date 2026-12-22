@@ -6,10 +6,10 @@
     <meta name="description" content="Candy Kingdom — Game Match-3 ghép kẹo 2.000 cấp độ miễn phí trên trình duyệt với Kẹo Sọc, Kẹo Bọc, Bom Màu và lưu tiến độ đám mây.">
     <meta property="og:title" content="Candy Kingdom — Tabletop Match-3">
     <meta property="og:description" content="Ghép 3 viên kẹo cùng màu, tạo Kẹo Sọc, Kẹo Bọc & Bom Màu để chinh phục 2.000 màn chơi.">
-    <link rel="icon" type="image/svg+xml" href="images/logo-candy-kingdom.svg">
+    <link rel="icon" type="image/svg+xml" href="../images/hub/$1">
     <title>Candy Kingdom — Tabletop Match-3</title>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Candy Kingdom — Tabletop Match-3","genre":"Puzzle / Match-3","inLanguage":"vi","playMode":"SinglePlayer","applicationCategory":"Game"}</script>
-    <link rel="stylesheet" href="styles/tailwind.css" />
+    <link rel="stylesheet" href="../styles/tailwind.css" />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -174,10 +174,10 @@
 <div id="appShell">
 
     <!-- ==================== 1. TITLE SCREEN (CANDY KINGDOM ILLUSTRATED) ==================== -->
-    <div id="titleScreen" class="relative w-full h-full flex flex-col justify-between p-4 sm:p-8 max-w-none mx-auto" style="background: url('images/candy-kingdom-bg.webp') center/cover no-repeat;">
+    <div id="titleScreen" class="relative w-full h-full flex flex-col justify-between p-4 sm:p-8 max-w-none mx-auto" style="background: url('../images/candy-kingdom/candy-kingdom-bg.webp') center/cover no-repeat;">
         <div class="relative z-10 flex items-center justify-between gap-2 max-w-5xl w-full mx-auto">
             <div class="flex items-center gap-2">
-                <a href="index.html" class="glass-card h-8 px-3 flex items-center rounded-full text-[11px] font-extrabold text-emerald-700 hover:bg-white transition" title="Quay về GameHub">← Hub</a>
+                <a href="../index.html" class="glass-card h-8 px-3 flex items-center rounded-full text-[11px] font-extrabold text-emerald-700 hover:bg-white transition" title="Quay về GameHub">← Hub</a>
                 <div class="glass-card flex items-center rounded-full px-3.5 py-1.5 text-xs font-extrabold text-stone-800">
                     <span class="text-rose-500 mr-1.5">❤️</span>
                     <span id="titleLivesCount" class="mr-1.5">5</span>
@@ -226,13 +226,13 @@
     </div>
 
     <!-- ==================== 2. SAGA MAP SCREEN (MOCKUP-MATCHED DESKTOP & MOBILE) ==================== -->
-    <div id="sagaScreen" class="hidden relative w-full h-full flex flex-col overflow-hidden" style="background: url('images/candy-kingdom-bg.webp') center/cover no-repeat;">
+    <div id="sagaScreen" class="hidden relative w-full h-full flex flex-col overflow-hidden" style="background: url('../images/candy-kingdom/candy-kingdom-bg.webp') center/cover no-repeat;">
         <!-- Top 3-Part Header -->
         <header class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-2.5">
             <div class="flex items-center gap-2">
-            <a href="index.html" class="h-9 px-3 flex items-center bg-white/90 hover:bg-white rounded-full shadow-sm border border-white text-[11px] font-extrabold text-emerald-700 transition" title="Quay về GameHub">← Hub</a>
+            <a href="../index.html" class="h-9 px-3 flex items-center bg-white/90 hover:bg-white rounded-full shadow-sm border border-white text-[11px] font-extrabold text-emerald-700 transition" title="Quay về GameHub">← Hub</a>
             <button id="mapHomeBtn" class="flex items-center gap-2 bg-white/90 hover:bg-white rounded-full pl-1.5 pr-3 py-1 shadow-sm border border-white text-left cursor-pointer transition">
-                <img src="images/logo-candy-kingdom.svg" alt="Candy Kingdom" class="w-7 h-7 rounded-full shadow-xs object-cover" />
+                <img src="../images/hub/$1" alt="Candy Kingdom" class="w-7 h-7 rounded-full shadow-xs object-cover" />
                 <div class="leading-tight">
                     <div class="text-xs font-extrabold text-stone-900">Vương Quốc Kẹo Ngọt</div>
                     <div class="text-[10px] text-stone-500 font-semibold">2.000 Cấp Độ</div>
@@ -317,7 +317,7 @@
     </div>
 
     <!-- ==================== 3. GAMEPLAY SCREEN (SCENIC CANDY KINGDOM) ==================== -->
-    <div id="gameScreen" class="hidden relative w-full h-full flex flex-col justify-between p-2 sm:p-3 gap-1.5" style="background: url('images/candy-kingdom-bg.webp') center/cover no-repeat;">
+    <div id="gameScreen" class="hidden relative w-full h-full flex flex-col justify-between p-2 sm:p-3 gap-1.5" style="background: url('../images/candy-kingdom/candy-kingdom-bg.webp') center/cover no-repeat;">
 
         <!-- Top HUD (2 sleek rows) -->
         <div class="relative z-10 w-full max-w-xl mx-auto space-y-1.5 shrink-0">
@@ -399,7 +399,7 @@
 
     <!-- ==================== MODAL 1: LEVEL START POPUP (SCENIC SHEET) ==================== -->
     <div id="levelStartModal" class="hidden absolute inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="modal-card relative w-full max-w-[380px] rounded-3xl overflow-hidden shadow-2xl border-2 border-white flex flex-col" style="background: url('images/candy-kingdom-bg.webp') center top/cover no-repeat;">
+        <div class="modal-card relative w-full max-w-[380px] rounded-3xl overflow-hidden shadow-2xl border-2 border-white flex flex-col" style="background: url('../images/candy-kingdom/candy-kingdom-bg.webp') center top/cover no-repeat;">
             <div class="relative pt-8 pb-6 px-5 flex flex-col items-center text-center bg-gradient-to-b from-black/15 to-transparent">
                 <button id="closeStartModalBtn" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-700 flex items-center justify-center text-sm font-bold absolute top-3 right-3 shadow cursor-pointer">✕</button>
                 <div class="w-20 h-20 rounded-full bg-gradient-to-b from-amber-400 to-orange-600 border-[3px] border-amber-200 shadow-lg flex flex-col items-center justify-center text-white">
@@ -2666,7 +2666,7 @@ document.getElementById('importSaveInput').onchange = (e) => {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cloud-save.js"></script>
+<script src="../js/cloud-save.js"></script>
 <script>
 if (window.CloudSave) {
     CloudSave.init({

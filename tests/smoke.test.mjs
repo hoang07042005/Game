@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'room.html', 'arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html', 'blockudoku.html', 'parking-jam.html', 'water-sort.html', 'fruit-ninja.html', 'tower-defense.html'];
+const HTML_FILES = ['index.html', 'room.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -29,7 +29,7 @@ for (const file of HTML_FILES) {
     assert.match(html, /<\/html>\s*$/i, `${file}: missing closing </html>`);
     assert.ok(!html.includes('cdn.tailwindcss.com'), `${file}: must use static styles/tailwind.css instead of CDN`);
     assert.ok(html.includes('styles/tailwind.css'), `${file}: missing styles/tailwind.css link`);
-    assert.ok(html.includes('cloud-save.js'), `${file}: missing cloud-save.js`);
+    assert.ok(html.includes('js/cloud-save.js'), `${file}: missing js/cloud-save.js`);
 
     const openTags = (html.match(/<script\b/g) || []).length;
     const closeTags = (html.match(/<\/script>/g) || []).length;
@@ -61,14 +61,14 @@ for (const file of HTML_FILES) {
 }
 
 const GAME_FILES = [
-  'fruit-ninja.html',
-  'arrow-escape.html',
-  'candy-kingdom.html',
-  'classic-animal-matching-game.html',
-  'blockudoku.html',
-  'parking-jam.html',
-  'water-sort.html',
-  'tower-defense.html',
+  'games/fruit-ninja.html',
+  'games/arrow-escape.html',
+  'games/candy-kingdom.html',
+  'games/classic-animal-matching-game.html',
+  'games/blockudoku.html',
+  'games/parking-jam.html',
+  'games/water-sort.html',
+  'games/tower-defense.html',
 ];
 
 test('index.html: all 8 game entries, room.html, URLs, tags, and counts are valid', () => {
@@ -90,20 +90,24 @@ test('All HTML pages have meta description and favicon, and games + room link ba
     assert.match(html, /<meta\s+name="description"/i, `${file}: missing meta description`);
     assert.match(html, /<link[^>]+rel=["'](?:shortcut )?icon["']/i, `${file}: missing favicon`);
     if (file !== 'index.html') {
-      assert.match(html, /href=["'](?:\.\/)?index\.html["']/, `${file}: missing link back to index.html`);
+      assert.match(html, /href=["'](?:\.\.\/|\.\/)?index\.html["']/, `${file}: missing link back to index.html`);
     }
   }
 });
 
-test('tailwind.config.js includes room.html and cloud-save.js, and cloud-save.js is syntactically valid', () => {
+test('tailwind.config.js includes new paths, and js/ helpers are syntactically valid', () => {
   const tw = fs.readFileSync(path.join(ROOT, 'tailwind.config.js'), 'utf8');
   assert.ok(tw.includes('./room.html'), 'tailwind.config.js missing ./room.html');
-  assert.ok(tw.includes('./cloud-save.js'), 'tailwind.config.js missing ./cloud-save.js');
-  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'cloud-save.js'), 'utf8')), 'cloud-save.js syntax error');
+  assert.ok(tw.includes('./games/*.html'), 'tailwind.config.js missing ./games/*.html');
+  assert.ok(tw.includes('./js/*.js'), 'tailwind.config.js missing ./js/*.js');
+  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'js/cloud-save.js'), 'utf8')), 'js/cloud-save.js syntax error');
+  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'js/ui-helpers.js'), 'utf8')), 'js/ui-helpers.js syntax error');
+  assert.ok(fs.existsSync(path.join(ROOT, 'package.json')), 'Missing package.json');
+  assert.ok(fs.existsSync(path.join(ROOT, 'README.md')), 'Missing README.md');
 });
 
 test('arrow-escape.html: difficulty scaling, solvable level generation, and pinch-to-zoom', () => {
-  const html = readHtml('arrow-escape.html');
+  const html = readHtml('games/arrow-escape.html');
   assert.ok(html.includes('const MAX_ERRORS = 3;'), 'arrow-escape.html must have MAX_ERRORS = 3');
   assert.ok(html.includes('pinchStartDist') && html.includes('lastPinchEnd'), 'arrow-escape.html missing pinch-to-zoom guard');
   assert.ok(html.includes('45 + (Level - 1) × 16 + (Màn - 1) × 14'), 'arrow-escape.html Admin formula text mismatch');
@@ -125,7 +129,7 @@ test('arrow-escape.html: difficulty scaling, solvable level generation, and pinc
 
   assert.ok(html.includes('dotCacheCanvas') && html.includes('markSimDirty'), 'arrow-escape.html must cache dot grid and use dirty rendering');
   assert.ok(!html.includes('Admin!@#123'), 'arrow-escape.html must not contain hardcoded admin password');
-  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'cloud-save.js'), 'utf8')), 'cloud-save.js syntax error');
+  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'js/cloud-save.js'), 'utf8')), 'js/cloud-save.js syntax error');
   const p1 = sandbox.getDifficultyParams(1, 1);
   const p2 = sandbox.getDifficultyParams(1, 20);
   const pMax = sandbox.getDifficultyParams(100, 20);
@@ -147,8 +151,8 @@ test('arrow-escape.html: difficulty scaling, solvable level generation, and pinc
 });
 
 test('candy-kingdom.html: 2000-level generator, booster shop, JSON backup, and clean CSS', () => {
-  const html = readHtml('candy-kingdom.html');
-  assert.ok(fs.existsSync(path.join(ROOT, 'images/candy-kingdom-bg.webp')), 'Missing images/candy-kingdom-bg.webp');
+  const html = readHtml('games/candy-kingdom.html');
+  assert.ok(fs.existsSync(path.join(ROOT, 'images/candy-kingdom/candy-kingdom-bg.webp')), 'Missing images/candy-kingdom/candy-kingdom-bg.webp');
   assert.ok(!html.includes('#gameScreen > .contents'), 'Legacy #gameScreen > .contents CSS must be removed');
   assert.ok(!html.includes("playState = 'ANIMATING'"), "playState should use 'BUSY' instead of 'ANIMATING'");
   assert.ok(html.includes('exportSaveBtn') && html.includes('importSaveBtn'), 'Missing JSON backup buttons');
@@ -174,7 +178,7 @@ test('candy-kingdom.html: 2000-level generator, booster shop, JSON backup, and c
 });
 
 test('classic-animal-matching-game.html: 1000-level grid config, timer pause, and guide/pause controls', () => {
-  const html = readHtml('classic-animal-matching-game.html');
+  const html = readHtml('games/classic-animal-matching-game.html');
   assert.ok(html.includes('gameState.isBusy || gameState.isPaused'), 'startTimer() must pause on isBusy or isPaused');
   assert.ok(html.includes('btnPauseGame') && html.includes('pauseBoardOverlay'), 'Missing pause button or board cover');
   assert.ok(html.includes('btnGuideModal') && html.includes('guideBoardOverlay'), 'Missing guide button or modal');

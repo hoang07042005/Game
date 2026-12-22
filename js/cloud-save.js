@@ -453,7 +453,7 @@
         const s = document.createElement("style");
         s.id = "gamehub-embed-style";
         s.textContent =
-          'a[href="index.html"],a[href="./index.html"]{display:none!important;}';
+          'a[href="index.html"],a[href="./index.html"],a[href="../index.html"]{display:none!important;}';
         document.head.appendChild(s);
       }
       return;

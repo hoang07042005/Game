@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Mở Khóa Bãi Đỗ Xe - Parking Jam 3D Top-Down 50 màn chơi với 12 loại xe 3D, cột trụ, người đi bộ, Gợi ý và Cần cẩu.">
-    <link rel="icon" type="image/svg+xml" href="images/logo-parking-jam.svg">
+    <link rel="icon" type="image/svg+xml" href="../images/hub/$1">
     <title>Parking Jam 3D — Mở Khóa Bãi Đỗ Xe</title>
-    <link rel="stylesheet" href="styles/tailwind.css" />
+    <link rel="stylesheet" href="../styles/tailwind.css" />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -104,7 +104,7 @@
     <!-- FLOATING STREET TOP BAR -->
     <header class="w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
         <div class="flex items-center gap-2">
-            <a href="index.html" class="h-9 px-3.5 rounded-full bg-slate-950/65 hover:bg-slate-950/85 border border-white/15 text-white text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
+            <a href="../index.html" class="h-9 px-3.5 rounded-full bg-slate-950/65 hover:bg-slate-950/85 border border-white/15 text-white text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
             <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 shadow cursor-pointer" title="Về cổng bãi đỗ">🅿️ Cổng chính</button>
             <div class="h-9 px-3.5 rounded-full bg-amber-400 text-slate-950 font-sign font-bold text-xs flex items-center gap-1.5 shadow">
                 <span>🪙</span><span id="coin-display" class="tabular-nums">250</span>
@@ -132,7 +132,7 @@
                     <span class="text-[11px] font-extrabold text-emerald-100 uppercase tracking-widest">50 BÃI ĐỖ 3D</span>
                 </div>
                 <div class="flex items-center gap-3.5">
-                    <img src="images/logo-parking-jam.svg" alt="Parking Jam" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-lg border-2 border-white/60 shrink-0" />
+                    <img src="../images/hub/$1" alt="Parking Jam" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-lg border-2 border-white/60 shrink-0" />
                     <div class="min-w-0">
                         <h1 class="font-sign text-2xl sm:text-3xl font-bold tracking-tight leading-none text-white">PARKING JAM</h1>
                         <p id="btn-continue-title" class="text-xs sm:text-sm font-bold text-amber-300 mt-1">Bãi Đỗ Màn 1 đang chờ giải tỏa</p>
@@ -813,7 +813,7 @@
 });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="cloud-save.js"></script>
+    <script src="../js/cloud-save.js"></script>
     <script>
         if (window.CloudSave) {
             CloudSave.init({

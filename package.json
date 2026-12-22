@@ -1,0 +1,10 @@
+{
+  "name": "gamehub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GameHub — Kho 8 trò chơi web tĩnh & phòng chơi trực tiếp",
+  "scripts": {
+    "test": "node --test tests/smoke.test.mjs",
+    "build:css": "tailwindcss -i styles/input.css -o styles/tailwind.css --minify"
+  }
+}

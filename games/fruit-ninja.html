@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Chém Hoa Quả - Fruit Slash Dojo</title>
     <meta name="description" content="Chém Hoa Quả - Fruit Slash Dojo: 50 màn thử thách, 5 lưỡi kiếm phát sáng và combo chém trái cây miễn phí trên GameHub.">
-    <link rel="icon" type="image/jpeg" href="images/logo-fruit-ninja.jpg">
-    <link rel="stylesheet" href="styles/tailwind.css">
+    <link rel="icon" type="image/jpeg" href="../images/hub/$1">
+    <link rel="stylesheet" href="../styles/tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -26,7 +26,7 @@
         html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #1c0f08; color: #ffffff; }
 
         .home-backdrop {
-            background-image: var(--home-shade), url('images/bg-fruit-ninja-home.webp');
+            background-image: var(--home-shade), url('../images/fruit-ninja/$1');
             background-size: cover;
             background-position: center;
         }
@@ -54,7 +54,7 @@
     <header class="fixed top-0 inset-x-0 z-30 pointer-events-none">
         <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 pointer-events-auto">
-                <a href="index.html" class="glass-pill h-9 px-3.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1 hover:bg-black/60 transition active:scale-95">← Hub</a>
+                <a href="../index.html" class="glass-pill h-9 px-3.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1 hover:bg-black/60 transition active:scale-95">← Hub</a>
                 <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-md active:scale-95 transition">✕ Thoát</button>
                 <div class="h-9 px-3.5 rounded-full bg-gradient-to-r from-amber-600 to-orange-600 border border-amber-300/40 text-white font-black text-xs tabular-nums flex items-center gap-1.5 shadow-md">
                     <span>🪙</span><span id="coin-display">200</span>
@@ -81,7 +81,7 @@
             <!-- Hero Crest & Title Plaque -->
             <section class="flex flex-col items-center text-center w-full">
                 <div class="relative mb-2">
-                    <img src="images/logo-fruit-ninja.jpg" alt="Chém Hoa Quả" class="hero-bob w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-full object-cover border-2 border-amber-300/80 shadow-2xl">
+                    <img src="../images/hub/$1" alt="Chém Hoa Quả" class="hero-bob w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-full object-cover border-2 border-amber-300/80 shadow-2xl">
                     <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-[10px] uppercase tracking-wider shadow-lg">ARCADE 3D</span>
                 </div>
                 <div class="dojo-dark-card rounded-2xl px-5 py-2 sm:px-7 sm:py-2.5 mt-1 w-full max-w-[340px]">
@@ -258,7 +258,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="cloud-save.js"></script>
+    <script src="../js/cloud-save.js"></script>
     <script>
         /* ==================== 1. WEB AUDIO API (KATANA, JUICE, COMBO, BOMB) ==================== */
         class DojoAudio {
@@ -1187,7 +1187,7 @@
         }
 
         const gameBgImg = new Image();
-        gameBgImg.src = 'images/bg-fruit-ninja-game.jpg';
+        gameBgImg.src = '../images/fruit-ninja/$1';
 
         /* Nền ảnh gỗ tre màn chơi (cover-fit sắc nét + phủ tối khi bật chế độ đêm) */
         function drawDojoBackground(W, H) {

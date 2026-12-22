@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Nối Thú Cổ Điển - Game Pikachu 1.000 cấp độ với ô Băng, ô Đá, cổng Portal và trọng lực biến hóa." />
   <title>Nối Thú Cổ Điển - 1000 Level</title>
-  <link rel="icon" type="image/svg+xml" href="images/logo-classic-animal.svg" />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/$1" />
   <!-- Tailwind CSS -->
-  <link rel="stylesheet" href="styles/tailwind.css" />
+  <link rel="stylesheet" href="../styles/tailwind.css" />
   <!-- Google Fonts: Inter & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -283,12 +283,12 @@
   <header class="app-header sticky top-0 z-30 bg-white/80 dark:bg-slate-900/85 glass-panel border-b border-white/60 dark:border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-xs">
     <!-- Left: Logo / Home Button -->
     <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
-      <a href="index.html" class="shrink-0 h-8 sm:h-9 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-bold flex items-center transition" title="Quay về GameHub">← Hub</a>
+      <a href="../index.html" class="shrink-0 h-8 sm:h-9 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-bold flex items-center transition" title="Quay về GameHub">← Hub</a>
       <button id="btn-nav-home" onclick="showHomeView()" class="hidden shrink-0 items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95" title="Trang chủ">
         <i class="fa-solid fa-house text-xs sm:text-sm"></i>
       </button>
       <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="showHomeView()">
-        <img src="images/logo-classic-animal.svg" alt="Nối Thú Cổ Điển" class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl shadow-md shadow-emerald-600/25 object-cover" />
+        <img src="../images/hub/$1" alt="Nối Thú Cổ Điển" class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl shadow-md shadow-emerald-600/25 object-cover" />
         <div class="min-w-0">
           <h1 class="font-game font-extrabold text-sm sm:text-lg leading-tight tracking-tight truncate bg-gradient-to-r from-amber-500 via-orange-500 to-orange-700 dark:from-amber-400 dark:via-orange-400 dark:to-orange-600 bg-clip-text text-transparent">
             NỐI THÚ CỔ ĐIỂN
@@ -2218,7 +2218,7 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="cloud-save.js"></script>
+  <script src="../js/cloud-save.js"></script>
   <script>
     if (window.CloudSave) {
       CloudSave.init({
