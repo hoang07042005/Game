@@ -4,143 +4,137 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Knife Hit — Phóng Dao Vào Khúc Gỗ</title>
-  <meta name="description" content="Trò chơi Phóng Dao Vào Khúc Gỗ (Knife Hit) với 16 mẫu dao độc đáo mở khóa theo mốc màn chơi, màn Boss mỗi 5 cấp và kho sưu tập skin dao." />
+  <meta name="description" content="Trò chơi Phóng Dao Vào Khúc Gỗ (Knife Hit) với 36 mẫu skin đa dạng mở khóa theo mốc màn chơi, màn Boss mỗi 5 cấp và kho sưu tập." />
   <link rel="icon" type="image/svg+xml" href="../images/hub/logo-knife-hit.svg" />
   <link rel="stylesheet" href="../styles/tailwind.css?v=20261222" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif; background: radial-gradient(circle at 50% 15%, #2b1d14 0%, #16100c 60%, #0d0907 100%); color: #f5efe6; overflow-x: hidden; user-select: none; }
-    .glass-panel { background: rgba(28, 20, 15, 0.88); border: 1px solid rgba(251, 191, 36, 0.22); backdrop-filter: blur(10px); }
-    .arena-shell { position: relative; flex: 1; min-height: 460px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(251, 191, 36, 0.22); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); background: linear-gradient(180deg, #231710 0%, #1a120d 55%, #120c09 100%); cursor: pointer; touch-action: none; }
-    .nav-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(41, 37, 36, 0.9); color: #fef3c7; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s ease; }
-    .nav-btn:hover { background: rgba(68, 64, 60, 0.9); }
-    .nav-btn.active { background: #f59e0b; border-color: #f59e0b; color: #0c0a09; }
-    .armory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (min-width: 640px) { .armory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .arena-shell { min-height: 520px; } }
-    @media (min-width: 768px) { .armory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 50% 34%, #1e2530 0%, #10141a 56%, #07090d 100%); color: #f1f5f9; overflow: hidden; user-select: none; }
+    .forge-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; }
+    .arena-shell { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+    /* Subtle Forge Blueprint Grid */
+    .arena-shell::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(148,163,184,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.04) 1px, transparent 1px); background-size: 48px 48px; }
+    .hud-chip { background: rgba(15, 20, 28, 0.78); border: 1px solid rgba(148, 163, 184, 0.24); backdrop-filter: blur(10px); border-radius: 14px; color: #f1f5f9; }
+    .nav-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 20, 28, 0.85); color: #e2e8f0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all .15s ease; backdrop-filter: blur(8px); }
+    .nav-btn:hover { background: rgba(30, 41, 59, 0.92); border-color: #f59e0b; }
+    .nav-btn.active { background: #f59e0b; border-color: #f59e0b; color: #0b0d10; }
+    .corner-tl { position: fixed; top: 14px; left: 14px; z-index: 25; display: flex; flex-direction: column; gap: 8px; }
+    .corner-tr { position: fixed; top: 14px; right: 14px; z-index: 25; display: flex; align-items: center; gap: 7px; }
+    .corner-br { position: fixed; bottom: 16px; right: 16px; z-index: 25; padding: 8px 12px; text-align: right; max-width: 210px; pointer-events: none; }
+    .score-cluster { display: flex; align-items: center; gap: 14px; padding: 8px 14px; }
+    .stat-k { font-size: 9px; font-weight: 800; letter-spacing: 0.1em; color: #94a3b8; text-transform: uppercase; }
+    .stat-v { font-size: 19px; font-weight: 900; line-height: 1.05; }
+    /* Slide-over Armory Drawer */
+    .armory-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 94vw); background: rgba(11, 14, 20, 0.96); border-left: 1px solid rgba(245, 158, 11, 0.35); backdrop-filter: blur(14px); z-index: 40; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; box-shadow: -20px 0 50px rgba(0, 0, 0, 0.65); }
+    .armory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 480px) { .armory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .glass-panel { background: rgba(15, 20, 28, 0.92); border: 1px solid rgba(245, 158, 11, 0.32); backdrop-filter: blur(12px); }
     .hidden { display: none !important; }
     .flex { display: flex; }
     @keyframes popScale { 0% { opacity: 0; transform: scale(0.92) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-    .animate-pop { animation: popScale 0.24s ease-out forwards; }
+    .animate-pop { animation: popScale 0.22s ease-out forwards; }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
-  <header class="w-full max-w-3xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between gap-2 z-20">
-    <div class="flex items-center gap-2 min-w-0">
-      <a href="../index.html" class="nav-btn shrink-0" title="Quay về GameHub">← Hub</a>
-      <img src="../images/hub/logo-knife-hit.svg" alt="Knife Hit" style="width:36px;height:36px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
-      <div class="min-w-0">
-        <h1 style="margin:0;font-size:15px;font-weight:900;color:#fef3c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">KNIFE HIT</h1>
-        <p style="margin:0;font-size:11px;color:rgba(253,230,138,0.72);white-space:nowrap;">Phóng Dao • <span id="headerUnlockCount">1/36</span> dao</p>
+<body>
+  <div class="forge-viewport">
+    <!-- Full-Bleed Arena -->
+    <main id="viewPlay" class="arena-shell" style="position:fixed;inset:0;">
+      <div id="arenaWrap" class="arena-shell">
+        <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
+
+        <!-- Center Floating Stage Pill -->
+        <div id="stageBadge" style="pointer-events:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:5px 16px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(15,20,28,0.82);border:1px solid rgba(245,158,11,0.42);color:#fde68a;white-space:nowrap;z-index:20;">
+          MÀN 1 • KHÚC GỖ SỒI
+        </div>
+        <div id="patternBadge" style="pointer-events:none;position:fixed;top:48px;left:50%;transform:translateX(-50%);padding:2px 11px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(15,20,28,0.78);border:1px solid rgba(148,163,184,0.28);color:#fde68a;white-space:nowrap;z-index:20;">
+          ↻ Xoay đều
+        </div>
+
+        <!-- Bottom-Left Vertical Blade Rack -->
+        <div id="knivesLeftBar" style="pointer-events:none;position:fixed;left:18px;bottom:22px;display:flex;flex-direction:column-reverse;gap:5px;align-items:center;z-index:20;"></div>
+
+        <!-- Bottom Center Hint -->
+        <div id="tapHint" style="pointer-events:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#cbd5e1;background:rgba(15,20,28,0.72);border:1px solid rgba(148,163,184,0.2);padding:5px 14px;border-radius:999px;white-space:nowrap;z-index:20;">
+          Chạm màn hình hoặc nhấn Space để phóng
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameOverOverlay" class="hidden" style="position:fixed;inset:0;background:rgba(7,9,13,0.78);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px;z-index:50;">
+          <div class="glass-panel animate-pop" style="border-radius:24px;padding:24px;max-width:310px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div style="font-size:38px;">💥</div>
+            <h2 style="margin:0;font-size:20px;font-weight:900;color:#fb7185;">VA CHẠM!</h2>
+            <p id="gameOverStats" style="margin:0;font-size:12px;color:#cbd5e1;line-height:1.5;"></p>
+            <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+              <button id="btnRetry" type="button" style="width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#f97316);color:#0b0d10;font-weight:900;font-size:14px;cursor:pointer;">🔄 Chơi lại</button>
+              <button id="btnGoArmoryFromOver" type="button" class="nav-btn" style="width:100%;justify-content:center;padding:9px;">🗡️ Mở Kho Skin</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlock Overlay -->
+        <div id="unlockOverlay" class="hidden" style="position:fixed;inset:0;background:rgba(7,9,13,0.84);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;z-index:55;">
+          <div class="glass-panel animate-pop" style="border-radius:24px;padding:24px;max-width:320px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;border-color:rgba(245,158,11,0.55);">
+            <div style="padding:4px 12px;border-radius:999px;background:rgba(245,158,11,0.2);border:1px solid rgba(251,191,36,0.4);color:#fcd34d;font-size:11px;font-weight:900;text-transform:uppercase;">✨ Mở khóa skin mới!</div>
+            <canvas id="unlockPreviewCanvas" width="120" height="140" style="border-radius:16px;background:rgba(15,20,28,0.9);border:1px solid rgba(148,163,184,0.25);"></canvas>
+            <div>
+              <h3 id="unlockKnifeName" style="margin:0;font-size:18px;font-weight:900;color:#fff;"></h3>
+              <p id="unlockKnifeDesc" style="margin:4px 0 0;font-size:12px;color:#fcd34d;"></p>
+            </div>
+            <div style="width:100%;display:flex;gap:8px;">
+              <button id="btnEquipUnlocked" type="button" style="flex:1;padding:10px;border:none;border-radius:12px;background:#10b981;color:#052e16;font-weight:900;font-size:12px;cursor:pointer;">Trang bị ngay</button>
+              <button id="btnContinueAfterUnlock" type="button" class="nav-btn" style="flex:1;justify-content:center;padding:10px;">Tiếp tục</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Top-Left Corner HUD -->
+    <div class="corner-tl">
+      <div style="display:flex;align-items:center;gap:7px;">
+        <a href="../index.html" class="nav-btn" title="Quay về GameHub">← Hub</a>
+        <div class="hud-chip score-cluster">
+          <div><div class="stat-k">Màn</div><div id="hudStage" class="stat-v" style="color:#fbbf24;">1</div></div>
+          <div><div class="stat-k">Điểm</div><div id="hudScore" class="stat-v" style="color:#fff;">0</div></div>
+          <div><div class="stat-k">Kỷ lục</div><div id="hudBest" class="stat-v" style="color:#34d399;">0</div></div>
+        </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="navPlayBtn" type="button" class="nav-btn active">🎯 Chơi</button>
+    <!-- Floating Top-Right Controls -->
+    <div class="corner-tr">
+      <div id="hudApples" class="hud-chip" style="padding:7px 11px;font-size:12px;font-weight:900;color:#fda4af;">🍎 0</div>
+      <button id="navPlayBtn" type="button" class="nav-btn active">🎯</button>
       <button id="navArmoryBtn" type="button" class="nav-btn relative">
-        🗡️ Kho Dao
-        <span id="armoryNewDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:999px;background:#f43f5e;border:2px solid #0c0a09;"></span>
+        🗡️ <span id="headerUnlockCount">1/36</span>
+        <span id="armoryNewDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:999px;background:#f43f5e;border:2px solid #0b0d10;"></span>
       </button>
       <button id="btnSound" type="button" aria-label="Bật hoặc tắt âm thanh" class="nav-btn" style="padding:7px 9px;">🔊</button>
     </div>
-  </header>
 
-  <!-- ================= VIEW 1: GAMEPLAY ================= -->
-  <main id="viewPlay" class="flex-1 w-full max-w-3xl mx-auto px-3 pb-4 flex flex-col gap-2.5">
-    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3 sm:gap-5">
-        <div>
-          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Màn</div>
-          <div id="hudStage" style="font-size:18px;font-weight:900;color:#fbbf24;line-height:1.05;">1</div>
-        </div>
-        <div>
-          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Điểm</div>
-          <div id="hudScore" style="font-size:18px;font-weight:900;color:#fff;line-height:1.05;">0</div>
-        </div>
-        <div>
-          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Kỷ lục</div>
-          <div id="hudBest" style="font-size:18px;font-weight:900;color:#34d399;line-height:1.05;">0</div>
-        </div>
-        <div>
-          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Táo</div>
-          <div id="hudApples" style="font-size:18px;font-weight:900;color:#fb7185;line-height:1.05;">🍎 0</div>
-        </div>
-      </div>
-
-      <div style="text-align:right;min-width:0;">
-        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Mốc dao kế tiếp</div>
-        <div id="hudNextMilestone" style="font-size:12px;font-weight:800;color:#fcd34d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Màn 2: Kunai Ninja</div>
-      </div>
+    <!-- Floating Bottom-Right Weapon Badge -->
+    <div class="corner-br hud-chip">
+      <div class="stat-k">Trang bị</div>
+      <div id="hudKnifeName" style="font-size:13px;font-weight:900;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dao Bếp Thép</div>
+      <div id="hudNextMilestone" style="font-size:10px;font-weight:700;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Màn 2: Phi Tiêu Ninja</div>
     </div>
 
-    <div id="arenaWrap" class="arena-shell">
-      <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
-
-      <div id="stageBadge" style="pointer-events:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(0,0,0,0.52);border:1px solid rgba(251,191,36,0.32);color:#fde68a;white-space:nowrap;">
-        MÀN 1 • KHÚC GỖ SỒI
-      </div>
-      <div id="patternBadge" style="pointer-events:none;position:absolute;top:42px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(28,25,23,0.72);border:1px solid rgba(251,191,36,0.22);color:#fde68a;white-space:nowrap;">
-        ↻ Xoay đều
-      </div>
-
-      <div style="pointer-events:none;position:absolute;top:12px;right:12px;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:700;color:#e7e5e4;">
-        Dao: <span id="hudKnifeName" style="color:#fcd34d;">Dao Bếp Thép</span>
-      </div>
-
-      <div id="knivesLeftBar" style="pointer-events:none;position:absolute;left:12px;bottom:16px;display:flex;flex-direction:column-reverse;gap:4px;align-items:center;"></div>
-
-      <div id="tapHint" style="pointer-events:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:rgba(253,230,138,0.75);background:rgba(0,0,0,0.4);padding:5px 12px;border-radius:999px;white-space:nowrap;">
-        Chạm màn hình hoặc nhấn Space để phóng dao
-      </div>
-
-      <!-- Game Over Overlay -->
-      <div id="gameOverOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(0,0,0,0.76);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;z-index:20;">
-        <div class="glass-panel animate-pop" style="border-radius:24px;padding:24px;max-width:300px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-          <div style="font-size:38px;">💥</div>
-          <h2 style="margin:0;font-size:20px;font-weight:900;color:#fb7185;">DAO VA CHẠM!</h2>
-          <p id="gameOverStats" style="margin:0;font-size:12px;color:#d6d3d1;line-height:1.5;"></p>
-          <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
-            <button id="btnRetry" type="button" style="width:100%;padding:10px;border:none;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#f97316);color:#0c0a09;font-weight:900;font-size:14px;cursor:pointer;">🔄 Chơi lại</button>
-            <button id="btnGoArmoryFromOver" type="button" class="nav-btn" style="width:100%;justify-content:center;padding:9px;">🗡️ Xem Kho Dao</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Unlock Knife Overlay -->
-      <div id="unlockOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;z-index:30;">
-        <div class="glass-panel animate-pop" style="border-radius:24px;padding:24px;max-width:310px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;border-color:rgba(251,191,36,0.5);">
-          <div style="padding:4px 12px;border-radius:999px;background:rgba(245,158,11,0.2);border:1px solid rgba(251,191,36,0.4);color:#fcd34d;font-size:11px;font-weight:900;text-transform:uppercase;">✨ Mở khóa mẫu dao mới!</div>
-          <canvas id="unlockPreviewCanvas" width="120" height="140" style="border-radius:16px;background:rgba(28,25,23,0.85);border:1px solid rgba(245,158,11,0.25);"></canvas>
-          <div>
-            <h3 id="unlockKnifeName" style="margin:0;font-size:18px;font-weight:900;color:#fff;"></h3>
-            <p id="unlockKnifeDesc" style="margin:4px 0 0;font-size:12px;color:rgba(253,230,138,0.78);"></p>
-          </div>
-          <div style="width:100%;display:flex;gap:8px;">
-            <button id="btnEquipUnlocked" type="button" style="flex:1;padding:10px;border:none;border-radius:12px;background:#10b981;color:#052e16;font-weight:900;font-size:12px;cursor:pointer;">Trang bị ngay</button>
-            <button id="btnContinueAfterUnlock" type="button" class="nav-btn" style="flex:1;justify-content:center;padding:10px;">Tiếp tục chơi</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- ================= VIEW 2: KHO DAO ================= -->
-  <section id="viewArmory" class="hidden flex-1 w-full max-w-3xl mx-auto px-3 pb-6 flex-col gap-3">
-    <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+    <!-- Slide-Over Right Armory Drawer -->
+    <section id="viewArmory" class="armory-drawer hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <div>
-          <h2 style="margin:0;font-size:18px;font-weight:900;color:#fef3c7;">🗡️ Kho Sưu Tập Dao</h2>
-          <p style="margin:2px 0 0;font-size:12px;color:#a8a29e;">Vượt qua các mốc màn chơi cố định để mở khóa skin dao mới.</p>
+          <h2 style="margin:0;font-size:18px;font-weight:900;color:#fef3c7;">🗡️ Kho 36 Skin</h2>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">Hoa, đồ vật, vũ khí cổ — mở khóa theo mốc màn chơi.</p>
         </div>
-        <div style="padding:6px 12px;border-radius:12px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.3);color:#fcd34d;font-size:12px;font-weight:900;">
-          Đã mở: <span id="armoryProgressText">1 / 36</span>
+        <div style="padding:5px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.35);color:#fcd34d;font-size:12px;font-weight:900;">
+          <span id="armoryProgressText">1 / 36</span>
         </div>
       </div>
-      <div style="width:100%;height:8px;border-radius:999px;background:#292524;overflow:hidden;">
-        <div id="armoryProgressBar" style="height:100%;width:6%;background:linear-gradient(90deg,#f59e0b,#34d399);border-radius:999px;transition:width .3s ease;"></div>
+      <div style="width:100%;height:7px;border-radius:999px;background:#1e293b;overflow:hidden;">
+        <div id="armoryProgressBar" style="height:100%;width:3%;background:linear-gradient(90deg,#f59e0b,#34d399);border-radius:999px;transition:width .3s ease;"></div>
       </div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -148,11 +142,11 @@
           <button id="filterUnlocked" type="button" class="nav-btn">Đã nhận</button>
           <button id="filterLocked" type="button" class="nav-btn">Chưa nhận</button>
         </div>
-        <div style="font-size:12px;color:#a8a29e;">Màn cao nhất: <strong id="armoryMaxStage" style="color:#fcd34d;">1</strong></div>
+        <div style="font-size:11px;color:#94a3b8;">Cao nhất: <strong id="armoryMaxStage" style="color:#fcd34d;">1</strong></div>
       </div>
-    </div>
-    <div id="armoryGrid" class="armory-grid"></div>
-  </section>
+      <div id="armoryGrid" class="armory-grid"></div>
+    </section>
+  </div>
 
   <div id="toastBar" style="pointer-events:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.45);opacity:0;transition:opacity .2s ease;background:#1c1917;border:1px solid rgba(251,191,36,0.35);"></div>
 
@@ -865,12 +859,13 @@
       }
 
       function switchView(view) {
-        game.activeView = view;
-        document.getElementById('navPlayBtn').className = view === 'play' ? 'nav-btn active' : 'nav-btn';
-        document.getElementById('navArmoryBtn').className = view === 'armory' ? 'nav-btn active relative' : 'nav-btn relative';
-        document.getElementById('viewPlay').classList.toggle('hidden', view !== 'play');
-        document.getElementById('viewArmory').classList.toggle('hidden', view !== 'armory');
-        if (view === 'play') resizeCanvas();
+        const nextView = (view === 'armory' && game.activeView === 'armory') ? 'play' : view;
+        game.activeView = nextView;
+        document.getElementById('navPlayBtn').className = nextView === 'play' ? 'nav-btn active' : 'nav-btn';
+        document.getElementById('navArmoryBtn').className = nextView === 'armory' ? 'nav-btn active relative' : 'nav-btn relative';
+        document.getElementById('viewPlay').classList.remove('hidden');
+        document.getElementById('viewArmory').classList.toggle('hidden', nextView !== 'armory');
+        if (nextView === 'play') resizeCanvas();
         else { document.getElementById('armoryNewDot').classList.add('hidden'); renderArmory(); }
       }
 

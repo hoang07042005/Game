@@ -12,92 +12,72 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --lacquer: #1d1210;
-      --lacquer-soft: #2c1a16;
-      --crimson: #991b1b;
-      --crimson-bright: #b91c1c;
-      --gold: #d97706;
-      --gold-light: #f59e0b;
-      --gold-soft: #fef3c7;
-      --parchment: #faf5ea;
-      --paper: #fffdf8;
-      --ink: #1c1917;
-      --muted: #6c6259;
-      --line: #e4d8c3;
+      --emerald: #0d3b2e;
+      --emerald-mid: #145340;
+      --brass: #c58f1a;
+      --brass-light: #f2c96b;
+      --newsprint: #f3efe6;
+      --sheet: #fffdf8;
+      --ink: #17211d;
+      --muted: #5b6660;
+      --rule: #d5cbb8;
+      --crimson: #a11a2c;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--parchment); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--newsprint); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
     .serif-display { font-family: 'Lora', Georgia, 'Times New Roman', serif; }
 
-    /* Asymmetric Studio Shell: Dark Lacquer Sidebar + Warm Ivory Desk */
-    .studio-shell { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
-    @media (min-width: 960px) { .studio-shell { grid-template-columns: 270px minmax(0, 1fr); } }
+    /* Broadsheet Newspaper Shell (NO vertical sidebar!) */
+    .paper-shell { max-width: 1120px; margin: 0 auto; padding: 14px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+    .masthead { background: var(--sheet); border-top: 4px solid var(--emerald); border-bottom: 3px double var(--ink); padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .masthead-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .masthead-brand img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1.5px solid var(--brass); }
+    .masthead-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--crimson); }
+    .masthead-title { font-family: 'Lora', Georgia, serif; font-size: 24px; font-weight: 700; line-height: 1.05; color: var(--emerald); letter-spacing: -0.01em; }
+    .masthead-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .rail-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 4px; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; transition: all .14s ease; }
+    .rail-btn:hover { background: var(--emerald); border-color: var(--emerald); color: #fef3c7; }
 
-    .studio-rail { background: linear-gradient(180deg, #1d1210 0%, #2d1413 60%, #1c110f 100%); color: #f5ede0; padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; border-bottom: 3px solid var(--gold); }
-    @media (min-width: 960px) { .studio-rail { padding: 24px 20px; border-bottom: 0; border-right: 2px solid rgba(217, 119, 6, 0.35); position: sticky; top: 0; height: 100vh; overflow-y: auto; } }
+    /* Editorial Bookmark Underline Tabs */
+    .ribbon-nav { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid var(--rule); gap: 0; background: var(--sheet); }
+    .nav-mode { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border: none; border-bottom: 4px solid transparent; background: transparent; color: var(--muted); font-size: 14px; font-weight: 800; letter-spacing: 0.02em; cursor: pointer; transition: all .15s ease; }
+    .nav-mode:hover { background: rgba(13, 59, 46, 0.05); color: var(--emerald); }
+    .nav-mode.active { color: var(--emerald); border-bottom-color: var(--crimson); background: rgba(197, 143, 26, 0.1); }
+    .nav-num { font-family: 'Lora', Georgia, serif; font-size: 12px; color: var(--crimson); font-weight: 700; }
 
-    .rail-brand { display: flex; align-items: center; gap: 12px; }
-    .rail-crest { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #b91c1c, #7f1d1d); border: 2px solid rgba(245, 158, 11, 0.7); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-    .rail-crest img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .rail-title { font-family: 'Lora', Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.15; color: #fef3c7; }
-    .rail-sub { font-size: 11px; color: #d6c3a8; margin-top: 2px; }
+    /* Emerald Felt Broadcast Stage */
+    .stage-banner { background: radial-gradient(circle at 20% 20%, #1b6b52 0%, #0d3b2e 65%, #07241c 100%); color: #fef3c7; border: 2px solid var(--brass); border-radius: 6px; padding: 24px 22px; box-shadow: 0 12px 28px rgba(7, 36, 28, 0.22); position: relative; }
+    .domino-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .domino-tile { display: inline-flex; align-items: center; justify-content: center; padding: 12px 26px; border-radius: 6px; font-family: 'Lora', Georgia, serif; font-size: 32px; font-weight: 700; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
+    .domino-tile.ivory { background: #fffdf5; color: #17211d; border: 2px solid #d5cbb8; }
+    .domino-tile.gold { background: linear-gradient(135deg, #fde68a, #d4a017); color: #1c1917; border: 2px solid #fef9c3; }
 
-    .rail-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (min-width: 960px) { .rail-nav { grid-template-columns: 1fr; } }
-    .nav-mode { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.18); background: rgba(255, 255, 255, 0.04); color: #e7dcc8; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.16s ease; }
-    .nav-mode:hover { background: rgba(245, 158, 11, 0.12); color: #fef3c7; }
-    .nav-mode.active { background: linear-gradient(135deg, #991b1b, #b91c1c); border-color: #f59e0b; color: #fef3c7; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
-    .nav-num { font-family: 'Lora', Georgia, serif; font-size: 11px; color: #fbbf24; font-weight: 700; opacity: 0.9; }
+    /* Clean 3-column Broadsheet Bento Controls */
+    .bento-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .desk-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 860px) { .bento-3 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr) minmax(0, 0.85fr); } .desk-grid { grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.65fr); } }
+    .paper-card { background: var(--sheet); border: 1px solid var(--rule); border-top: 3px solid var(--emerald); border-radius: 4px; padding: 16px; }
+    .stat-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .stat-box { background: var(--newsprint); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; text-align: center; }
+    .stat-box.gold { border-left: 3px solid var(--brass); }
+    .stat-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .stat-val { font-family: 'Lora', Georgia, serif; font-size: 21px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 
-    .rail-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-    .rail-btn { flex: 1; min-width: 104px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.28); background: rgba(255, 255, 255, 0.06); color: #f5ede0; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; transition: background 0.15s ease; }
-    .rail-btn:hover { background: rgba(245, 158, 11, 0.18); }
+    .chip-btn { padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; border: 1px solid var(--rule); background: var(--newsprint); color: var(--ink); cursor: pointer; transition: all .14s ease; }
+    .chip-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+    .chip-btn.active { background: var(--emerald); border-color: var(--emerald); color: #fef3c7; }
+    .chip-btn.active-gold { background: var(--crimson); border-color: var(--crimson); color: #fff; }
 
-    .rail-footnote { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(245, 158, 11, 0.2); font-size: 11px; color: #d6c3a8; line-height: 1.5; }
-    @media (max-width: 959px) { .rail-footnote { display: none; } }
+    .editorial-input { width: 100%; background: var(--newsprint); border: 2px solid var(--rule); border-radius: 4px; padding: 12px 14px; font-size: 17px; font-weight: 700; color: var(--ink); outline: none; transition: border-color .15s ease; }
+    .editorial-input:focus { border-color: var(--emerald); background: #fff; }
+    .wax-btn { padding: 12px 22px; border: 2px solid var(--emerald); border-radius: 4px; background: var(--emerald); color: #fef3c7; font-weight: 800; font-size: 14px; cursor: pointer; transition: opacity .14s ease; flex-shrink: 0; }
+    .wax-btn:hover { opacity: 0.9; }
 
-    /* Main Desk */
-    .studio-desk { padding: 18px 16px 40px; background-image: radial-gradient(rgba(153, 27, 27, 0.05) 1px, transparent 1px); background-size: 22px 22px; }
-    @media (min-width: 768px) { .studio-desk { padding: 26px 32px 52px; } }
-
-    .desk-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-    @media (min-width: 1160px) { .desk-grid { grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.72fr); } }
-
-    .paper-card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px rgba(29, 18, 16, 0.06); }
-    .stage-banner { background: linear-gradient(135deg, #2a1211 0%, #6e1717 55%, #8f1d1d 100%); color: #fef3c7; border: 2px solid var(--gold); border-radius: 22px; padding: 22px; box-shadow: 0 14px 32px rgba(42, 18, 17, 0.22); position: relative; overflow: hidden; }
-    .stage-banner::after { content: ''; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 999px; border: 18px solid rgba(245, 158, 11, 0.09); pointer-events: none; }
-
-    /* Domino Word Tiles */
-    .domino-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .domino-tile { display: inline-flex; align-items: center; justify-content: center; padding: 10px 22px; border-radius: 14px; font-family: 'Lora', Georgia, serif; font-size: 28px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.24); }
-    .domino-tile.ivory { background: #faf4e6; color: #1c1917; border: 2px solid #e7d5b5; }
-    .domino-tile.gold { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #2a1110; border: 2px solid #fef3c7; }
-
-    /* Editorial Stat Strip */
-    .stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .stat-box { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--crimson); border-radius: 14px; padding: 10px 12px; text-align: center; }
-    .stat-box.gold { border-top-color: var(--gold); }
-    .stat-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .stat-val { font-family: 'Lora', Georgia, serif; font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 2px; }
-
-    /* Distinct Chips & Underline Form */
-    .chip-btn { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--parchment); color: var(--ink); cursor: pointer; transition: all 0.15s ease; }
-    .chip-btn:hover { border-color: var(--crimson); color: var(--crimson); }
-    .chip-btn.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-    .chip-btn.active-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
-
-    .editorial-input { width: 100%; background: transparent; border: 0; border-bottom: 2.5px solid #c9b89c; padding: 12px 4px; font-size: 18px; font-weight: 700; color: var(--ink); outline: none; transition: border-color 0.15s ease; }
-    .editorial-input:focus { border-bottom-color: var(--crimson); }
-    .wax-btn { padding: 12px 24px; border: none; border-radius: 12px; background: linear-gradient(135deg, #991b1b, #b91c1c); color: #fef3c7; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; cursor: pointer; box-shadow: 0 6px 16px rgba(153, 27, 27, 0.28); transition: transform 0.12s ease, opacity 0.15s ease; flex-shrink: 0; }
-    .wax-btn:hover { opacity: 0.92; }
-    .wax-btn:active { transform: scale(0.98); }
-
-    .manuscript-box { position: relative; background: #fffbf0; border: 2px solid var(--line); border-left: 5px solid var(--crimson); border-radius: 16px; padding: 22px 20px; }
-    .timer-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.32); overflow: hidden; }
-    .timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #fbbf24, #fde68a); transition: width 0.28s linear; }
-
-    .chain-scroll::-webkit-scrollbar { width: 6px; }
-    .chain-scroll::-webkit-scrollbar-thumb { background: rgba(153, 27, 27, 0.28); border-radius: 999px; }
+    .manuscript-box { background: #fffcf2; border: 1.5px solid var(--rule); border-left: 5px solid var(--emerald); border-radius: 4px; padding: 22px 20px; }
+    .timer-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+    .timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f2c96b, #fde68a); transition: width 0.28s linear; }
+    .chain-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .chain-scroll::-webkit-scrollbar-thumb { background: rgba(13, 59, 46, 0.28); border-radius: 999px; }
     @keyframes popIn { 0% { opacity: 0; transform: translateY(8px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
     .animate-pop { animation: popIn 0.22s ease-out forwards; }
     @keyframes shakeX { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
@@ -106,138 +86,127 @@
   </style>
 </head>
 <body>
-  <div class="studio-shell">
-    <!-- ==================== LEFT LACQUER STUDIO RAIL ==================== -->
-    <aside class="studio-rail">
-      <div class="rail-brand">
-        <div class="rail-crest"><img src="../images/hub/logo-vua-tu-vung.svg" alt="Vua Từ Vựng" /></div>
+  <div class="paper-shell">
+    <!-- ==================== BROADSHEET MASTHEAD ==================== -->
+    <header class="masthead">
+      <div class="masthead-brand">
+        <img src="../images/hub/logo-vua-tu-vung.svg" alt="Vua Từ Vựng" />
         <div style="min-width:0;">
-          <div class="rail-title">Vua Từ Vựng</div>
-          <div class="rail-sub"><span id="dictCountBadge">0</span> từ • <span id="quizCountBadge">0</span> câu đố</div>
+          <div class="masthead-kicker">Số đặc biệt • <span id="dictCountBadge">0</span> từ &amp; <span id="quizCountBadge">0</span> câu</div>
+          <div class="masthead-title">VUA TỪ VỰNG</div>
         </div>
       </div>
-
-      <nav class="rail-nav" aria-label="Chọn chế độ chơi">
-        <button id="tabChain" type="button" class="nav-mode active">
-          <span class="nav-num">01</span>
-          <span>🔗 Nối Từ Tiếng Việt</span>
-        </button>
-        <button id="tabFill" type="button" class="nav-mode">
-          <span class="nav-num">02</span>
-          <span>✍️ Điền Từ Chỗ Trống</span>
-        </button>
-      </nav>
-
-      <div class="rail-tools">
-        <button id="btnOpenDict" type="button" class="rail-btn">📖 Từ điển</button>
+      <div class="masthead-tools">
+        <button id="btnOpenDict" type="button" class="rail-btn">📖 Sổ tay</button>
         <button id="btnSoundToggle" type="button" class="rail-btn">🔊 Âm thanh</button>
-        <a href="../index.html" class="rail-btn" style="flex-basis:100%;">← Về GameHub</a>
+        <a href="../index.html" class="rail-btn">← Hub</a>
       </div>
+    </header>
 
-      <div class="rail-footnote">
-        <b>Chuẩn Từ điển Tiếng Việt</b><br />
-        Thiết kế phòng thu sơn mài &amp; giấy dó riêng biệt. Hỗ trợ chơi trực tiếp trong phòng GameHub.
-      </div>
-    </aside>
+    <!-- Bookmark Mode Ribbon -->
+    <nav class="ribbon-nav" aria-label="Chọn chế độ chơi">
+      <button id="tabChain" type="button" class="nav-mode active">
+        <span class="nav-num">I.</span>
+        <span>🔗 NỐI TỪ TIẾNG VIỆT</span>
+      </button>
+      <button id="tabFill" type="button" class="nav-mode">
+        <span class="nav-num">II.</span>
+        <span>✍️ ĐIỀN TỪ CHỖ TRỐNG</span>
+      </button>
+    </nav>
 
-    <!-- ==================== RIGHT IVORY READING DESK ==================== -->
-    <main class="studio-desk">
-      <!-- ============ VIEW 1: NỐI TỪ ============ -->
-      <section id="viewChain" class="flex flex-col gap-4">
-        <div class="stat-strip">
-          <div class="stat-box"><div class="stat-label">Điểm</div><div id="chainScore" class="stat-val" style="color:var(--crimson);">0</div></div>
-          <div class="stat-box gold"><div class="stat-label">Chuỗi</div><div id="chainLength" class="stat-val" style="color:var(--gold);">0</div></div>
-          <div class="stat-box"><div class="stat-label">Mạng</div><div id="chainLives" class="stat-val" style="font-size:17px;">❤️❤️❤️</div></div>
-          <div class="stat-box gold"><div class="stat-label">Thời gian</div><div id="chainTimer" class="stat-val">18s</div></div>
+    <!-- ============ VIEW 1: NỐI TỪ ============ -->
+    <main id="viewChain" class="flex flex-col gap-3">
+      <!-- Wide Emerald Felt Stage -->
+      <div class="stage-banner" style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#fde68a;font-weight:700;flex-wrap:wrap;">
+          <span id="chainTurnLabel">Lượt của bạn — nối tiếp từ bên dưới</span>
+          <span>Kỷ lục: <strong id="chainBest">0</strong></span>
         </div>
-
-        <div class="desk-grid">
-          <div style="display:flex;flex-direction:column;gap:16px;">
-            <!-- Lacquer Stage Banner -->
-            <div class="stage-banner" style="display:flex;flex-direction:column;gap:16px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#fde68a;font-weight:700;flex-wrap:wrap;">
-                <span id="chainTurnLabel">Lượt của bạn — nối tiếp từ bên dưới</span>
-                <span>Kỷ lục: <strong id="chainBest">0</strong></span>
-              </div>
-
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-                <div>
-                  <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#fcd34d;font-weight:800;margin-bottom:8px;">Từ hiện tại</div>
-                  <div id="chainCurrentWord" class="domino-row">
-                    <span class="domino-tile ivory">học</span>
-                    <span class="domino-tile gold">sinh</span>
-                  </div>
-                </div>
-                <div style="background:rgba(0,0,0,0.28);border:1px solid rgba(245,158,11,0.45);border-radius:14px;padding:10px 16px;">
-                  <div style="font-size:11px;color:#fde68a;font-weight:700;">Tiếng cần nối đầu</div>
-                  <div id="chainRequiredPrefix" class="serif-display" style="font-size:22px;font-weight:700;color:#fbbf24;">sinh ___</div>
-                </div>
-              </div>
-
-              <div class="timer-track"><div id="chainTimerBar" class="timer-fill" style="width:100%;"></div></div>
-            </div>
-
-            <!-- Underline Editorial Input Form -->
-            <form id="chainForm" class="paper-card" style="display:flex;flex-direction:column;gap:12px;">
-              <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-                <div style="flex:1;min-width:220px;">
-                  <label for="chainInput" style="display:block;font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;">Nhập từ ghép 2 tiếng</label>
-                  <input id="chainInput" type="text" autocomplete="off" placeholder="Ví dụ: sinh viên..." class="editorial-input" />
-                </div>
-                <button id="chainSubmitBtn" type="submit" class="wax-btn">Gửi từ ↵</button>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-                <p id="chainFeedback" style="margin:0;font-size:12px;font-weight:600;color:var(--muted);min-height:18px;">
-                  Gõ từ có tiếng đầu trùng khớp (đúng cả dấu thanh) với tiếng cuối của từ trước.
-                </p>
-                <div style="display:flex;gap:8px;">
-                  <button id="chainHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="chainHintsLeft">3</span>)</button>
-                  <button id="chainRestartBtn" type="button" class="chip-btn">🔄 Ván mới</button>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          <!-- Right Rail: Settings & Vertical Chain Log -->
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <div class="paper-card" style="display:flex;flex-direction:column;gap:10px;">
-              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Chế độ &amp; Nhịp độ</div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <button id="chainModeBot" type="button" class="chip-btn active">Đấu Máy</button>
-                <button id="chainModeSolo" type="button" class="chip-btn">Tự Luyện</button>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <button id="diffEasy" type="button" class="chip-btn">Dễ (25s)</button>
-                <button id="diffNormal" type="button" class="chip-btn active-gold">Vừa (18s)</button>
-                <button id="diffHard" type="button" class="chip-btn">Khó (12s)</button>
-              </div>
-            </div>
-
-            <div class="paper-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                <h2 class="serif-display" style="margin:0;font-size:16px;font-weight:700;">Nhật ký chuỗi từ</h2>
-                <span id="chainUsedCount" style="font-size:11px;font-weight:700;color:var(--muted);">1 từ</span>
-              </div>
-              <div id="chainHistory" class="chain-scroll" style="max-height:300px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;padding:2px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.14em;color:#f2c96b;font-weight:800;margin-bottom:8px;">Từ hiện tại</div>
+            <div id="chainCurrentWord" class="domino-row">
+              <span class="domino-tile ivory">học</span>
+              <span class="domino-tile gold">sinh</span>
             </div>
           </div>
+          <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(242,201,107,0.5);border-radius:6px;padding:10px 18px;text-align:center;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#fde68a;font-weight:700;">Tiếng nối đầu</div>
+            <div id="chainRequiredPrefix" class="serif-display" style="font-size:24px;font-weight:700;color:#f2c96b;">sinh ___</div>
+          </div>
         </div>
-      </section>
+        <div class="timer-track"><div id="chainTimerBar" class="timer-fill" style="width:100%;"></div></div>
+      </div>
 
-      <!-- ============ VIEW 2: ĐIỀN TỪ ============ -->
-      <section id="viewFill" class="hidden flex-col gap-4">
-        <div class="stat-strip">
-          <div class="stat-box"><div class="stat-label">Câu</div><div id="fillProgress" class="stat-val">1/10</div></div>
-          <div class="stat-box"><div class="stat-label">Điểm</div><div id="fillScore" class="stat-val" style="color:var(--crimson);">0</div></div>
-          <div class="stat-box gold"><div class="stat-label">Combo</div><div id="fillStreak" class="stat-val" style="color:var(--gold);">0</div></div>
-          <div class="stat-box gold"><div class="stat-label">Kỷ lục</div><div id="fillBest" class="stat-val" style="color:#166534;">0</div></div>
+      <!-- 3-Column Broadsheet Bento Desk -->
+      <div class="bento-3">
+        <!-- Col 1: Input Form -->
+        <form id="chainForm" class="paper-card" style="display:flex;flex-direction:column;gap:12px;">
+          <label for="chainInput" style="font-size:10px;font-weight:800;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;">Nhập từ ghép 2 tiếng</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="chainInput" type="text" autocomplete="off" placeholder="Ví dụ: sinh viên..." class="editorial-input" style="flex:1;min-width:190px;" />
+            <button id="chainSubmitBtn" type="submit" class="wax-btn">Gửi ↵</button>
+          </div>
+          <p id="chainFeedback" style="margin:0;font-size:12px;font-weight:600;color:var(--muted);min-height:18px;">
+            Gõ từ có tiếng đầu trùng khớp (đúng cả dấu thanh) với tiếng cuối của từ trước.
+          </p>
+          <div style="display:flex;gap:8px;">
+            <button id="chainHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="chainHintsLeft">3</span>)</button>
+            <button id="chainRestartBtn" type="button" class="chip-btn">🔄 Ván mới</button>
+          </div>
+        </form>
+
+        <!-- Col 2: Mode & Tempo -->
+        <div class="paper-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);">Chế độ &amp; Nhịp độ</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="chainModeBot" type="button" class="chip-btn active">Đấu Máy</button>
+            <button id="chainModeSolo" type="button" class="chip-btn">Tự Luyện</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="diffEasy" type="button" class="chip-btn">Dễ (25s)</button>
+            <button id="diffNormal" type="button" class="chip-btn active-gold">Vừa (18s)</button>
+            <button id="diffHard" type="button" class="chip-btn">Khó (12s)</button>
+          </div>
         </div>
 
-        <div class="desk-grid">
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <div id="fillQuestionCard" class="paper-card" style="display:flex;flex-direction:column;gap:16px;padding:22px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                <span id="fillCategoryBadge" style="padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">Thành ngữ &amp; Tục ngữ</span>
+        <!-- Col 3: Scoreboard Dial -->
+        <div class="paper-card">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;">Bảng điểm trực tiếp</div>
+          <div class="stat-strip">
+            <div class="stat-box"><div class="stat-label">Điểm</div><div id="chainScore" class="stat-val" style="color:var(--crimson);">0</div></div>
+            <div class="stat-box gold"><div class="stat-label">Chuỗi</div><div id="chainLength" class="stat-val" style="color:var(--emerald);">0</div></div>
+            <div class="stat-box"><div class="stat-label">Mạng</div><div id="chainLives" class="stat-val" style="font-size:15px;">❤️❤️❤️</div></div>
+            <div class="stat-box gold"><div class="stat-label">Giờ</div><div id="chainTimer" class="stat-val">18s</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Live Chain Ribbon -->
+      <div class="paper-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h2 class="serif-display" style="margin:0;font-size:15px;font-weight:700;color:var(--emerald);">Dòng chảy chuỗi từ</h2>
+          <span id="chainUsedCount" style="font-size:11px;font-weight:700;color:var(--muted);">1 từ</span>
+        </div>
+        <div id="chainHistory" class="chain-scroll" style="max-height:110px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;padding:2px;"></div>
+      </div>
+    </main>
+
+    <!-- ============ VIEW 2: ĐIỀN TỪ ============ -->
+    <section id="viewFill" class="hidden flex-col gap-3">
+      <div class="bento-3" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+        <div class="stat-box"><div class="stat-label">Câu</div><div id="fillProgress" class="stat-val">1/10</div></div>
+        <div class="stat-box"><div class="stat-label">Điểm</div><div id="fillScore" class="stat-val" style="color:var(--crimson);">0</div></div>
+        <div class="stat-box gold"><div class="stat-label">Combo</div><div id="fillStreak" class="stat-val" style="color:var(--emerald);">0</div></div>
+        <div class="stat-box gold"><div class="stat-label">Kỷ lục</div><div id="fillBest" class="stat-val" style="color:#166534;">0</div></div>
+      </div>
+
+      <div class="desk-grid">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div id="fillQuestionCard" class="paper-card" style="display:flex;flex-direction:column;gap:16px;padding:22px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <span id="fillCategoryBadge" style="padding:4px 12px;border-radius:4px;font-size:11px;font-weight:800;background:#fef3c7;color:#7c2d12;border:1px solid var(--brass);">Thành ngữ &amp; Tục ngữ</span>
                 <button id="fillHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="fillHintsLeft">3</span>)</button>
               </div>
 
@@ -290,7 +259,6 @@
           </div>
         </div>
       </section>
-    </main>
   </div>
 
   <!-- Dictionary Modal -->
