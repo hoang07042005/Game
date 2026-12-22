@@ -545,26 +545,27 @@
         state.boxShake = state.boxShake > 0.2 ? state.boxShake * 0.85 : 0;
         if (state.comboTimer > 0) { state.comboTimer -= frameScale; if (state.comboTimer <= 0) state.comboCount = 0; }
 
-        const substeps = 8, gravity = 0.5 * state.scale * state.embedGravityMult, dt = frameScale / substeps;
+        const substeps = 10, gravity = 0.5 * state.scale * state.embedGravityMult, dt = frameScale / substeps;
         const mergesToSpawn = [];
         for (let step = 0; step < substeps; step++) {
           for (const b of state.bodies) {
             if (b.merged) continue;
             b.vy += gravity * dt;
-            b.vx *= Math.pow(0.992, dt);
+            b.vx *= Math.pow(0.996, dt);
             b.vy *= Math.pow(0.996, dt);
             b.x += b.vx * dt; b.y += b.vy * dt;
             b.ang += b.angVel * dt;
-            // Strong rotational damping so stacked fruits come to rest naturally
-            b.angVel *= Math.pow(0.88, dt);
+            b.angVel *= Math.pow(0.92, dt);
 
-            if (b.x - b.r < 4) { b.x = 4 + b.r; b.vx = Math.abs(b.vx) * 0.22; }
-            else if (b.x + b.r > state.width - 4) { b.x = state.width - 4 - b.r; b.vx = -Math.abs(b.vx) * 0.22; }
+            // Soft zero-bounce wall stop
+            if (b.x - b.r < 4) { b.x = 4 + b.r; if (b.vx < 0) b.vx = 0; b.angVel *= 0.4; }
+            else if (b.x + b.r > state.width - 4) { b.x = state.width - 4 - b.r; if (b.vx > 0) b.vx = 0; b.angVel *= 0.4; }
+            // Smooth floor rolling (rolls freely until hitting a wall or another fruit)
             if (b.y + b.r > state.height - 4) {
               b.y = state.height - 4 - b.r;
-              b.vy = Math.abs(b.vy) < 0.25 ? 0 : -Math.abs(b.vy) * 0.14;
-              b.vx *= 0.92;
-              if (Math.abs(b.vx) < 0.06) { b.vx = 0; b.angVel *= 0.65; }
+              b.vy = 0;
+              b.vx *= Math.pow(0.985, dt);
+              if (Math.abs(b.vx) < 0.05) { b.vx = 0; b.angVel = 0; }
               else { b.angVel = b.vx / Math.max(10, b.r); }
             }
           }
@@ -578,33 +579,37 @@
                 if (a.level === b.level && a.level < FRUITS.length - 1) {
                   a.merged = true; b.merged = true;
                   const tMass = a.mass + b.mass;
-                  // Preserve weighted momentum & natural rolling spin when merging
+                  // Gentle damped merge (no upward pop bounce) preserving natural roll momentum
                   mergesToSpawn.push({
                     level: a.level + 1,
                     x: (a.x * a.mass + b.x * b.mass) / tMass,
                     y: (a.y * a.mass + b.y * b.mass) / tMass,
-                    vx: (a.vx * a.mass + b.vx * b.mass) / tMass,
-                    vy: Math.min((a.vy * a.mass + b.vy * b.mass) / tMass, -0.8),
+                    vx: (a.vx * a.mass + b.vx * b.mass) / tMass * 0.45,
+                    vy: (a.vy * a.mass + b.vy * b.mass) / tMass * 0.25,
                     ang: (a.ang * a.mass + b.ang * b.mass) / tMass,
-                    angVel: (a.angVel * a.mass + b.angVel * b.mass) / tMass * 0.85
+                    angVel: (a.angVel * a.mass + b.angVel * b.mass) / tMass * 0.65
                   });
                   break;
                 }
                 const dist = Math.sqrt(distSq) || 0.001, nx = dx / dist, ny = dy / dist, overlap = minDist - dist;
                 const totalMass = a.mass + b.mass, rA = b.mass / totalMass, rB = a.mass / totalMass;
-                a.x -= nx * overlap * rA; a.y -= ny * overlap * rA; b.x += nx * overlap * rB; b.y += ny * overlap * rB;
+                // Relaxed positional nudge so newly merged fruits roll neighbors aside smoothly without popping
+                const sep = overlap * 0.58;
+                a.x -= nx * sep * rA; a.y -= ny * sep * rA; b.x += nx * sep * rB; b.y += ny * sep * rB;
                 const rvx = b.vx - a.vx, rvy = b.vy - a.vy, velN = rvx * nx + rvy * ny;
                 if (velN < 0) {
-                  const rest = Math.abs(velN) < 0.3 ? 0 : 0.08;
-                  const jImp = -(1 + rest) * velN / (1 / a.mass + 1 / b.mass);
+                  // Zero restitution (no bouncy kick!) — pure soft rolling contact
+                  const jImp = -velN / (1 / a.mass + 1 / b.mass);
                   a.vx -= (jImp * nx) / a.mass; a.vy -= (jImp * ny) / a.mass;
                   b.vx += (jImp * nx) / b.mass; b.vy += (jImp * ny) / b.mass;
-                  // Only transfer rolling spin when relative tangential motion is meaningful (stops micro-jitter spin!)
+                  // Natural tangential rolling velocity proportional to surface contact
                   const tVel = rvx * (-ny) + rvy * nx;
-                  if (step === 0 && Math.abs(tVel) > 0.38) {
-                    const spinDelta = tVel * 0.045;
-                    a.angVel = Math.max(-0.22, Math.min(0.22, a.angVel + spinDelta / Math.max(12, a.r)));
-                    b.angVel = Math.max(-0.22, Math.min(0.22, b.angVel - spinDelta / Math.max(12, b.r)));
+                  if (step === 0 && Math.abs(tVel) > 0.22) {
+                    const spinDelta = tVel * 0.06;
+                    a.angVel = Math.max(-0.2, Math.min(0.2, a.angVel + spinDelta / Math.max(12, a.r)));
+                    b.angVel = Math.max(-0.2, Math.min(0.2, b.angVel - spinDelta / Math.max(12, b.r)));
+                  } else if (Math.abs(tVel) <= 0.12) {
+                    a.angVel *= 0.85; b.angVel *= 0.85;
                   }
                 }
               }
