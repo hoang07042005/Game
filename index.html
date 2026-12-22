@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GameHub — Kho Trò Chơi Web</title>
-  <meta name="description" content="GameHub: Kho 9 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
+  <meta name="description" content="GameHub: Kho 10 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
   <link rel="stylesheet" href="styles/tailwind.css?v=20261217" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -130,7 +130,7 @@
     <section id="chartsSection" class="space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-lg sm:text-xl font-bold tracking-tight">Bảng xếp hạng trò chơi</h2>
-        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">9 trò chơi</span>
+        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">10 trò chơi</span>
       </div>
       <div id="chartsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5"></div>
     </section>
@@ -454,6 +454,30 @@
           "Chọn chế độ 01 Nối Từ hoặc 02 Điền Từ ở thanh bên trái.",
           "Ở Nối Từ, nhập từ ghép 2 tiếng bắt đầu bằng tiếng cuối của từ trước.",
           "Ở Điền Từ, chọn đáp án đúng hoặc gõ chính xác từ còn thiếu."
+        ]
+      },
+      {
+        id: "knife-hit",
+        title: "Knife Hit — Phóng Dao Khúc Gỗ",
+        category: "Hành động",
+        rating: "4.9",
+        reviews: "8,9N",
+        badge: "36 Skin Dao",
+        description: "Phóng dao chính xác vào khúc gỗ đang xoay, né dao đã cắm, chém táo thưởng, hạ Boss mỗi 5 màn và mở khóa 36 mẫu dao.",
+        story: "Thử thách phản xạ cực đã với cơ chế phóng dao vào khúc gỗ xoay đổi tốc và đảo chiều bất ngờ. Hạ gục Boss ở các mốc Màn 5, 10, 15, 20, 25, 30, 40, 45, 50 để sưu tập trọn bộ 36 skin dao độc đáo trong Kho Dao.",
+        url: "games/knife-hit.html",
+        banner: "images/hub/banner-knife-hit.svg",
+        logo: "images/hub/logo-knife-hit.svg",
+        tags: ["Knife Hit", "Hành động", "36 Dao", "Boss"],
+        highlights: [
+          { icon: "🔪", title: "36 Mẫu Dao Độc Đáo", desc: "Kunai, Dao Ngọc Bích, Lửa Đỏ, Anh Đào, Cực Quang, Vương Kiếm Tối Thượng..." },
+          { icon: "🪵", title: "Boss Đổi Tốc Mỗi 5 Màn", desc: "5 chủ đề Boss đổi chiều bất ngờ kèm táo thưởng tăng điểm." },
+          { icon: "🗡️", title: "Kho Sưu Tập Dao", desc: "Mở khóa theo mốc màn chơi, xem trước màu sắc và trang bị ngay." }
+        ],
+        controls: [
+          "Chạm màn hình hoặc nhấn Space để phóng dao vào khúc gỗ.",
+          "Tránh đâm trúng các con dao đã cắm sẵn trên gỗ.",
+          "Chém trúng quả táo để nhận thêm +5 điểm và tích táo."
         ]
       }
     ];

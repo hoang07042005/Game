@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Knife Hit — Phóng Dao Vào Khúc Gỗ</title>
+  <meta name="description" content="Trò chơi Phóng Dao Vào Khúc Gỗ (Knife Hit) với 16 mẫu dao độc đáo mở khóa theo mốc màn chơi, màn Boss mỗi 5 cấp và kho sưu tập skin dao." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-knife-hit.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261222" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif; background: radial-gradient(circle at 50% 15%, #2b1d14 0%, #16100c 60%, #0d0907 100%); color: #f5efe6; overflow-x: hidden; user-select: none; }
+    .glass-panel { background: rgba(28, 20, 15, 0.88); border: 1px solid rgba(251, 191, 36, 0.22); backdrop-filter: blur(10px); }
+    .arena-shell { position: relative; flex: 1; min-height: 460px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(251, 191, 36, 0.22); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); background: linear-gradient(180deg, #231710 0%, #1a120d 55%, #120c09 100%); cursor: pointer; touch-action: none; }
+    .nav-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(41, 37, 36, 0.9); color: #fef3c7; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s ease; }
+    .nav-btn:hover { background: rgba(68, 64, 60, 0.9); }
+    .nav-btn.active { background: #f59e0b; border-color: #f59e0b; color: #0c0a09; }
+    .armory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .armory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .arena-shell { min-height: 520px; } }
+    @media (min-width: 768px) { .armory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    @keyframes popScale { 0% { opacity: 0; transform: scale(0.92) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .animate-pop { animation: popScale 0.24s ease-out forwards; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <header class="w-full max-w-3xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2 min-w-0">
+      <a href="../index.html" class="nav-btn shrink-0" title="Quay về GameHub">← Hub</a>
+      <img src="../images/hub/logo-knife-hit.svg" alt="Knife Hit" style="width:36px;height:36px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+      <div class="min-w-0">
+        <h1 style="margin:0;font-size:15px;font-weight:900;color:#fef3c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">KNIFE HIT</h1>
+        <p style="margin:0;font-size:11px;color:rgba(253,230,138,0.72);white-space:nowrap;">Phóng Dao • <span id="headerUnlockCount">1/36</span> dao</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="navPlayBtn" type="button" class="nav-btn active">🎯 Chơi</button>
+      <button id="navArmoryBtn" type="button" class="nav-btn relative">
+        🗡️ Kho Dao
+        <span id="armoryNewDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:999px;background:#f43f5e;border:2px solid #0c0a09;"></span>
+      </button>
+      <button id="btnSound" type="button" aria-label="Bật hoặc tắt âm thanh" class="nav-btn" style="padding:7px 9px;">🔊</button>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: GAMEPLAY ================= -->
+  <main id="viewPlay" class="flex-1 w-full max-w-3xl mx-auto px-3 pb-4 flex flex-col gap-2.5">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Màn</div>
+          <div id="hudStage" style="font-size:18px;font-weight:900;color:#fbbf24;line-height:1.05;">1</div>
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Điểm</div>
+          <div id="hudScore" style="font-size:18px;font-weight:900;color:#fff;line-height:1.05;">0</div>
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Kỷ lục</div>
+          <div id="hudBest" style="font-size:18px;font-weight:900;color:#34d399;line-height:1.05;">0</div>
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Táo</div>
+          <div id="hudApples" style="font-size:18px;font-weight:900;color:#fb7185;line-height:1.05;">🍎 0</div>
+        </div>
+      </div>
+
+      <div style="text-align:right;min-width:0;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(253,230,138,0.6);font-weight:700;">Mốc dao kế tiếp</div>
+        <div id="hudNextMilestone" style="font-size:12px;font-weight:800;color:#fcd34d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Màn 2: Kunai Ninja</div>
+      </div>
+    </div>
+
+    <div id="arenaWrap" class="arena-shell">
+      <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
+
+      <div id="stageBadge" style="pointer-events:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(0,0,0,0.52);border:1px solid rgba(251,191,36,0.32);color:#fde68a;white-space:nowrap;">
+        MÀN 1 • KHÚC GỖ SỒI
+      </div>
+
+      <div style="pointer-events:none;position:absolute;top:12px;right:12px;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:700;color:#e7e5e4;">
+        Dao: <span id="hudKnifeName" style="color:#fcd34d;">Dao Bếp Thép</span>
+      </div>
+
+      <div id="knivesLeftBar" style="pointer-events:none;position:absolute;left:12px;bottom:16px;display:flex;flex-direction:column-reverse;gap:4px;align-items:center;"></div>
+
+      <div id="tapHint" style="pointer-events:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:rgba(253,230,138,0.75);background:rgba(0,0,0,0.4);padding:5px 12px;border-radius:999px;white-space:nowrap;">
+        Chạm màn hình hoặc nhấn Space để phóng dao
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameOverOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(0,0,0,0.76);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;z-index:20;">
+        <div class="glass-panel animate-pop" style="border-radius:24px;padding:24px;max-width:300px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div style="font-size:38px;">💥</div>
+          <h2 style="margin:0;font-size:20px;font-weight:900;color:#fb7185;">DAO VA CHẠM!</h2>
+          <p id="gameOverStats" style="margin:0;font-size:12px;color:#d6d3d1;line-height:1.5;"></p>
+          <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+            <button id="btnRetry" type="button" style="width:100%;padding:10px;border:none;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#f97316);color:#0c0a09;font-weight:900;font-size:14px;cursor:pointer;">🔄 Chơi lại</button>
+            <button id="btnGoArmoryFromOver" type="button" class="nav-btn" style="width:100%;justify-content:center;padding:9px;">🗡️ Xem Kho Dao</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlock Knife Overlay -->
+      <div id="unlockOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;z-index:30;">
+        <div class="glass-panel animate-pop" style="border-radius:24px;padding:24px;max-width:310px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;border-color:rgba(251,191,36,0.5);">
+          <div style="padding:4px 12px;border-radius:999px;background:rgba(245,158,11,0.2);border:1px solid rgba(251,191,36,0.4);color:#fcd34d;font-size:11px;font-weight:900;text-transform:uppercase;">✨ Mở khóa mẫu dao mới!</div>
+          <canvas id="unlockPreviewCanvas" width="120" height="140" style="border-radius:16px;background:rgba(28,25,23,0.85);border:1px solid rgba(245,158,11,0.25);"></canvas>
+          <div>
+            <h3 id="unlockKnifeName" style="margin:0;font-size:18px;font-weight:900;color:#fff;"></h3>
+            <p id="unlockKnifeDesc" style="margin:4px 0 0;font-size:12px;color:rgba(253,230,138,0.78);"></p>
+          </div>
+          <div style="width:100%;display:flex;gap:8px;">
+            <button id="btnEquipUnlocked" type="button" style="flex:1;padding:10px;border:none;border-radius:12px;background:#10b981;color:#052e16;font-weight:900;font-size:12px;cursor:pointer;">Trang bị ngay</button>
+            <button id="btnContinueAfterUnlock" type="button" class="nav-btn" style="flex:1;justify-content:center;padding:10px;">Tiếp tục chơi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 2: KHO DAO ================= -->
+  <section id="viewArmory" class="hidden flex-1 w-full max-w-3xl mx-auto px-3 pb-6 flex-col gap-3">
+    <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <h2 style="margin:0;font-size:18px;font-weight:900;color:#fef3c7;">🗡️ Kho Sưu Tập Dao</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:#a8a29e;">Vượt qua các mốc màn chơi cố định để mở khóa skin dao mới.</p>
+        </div>
+        <div style="padding:6px 12px;border-radius:12px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.3);color:#fcd34d;font-size:12px;font-weight:900;">
+          Đã mở: <span id="armoryProgressText">1 / 36</span>
+        </div>
+      </div>
+      <div style="width:100%;height:8px;border-radius:999px;background:#292524;overflow:hidden;">
+        <div id="armoryProgressBar" style="height:100%;width:6%;background:linear-gradient(90deg,#f59e0b,#34d399);border-radius:999px;transition:width .3s ease;"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="filterAll" type="button" class="nav-btn active">Tất cả (36)</button>
+          <button id="filterUnlocked" type="button" class="nav-btn">Đã nhận</button>
+          <button id="filterLocked" type="button" class="nav-btn">Chưa nhận</button>
+        </div>
+        <div style="font-size:12px;color:#a8a29e;">Màn cao nhất: <strong id="armoryMaxStage" style="color:#fcd34d;">1</strong></div>
+      </div>
+    </div>
+    <div id="armoryGrid" class="armory-grid"></div>
+  </section>
+
+  <div id="toastBar" style="pointer-events:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.45);opacity:0;transition:opacity .2s ease;background:#1c1917;border:1px solid rgba(251,191,36,0.35);"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const KNIFE_SKINS = [
+        { id: 'steel_classic', name: 'Dao Bếp Thép', rarity: 'Cơ bản', milestoneStage: 0, milestoneLabel: 'Mặc định ban đầu', shape: 'classic', bladeMain: '#e2e8f0', bladeEdge: '#ffffff', bladeDark: '#94a3b8', guard: '#b45309', handle: '#78350f', accent: '#f59e0b', glow: null },
+        { id: 'crimson_kunai', name: 'Kunai Ninja Đỏ', rarity: 'Phổ thông', milestoneStage: 2, milestoneLabel: 'Vượt Màn 2', shape: 'kunai', bladeMain: '#cbd5e1', bladeEdge: '#f8fafc', bladeDark: '#475569', guard: '#1e293b', handle: '#dc2626', accent: '#ef4444', glow: null },
+        { id: 'jade_dagger', name: 'Dao Găm Ngọc Bích', rarity: 'Phổ thông', milestoneStage: 3, milestoneLabel: 'Vượt Màn 3', shape: 'dagger', bladeMain: '#10b981', bladeEdge: '#a7f3d0', bladeDark: '#047857', guard: '#f59e0b', handle: '#064e3b', accent: '#34d399', glow: 'rgba(16,185,129,0.35)' },
+        { id: 'flame_blade', name: 'Kiếm Đoản Lửa Đỏ', rarity: 'Hiếm', milestoneStage: 5, milestoneLabel: 'Hạ Boss Màn 5', shape: 'flame', bladeMain: '#f97316', bladeEdge: '#fef08a', bladeDark: '#b91c1c', guard: '#fbbf24', handle: '#450a0a', accent: '#fb923c', glow: 'rgba(249,115,22,0.5)' },
+        { id: 'frost_spear', name: 'Phi Tiêu Băng Giá', rarity: 'Hiếm', milestoneStage: 7, milestoneLabel: 'Vượt Màn 7', shape: 'crystal', bladeMain: '#38bdf8', bladeEdge: '#e0f2fe', bladeDark: '#0369a1', guard: '#bae6fd', handle: '#0c4a6e', accent: '#7dd3fc', glow: 'rgba(56,189,248,0.45)' },
+        { id: 'hunter_saw', name: 'Dao Răng Cưa Thợ Săn', rarity: 'Hiếm', milestoneStage: 9, milestoneLabel: 'Vượt Màn 9', shape: 'saw', bladeMain: '#9ca3af', bladeEdge: '#f3f4f6', bladeDark: '#374151', guard: '#4d7c0f', handle: '#365314', accent: '#a3e635', glow: null },
+        { id: 'shadow_tanto', name: 'Katana Mini Hắc Ám', rarity: 'Sử thi', milestoneStage: 10, milestoneLabel: 'Hạ Boss Màn 10', shape: 'tanto', bladeMain: '#312e81', bladeEdge: '#c084fc', bladeDark: '#1e1b4b', guard: '#a855f7', handle: '#0f172a', accent: '#d8b4fe', glow: 'rgba(168,85,247,0.5)' },
+        { id: 'golden_crescent', name: 'Lưỡi Hái Hoàng Kim', rarity: 'Sử thi', milestoneStage: 12, milestoneLabel: 'Vượt Màn 12', shape: 'crescent', bladeMain: '#fbbf24', bladeEdge: '#fef9c3', bladeDark: '#b45309', guard: '#fef08a', handle: '#78350f', accent: '#fde047', glow: 'rgba(251,191,36,0.45)' },
+        { id: 'thunder_bolt', name: 'Dao Tia Sét Plasma', rarity: 'Sử thi', milestoneStage: 15, milestoneLabel: 'Hạ Boss Màn 15', shape: 'lightning', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#38bdf8', handle: '#1e293b', accent: '#fef08a', glow: 'rgba(250,204,21,0.55)' },
+        { id: 'imperial_bronze', name: 'Cổ Kiếm Hoàng Triều', rarity: 'Sử thi', milestoneStage: 17, milestoneLabel: 'Vượt Màn 17', shape: 'royal', bladeMain: '#d97706', bladeEdge: '#fde68a', bladeDark: '#78350f', guard: '#10b981', handle: '#451a03', accent: '#34d399', glow: 'rgba(217,119,6,0.4)' },
+        { id: 'venom_kris', name: 'Dao Găm Độc Xà', rarity: 'Huyền thoại', milestoneStage: 20, milestoneLabel: 'Hạ Boss Màn 20', shape: 'kris', bladeMain: '#22c55e', bladeEdge: '#dcfce7', bladeDark: '#14532d', guard: '#a3e635', handle: '#1c1917', accent: '#86efac', glow: 'rgba(34,197,94,0.55)' },
+        { id: 'amethyst_shard', name: 'Lưỡi Pha Lê Tím', rarity: 'Huyền thoại', milestoneStage: 22, milestoneLabel: 'Vượt Màn 22', shape: 'crystal', bladeMain: '#e879f9', bladeEdge: '#fdf4ff', bladeDark: '#86198f', guard: '#f0abfc', handle: '#4a044e', accent: '#f5d0fe', glow: 'rgba(232,121,249,0.5)' },
+        { id: 'cyber_saber', name: 'Dao Laser Không Gian', rarity: 'Huyền thoại', milestoneStage: 25, milestoneLabel: 'Hạ Boss Màn 25', shape: 'cyber', bladeMain: '#06b6d4', bladeEdge: '#ecfeff', bladeDark: '#0e7490', guard: '#f43f5e', handle: '#0f172a', accent: '#22d3ee', glow: 'rgba(6,182,212,0.6)' },
+        { id: 'phoenix_wing', name: 'Dao Hỏa Phượng', rarity: 'Huyền thoại', milestoneStage: 28, milestoneLabel: 'Vượt Màn 28', shape: 'flame', bladeMain: '#e11d48', bladeEdge: '#fde047', bladeDark: '#881337', guard: '#f59e0b', handle: '#4c0519', accent: '#fb7185', glow: 'rgba(225,29,72,0.6)' },
+        { id: 'trident_ocean', name: 'Thần Kích Hải Vương', rarity: 'Thần thoại', milestoneStage: 30, milestoneLabel: 'Hạ Boss Màn 30', shape: 'trident', bladeMain: '#0ea5e9', bladeEdge: '#e0f2fe', bladeDark: '#1d4ed8', guard: '#fbbf24', handle: '#172554', accent: '#38bdf8', glow: 'rgba(14,165,233,0.65)' },
+        { id: 'galaxy_excalibur', name: 'Thánh Kiếm Thiên Hà', rarity: 'Thần thoại', milestoneStage: 35, milestoneLabel: 'Hạ Boss Màn 35', shape: 'royal', bladeMain: '#818cf8', bladeEdge: '#ffffff', bladeDark: '#312e81', guard: '#fbbf24', handle: '#1e1b4b', accent: '#f472b6', glow: 'rgba(129,140,248,0.7)' },
+        { id: 'bamboo_kunai', name: 'Kunai Rừng Trúc', rarity: 'Phổ thông', milestoneStage: 4, milestoneLabel: 'Vượt Màn 4', shape: 'kunai', bladeMain: '#84cc16', bladeEdge: '#ecfccb', bladeDark: '#3f6212', guard: '#a16207', handle: '#365314', accent: '#bef264', glow: null },
+        { id: 'sand_dagger', name: 'Dao Sa Mạc Hoàng Kim', rarity: 'Phổ thông', milestoneStage: 6, milestoneLabel: 'Vượt Màn 6', shape: 'dagger', bladeMain: '#eab308', bladeEdge: '#fef9c3', bladeDark: '#854d0e', guard: '#92400e', handle: '#451a03', accent: '#fde047', glow: null },
+        { id: 'ruby_tanto', name: 'Tanto Hồng Ngọc', rarity: 'Hiếm', milestoneStage: 8, milestoneLabel: 'Vượt Màn 8', shape: 'tanto', bladeMain: '#f43f5e', bladeEdge: '#ffe4e6', bladeDark: '#881337', guard: '#fbbf24', handle: '#4c0519', accent: '#fda4af', glow: 'rgba(244,63,94,0.45)' },
+        { id: 'obsidian_saw', name: 'Cưa Hắc Diện Thạch', rarity: 'Hiếm', milestoneStage: 11, milestoneLabel: 'Vượt Màn 11', shape: 'saw', bladeMain: '#334155', bladeEdge: '#94a3b8', bladeDark: '#0f172a', guard: '#f97316', handle: '#020617', accent: '#fb923c', glow: 'rgba(249,115,22,0.35)' },
+        { id: 'moon_crescent', name: 'Nguyệt Đao Bạc', rarity: 'Hiếm', milestoneStage: 13, milestoneLabel: 'Vượt Màn 13', shape: 'crescent', bladeMain: '#cbd5e1', bladeEdge: '#ffffff', bladeDark: '#475569', guard: '#60a5fa', handle: '#1e3a8a', accent: '#bfdbfe', glow: 'rgba(96,165,250,0.45)' },
+        { id: 'copper_classic', name: 'Dao Đồng Cổ Điển', rarity: 'Phổ thông', milestoneStage: 14, milestoneLabel: 'Vượt Màn 14', shape: 'classic', bladeMain: '#ea580c', bladeEdge: '#fed7aa', bladeDark: '#7c2d12', guard: '#f59e0b', handle: '#431407', accent: '#fb923c', glow: null },
+        { id: 'sakura_blade', name: 'Đoản Kiếm Anh Đào', rarity: 'Sử thi', milestoneStage: 16, milestoneLabel: 'Vượt Màn 16', shape: 'tanto', bladeMain: '#f472b6', bladeEdge: '#fdf2f8', bladeDark: '#9d174d', guard: '#fde68a', handle: '#500724', accent: '#fbcfe8', glow: 'rgba(244,114,182,0.5)' },
+        { id: 'emerald_kris', name: 'Kris Rừng Xanh', rarity: 'Sử thi', milestoneStage: 18, milestoneLabel: 'Vượt Màn 18', shape: 'kris', bladeMain: '#10b981', bladeEdge: '#d1fae5', bladeDark: '#065f46', guard: '#facc15', handle: '#022c22', accent: '#6ee7b7', glow: 'rgba(16,185,129,0.5)' },
+        { id: 'neon_cyber', name: 'Saber Neon Hồng', rarity: 'Sử thi', milestoneStage: 19, milestoneLabel: 'Vượt Màn 19', shape: 'cyber', bladeMain: '#ec4899', bladeEdge: '#fdf2f8', bladeDark: '#831843', guard: '#22d3ee', handle: '#0f172a', accent: '#f9a8d4', glow: 'rgba(236,72,153,0.6)' },
+        { id: 'storm_trident', name: 'Đinh Ba Bão Tố', rarity: 'Sử thi', milestoneStage: 21, milestoneLabel: 'Vượt Màn 21', shape: 'trident', bladeMain: '#6366f1', bladeEdge: '#e0e7ff', bladeDark: '#312e81', guard: '#38bdf8', handle: '#0f172a', accent: '#a5b4fc', glow: 'rgba(99,102,241,0.55)' },
+        { id: 'magma_saw', name: 'Cưa Dung Nham', rarity: 'Huyền thoại', milestoneStage: 23, milestoneLabel: 'Vượt Màn 23', shape: 'saw', bladeMain: '#dc2626', bladeEdge: '#fef08a', bladeDark: '#7f1d1d', guard: '#f59e0b', handle: '#1c1917', accent: '#fb923c', glow: 'rgba(220,38,38,0.6)' },
+        { id: 'aurora_crystal', name: 'Pha Lê Cực Quang', rarity: 'Huyền thoại', milestoneStage: 24, milestoneLabel: 'Vượt Màn 24', shape: 'crystal', bladeMain: '#2dd4bf', bladeEdge: '#f0fdfa', bladeDark: '#0f766e', guard: '#c084fc', handle: '#134e4a', accent: '#99f6e4', glow: 'rgba(45,212,191,0.6)' },
+        { id: 'solar_lightning', name: 'Tia Sét Mặt Trời', rarity: 'Huyền thoại', milestoneStage: 26, milestoneLabel: 'Vượt Màn 26', shape: 'lightning', bladeMain: '#fb923c', bladeEdge: '#fef9c3', bladeDark: '#c2410c', guard: '#facc15', handle: '#431407', accent: '#fde047', glow: 'rgba(251,146,60,0.65)' },
+        { id: 'void_kunai', name: 'Kunai Hư Không', rarity: 'Huyền thoại', milestoneStage: 27, milestoneLabel: 'Vượt Màn 27', shape: 'kunai', bladeMain: '#4c1d95', bladeEdge: '#ddd6fe', bladeDark: '#1e1b4b', guard: '#e879f9', handle: '#09090b', accent: '#c084fc', glow: 'rgba(139,92,246,0.65)' },
+        { id: 'blood_crescent', name: 'Huyết Nguyệt Đao', rarity: 'Huyền thoại', milestoneStage: 29, milestoneLabel: 'Vượt Màn 29', shape: 'crescent', bladeMain: '#be123c', bladeEdge: '#fecdd3', bladeDark: '#4c0519', guard: '#fbbf24', handle: '#1c1917', accent: '#fb7185', glow: 'rgba(190,18,60,0.6)' },
+        { id: 'jade_dragon', name: 'Thanh Long Bảo Kiếm', rarity: 'Thần thoại', milestoneStage: 32, milestoneLabel: 'Vượt Màn 32', shape: 'royal', bladeMain: '#059669', bladeEdge: '#a7f3d0', bladeDark: '#064e3b', guard: '#fbbf24', handle: '#022c22', accent: '#fde047', glow: 'rgba(16,185,129,0.7)' },
+        { id: 'ghost_cyber', name: 'Lưỡi Quang Tử Trắng', rarity: 'Thần thoại', milestoneStage: 34, milestoneLabel: 'Vượt Màn 34', shape: 'cyber', bladeMain: '#f8fafc', bladeEdge: '#ffffff', bladeDark: '#94a3b8', guard: '#38bdf8', handle: '#0f172a', accent: '#7dd3fc', glow: 'rgba(248,250,252,0.7)' },
+        { id: 'inferno_trident', name: 'Thần Kích Địa Ngục', rarity: 'Thần thoại', milestoneStage: 40, milestoneLabel: 'Hạ Boss Màn 40', shape: 'trident', bladeMain: '#ef4444', bladeEdge: '#fef08a', bladeDark: '#7f1d1d', guard: '#f59e0b', handle: '#1c1917', accent: '#fb923c', glow: 'rgba(239,68,68,0.72)' },
+        { id: 'diamond_kris', name: 'Thánh Kris Kim Cương', rarity: 'Tối thượng', milestoneStage: 45, milestoneLabel: 'Hạ Boss Màn 45', shape: 'kris', bladeMain: '#e0f2fe', bladeEdge: '#ffffff', bladeDark: '#38bdf8', guard: '#f472b6', handle: '#0c4a6e', accent: '#bae6fd', glow: 'rgba(186,230,253,0.8)' },
+        { id: 'imperial_omega', name: 'Vương Kiếm Tối Thượng', rarity: 'Tối thượng', milestoneStage: 50, milestoneLabel: 'Hạ Boss Màn 50', shape: 'royal', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#b45309', guard: '#ef4444', handle: '#1c1917', accent: '#fde047', glow: 'rgba(250,204,21,0.85)' }
+      ];
+
+      const BOSS_THEMES = [
+        { name: 'BOSS: BÁNH XE CỔ', outer: '#7c2d12', inner: '#d97706', ring: '#92400e', accent: '#fde047' },
+        { name: 'BOSS: KHIÊN BĂNG GIÁ', outer: '#0369a1', inner: '#7dd3fc', ring: '#0284c7', accent: '#e0f2fe' },
+        { name: 'BOSS: TRỐNG LỬA ĐỎ', outer: '#7f1d1d', inner: '#ef4444', ring: '#991b1b', accent: '#fef08a' },
+        { name: 'BOSS: LÕI ĐỘC XÀ', outer: '#14532d', inner: '#4ade80', ring: '#166534', accent: '#bbf7d0' },
+        { name: 'BOSS: CỔNG THIÊN HÀ', outer: '#312e81', inner: '#a78bfa', ring: '#4338ca', accent: '#f0abfc' }
+      ];
+
+      function readStore(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw !== null ? JSON.parse(raw) : fallback; } catch { return fallback; }
+      }
+      function writeStore(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      const save = {
+        bestScore: readStore('kh_best_score', 0),
+        maxStageCleared: readStore('kh_max_stage', 0),
+        apples: readStore('kh_apples', 0),
+        unlockedIds: readStore('kh_unlocked', ['steel_classic']),
+        equippedId: readStore('kh_equipped', 'steel_classic')
+      };
+      if (!Array.isArray(save.unlockedIds) || !save.unlockedIds.includes('steel_classic')) save.unlockedIds = ['steel_classic'];
+      if (!save.unlockedIds.includes(save.equippedId)) save.equippedId = 'steel_classic';
+
+      function persistSave() {
+        writeStore('kh_best_score', save.bestScore);
+        writeStore('kh_max_stage', save.maxStageCleared);
+        writeStore('kh_apples', save.apples);
+        writeStore('kh_unlocked', save.unlockedIds);
+        writeStore('kh_equipped', save.equippedId);
+      }
+
+      function emitRoomEvent(type, extra = {}) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type, score: game.score, ...extra }, location.origin);
+          }
+        } catch {}
+      }
+
+      let audioCtx = null;
+      let soundOn = true;
+      function getAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function sfx(type) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        if (type === 'hit') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(175, now); osc.frequency.exponentialRampToValueAtTime(62, now + 0.08);
+          gain.gain.setValueAtTime(0.24, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'apple') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(1180, now + 0.11);
+          gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'clang') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(780, now); osc.frequency.exponentialRampToValueAtTime(190, now + 0.24);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now); osc.stop(now + 0.27);
+        } else if (type === 'shatter') {
+          osc.type = 'square'; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.22);
+          gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'unlock') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18); osc.frequency.setValueAtTime(1046.5, now + 0.27);
+          gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now); osc.stop(now + 0.52);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBar');
+        el.textContent = msg; el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2100);
+      }
+
+      function getSkinById(id) { return KNIFE_SKINS.find(k => k.id === id) || KNIFE_SKINS[0]; }
+
+      function drawKnifeSprite(ctx, skin, scale, locked) {
+        ctx.save(); ctx.scale(scale, scale);
+        const pal = locked
+          ? { bladeMain: '#52525b', bladeEdge: '#71717a', bladeDark: '#3f3f46', guard: '#52525b', handle: '#27272a', accent: '#71717a', glow: null }
+          : skin;
+        if (pal.glow) { ctx.shadowColor = pal.glow; ctx.shadowBlur = 12; }
+        ctx.fillStyle = pal.bladeMain;
+        ctx.beginPath();
+        if (skin.shape === 'kunai') { ctx.moveTo(0, -44); ctx.lineTo(10, -14); ctx.lineTo(0, 4); ctx.lineTo(-10, -14); ctx.closePath(); }
+        else if (skin.shape === 'dagger') { ctx.moveTo(0, -45); ctx.quadraticCurveTo(9, -22, 6, 6); ctx.lineTo(-6, 6); ctx.quadraticCurveTo(-9, -22, 0, -45); ctx.closePath(); }
+        else if (skin.shape === 'flame') { ctx.moveTo(0, -46); ctx.lineTo(7, -32); ctx.lineTo(4, -24); ctx.lineTo(10, -14); ctx.lineTo(5, -6); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-5, -8); ctx.lineTo(-9, -18); ctx.lineTo(-4, -28); ctx.closePath(); }
+        else if (skin.shape === 'crystal') { ctx.moveTo(0, -46); ctx.lineTo(9, -26); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-9, -26); ctx.closePath(); }
+        else if (skin.shape === 'saw') { ctx.moveTo(0, -44); ctx.lineTo(8, -32); ctx.lineTo(8, 6); ctx.lineTo(-7, 6); ctx.lineTo(-7, -2); ctx.lineTo(-10, -6); ctx.lineTo(-7, -10); ctx.lineTo(-10, -14); ctx.lineTo(-7, -18); ctx.lineTo(-10, -22); ctx.lineTo(-6, -30); ctx.closePath(); }
+        else if (skin.shape === 'tanto') { ctx.moveTo(-2, -46); ctx.lineTo(7, -30); ctx.lineTo(6, 6); ctx.lineTo(-5, 6); ctx.lineTo(-6, -34); ctx.closePath(); }
+        else if (skin.shape === 'crescent') { ctx.moveTo(-2, -45); ctx.quadraticCurveTo(15, -24, 7, 6); ctx.lineTo(-5, 6); ctx.quadraticCurveTo(3, -18, -2, -45); ctx.closePath(); }
+        else if (skin.shape === 'lightning') { ctx.moveTo(1, -46); ctx.lineTo(10, -24); ctx.lineTo(2, -20); ctx.lineTo(9, -4); ctx.lineTo(4, 6); ctx.lineTo(-6, 6); ctx.lineTo(-1, -12); ctx.lineTo(-9, -16); ctx.closePath(); }
+        else if (skin.shape === 'kris') { ctx.moveTo(0, -46); ctx.bezierCurveTo(10, -34, -6, -24, 7, -12); ctx.bezierCurveTo(10, -4, 4, 2, 5, 6); ctx.lineTo(-5, 6); ctx.bezierCurveTo(-10, -6, 4, -16, -7, -28); ctx.closePath(); }
+        else if (skin.shape === 'cyber') { ctx.moveTo(0, -46); ctx.lineTo(7, -34); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-7, -34); ctx.closePath(); }
+        else if (skin.shape === 'trident') { ctx.moveTo(0, -46); ctx.lineTo(4, -22); ctx.lineTo(10, -34); ctx.lineTo(11, -14); ctx.lineTo(5, -8); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-5, -8); ctx.lineTo(-11, -14); ctx.lineTo(-10, -34); ctx.lineTo(-4, -22); ctx.closePath(); }
+        else if (skin.shape === 'royal') { ctx.moveTo(0, -47); ctx.lineTo(8, -32); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-8, -32); ctx.closePath(); }
+        else { ctx.moveTo(0, -44); ctx.quadraticCurveTo(8, -28, 7, 6); ctx.lineTo(-6, 6); ctx.lineTo(-6, -30); ctx.closePath(); }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(0, 4); ctx.stroke();
+        ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.32; ctx.fillRect(-5, -24, 5, 29); ctx.globalAlpha = 1;
+        ctx.fillStyle = pal.guard;
+        if (skin.shape === 'royal' || skin.shape === 'trident') { ctx.beginPath(); ctx.moveTo(-14, 5); ctx.lineTo(14, 5); ctx.lineTo(10, 12); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); }
+        else ctx.fillRect(-10, 5, 20, 6);
+        ctx.fillStyle = pal.handle; ctx.beginPath(); ctx.roundRect(-4.5, 11, 9, 24, 3); ctx.fill();
+        ctx.fillStyle = pal.accent;
+        for (let y = 15; y <= 29; y += 6) ctx.fillRect(-4.5, y, 9, 2.2);
+        if (skin.shape === 'kunai') { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 39, 5.2, 0, Math.PI * 2); ctx.stroke(); }
+        else { ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, 36, 4.5, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      }
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const game = {
+        activeView: 'play', armoryFilter: 'all', width: 400, height: 520, cx: 200, logY: 175, logRadius: 74, knifeY: 425,
+        stage: 1, baseStage: 1, score: 0, knivesToThrow: 7, knivesLeft: 7, logAngle: 0, logSpeed: 0.028, speedTimer: 0, targetSpeed: 0.028,
+        logRecoil: 0, shake: 0, isBoss: false, bossTheme: null, stuckKnives: [], apples: [], flyingKnife: null, bouncingKnife: null,
+        particles: [], shatterPieces: [], phase: 'playing', pendingUnlockSkin: null, rafId: null
+      };
+
+      function getNextMilestoneSkin() { return KNIFE_SKINS.find(s => !save.unlockedIds.includes(s.id)) || null; }
+
+      function updateHUD() {
+        document.getElementById('hudStage').textContent = String(game.stage);
+        document.getElementById('hudScore').textContent = String(game.score);
+        document.getElementById('hudBest').textContent = String(save.bestScore);
+        document.getElementById('hudApples').textContent = `🍎 ${save.apples}`;
+        document.getElementById('hudKnifeName').textContent = getSkinById(save.equippedId).name;
+        document.getElementById('headerUnlockCount').textContent = `${save.unlockedIds.length}/${KNIFE_SKINS.length}`;
+        const nextSkin = getNextMilestoneSkin();
+        document.getElementById('hudNextMilestone').textContent = nextSkin ? `Màn ${nextSkin.milestoneStage}: ${nextSkin.name}` : 'Đã mở toàn bộ 36 dao! 🏆';
+        const badge = document.getElementById('stageBadge');
+        badge.textContent = game.isBoss && game.bossTheme ? `MÀN ${game.stage} • ${game.bossTheme.name}` : `MÀN ${game.stage} • KHÚC GỖ SỒI`;
+        badge.style.background = game.isBoss ? 'rgba(136,19,55,0.88)' : 'rgba(0,0,0,0.52)';
+        const bar = document.getElementById('knivesLeftBar');
+        bar.innerHTML = '';
+        for (let i = 0; i < game.knivesToThrow; i++) {
+          const used = i >= game.knivesLeft;
+          const dot = document.createElement('div');
+          dot.style.cssText = used
+            ? 'width:8px;height:20px;border-radius:999px;background:rgba(68,64,60,0.6);border:1px solid rgba(87,83,78,0.4);'
+            : 'width:8px;height:20px;border-radius:999px;background:linear-gradient(0deg,#f59e0b,#fef08a);box-shadow:0 2px 6px rgba(245,158,11,0.4);';
+          bar.appendChild(dot);
+        }
+      }
+
+      function angleDiff(a, b) {
+        let d = (a - b) % (Math.PI * 2);
+        if (d < -Math.PI) d += Math.PI * 2;
+        if (d > Math.PI) d -= Math.PI * 2;
+        return Math.abs(d);
+      }
+
+      function setupStage(stageNum) {
+        game.stage = stageNum;
+        game.isBoss = stageNum % 5 === 0;
+        game.bossTheme = game.isBoss ? BOSS_THEMES[Math.floor((stageNum / 5 - 1) % BOSS_THEMES.length)] : null;
+        game.knivesToThrow = game.isBoss ? Math.min(12, 8 + Math.floor(stageNum / 10)) : Math.min(11, 6 + Math.floor((stageNum - 1) / 3));
+        game.knivesLeft = game.knivesToThrow;
+        game.flyingKnife = null; game.bouncingKnife = null; game.shatterPieces = []; game.logRecoil = 0; game.phase = 'playing';
+        const base = 0.026 + Math.min(stageNum * 0.0022, 0.042);
+        game.logSpeed = stageNum % 2 === 0 ? -base : base; game.targetSpeed = game.logSpeed; game.speedTimer = 0;
+        game.stuckKnives = [];
+        const preCount = stageNum === 1 ? 0 : Math.min(3, 1 + Math.floor(stageNum / 4));
+        const usedAngles = [];
+        for (let i = 0; i < preCount; i++) {
+          let ang = Math.random() * Math.PI * 2, tries = 0;
+          while (usedAngles.some(a => angleDiff(a, ang) < 0.55) && tries < 25) { ang = Math.random() * Math.PI * 2; tries++; }
+          usedAngles.push(ang); game.stuckKnives.push({ angle: ang, skinId: 'steel_classic' });
+        }
+        game.apples = [];
+        const appleCount = game.isBoss ? 2 : (Math.random() < 0.75 ? 1 : 0);
+        for (let i = 0; i < appleCount; i++) {
+          let ang = Math.random() * Math.PI * 2, tries = 0;
+          while (usedAngles.some(a => angleDiff(a, ang) < 0.45) && tries < 25) { ang = Math.random() * Math.PI * 2; tries++; }
+          usedAngles.push(ang); game.apples.push({ angle: ang, alive: true });
+        }
+        updateHUD();
+      }
+
+      function spawnParticles(x, y, color, count, speed) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2, spd = (0.4 + Math.random() * 0.8) * speed;
+          game.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5, size: 2.5 + Math.random() * 4, color, life: 1 });
+        }
+      }
+
+      function throwKnife() {
+        if (game.activeView !== 'play' || game.phase !== 'playing' || game.flyingKnife || game.knivesLeft <= 0) return;
+        document.getElementById('tapHint').classList.add('hidden');
+        game.flyingKnife = { y: game.knifeY, vy: -34, skinId: save.equippedId };
+      }
+
+      function checkMilestoneUnlock(clearedStage) {
+        if (clearedStage > save.maxStageCleared) save.maxStageCleared = clearedStage;
+        const newlyUnlocked = KNIFE_SKINS.filter(s => s.milestoneStage > 0 && clearedStage >= s.milestoneStage && !save.unlockedIds.includes(s.id));
+        if (newlyUnlocked.length > 0) {
+          newlyUnlocked.forEach(s => save.unlockedIds.push(s.id));
+          persistSave(); document.getElementById('armoryNewDot').classList.remove('hidden');
+          return newlyUnlocked[0];
+        }
+        persistSave();
+        return null;
+      }
+
+      function showUnlockModal(skin) {
+        game.phase = 'unlock_modal'; game.pendingUnlockSkin = skin; sfx('unlock');
+        document.getElementById('unlockKnifeName').textContent = skin.name;
+        document.getElementById('unlockKnifeDesc').textContent = `${skin.rarity} • Mở khóa tại ${skin.milestoneLabel}`;
+        const pCanvas = document.getElementById('unlockPreviewCanvas'), pCtx = pCanvas.getContext('2d');
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        pCtx.save(); pCtx.translate(pCanvas.width / 2, pCanvas.height / 2 + 6); drawKnifeSprite(pCtx, skin, 1.35, false); pCtx.restore();
+        const ov = document.getElementById('unlockOverlay'); ov.classList.remove('hidden'); ov.classList.add('flex');
+        updateHUD();
+      }
+
+      function triggerStageClear() {
+        game.phase = 'clearing'; sfx('shatter'); game.shake = 10;
+        emitRoomEvent('GAMEHUB_WIN', { passed: true });
+        const baseColor = game.isBoss && game.bossTheme ? game.bossTheme.inner : '#c28144';
+        const barkColor = game.isBoss && game.bossTheme ? game.bossTheme.outer : '#5c3317';
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          game.shatterPieces.push({ x: game.cx, y: game.logY, vx: Math.cos(ang) * (4 + Math.random() * 4), vy: Math.sin(ang) * (4 + Math.random() * 4) - 3, rot: ang, vrot: (Math.random() - 0.5) * 0.2, color: i % 2 === 0 ? baseColor : barkColor });
+        }
+        spawnParticles(game.cx, game.logY, '#fbbf24', 22, 6);
+        const unlockedSkin = checkMilestoneUnlock(game.stage);
+        setTimeout(() => {
+          if (unlockedSkin) showUnlockModal(unlockedSkin);
+          else setupStage(game.stage + 1);
+        }, 680);
+      }
+
+      function triggerGameOver() {
+        game.phase = 'gameover'; sfx('clang'); game.shake = 12;
+        if (game.score > save.bestScore) { save.bestScore = game.score; persistSave(); }
+        updateHUD();
+        setTimeout(() => {
+          const nextSkin = getNextMilestoneSkin();
+          const hint = nextSkin ? `Cần vượt Màn ${nextSkin.milestoneStage} để mở khóa "${nextSkin.name}".` : 'Bạn đã sở hữu toàn bộ 36 mẫu dao!';
+          document.getElementById('gameOverStats').textContent = `Bạn dừng ở Màn ${game.stage} với ${game.score} điểm (Kỷ lục: ${save.bestScore}). ${hint}`;
+          const ov = document.getElementById('gameOverOverlay'); ov.classList.remove('hidden'); ov.classList.add('flex');
+        }, 420);
+      }
+
+      function restartRun() {
+        document.getElementById('gameOverOverlay').classList.add('hidden'); document.getElementById('gameOverOverlay').classList.remove('flex');
+        document.getElementById('unlockOverlay').classList.add('hidden'); document.getElementById('unlockOverlay').classList.remove('flex');
+        game.score = 0; setupStage(game.baseStage || 1);
+      }
+
+      function updatePhysics() {
+        if (game.phase === 'playing') {
+          game.speedTimer += 1;
+          if (game.stage >= 3 && game.speedTimer > (game.isBoss ? 85 : 130)) {
+            game.speedTimer = 0;
+            const mag = 0.022 + Math.random() * (0.028 + Math.min(game.stage * 0.0018, 0.032));
+            const reverse = game.isBoss || game.stage >= 5 ? (Math.random() < 0.55 ? -1 : 1) : 1;
+            game.targetSpeed = mag * (game.targetSpeed >= 0 ? reverse : -reverse);
+          }
+          game.logSpeed += (game.targetSpeed - game.logSpeed) * 0.04;
+          game.logAngle += game.logSpeed;
+        }
+        game.logRecoil = game.logRecoil > 0.1 ? game.logRecoil * 0.78 : 0;
+        game.shake = game.shake > 0.2 ? game.shake * 0.82 : 0;
+
+        if (game.flyingKnife && game.phase === 'playing') {
+          game.flyingKnife.y += game.flyingKnife.vy;
+          const hitY = game.logY + game.logRadius + 34;
+          if (game.flyingKnife.y <= hitY) {
+            const impactAngle = Math.PI / 2 - game.logAngle;
+            if (game.stuckKnives.some(k => angleDiff(k.angle, impactAngle) < 0.21)) {
+              game.bouncingKnife = { x: game.cx, y: hitY, vx: (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 3), vy: 6, rot: 0, vrot: 0.26, skinId: game.flyingKnife.skinId };
+              game.flyingKnife = null; spawnParticles(game.cx, game.logY + game.logRadius, '#fde047', 16, 6);
+              triggerGameOver();
+            } else {
+              game.stuckKnives.push({ angle: impactAngle, skinId: game.flyingKnife.skinId });
+              game.flyingKnife = null; game.knivesLeft -= 1; game.score += 1;
+              if (game.score > save.bestScore) save.bestScore = game.score;
+              game.logRecoil = 11; sfx('hit'); spawnParticles(game.cx, game.logY + game.logRadius, '#d97706', 8, 4);
+              for (const apple of game.apples) {
+                if (apple.alive && angleDiff(apple.angle, impactAngle) < 0.27) {
+                  apple.alive = false; save.apples += 1; game.score += 5;
+                  if (game.score > save.bestScore) save.bestScore = game.score;
+                  persistSave(); sfx('apple'); spawnParticles(game.cx, game.logY + game.logRadius + 6, '#f43f5e', 14, 5);
+                }
+              }
+              emitRoomEvent('GAMEHUB_SCORE');
+              updateHUD();
+              if (game.knivesLeft <= 0) triggerStageClear();
+            }
+          }
+        }
+        if (game.bouncingKnife) { game.bouncingKnife.x += game.bouncingKnife.vx; game.bouncingKnife.y += game.bouncingKnife.vy; game.bouncingKnife.vy += 0.55; game.bouncingKnife.rot += game.bouncingKnife.vrot; }
+        for (const p of game.shatterPieces) { p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot; }
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const p = game.particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.032;
+          if (p.life <= 0) game.particles.splice(i, 1);
+        }
+      }
+
+      function drawLog() {
+        const y = game.logY - game.logRecoil, r = game.logRadius;
+        for (const k of game.stuckKnives) {
+          const wa = k.angle + game.logAngle;
+          ctx.save(); ctx.translate(game.cx + Math.cos(wa) * (r + 22), y + Math.sin(wa) * (r + 22)); ctx.rotate(wa - Math.PI / 2);
+          drawKnifeSprite(ctx, getSkinById(k.skinId), 0.92, false); ctx.restore();
+        }
+        for (const a of game.apples) {
+          if (!a.alive) continue;
+          const wa = a.angle + game.logAngle;
+          ctx.save(); ctx.translate(game.cx + Math.cos(wa) * (r + 12), y + Math.sin(wa) * (r + 12)); ctx.rotate(wa + Math.PI / 2);
+          ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fda4af'; ctx.beginPath(); ctx.arc(-3, -3, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(4, -10, 5, 2.5, -0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.save(); ctx.translate(game.cx, y); ctx.rotate(game.logAngle);
+        const outer = game.isBoss && game.bossTheme ? game.bossTheme.outer : '#5c3317';
+        const inner = game.isBoss && game.bossTheme ? game.bossTheme.inner : '#d9a066';
+        const ring = game.isBoss && game.bossTheme ? game.bossTheme.ring : '#a86b32';
+        ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18;
+        ctx.fillStyle = outer; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.fillStyle = inner; ctx.beginPath(); ctx.arc(0, 0, r - 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = ring; ctx.lineWidth = 2.5;
+        for (const frac of [0.72, 0.48, 0.24]) { ctx.beginPath(); ctx.arc(0, 0, (r - 8) * frac, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.strokeStyle = game.isBoss && game.bossTheme ? game.bossTheme.accent : '#78350f'; ctx.lineWidth = 3;
+        for (let i = 0; i < 4; i++) { const ang = (i * Math.PI) / 2; ctx.beginPath(); ctx.moveTo(Math.cos(ang) * 14, Math.sin(ang) * 14); ctx.lineTo(Math.cos(ang) * (r - 12), Math.sin(ang) * (r - 12)); ctx.stroke(); }
+        ctx.fillStyle = outer; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function renderFrame() {
+        ctx.clearRect(0, 0, game.width, game.height);
+        ctx.save();
+        if (game.shake > 0) ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
+        const grad = ctx.createRadialGradient(game.cx, game.logY, 10, game.cx, game.logY, game.logRadius * 2.1);
+        grad.addColorStop(0, game.isBoss ? 'rgba(244,63,94,0.22)' : 'rgba(245,158,11,0.16)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(game.cx, game.logY, game.logRadius * 2.1, 0, Math.PI * 2); ctx.fill();
+        if (game.flyingKnife) { ctx.save(); ctx.translate(game.cx, game.flyingKnife.y); drawKnifeSprite(ctx, getSkinById(game.flyingKnife.skinId), 0.96, false); ctx.restore(); }
+        if (game.phase !== 'clearing' && game.phase !== 'unlock_modal') drawLog();
+        else for (const p of game.shatterPieces) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, game.logRadius * 0.65, 0, Math.PI / 3); ctx.closePath(); ctx.fill(); ctx.restore(); }
+        if (game.phase === 'playing' && !game.flyingKnife && game.knivesLeft > 0) { ctx.save(); ctx.translate(game.cx, game.knifeY); drawKnifeSprite(ctx, getSkinById(save.equippedId), 0.96, false); ctx.restore(); }
+        if (game.bouncingKnife) { ctx.save(); ctx.translate(game.bouncingKnife.x, game.bouncingKnife.y); ctx.rotate(game.bouncingKnife.rot); drawKnifeSprite(ctx, getSkinById(game.bouncingKnife.skinId), 0.96, false); ctx.restore(); }
+        for (const p of game.particles) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1; ctx.restore();
+      }
+
+      function loop() { updatePhysics(); if (game.activeView === 'play') renderFrame(); game.rafId = requestAnimationFrame(loop); }
+
+      function resizeCanvas() {
+        const wrap = document.getElementById('arenaWrap');
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        game.width = rect.width; game.height = rect.height; game.cx = rect.width / 2;
+        game.logRadius = Math.max(58, Math.min(78, rect.width * 0.18));
+        game.logY = Math.max(135, rect.height * 0.34); game.knifeY = rect.height - 78;
+        renderFrame();
+      }
+
+      function renderArmory() {
+        const unlockedCount = save.unlockedIds.length, total = KNIFE_SKINS.length;
+        document.getElementById('armoryProgressText').textContent = `${unlockedCount} / ${total}`;
+        document.getElementById('armoryProgressBar').style.width = `${Math.round((unlockedCount / total) * 100)}%`;
+        document.getElementById('armoryMaxStage').textContent = String(Math.max(1, save.maxStageCleared));
+        document.getElementById('headerUnlockCount').textContent = `${unlockedCount}/${total}`;
+        [
+          { id: 'filterAll', key: 'all', label: `Tất cả (${total})` },
+          { id: 'filterUnlocked', key: 'unlocked', label: `Đã nhận (${unlockedCount})` },
+          { id: 'filterLocked', key: 'locked', label: `Chưa nhận (${total - unlockedCount})` }
+        ].forEach(f => {
+          const btn = document.getElementById(f.id);
+          btn.textContent = f.label;
+          btn.className = game.armoryFilter === f.key ? 'nav-btn active' : 'nav-btn';
+        });
+        const grid = document.getElementById('armoryGrid');
+        grid.innerHTML = '';
+        const list = KNIFE_SKINS.filter(skin => {
+          const ok = save.unlockedIds.includes(skin.id);
+          return game.armoryFilter === 'unlocked' ? ok : game.armoryFilter === 'locked' ? !ok : true;
+        });
+        if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;font-size:13px;color:#a8a29e;">Không có mẫu dao nào trong mục này.</div>'; return; }
+        list.forEach(skin => {
+          const ok = save.unlockedIds.includes(skin.id), eq = save.equippedId === skin.id;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.style.cssText = eq
+            ? 'border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;border:2px solid #34d399;background:rgba(6,78,59,0.38);cursor:pointer;text-align:center;'
+            : ok
+            ? 'border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid rgba(251,191,36,0.3);background:rgba(28,20,15,0.85);cursor:pointer;text-align:center;'
+            : 'border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid #292524;background:rgba(28,25,23,0.7);opacity:0.78;cursor:not-allowed;text-align:center;';
+          const top = document.createElement('div');
+          top.style.cssText = 'width:100%;display:flex;justify-content:space-between;font-size:10px;font-weight:800;';
+          top.innerHTML = ok
+            ? `<span style="color:#fcd34d;">${skin.rarity}</span><span style="color:${eq ? '#34d399' : '#a8a29e'};">${eq ? '✓ Đang dùng' : 'Chọn'}</span>`
+            : `<span style="color:#78716c;">Chưa mở</span><span>🔒</span>`;
+          card.appendChild(top);
+          const pv = document.createElement('canvas'); pv.width = 96; pv.height = 104;
+          pv.style.cssText = 'border-radius:12px;background:rgba(12,10,9,0.75);border:1px solid rgba(255,255,255,0.08);';
+          const pCtx = pv.getContext('2d'); pCtx.save(); pCtx.translate(48, 56); drawKnifeSprite(pCtx, skin, 0.98, !ok); pCtx.restore();
+          card.appendChild(pv);
+          const info = document.createElement('div');
+          info.style.width = '100%';
+          info.innerHTML = `<div style="font-size:12px;font-weight:800;color:${ok ? '#fff' : '#78716c'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${skin.name}</div><div style="font-size:11px;font-weight:600;margin-top:2px;color:${ok ? '#6ee7b7' : '#78716c'};">${ok ? '✓ ' : '🔒 '}${skin.milestoneLabel}</div>`;
+          card.appendChild(info);
+          card.addEventListener('click', () => {
+            if (!ok) { showToast(`Vượt Màn ${skin.milestoneStage} để mở khóa ${skin.name}!`); return; }
+            save.equippedId = skin.id; persistSave(); sfx('apple'); showToast(`Đã trang bị ${skin.name}!`); renderArmory(); updateHUD();
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function switchView(view) {
+        game.activeView = view;
+        document.getElementById('navPlayBtn').className = view === 'play' ? 'nav-btn active' : 'nav-btn';
+        document.getElementById('navArmoryBtn').className = view === 'armory' ? 'nav-btn active relative' : 'nav-btn relative';
+        document.getElementById('viewPlay').classList.toggle('hidden', view !== 'play');
+        document.getElementById('viewArmory').classList.toggle('hidden', view !== 'armory');
+        if (view === 'play') resizeCanvas();
+        else { document.getElementById('armoryNewDot').classList.add('hidden'); renderArmory(); }
+      }
+
+      function init() {
+        document.getElementById('navPlayBtn').addEventListener('click', () => switchView('play'));
+        document.getElementById('navArmoryBtn').addEventListener('click', () => switchView('armory'));
+        document.getElementById('btnSound').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇'; if (soundOn) sfx('apple'); });
+        document.getElementById('arenaWrap').addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) throwKnife(); });
+        window.addEventListener('keydown', (e) => { if ((e.code === 'Space' || e.code === 'ArrowUp') && game.activeView === 'play' && game.phase === 'playing') { e.preventDefault(); throwKnife(); } });
+        document.getElementById('btnRetry').addEventListener('click', restartRun);
+        document.getElementById('btnGoArmoryFromOver').addEventListener('click', () => { restartRun(); switchView('armory'); });
+        document.getElementById('btnEquipUnlocked').addEventListener('click', () => {
+          if (game.pendingUnlockSkin) { save.equippedId = game.pendingUnlockSkin.id; persistSave(); showToast(`Đã trang bị ${game.pendingUnlockSkin.name}!`); }
+          document.getElementById('unlockOverlay').classList.add('hidden'); document.getElementById('unlockOverlay').classList.remove('flex');
+          setupStage(game.stage + 1);
+        });
+        document.getElementById('btnContinueAfterUnlock').addEventListener('click', () => {
+          document.getElementById('unlockOverlay').classList.add('hidden'); document.getElementById('unlockOverlay').classList.remove('flex');
+          setupStage(game.stage + 1);
+        });
+        document.getElementById('filterAll').addEventListener('click', () => { game.armoryFilter = 'all'; renderArmory(); });
+        document.getElementById('filterUnlocked').addEventListener('click', () => { game.armoryFilter = 'unlocked'; renderArmory(); });
+        document.getElementById('filterLocked').addEventListener('click', () => { game.armoryFilter = 'locked'; renderArmory(); });
+        window.addEventListener('resize', resizeCanvas);
+
+        const _ep = new URLSearchParams(location.search);
+        const _d = _ep.get('difficulty');
+        game.baseStage = _ep.get('embed') === '1' ? (_d === 'extreme' ? 20 : _d === 'hard' ? 10 : 1) : 1;
+        setupStage(game.baseStage);
+        resizeCanvas();
+        if (game.rafId) cancelAnimationFrame(game.rafId);
+        game.rafId = requestAnimationFrame(loop);
+      }
+
+      window.onload = init;
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/cloud-save.js"></script>
+  <script>
+    if (window.CloudSave) {
+      CloudSave.init({
+        gameId: 'knife-hit',
+        storageKeys: ['kh_best_score', 'kh_max_stage', 'kh_apples', 'kh_unlocked', 'kh_equipped'],
+        getProgressScore: (keys) => (Number(keys.kh_max_stage) || 0) * 1000 + (Number(keys.kh_best_score) || 0),
+        onCloudLoaded: () => {}
+      });
+    }
+  </script>
+</body>
+</html>
