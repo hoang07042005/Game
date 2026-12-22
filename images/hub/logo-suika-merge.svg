@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="wm" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="55%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#052e16"/>
+    </radialGradient>
+    <radialGradient id="or" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="54" fill="url(#bg)"/>
+  <rect x="14" y="14" width="228" height="228" rx="42" fill="#fffdf7" fill-opacity="0.35" stroke="#92400e" stroke-opacity="0.22" stroke-width="3"/>
+  <!-- Realistic Watermelon -->
+  <circle cx="116" cy="144" r="68" fill="url(#wm)"/>
+  <path d="M88 82 Q74 144 90 206 M116 76 Q108 144 118 212 M144 82 Q154 144 142 206" fill="none" stroke="#052e16" stroke-width="9" stroke-opacity="0.55" stroke-linecap="round"/>
+  <ellipse cx="90" cy="116" rx="18" ry="10" transform="rotate(-35 90 116)" fill="#ffffff" fill-opacity="0.32"/>
+  <path d="M116 78 Q122 58 136 56" fill="none" stroke="#14532d" stroke-width="6" stroke-linecap="round"/>
+  <!-- Small Orange / Tangerine -->
+  <circle cx="182" cy="100" r="34" fill="url(#or)"/>
+  <ellipse cx="171" cy="86" rx="9" ry="5" transform="rotate(-35 171 86)" fill="#fff" fill-opacity="0.38"/>
+  <ellipse cx="192" cy="68" rx="14" ry="7" transform="rotate(-20 192 68)" fill="#16a34a"/>
+</svg>

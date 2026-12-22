@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GameHub — Kho Trò Chơi Web</title>
-  <meta name="description" content="GameHub: Kho 10 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
+  <meta name="description" content="GameHub: Kho 11 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
   <link rel="stylesheet" href="styles/tailwind.css?v=20261217" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -130,7 +130,7 @@
     <section id="chartsSection" class="space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-lg sm:text-xl font-bold tracking-tight">Bảng xếp hạng trò chơi</h2>
-        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">10 trò chơi</span>
+        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">11 trò chơi</span>
       </div>
       <div id="chartsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5"></div>
     </section>
@@ -478,6 +478,30 @@
           "Chạm màn hình hoặc nhấn Space để phóng dao vào khúc gỗ.",
           "Tránh đâm trúng các con dao đã cắm sẵn trên gỗ.",
           "Chém trúng quả táo để nhận thêm +5 điểm và tích táo."
+        ]
+      },
+      {
+        id: "suika-merge",
+        title: "Suika Merge — Ghép Hoa Quả Vật Lý",
+        category: "Giải đố",
+        rating: "4.9",
+        reviews: "10N",
+        badge: "11 Bậc 2048",
+        description: "Thả 11 loại hoa quả chân thực có vật lý 2D vào thùng gỗ, ghép 2 quả giống nhau để tiến hóa đến Dưa Hấu Hoàng Kim 2048.",
+        story: "Sắp xếp khéo léo các loại trái cây chân thực (Anh Đào, Dâu Tây có hạt, Chùm Nho Tím, Quýt, Táo Đỏ, Lê Xanh, Đào Hồng, Dứa Vàng, Dưa Lưới, Dưa Hấu sọc) để tạo chuỗi gộp Combo và chạm mốc 2048 Dưa Hấu Hoàng Kim.",
+        url: "games/suika-merge.html",
+        banner: "images/hub/banner-suika-merge.svg",
+        logo: "images/hub/logo-suika-merge.svg",
+        tags: ["Suika", "Ghép quả", "Vật lý 2D", "2048"],
+        highlights: [
+          { icon: "🍓", title: "11 Loại Quả Vẽ Chân Thực", desc: "Tạo khối 3D tự nhiên, hạt dâu, mắt dứa, lưới dưa lưới, sọc dưa hấu." },
+          { icon: "📦", title: "Khung Thùng Gỗ Vật Lý", desc: "Va chạm tròn lăn mượt, cảnh báo vạch đỏ 2.5s trước khi tràn hộp." },
+          { icon: "✨", title: "Combo & 2 Trợ Giúp", desc: "Lắc hộp sắp xếp lại và Dọn quả nhỏ khi thùng gỗ sắp đầy." }
+        ],
+        controls: [
+          "Di chuột hoặc kéo ngón tay để ngắm vị trí thả trái cây.",
+          "Thả tay hoặc nhấn Space để thả quả rơi vào thùng gỗ.",
+          "Ghép 2 quả giống nhau thành quả lớn hơn đến Dưa Hấu Hoàng Kim."
         ]
       }
     ];

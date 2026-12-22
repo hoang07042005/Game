@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="55%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="wm" cx="34%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="58%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#052e16"/>
+    </radialGradient>
+    <radialGradient id="ap" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#fca5a5"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect x="22" y="22" width="756" height="406" rx="26" fill="#fffdf7" fill-opacity="0.52" stroke="#92400e" stroke-opacity="0.22" stroke-width="3"/>
+  <!-- Fruits illustration -->
+  <g transform="translate(210,235)">
+    <circle r="108" fill="url(#wm)"/>
+    <path d="M-56 -90 Q-78 0 -52 92 M0 -108 Q-12 0 4 108 M56 -90 Q78 0 52 92" fill="none" stroke="#052e16" stroke-width="14" stroke-opacity="0.5" stroke-linecap="round"/>
+    <ellipse cx="-42" cy="-48" rx="28" ry="14" transform="rotate(-35 -42 -48)" fill="#fff" fill-opacity="0.28"/>
+    <circle cx="96" cy="48" r="56" fill="url(#ap)"/>
+    <ellipse cx="78" cy="24" rx="14" ry="8" transform="rotate(-35 78 24)" fill="#fff" fill-opacity="0.34"/>
+    <circle cx="-94" cy="68" r="40" fill="#9333ea"/>
+    <circle cx="-112" cy="84" r="32" fill="#7e22ce"/>
+    <circle cx="-80" cy="88" r="32" fill="#a855f7"/>
+  </g>
+  <!-- Title -->
+  <g transform="translate(415,130)">
+    <rect width="196" height="32" rx="999" fill="#92400e" fill-opacity="0.14"/>
+    <text x="98" y="21" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="13" letter-spacing="1.4" fill="#78350f">VẬT LÝ 2D • 11 BẬC</text>
+    <text x="0" y="102" font-family="system-ui, sans-serif" font-weight="900" font-size="56" fill="#451a03">SUIKA</text>
+    <text x="0" y="160" font-family="system-ui, sans-serif" font-weight="900" font-size="56" fill="#be123c">MERGE</text>
+    <text x="0" y="206" font-family="system-ui, sans-serif" font-weight="600" font-size="19" fill="#78350f">Ghép hoa quả chân thực đến 2048 Hoàng Kim</text>
+  </g>
+</svg>

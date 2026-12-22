@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Suika Merge — Ghép Hoa Quả Vật Lý</title>
+  <meta name="description" content="Trò chơi Ghép Hoa Quả Vật Lý (Suika Merge): thả 11 loại trái cây chân thực có vật lý 2D, ghép 2 quả giống nhau thành quả lớn hơn đến Dưa Hấu Hoàng Kim 2048." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-suika-merge.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261222" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 10%, #fffbeb 0%, #f5ebd1 48%, #e9d9b4 100%); color: #3b2314; overflow-x: hidden; user-select: none; }
+    .orchard-shell { width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 14px; }
+    .orchard-card { background: rgba(255, 253, 247, 0.92); border: 1.5px solid rgba(120, 53, 15, 0.16); border-radius: 20px; box-shadow: 0 10px 28px rgba(69, 26, 3, 0.08); }
+    .orchard-topbar { padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .orchard-btn { padding: 7px 13px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1.5px solid rgba(120, 53, 15, 0.18); background: #fef7e6; color: #451a03; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background .15s ease; }
+    .orchard-btn:hover { background: #fde68a; }
+    .orchard-btn.primary { background: linear-gradient(135deg, #be123c, #e11d48); border-color: #9f1239; color: #fff; }
+    .orchard-btn.primary:hover { opacity: 0.92; }
+    .orchard-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .orchard-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 880px) { .orchard-layout { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 20px; justify-content: center; } }
+    .hud-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .hud-cell { padding: 8px 10px; text-align: center; }
+    .hud-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #92400e; }
+    .hud-val { font-size: 20px; font-weight: 900; line-height: 1.15; margin-top: 1px; }
+    /* Wooden Fruit Crate Frame */
+    .crate-frame { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 580px; border-radius: 24px; padding: 10px; background: linear-gradient(160deg, #9a5a2c 0%, #6b3917 55%, #4b260d 100%); box-shadow: 0 18px 40px rgba(69, 26, 3, 0.28), inset 0 2px 3px rgba(255, 237, 213, 0.3); touch-action: none; cursor: crosshair; }
+    .crate-inner { position: relative; width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #fffef8 0%, #fcf6e3 68%, #f5e6c4 100%); box-shadow: inset 0 4px 14px rgba(69, 26, 3, 0.14); }
+    .evo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 560px) { .evo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 880px) { .evo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .evo-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 14px; border: 1px solid rgba(120, 53, 15, 0.14); background: #fffdf7; }
+    .evo-item.locked { opacity: 0.5; background: #f8f1df; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.92) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="orchard-shell">
+    <header class="orchard-card orchard-topbar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <a href="../index.html" class="orchard-btn shrink-0" title="Quay về GameHub">← Hub</a>
+        <img src="../images/hub/logo-suika-merge.svg" alt="Suika Merge" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+        <div style="min-width:0;">
+          <h1 style="margin:0;font-size:17px;font-weight:900;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SUIKA MERGE</h1>
+          <p style="margin:0;font-size:11px;font-weight:600;color:#78350f;white-space:nowrap;">Ghép Hoa Quả Chân Thực • Mục tiêu 2048 Hoàng Kim</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;">
+        <button id="btnSound" type="button" class="orchard-btn">🔊 Âm thanh</button>
+        <button id="btnRestartTop" type="button" class="orchard-btn primary">🔄 Chơi lại</button>
+      </div>
+    </header>
+
+    <div class="orchard-layout">
+      <!-- Left: Crate Arena -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="hud-strip">
+          <div class="orchard-card hud-cell">
+            <div class="hud-lbl">Điểm</div>
+            <div id="hudScore" class="hud-val" style="color:#be123c;">0</div>
+          </div>
+          <div class="orchard-card hud-cell">
+            <div class="hud-lbl">Kỷ lục</div>
+            <div id="hudBest" class="hud-val" style="color:#15803d;">0</div>
+          </div>
+          <div class="orchard-card hud-cell" style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <div style="text-align:left;min-width:0;">
+              <div class="hud-lbl">Kế tiếp</div>
+              <div id="hudNextName" style="font-size:11px;font-weight:800;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68px;">Dâu Tây</div>
+            </div>
+            <canvas id="nextPreviewCanvas" width="44" height="44" style="flex-shrink:0;"></canvas>
+          </div>
+        </div>
+
+        <div id="canvasShell" class="crate-frame">
+          <div class="crate-inner">
+            <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
+            <div id="dangerBanner" class="hidden" style="pointer-events:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:#e11d48;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(225,29,72,0.4);">
+              ⚠️ Sắp tràn hộp! <span id="dangerCountdown">2.5</span>s
+            </div>
+            <div id="gameOverOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(69,26,3,0.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;z-index:20;">
+              <div class="orchard-card animate-pop" style="padding:24px;max-width:300px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <div style="font-size:40px;">🍉</div>
+                <h2 style="margin:0;font-size:20px;font-weight:900;color:#be123c;">HỘP ĐÃ TRÀN!</h2>
+                <p id="gameOverText" style="margin:0;font-size:12px;font-weight:600;color:#57534e;line-height:1.5;"></p>
+                <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fef3c7;border-radius:14px;padding:10px;">
+                  <div><div class="hud-lbl">Điểm ván này</div><div id="overScore" class="hud-val" style="color:#be123c;">0</div></div>
+                  <div><div class="hud-lbl">Kỷ lục</div><div id="overBest" class="hud-val" style="color:#15803d;">0</div></div>
+                </div>
+                <button id="btnRetry" type="button" class="orchard-btn primary" style="width:100%;justify-content:center;padding:10px;font-size:14px;">🔄 Chơi ván mới</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button id="btnShake" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:9px;">🌀 Lắc hộp (<span id="shakeCount">2</span>)</button>
+          <button id="btnClearSmall" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:9px;">✨ Dọn quả nhỏ (<span id="clearCount">1</span>)</button>
+        </div>
+      </div>
+
+      <!-- Right: Realistic Evolution Catalog & Guide -->
+      <aside style="display:flex;flex-direction:column;gap:12px;">
+        <div class="orchard-card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <h2 style="margin:0;font-size:15px;font-weight:900;color:#451a03;">🌿 Vòng Tiến Hóa Hoa Quả (11 Bậc)</h2>
+            <span id="evoUnlockedBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#166534;">1/11</span>
+          </div>
+          <div id="evolutionGrid" class="evo-grid"></div>
+        </div>
+
+        <div class="orchard-card" style="padding:14px 16px;font-size:12px;line-height:1.55;color:#57361d;">
+          <div style="font-weight:900;color:#451a03;margin-bottom:4px;">📖 Cách chơi nhanh</div>
+          <div>• Kéo chuột / ngón tay để ngắm vị trí, <b>thả tay</b> hoặc nhấn <b>Space</b> để thả quả.</div>
+          <div>• Hai quả giống nhau chạm vào nhau sẽ gộp thành quả bậc lớn hơn (<b>2 → 4 → 8 ... → 2048</b>).</div>
+          <div>• Không để trái cây nằm vượt vạch đỏ quá 2.5 giây!</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toastBar" style="pointer-events:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:#451a03;box-shadow:0 8px 20px rgba(0,0,0,0.3);opacity:0;transition:opacity .2s ease;"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const FRUITS = [
+        { level: 0, name: 'Anh Đào', radius: 16, score: 2, body: '#be123c', light: '#fb7185', stroke: '#7f1d1d', style: 'cherry' },
+        { level: 1, name: 'Dâu Tây', radius: 21, score: 4, body: '#dc2626', light: '#fda4af', stroke: '#881337', style: 'berry' },
+        { level: 2, name: 'Nho Tím', radius: 27, score: 8, body: '#7e22ce', light: '#d8b4fe', stroke: '#4c1d95', style: 'grape' },
+        { level: 3, name: 'Quýt Ngọt', radius: 33, score: 16, body: '#ea580c', light: '#fdba74', stroke: '#9a3412', style: 'citrus' },
+        { level: 4, name: 'Táo Đỏ', radius: 39, score: 32, body: '#c81e1e', light: '#fca5a5', stroke: '#7f1d1d', style: 'apple' },
+        { level: 5, name: 'Lê Xanh', radius: 45, score: 64, body: '#84a92c', light: '#e4f39d', stroke: '#4d6612', style: 'pear' },
+        { level: 6, name: 'Đào Hồng', radius: 52, score: 128, body: '#f4725e', light: '#ffe4c4', stroke: '#b4413c', style: 'peach' },
+        { level: 7, name: 'Dứa Vàng', radius: 59, score: 256, body: '#d99a1e', light: '#fef08a', stroke: '#854d0e', style: 'pineapple' },
+        { level: 8, name: 'Dưa Lưới', radius: 66, score: 512, body: '#8fb184', light: '#e6edd8', stroke: '#486240', style: 'melon' },
+        { level: 9, name: 'Dưa Hấu', radius: 74, score: 1024, body: '#1f6f3b', light: '#4ade80', stroke: '#0c3b1d', style: 'watermelon' },
+        { level: 10, name: 'Hoàng Kim', radius: 82, score: 2048, body: '#eab308', light: '#fef9c3', stroke: '#92400e', style: 'golden' }
+      ];
+
+      function readStore(key, fallback) {
+        try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fallback; } catch { return fallback; }
+      }
+      function writeStore(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      let audioCtx = null, soundOn = true;
+      function getAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function playSfx(type, level) {
+        const ctx = getAudio(); if (!ctx) return;
+        const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        if (type === 'drop') { osc.type = 'sine'; osc.frequency.setValueAtTime(340, now); osc.frequency.exponentialRampToValueAtTime(190, now + 0.08); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09); osc.start(now); osc.stop(now + 0.1); }
+        else if (type === 'merge') { const bf = 320 + (level || 0) * 52; osc.type = 'triangle'; osc.frequency.setValueAtTime(bf, now); osc.frequency.exponentialRampToValueAtTime(bf * 1.48, now + 0.13); gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17); osc.start(now); osc.stop(now + 0.18); }
+        else if (type === 'shake') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, now); osc.frequency.linearRampToValueAtTime(220, now + 0.12); gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15); osc.start(now); osc.stop(now + 0.16); }
+        else if (type === 'over') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.35); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38); osc.start(now); osc.stop(now + 0.4); }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBar');
+        el.textContent = msg; el.style.opacity = '1';
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2100);
+      }
+
+      function emitRoomEvent(type, extra = {}) {
+        try { if (window.parent && window.parent !== window) window.parent.postMessage({ type, score: state.score, ...extra }, location.origin); } catch {}
+      }
+
+      // =========================================================================
+      // PHOTOREALISTIC VECTOR FRUIT RENDERER (NO CARTOON FACES)
+      // =========================================================================
+      function drawLeaf(ctx, x, y, len, wid, rot, col1, col2) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+        const lg = ctx.createLinearGradient(-len, 0, len, 0);
+        lg.addColorStop(0, col1 || '#15803d'); lg.addColorStop(1, col2 || '#4ade80');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.5, -wid, len, 0); ctx.quadraticCurveTo(len * 0.5, wid, 0, 0); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = Math.max(0.7, len * 0.05);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.85, 0); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFruit(ctx, fruit, x, y, r, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle || 0);
+        const st = fruit.style;
+
+        // Soft ground shadow feel
+        ctx.shadowColor = 'rgba(69,26,3,0.18)';
+        ctx.shadowBlur = Math.max(2, r * 0.14);
+        ctx.shadowOffsetY = Math.max(1, r * 0.05);
+
+        if (st === 'cherry') {
+          // Heart-like glossy cherry
+          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.08, 0, 0, r * 1.05);
+          g.addColorStop(0, '#ff8aa1'); g.addColorStop(0.32, '#e11d48'); g.addColorStop(0.82, '#881337'); g.addColorStop(1, '#4c0519');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.65);
+          ctx.bezierCurveTo(r * 0.65, -r * 1.12, r * 1.18, -r * 0.2, r * 0.85, r * 0.62);
+          ctx.bezierCurveTo(r * 0.45, r * 1.08, -r * 0.45, r * 1.08, -r * 0.85, r * 0.62);
+          ctx.bezierCurveTo(-r * 1.18, -r * 0.2, -r * 0.65, -r * 1.12, 0, -r * 0.65);
+          ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(1.4, r * 0.12); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.quadraticCurveTo(r * 0.15, -r * 1.05, r * 0.45, -r * 1.1); ctx.stroke();
+          drawLeaf(ctx, r * 0.08, -r * 0.85, r * 0.65, r * 0.3, -0.55, '#166534', '#4ade80');
+          ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.28, r * 0.2, r * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'berry') {
+          // Real strawberry: tapered cone + golden seeds + jagged green calyx
+          const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, r * 0.05, r * 1.1);
+          g.addColorStop(0, '#fb7185'); g.addColorStop(0.45, '#dc2626'); g.addColorStop(1, '#7f1d1d');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.98);
+          ctx.bezierCurveTo(r * 0.78, r * 0.52, r * 1.08, -r * 0.32, r * 0.58, -r * 0.72);
+          ctx.quadraticCurveTo(0, -r * 0.88, -r * 0.58, -r * 0.72);
+          ctx.bezierCurveTo(-r * 1.08, -r * 0.32, -r * 0.78, r * 0.52, 0, r * 0.98);
+          ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          // Recessed golden seeds
+          ctx.fillStyle = '#fde68a';
+          for (const [sx, sy] of [[-0.45, -0.35], [0, -0.4], [0.45, -0.35], [-0.55, 0], [-0.18, -0.05], [0.22, -0.05], [0.55, 0.02], [-0.32, 0.34], [0.05, 0.3], [0.35, 0.36], [0, 0.62]]) {
+            ctx.beginPath(); ctx.ellipse(sx * r, sy * r, r * 0.05, r * 0.085, sx * 0.3, 0, Math.PI * 2); ctx.fill();
+          }
+          // Calyx leaves
+          for (const a of [-2.4, -1.9, -1.57, -1.2, -0.7]) drawLeaf(ctx, 0, -r * 0.74, r * 0.5, r * 0.18, a, '#14532d', '#4ade80');
+          ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.28, r * 0.16, r * 0.09, -0.5, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'grape') {
+          // Real cluster of glossy purple berries with bloom
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          const berries = [[0, -0.42, 0.37], [-0.38, -0.25, 0.36], [0.38, -0.25, 0.36], [-0.24, 0.12, 0.36], [0.24, 0.12, 0.36], [0, 0.44, 0.35], [-0.46, 0.14, 0.3], [0.46, 0.14, 0.3]];
+          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(0, -r * 0.98); ctx.stroke();
+          drawLeaf(ctx, 0, -r * 0.85, r * 0.58, r * 0.28, -0.45, '#15803d', '#4ade80');
+          for (const [bx, by, br] of berries) {
+            const bg = ctx.createRadialGradient((bx - 0.12) * r, (by - 0.12) * r, r * 0.03, bx * r, by * r, br * r);
+            bg.addColorStop(0, '#e9d5ff'); bg.addColorStop(0.32, '#9333ea'); bg.addColorStop(0.85, '#581c87'); bg.addColorStop(1, '#3b0764');
+            ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx * r, by * r, br * r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.beginPath(); ctx.arc((bx - 0.11) * r, (by - 0.12) * r, br * r * 0.22, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (st === 'citrus') {
+          // Real tangerine: oblate orange + dimpled peel pores + stem button
+          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.1, 0, 0, r * 1.05);
+          g.addColorStop(0, '#fed7aa'); g.addColorStop(0.28, '#fb923c'); g.addColorStop(0.75, '#ea580c'); g.addColorStop(1, '#9a3412');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.02, r * 0.93, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.fillStyle = 'rgba(154,52,18,0.28)';
+          for (let i = 0; i < 20; i++) {
+            const a = i * 2.39996, rad = Math.sqrt(i / 20) * r * 0.84;
+            ctx.beginPath(); ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad * 0.9, Math.max(0.9, r * 0.032), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(0, -r * 0.84, r * 0.1, 0, Math.PI * 2); ctx.fill();
+          drawLeaf(ctx, r * 0.05, -r * 0.86, r * 0.56, r * 0.22, -0.35, '#15803d', '#4ade80');
+          ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.34, r * 0.25, r * 0.13, -0.5, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'apple') {
+          // Real apple: top/bottom indentation + crimson gradient + woody stem + leaf
+          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r * 1.08);
+          g.addColorStop(0, '#fecaca'); g.addColorStop(0.28, '#ef4444'); g.addColorStop(0.75, '#b91c1c'); g.addColorStop(1, '#7f1d1d');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.72);
+          ctx.bezierCurveTo(r * 0.55, -r * 1.12, r * 1.1, -r * 0.45, r * 0.95, r * 0.35);
+          ctx.bezierCurveTo(r * 0.8, r * 0.92, r * 0.35, r * 1.05, 0, r * 0.84);
+          ctx.bezierCurveTo(-r * 0.35, r * 1.05, -r * 0.8, r * 0.92, -r * 0.95, r * 0.35);
+          ctx.bezierCurveTo(-r * 1.1, -r * 0.45, -r * 0.55, -r * 1.12, 0, -r * 0.72);
+          ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = 'rgba(254,226,226,0.2)'; ctx.lineWidth = r * 0.08;
+          ctx.beginPath(); ctx.arc(r * 0.22, 0, r * 0.75, -0.7, 0.7); ctx.stroke();
+          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(2, r * 0.1); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.68); ctx.quadraticCurveTo(r * 0.08, -r * 1.02, r * 0.22, -r * 1.06); ctx.stroke();
+          drawLeaf(ctx, r * 0.06, -r * 0.88, r * 0.52, r * 0.23, -0.42, '#166534', '#4ade80');
+          ctx.fillStyle = 'rgba(255,255,255,0.44)'; ctx.beginPath(); ctx.ellipse(-r * 0.4, -r * 0.28, r * 0.22, r * 0.11, -0.6, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'pear') {
+          // Real bell-shaped green pear with russet speckles
+          const g = ctx.createRadialGradient(-r * 0.26, -r * 0.22, r * 0.08, 0, r * 0.18, r * 1.08);
+          g.addColorStop(0, '#f0fcc0'); g.addColorStop(0.4, '#a3c938'); g.addColorStop(0.85, '#658c1b'); g.addColorStop(1, '#3f5a0d');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.88);
+          ctx.bezierCurveTo(r * 0.42, -r * 0.88, r * 0.48, -r * 0.34, r * 0.74, r * 0.08);
+          ctx.bezierCurveTo(r * 1.02, r * 0.56, r * 0.62, r * 0.98, 0, r * 0.96);
+          ctx.bezierCurveTo(-r * 0.62, r * 0.98, -r * 1.02, r * 0.56, -r * 0.74, r * 0.08);
+          ctx.bezierCurveTo(-r * 0.48, -r * 0.34, -r * 0.42, -r * 0.88, 0, -r * 0.88);
+          ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.fillStyle = 'rgba(120,53,15,0.22)';
+          for (const [dx, dy] of [[-0.2, 0.35], [0.25, 0.45], [-0.35, 0.6], [0.1, 0.65], [0.4, 0.2], [-0.1, 0.12]]) {
+            ctx.beginPath(); ctx.arc(dx * r, dy * r, r * 0.032, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(2, r * 0.085); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.86); ctx.quadraticCurveTo(r * 0.12, -r * 1.08, r * 0.28, -r * 1.05); ctx.stroke();
+          drawLeaf(ctx, r * 0.08, -r * 0.92, r * 0.46, r * 0.2, -0.3, '#15803d', '#4ade80');
+          ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.beginPath(); ctx.ellipse(-r * 0.3, r * 0.24, r * 0.18, r * 0.1, -0.7, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'peach') {
+          // Velvety cleft peach: golden-amber to rosy blush
+          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.12, 0, 0, r * 1.06);
+          g.addColorStop(0, '#ffedd5'); g.addColorStop(0.32, '#fdba74'); g.addColorStop(0.68, '#fb7185'); g.addColorStop(1, '#be123c');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.78);
+          ctx.bezierCurveTo(r * 0.68, -r * 1.05, r * 1.12, -r * 0.25, r * 0.85, r * 0.55);
+          ctx.quadraticCurveTo(r * 0.35, r * 1.06, 0, r * 0.96);
+          ctx.quadraticCurveTo(-r * 0.35, r * 1.06, -r * 0.85, r * 0.55);
+          ctx.bezierCurveTo(-r * 1.12, -r * 0.25, -r * 0.68, -r * 1.05, 0, -r * 0.78);
+          ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = 'rgba(159,18,57,0.28)'; ctx.lineWidth = Math.max(1.5, r * 0.05);
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.74); ctx.quadraticCurveTo(r * 0.12, 0, 0, r * 0.88); ctx.stroke();
+          drawLeaf(ctx, r * 0.04, -r * 0.8, r * 0.58, r * 0.22, -0.45, '#166534', '#4ade80');
+          drawLeaf(ctx, -r * 0.04, -r * 0.8, r * 0.42, r * 0.16, -2.55, '#15803d', '#86efac');
+          ctx.fillStyle = 'rgba(255,255,255,0.34)'; ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.22, r * 0.24, r * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'pineapple') {
+          // Real pineapple: diamond scale texture + spiky layered green crown
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          for (const [ang, len, wid] of [[-1.57, 0.72, 0.22], [-1.95, 0.65, 0.2], [-1.18, 0.65, 0.2], [-2.25, 0.55, 0.17], [-0.88, 0.55, 0.17]]) {
+            drawLeaf(ctx, 0, -r * 0.64, r * len, r * wid, ang, '#14532d', '#4ade80');
+          }
+          ctx.shadowColor = 'rgba(69,26,3,0.18)'; ctx.shadowBlur = r * 0.12;
+          const g = ctx.createRadialGradient(-r * 0.25, -r * 0.1, r * 0.1, 0, r * 0.1, r * 1.0);
+          g.addColorStop(0, '#fef08a'); g.addColorStop(0.5, '#eab308'); g.addColorStop(1, '#a16207');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 0.86, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.save(); ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 0.84, r * 0.86, 0, 0, Math.PI * 2); ctx.clip();
+          ctx.strokeStyle = 'rgba(120,53,15,0.45)'; ctx.lineWidth = Math.max(1.2, r * 0.032);
+          for (let d = -r * 1.4; d <= r * 1.4; d += r * 0.34) {
+            ctx.beginPath(); ctx.moveTo(d, -r); ctx.lineTo(d + r * 1.2, r); ctx.moveTo(d + r * 1.2, -r); ctx.lineTo(d, r); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.2, r * 0.2, r * 0.11, -0.5, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'melon') {
+          // Real cantaloupe: sage-tan rind with organic raised cork netting
+          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r * 1.02);
+          g.addColorStop(0, '#e6edd2'); g.addColorStop(0.45, '#9cb985'); g.addColorStop(0.88, '#5f7d50'); g.addColorStop(1, '#3b5131');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.clip();
+          ctx.strokeStyle = 'rgba(245,235,204,0.58)'; ctx.lineWidth = Math.max(1.1, r * 0.028);
+          for (let i = -3; i <= 3; i++) {
+            ctx.beginPath(); ctx.ellipse(i * r * 0.32, 0, r * 0.22, r * 1.05, 0.2, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(0, i * r * 0.32, r * 1.05, r * 0.22, -0.15, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#5c462e'; ctx.beginPath(); ctx.arc(0, -r * 0.86, r * 0.09, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.35, r * 0.24, r * 0.12, -0.55, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'watermelon') {
+          // Real watermelon: deep forest green + jagged wavy dark-green stripes + curly vine
+          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r * 1.02);
+          g.addColorStop(0, '#4ade80'); g.addColorStop(0.35, '#1f8a4c'); g.addColorStop(0.8, '#14532d'); g.addColorStop(1, '#052e16');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.99, 0, Math.PI * 2); ctx.clip();
+          ctx.strokeStyle = 'rgba(5,46,22,0.68)'; ctx.lineWidth = Math.max(3, r * 0.11); ctx.lineCap = 'round';
+          for (const sx of [-0.62, -0.32, 0, 0.32, 0.62]) {
+            ctx.beginPath();
+            ctx.moveTo(sx * r, -r * 1.05);
+            ctx.bezierCurveTo((sx - 0.16) * r, -r * 0.45, (sx + 0.14) * r, r * 0.15, (sx - 0.08) * r, r * 0.6);
+            ctx.lineTo(sx * r, r * 1.05);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.strokeStyle = '#14532d'; ctx.lineWidth = Math.max(2, r * 0.075); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.95); ctx.bezierCurveTo(r * 0.12, -r * 1.18, r * 0.34, -r * 1.12, r * 0.28, -r * 0.95); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.36, r * 0.26, r * 0.12, -0.58, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Golden heirloom melon 2048
+          ctx.shadowColor = 'rgba(245,158,11,0.65)'; ctx.shadowBlur = 16;
+          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.04);
+          g.addColorStop(0, '#fef9c3'); g.addColorStop(0.35, '#facc15'); g.addColorStop(0.8, '#d97706'); g.addColorStop(1, '#78350f');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.clip();
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1.4, r * 0.03);
+          for (let i = -2; i <= 2; i++) {
+            ctx.beginPath(); ctx.ellipse(i * r * 0.36, 0, r * 0.2, r * 1.02, 0.15, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.28, -r * 0.65); ctx.lineTo(-r * 0.22, -r * 0.96); ctx.lineTo(-r * 0.08, -r * 0.78);
+          ctx.lineTo(0, -r * 1.02); ctx.lineTo(r * 0.08, -r * 0.78); ctx.lineTo(r * 0.22, -r * 0.96); ctx.lineTo(r * 0.28, -r * 0.65);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.34, r * 0.24, r * 0.12, -0.55, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // PHYSICS & STATE
+      // =========================================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const state = {
+        width: 400, height: 500, scale: 1, dangerY: 96, dropY: 50, aimX: 200,
+        score: 0, bestScore: readStore('suika_best_score', 0), currentLevel: 0, nextLevel: 1,
+        canDrop: true, dropCooldown: 0, bodies: [], nextBodyId: 1, particles: [], floatTexts: [],
+        discoveredLevels: new Set([0]), shakeLeft: 2, clearLeft: 1, boxShake: 0, dangerTimer: 0,
+        comboCount: 0, comboTimer: 0, gameOver: false, rafId: null, embedGoal: 0, embedWon: false, embedGravityMult: 1
+      };
+
+      function getFruitRadius(level) { return FRUITS[level].radius * state.scale; }
+      function randomSpawnLevel() {
+        const w = [32, 28, 22, 12, 6]; let r = Math.random() * 100;
+        for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; }
+        return 0;
+      }
+
+      function updateHUD() {
+        document.getElementById('hudScore').textContent = String(state.score);
+        document.getElementById('hudBest').textContent = String(state.bestScore);
+        document.getElementById('shakeCount').textContent = String(state.shakeLeft);
+        document.getElementById('clearCount').textContent = String(state.clearLeft);
+        document.getElementById('btnShake').disabled = state.shakeLeft <= 0 || state.gameOver;
+        document.getElementById('btnClearSmall').disabled = state.clearLeft <= 0 || state.gameOver;
+        const nextF = FRUITS[state.nextLevel];
+        document.getElementById('hudNextName').textContent = nextF.name;
+        const nc = document.getElementById('nextPreviewCanvas'), nCtx = nc.getContext('2d');
+        nCtx.clearRect(0, 0, nc.width, nc.height); drawFruit(nCtx, nextF, 22, 24, 15, 0);
+        document.getElementById('evoUnlockedBadge').textContent = `${state.discoveredLevels.size}/${FRUITS.length}`;
+      }
+
+      function renderEvolutionSidebar() {
+        const grid = document.getElementById('evolutionGrid'); grid.innerHTML = '';
+        FRUITS.forEach(f => {
+          const ok = state.discoveredLevels.has(f.level);
+          const item = document.createElement('div');
+          item.className = 'evo-item' + (ok ? '' : ' locked');
+          const mini = document.createElement('canvas'); mini.width = 40; mini.height = 40; mini.style.flexShrink = '0';
+          drawFruit(mini.getContext('2d'), f, 20, 22, 14, 0);
+          const tx = document.createElement('div'); tx.style.minWidth = '0';
+          tx.innerHTML = `<div style="font-size:11px;font-weight:800;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.level + 1}. ${f.name}</div><div style="font-size:10px;font-weight:700;color:${ok ? '#15803d' : '#92400e'};">+${f.score} đ</div>`;
+          item.append(mini, tx); grid.appendChild(item);
+        });
+      }
+
+      function spawnSplash(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4.5;
+          state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2, r: 2.5 + Math.random() * 4, color, life: 1 });
+        }
+      }
+      function addFloatText(x, y, text, color) { state.floatTexts.push({ x, y, text, color, life: 1 }); }
+      function clampAimX(rawX) { const pad = getFruitRadius(state.currentLevel) + 6; return Math.max(pad, Math.min(state.width - pad, rawX)); }
+
+      function dropCurrentFruit() {
+        if (state.gameOver || !state.canDrop) return;
+        const lvl = state.currentLevel, r = getFruitRadius(lvl), x = clampAimX(state.aimX);
+        state.bodies.push({ id: state.nextBodyId++, level: lvl, x, y: state.dropY, vx: (Math.random() - 0.5) * 0.4, vy: 1.2, r, mass: r * r, ang: 0, angVel: 0, age: 0, popScale: 1, merged: false });
+        state.discoveredLevels.add(lvl); playSfx('drop', lvl);
+        state.currentLevel = state.nextLevel; state.nextLevel = randomSpawnLevel();
+        state.aimX = clampAimX(state.aimX); state.canDrop = false; state.dropCooldown = 26;
+        updateHUD(); renderEvolutionSidebar();
+      }
+
+      function seedChallengeFruits(difficulty) {
+        const count = difficulty === 'extreme' ? 8 : difficulty === 'hard' ? 5 : 0;
+        for (let i = 0; i < count; i++) {
+          const lvl = i % 4;
+          const r = getFruitRadius(lvl);
+          const x = r + 14 + (i * ((state.width - r * 2 - 28) / Math.max(1, count - 1)));
+          const y = state.height - r - 18 - (i % 2) * r * 1.4;
+          state.bodies.push({ id: state.nextBodyId++, level: lvl, x, y, vx: 0, vy: 0, r, mass: r * r, ang: 0, angVel: 0, age: 60, popScale: 1, merged: false });
+          state.discoveredLevels.add(lvl);
+        }
+      }
+
+      function triggerShakeBox() {
+        if (state.gameOver || state.shakeLeft <= 0) return;
+        state.shakeLeft -= 1; state.boxShake = 14; playSfx('shake', 0);
+        for (const b of state.bodies) { b.vx += (Math.random() - 0.5) * 11; b.vy -= 4 + Math.random() * 5; }
+        showToast('🌀 Đã lắc hộp trái cây!'); updateHUD();
+      }
+
+      function triggerClearSmall() {
+        if (state.gameOver || state.clearLeft <= 0) return;
+        const smalls = state.bodies.filter(b => b.level <= 1);
+        if (!smalls.length) { showToast('Không có Anh Đào hoặc Dâu Tây nào để dọn!'); return; }
+        state.clearLeft -= 1;
+        smalls.forEach(b => spawnSplash(b.x, b.y, FRUITS[b.level].body, 10));
+        state.bodies = state.bodies.filter(b => b.level > 1);
+        playSfx('merge', 4); showToast(`✨ Đã dọn ${smalls.length} quả nhỏ!`); updateHUD();
+      }
+
+      function triggerGameOver() {
+        state.gameOver = true; playSfx('over', 0);
+        if (state.score > state.bestScore) { state.bestScore = state.score; writeStore('suika_best_score', state.bestScore); }
+        const hi = Math.max(...Array.from(state.discoveredLevels));
+        document.getElementById('overScore').textContent = String(state.score);
+        document.getElementById('overBest').textContent = String(state.bestScore);
+        document.getElementById('gameOverText').textContent = `Quả lớn nhất bạn ghép được: ${FRUITS[hi].name} (Bậc ${hi + 1}/11).`;
+        document.getElementById('dangerBanner').classList.add('hidden');
+        const ov = document.getElementById('gameOverOverlay'); ov.classList.remove('hidden'); ov.classList.add('flex');
+        updateHUD();
+      }
+
+      function resetGame() {
+        document.getElementById('gameOverOverlay').classList.add('hidden'); document.getElementById('gameOverOverlay').classList.remove('flex');
+        document.getElementById('dangerBanner').classList.add('hidden');
+        const ep = new URLSearchParams(location.search);
+        const diff = ep.get('embed') === '1' ? ep.get('difficulty') : null;
+        state.embedGoal = diff === 'extreme' ? 512 : diff === 'hard' ? 256 : diff === 'normal' ? 64 : 0;
+        state.embedWon = false;
+        state.embedGravityMult = diff === 'extreme' ? 1.25 : 1;
+        state.score = 0; state.bodies = []; state.particles = []; state.floatTexts = [];
+        state.discoveredLevels = new Set([0]); state.currentLevel = 0; state.nextLevel = 1;
+        state.canDrop = true; state.dropCooldown = 0;
+        state.shakeLeft = diff === 'extreme' ? 1 : 2; state.clearLeft = 1;
+        state.boxShake = 0; state.dangerTimer = 0; state.comboCount = 0; state.comboTimer = 0; state.gameOver = false;
+        state.aimX = state.width / 2;
+        if (diff === 'hard' || diff === 'extreme') seedChallengeFruits(diff);
+        updateHUD(); renderEvolutionSidebar();
+      }
+
+      function stepPhysics() {
+        if (state.gameOver) return;
+        if (!state.canDrop) { state.dropCooldown -= 1; if (state.dropCooldown <= 0) state.canDrop = true; }
+        state.boxShake = state.boxShake > 0.2 ? state.boxShake * 0.85 : 0;
+        if (state.comboTimer > 0) { state.comboTimer -= 1; if (state.comboTimer === 0) state.comboCount = 0; }
+
+        const substeps = 7, gravity = 0.48 * state.scale * state.embedGravityMult, dt = 1 / substeps;
+        const mergesToSpawn = [];
+        for (let step = 0; step < substeps; step++) {
+          for (const b of state.bodies) {
+            if (b.merged) continue;
+            b.vy += gravity * dt; b.vx *= Math.pow(0.994, dt); b.vy *= Math.pow(0.996, dt);
+            b.x += b.vx * dt; b.y += b.vy * dt; b.ang += b.angVel * dt; b.angVel *= Math.pow(0.97, dt);
+            if (b.x - b.r < 4) { b.x = 4 + b.r; b.vx = Math.abs(b.vx) * 0.25; }
+            else if (b.x + b.r > state.width - 4) { b.x = state.width - 4 - b.r; b.vx = -Math.abs(b.vx) * 0.25; }
+            if (b.y + b.r > state.height - 4) { b.y = state.height - 4 - b.r; b.vy = -Math.abs(b.vy) * 0.18; b.vx *= 0.94; b.angVel = b.vx / Math.max(10, b.r); }
+          }
+          const n = state.bodies.length;
+          for (let i = 0; i < n; i++) {
+            const a = state.bodies[i]; if (a.merged) continue;
+            for (let j = i + 1; j < n; j++) {
+              const b = state.bodies[j]; if (b.merged) continue;
+              const dx = b.x - a.x, dy = b.y - a.y, distSq = dx * dx + dy * dy, minDist = a.r + b.r;
+              if (distSq < minDist * minDist) {
+                if (a.level === b.level && a.level < FRUITS.length - 1) {
+                  a.merged = true; b.merged = true;
+                  mergesToSpawn.push({ level: a.level + 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: (a.vx + b.vx) * 0.3, vy: Math.min((a.vy + b.vy) * 0.3, -1.2) });
+                  break;
+                }
+                const dist = Math.sqrt(distSq) || 0.001, nx = dx / dist, ny = dy / dist, overlap = minDist - dist;
+                const totalMass = a.mass + b.mass, rA = b.mass / totalMass, rB = a.mass / totalMass;
+                a.x -= nx * overlap * rA; a.y -= ny * overlap * rA; b.x += nx * overlap * rB; b.y += ny * overlap * rB;
+                const rvx = b.vx - a.vx, rvy = b.vy - a.vy, velN = rvx * nx + rvy * ny;
+                if (velN < 0) {
+                  const jImp = -1.16 * velN / (1 / a.mass + 1 / b.mass);
+                  a.vx -= (jImp * nx) / a.mass; a.vy -= (jImp * ny) / a.mass;
+                  b.vx += (jImp * nx) / b.mass; b.vy += (jImp * ny) / b.mass;
+                  const tVel = rvx * (-ny) + rvy * nx;
+                  a.angVel += (tVel * 0.015) / Math.max(10, a.r); b.angVel -= (tVel * 0.015) / Math.max(10, b.r);
+                }
+              }
+            }
+          }
+        }
+
+        if (mergesToSpawn.length) {
+          state.bodies = state.bodies.filter(b => !b.merged);
+          let discoveredNew = false;
+          for (const m of mergesToSpawn) {
+            const f = FRUITS[m.level], r = getFruitRadius(m.level);
+            const cx = Math.max(r + 5, Math.min(state.width - r - 5, m.x)), cy = Math.min(state.height - r - 5, m.y);
+            state.bodies.push({ id: state.nextBodyId++, level: m.level, x: cx, y: cy, vx: m.vx, vy: m.vy, r, mass: r * r, ang: 0, angVel: 0, age: 20, popScale: 0.65, merged: false });
+            state.comboCount += 1; state.comboTimer = 55;
+            const bonus = state.comboCount > 1 ? Math.round(f.score * 0.25 * (state.comboCount - 1)) : 0;
+            state.score += f.score + bonus;
+            if (state.score > state.bestScore) { state.bestScore = state.score; writeStore('suika_best_score', state.bestScore); }
+            emitRoomEvent('GAMEHUB_SCORE');
+            if (!state.embedWon && state.embedGoal > 0 && state.score >= state.embedGoal) {
+              state.embedWon = true; emitRoomEvent('GAMEHUB_WIN', { passed: true }); showToast(`🏆 Đạt mục tiêu ${state.embedGoal}đ trong phòng!`);
+            }
+            if (!state.discoveredLevels.has(m.level)) { state.discoveredLevels.add(m.level); discoveredNew = true; if (m.level >= 7) showToast(`🎉 Mở khóa ${f.name} (+${f.score}đ)!`); }
+            spawnSplash(cx, cy, f.body, 12 + m.level * 2);
+            addFloatText(cx, cy - r * 0.4, state.comboCount > 1 ? `+${f.score + bonus} x${state.comboCount}` : `+${f.score}`, f.stroke);
+            playSfx('merge', m.level);
+          }
+          updateHUD(); if (discoveredNew) renderEvolutionSidebar();
+        }
+
+        let overLine = false;
+        for (const b of state.bodies) {
+          b.age += 1; if (b.popScale < 1) b.popScale = Math.min(1, b.popScale + 0.08);
+          if (b.age > 55 && b.y - b.r < state.dangerY) overLine = true;
+        }
+        const db = document.getElementById('dangerBanner');
+        if (overLine) {
+          state.dangerTimer += 1 / 60;
+          document.getElementById('dangerCountdown').textContent = Math.max(0, 2.5 - state.dangerTimer).toFixed(1);
+          db.classList.remove('hidden');
+          if (state.dangerTimer >= 2.5) triggerGameOver();
+        } else {
+          state.dangerTimer = Math.max(0, state.dangerTimer - 0.05);
+          if (state.dangerTimer <= 0.05) db.classList.add('hidden');
+        }
+        for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.life -= 0.032; if (p.life <= 0) state.particles.splice(i, 1); }
+        for (let i = state.floatTexts.length - 1; i >= 0; i--) { const t = state.floatTexts[i]; t.y -= 0.9; t.life -= 0.022; if (t.life <= 0) state.floatTexts.splice(i, 1); }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, state.width, state.height);
+        ctx.save();
+        if (state.boxShake > 0) ctx.translate((Math.random() - 0.5) * state.boxShake, (Math.random() - 0.5) * state.boxShake * 0.5);
+        ctx.save(); ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = state.dangerTimer > 0.1 ? 'rgba(225,29,72,0.9)' : 'rgba(180,83,9,0.34)';
+        ctx.lineWidth = state.dangerTimer > 0.1 ? 2.5 : 1.6;
+        ctx.beginPath(); ctx.moveTo(8, state.dangerY); ctx.lineTo(state.width - 8, state.dangerY); ctx.stroke(); ctx.restore();
+        if (!state.gameOver && state.canDrop) {
+          const ax = clampAimX(state.aimX);
+          ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(120,53,15,0.28)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(ax, state.dropY + getFruitRadius(state.currentLevel)); ctx.lineTo(ax, state.height - 6); ctx.stroke(); ctx.restore();
+          drawFruit(ctx, FRUITS[state.currentLevel], ax, state.dropY, getFruitRadius(state.currentLevel), 0);
+        }
+        for (const b of state.bodies) drawFruit(ctx, FRUITS[b.level], b.x, b.y, b.r * b.popScale, b.ang);
+        for (const p of state.particles) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        ctx.font = '800 15px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
+        for (const t of state.floatTexts) { ctx.globalAlpha = Math.max(0, t.life); ctx.fillStyle = '#fff'; ctx.strokeStyle = t.color; ctx.lineWidth = 3.5; ctx.strokeText(t.text, t.x, t.y); ctx.fillText(t.text, t.x, t.y); }
+        ctx.globalAlpha = 1; ctx.restore();
+      }
+
+      function loop() { stepPhysics(); render(); state.rafId = requestAnimationFrame(loop); }
+
+      function resizeCanvas() {
+        const inner = canvas.parentElement;
+        const rect = inner.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+        const oldW = state.width || rect.width, oldH = state.height || rect.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        state.width = rect.width; state.height = rect.height;
+        state.scale = Math.max(0.72, Math.min(1.02, rect.width / 410));
+        state.dangerY = Math.round(rect.height * 0.19); state.dropY = Math.round(rect.height * 0.095);
+        state.aimX = clampAimX((state.aimX / oldW) * rect.width);
+        for (const b of state.bodies) { b.x = (b.x / oldW) * rect.width; b.y = (b.y / oldH) * rect.height; b.r = getFruitRadius(b.level); b.mass = b.r * b.r; }
+        render();
+      }
+
+      function init() {
+        const shell = document.getElementById('canvasShell');
+        let dragging = false;
+        const px = (e) => e.clientX - canvas.getBoundingClientRect().left;
+        shell.addEventListener('pointerdown', (e) => { if (e.target.closest('button') || state.gameOver) return; dragging = true; state.aimX = clampAimX(px(e)); });
+        shell.addEventListener('pointermove', (e) => { if (!state.gameOver) state.aimX = clampAimX(px(e)); });
+        shell.addEventListener('pointerup', (e) => { if (!dragging || e.target.closest('button') || state.gameOver) return; dragging = false; state.aimX = clampAimX(px(e)); dropCurrentFruit(); });
+        shell.addEventListener('pointercancel', () => { dragging = false; });
+        window.addEventListener('keydown', (e) => {
+          if (state.gameOver) return;
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.aimX = clampAimX(state.aimX - 22);
+          else if (e.code === 'ArrowRight' || e.code === 'KeyD') state.aimX = clampAimX(state.aimX + 22);
+          else if (e.code === 'Space' || e.code === 'ArrowDown') { e.preventDefault(); dropCurrentFruit(); }
+        });
+        document.getElementById('btnSound').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? '🔊 Âm thanh' : '🔇 Tắt tiếng'; if (soundOn) playSfx('merge', 2); });
+        document.getElementById('btnRestartTop').addEventListener('click', resetGame);
+        document.getElementById('btnRetry').addEventListener('click', resetGame);
+        document.getElementById('btnShake').addEventListener('click', triggerShakeBox);
+        document.getElementById('btnClearSmall').addEventListener('click', triggerClearSmall);
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas(); resetGame();
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      window.onload = init;
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/cloud-save.js"></script>
+  <script>
+    if (window.CloudSave) {
+      CloudSave.init({
+        gameId: 'suika-merge',
+        storageKeys: ['suika_best_score'],
+        getProgressScore: (keys) => Number(keys.suika_best_score) || 0,
+        onCloudLoaded: () => {}
+      });
+    }
+  </script>
+</body>
+</html>
