@@ -24,8 +24,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Check index.html exists
         run: test -f index.html
+
+      - name: Run smoke tests
+        run: node --test tests/smoke.test.mjs
+
+      - name: Prepare static site directory
+        run: |
+          rm -rf _site
+          mkdir -p _site/styles
+          cp *.html cloud-save.js _site/
+          cp styles/tailwind.css _site/styles/
+          cp -r images _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -33,7 +49,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     name: Deploy to GitHub Pages

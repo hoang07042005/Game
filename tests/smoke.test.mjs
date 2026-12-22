@@ -60,22 +60,46 @@ for (const file of HTML_FILES) {
   });
 }
 
-test('index.html: all game entries, URLs, tags, and banners are valid', () => {
+const GAME_FILES = [
+  'fruit-ninja.html',
+  'arrow-escape.html',
+  'candy-kingdom.html',
+  'classic-animal-matching-game.html',
+  'blockudoku.html',
+  'parking-jam.html',
+  'water-sort.html',
+  'tower-defense.html',
+];
+
+test('index.html: all 8 game entries, room.html, URLs, tags, and counts are valid', () => {
   const html = readHtml('index.html');
-  for (const target of ['arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html']) {
+  for (const target of GAME_FILES) {
     assert.ok(html.includes(`url: "${target}"`), `index.html missing game URL: ${target}`);
     assert.ok(fs.existsSync(path.join(ROOT, target)), `Missing target HTML file: ${target}`);
   }
+  assert.ok(html.includes('room.html'), 'index.html should reference room.html');
+  assert.ok(html.includes('8 trò chơi'), 'index.html should display 8 trò chơi');
   assert.ok(html.includes('5.000+ Màn Chơi'), 'index.html should display 5.000+ Màn Chơi');
   assert.ok(html.includes('2.000 màn chơi'), 'index.html should describe Arrow Escape with 2.000 màn chơi');
   assert.ok(!html.includes('ta\\u0309i xu\\u00f4\\u0301ng.webp'), 'index.html should not reference accented Vietnamese image path');
 });
 
-test('All 3 games link back to GameHub (index.html) cleanly', () => {
-  for (const file of ['arrow-escape.html', 'candy-kingdom.html', 'classic-animal-matching-game.html']) {
+test('All HTML pages have meta description and favicon, and games + room link back to index.html', () => {
+  for (const file of HTML_FILES) {
     const html = readHtml(file);
-    assert.ok(html.includes('href="index.html"'), `${file} missing link back to index.html`);
+    assert.match(html, /<meta\s+name="description"/i, `${file}: missing meta description`);
+    assert.match(html, /<link[^>]+rel=["'](?:shortcut )?icon["']/i, `${file}: missing favicon`);
+    if (file !== 'index.html') {
+      assert.match(html, /href=["'](?:\.\/)?index\.html["']/, `${file}: missing link back to index.html`);
+    }
   }
+});
+
+test('tailwind.config.js includes room.html and cloud-save.js, and cloud-save.js is syntactically valid', () => {
+  const tw = fs.readFileSync(path.join(ROOT, 'tailwind.config.js'), 'utf8');
+  assert.ok(tw.includes('./room.html'), 'tailwind.config.js missing ./room.html');
+  assert.ok(tw.includes('./cloud-save.js'), 'tailwind.config.js missing ./cloud-save.js');
+  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'cloud-save.js'), 'utf8')), 'cloud-save.js syntax error');
 });
 
 test('arrow-escape.html: difficulty scaling, solvable level generation, and pinch-to-zoom', () => {
