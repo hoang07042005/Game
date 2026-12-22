@@ -39,9 +39,9 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site/styles
-          cp *.html cloud-save.js _site/
+          cp index.html room.html _site/
+          cp -r games js images _site/
           cp styles/tailwind.css _site/styles/
-          cp -r images _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
