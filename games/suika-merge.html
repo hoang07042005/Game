@@ -13,28 +13,32 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 10%, #fffbeb 0%, #f5ebd1 48%, #e9d9b4 100%); color: #3b2314; overflow-x: hidden; user-select: none; }
-    .orchard-shell { width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 14px; }
-    .orchard-card { background: rgba(255, 253, 247, 0.92); border: 1.5px solid rgba(120, 53, 15, 0.16); border-radius: 20px; box-shadow: 0 10px 28px rgba(69, 26, 3, 0.08); }
-    .orchard-topbar { padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .orchard-btn { padding: 7px 13px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1.5px solid rgba(120, 53, 15, 0.18); background: #fef7e6; color: #451a03; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background .15s ease; }
+    .orchard-shell { width: 100%; max-width: 1120px; margin: 0 auto; padding: 10px 12px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .orchard-card { background: rgba(255, 253, 247, 0.94); border: 1.5px solid rgba(120, 53, 15, 0.16); border-radius: 18px; box-shadow: 0 8px 22px rgba(69, 26, 3, 0.08); }
+    .orchard-topbar { padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .orchard-btn { padding: 7px 12px; border-radius: 11px; font-size: 12px; font-weight: 800; border: 1.5px solid rgba(120, 53, 15, 0.18); background: #fef7e6; color: #451a03; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background .15s ease; }
     .orchard-btn:hover { background: #fde68a; }
     .orchard-btn.primary { background: linear-gradient(135deg, #be123c, #e11d48); border-color: #9f1239; color: #fff; }
     .orchard-btn.primary:hover { opacity: 0.92; }
     .orchard-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .orchard-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
-    @media (min-width: 880px) { .orchard-layout { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 20px; justify-content: center; } }
+    .orchard-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
+    .arena-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .side-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
     .hud-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .hud-cell { padding: 8px 10px; text-align: center; }
-    .hud-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #92400e; }
-    .hud-val { font-size: 20px; font-weight: 900; line-height: 1.15; margin-top: 1px; }
-    /* Wooden Fruit Crate Frame */
-    .crate-frame { position: relative; width: 100%; height: clamp(720px, 112vh, 960px); border-radius: 24px; padding: 10px; background: linear-gradient(160deg, #9a5a2c 0%, #6b3917 55%, #4b260d 100%); box-shadow: 0 18px 40px rgba(69, 26, 3, 0.28), inset 0 2px 3px rgba(255, 237, 213, 0.3); touch-action: none; cursor: crosshair; }
-    .crate-inner { position: relative; width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #fffef8 0%, #fcf6e3 68%, #f5e6c4 100%); box-shadow: inset 0 4px 14px rgba(69, 26, 3, 0.14); }
-    .evo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    @media (min-width: 560px) { .evo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (min-width: 880px) { .evo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .evo-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 14px; border: 1px solid rgba(120, 53, 15, 0.14); background: #fffdf7; }
+    .hud-cell { padding: 7px 8px; text-align: center; }
+    .hud-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #92400e; }
+    .hud-val { font-size: 19px; font-weight: 900; line-height: 1.1; margin-top: 1px; }
+    .crate-frame { position: relative; width: 100%; height: clamp(460px, 64vh, 590px); border-radius: 22px; padding: 8px; background: linear-gradient(160deg, #9a5a2c 0%, #6b3917 55%, #4b260d 100%); box-shadow: 0 14px 32px rgba(69, 26, 3, 0.25), inset 0 2px 3px rgba(255, 237, 213, 0.3); touch-action: none; cursor: crosshair; }
+    .crate-inner { position: relative; width: 100%; height: 100%; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #fffef8 0%, #fcf6e3 68%, #f5e6c4 100%); box-shadow: inset 0 4px 12px rgba(69, 26, 3, 0.14); }
+    .evo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .evo-item { display: flex; align-items: center; gap: 7px; padding: 5px 7px; border-radius: 12px; border: 1px solid rgba(120, 53, 15, 0.14); background: #fffdf7; }
     .evo-item.locked { opacity: 0.5; background: #f8f1df; }
+    @media (min-width: 900px) {
+      .orchard-shell { height: 100vh; padding: 12px 18px; }
+      .orchard-layout { flex: 1; min-height: 0; grid-template-columns: minmax(380px, 470px) minmax(0, 1fr); gap: 16px; }
+      .crate-frame { flex: 1; height: auto; min-height: 0; max-height: none; }
+      .evo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     .hidden { display: none !important; }
     .flex { display: flex; }
     @keyframes popIn { 0% { opacity: 0; transform: scale(0.92) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
@@ -60,25 +64,7 @@
 
     <div class="orchard-layout">
       <!-- Left: Crate Arena -->
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div class="hud-strip">
-          <div class="orchard-card hud-cell">
-            <div class="hud-lbl">Điểm</div>
-            <div id="hudScore" class="hud-val" style="color:#be123c;">0</div>
-          </div>
-          <div class="orchard-card hud-cell">
-            <div class="hud-lbl">Kỷ lục</div>
-            <div id="hudBest" class="hud-val" style="color:#15803d;">0</div>
-          </div>
-          <div class="orchard-card hud-cell" style="display:flex;align-items:center;justify-content:center;gap:6px;">
-            <div style="text-align:left;min-width:0;">
-              <div class="hud-lbl">Kế tiếp</div>
-              <div id="hudNextName" style="font-size:11px;font-weight:800;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68px;">Dâu Tây</div>
-            </div>
-            <canvas id="nextPreviewCanvas" width="44" height="44" style="flex-shrink:0;"></canvas>
-          </div>
-        </div>
-
+      <div class="arena-col">
         <div id="canvasShell" class="crate-frame">
           <div class="crate-inner">
             <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
@@ -99,28 +85,45 @@
             </div>
           </div>
         </div>
-
-        <div style="display:flex;gap:8px;">
-          <button id="btnShake" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:9px;">🌀 Lắc hộp (<span id="shakeCount">2</span>)</button>
-          <button id="btnClearSmall" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:9px;">✨ Dọn quả nhỏ (<span id="clearCount">1</span>)</button>
-        </div>
       </div>
 
-      <!-- Right: Realistic Evolution Catalog & Guide -->
-      <aside style="display:flex;flex-direction:column;gap:12px;">
-        <div class="orchard-card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+      <!-- Right: HUD + Boosters + Evolution Catalog + Guide -->
+      <aside class="side-col">
+        <div class="hud-strip">
+          <div class="orchard-card hud-cell">
+            <div class="hud-lbl">Điểm</div>
+            <div id="hudScore" class="hud-val" style="color:#be123c;">0</div>
+          </div>
+          <div class="orchard-card hud-cell">
+            <div class="hud-lbl">Kỷ lục</div>
+            <div id="hudBest" class="hud-val" style="color:#15803d;">0</div>
+          </div>
+          <div class="orchard-card hud-cell" style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <div style="text-align:left;min-width:0;">
+              <div class="hud-lbl">Kế tiếp</div>
+              <div id="hudNextName" style="font-size:11px;font-weight:800;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72px;">Việt Quất</div>
+            </div>
+            <canvas id="nextPreviewCanvas" width="42" height="42" style="flex-shrink:0;"></canvas>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button id="btnShake" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:10px;">🌀 Lắc hộp (<span id="shakeCount">2</span>)</button>
+          <button id="btnClearSmall" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:10px;">✨ Dọn quả nhỏ (<span id="clearCount">1</span>)</button>
+        </div>
+
+        <div class="orchard-card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <h2 style="margin:0;font-size:15px;font-weight:900;color:#451a03;">🌿 Vòng Tiến Hóa Hoa Quả (11 Bậc)</h2>
-            <span id="evoUnlockedBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#166534;">1/11</span>
+            <h2 style="margin:0;font-size:14px;font-weight:900;color:#451a03;">🌿 Vòng Tiến Hóa (11 Quả Tròn)</h2>
+            <span id="evoUnlockedBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#166534;">1/11</span>
           </div>
           <div id="evolutionGrid" class="evo-grid"></div>
         </div>
 
-        <div class="orchard-card" style="padding:14px 16px;font-size:12px;line-height:1.55;color:#57361d;">
-          <div style="font-weight:900;color:#451a03;margin-bottom:4px;">📖 Cách chơi nhanh</div>
-          <div>• Kéo chuột / ngón tay để ngắm vị trí, <b>thả tay</b> hoặc nhấn <b>Space</b> để thả quả.</div>
-          <div>• Hai quả giống nhau chạm vào nhau sẽ gộp thành quả bậc lớn hơn (<b>2 → 4 → 8 ... → 2048</b>).</div>
-          <div>• Không để trái cây nằm vượt vạch đỏ quá 2.5 giây!</div>
+        <div class="orchard-card" style="padding:11px 14px;font-size:12px;line-height:1.5;color:#57361d;">
+          <div style="font-weight:900;color:#451a03;margin-bottom:2px;">📖 Cách chơi nhanh</div>
+          <div>• Kéo chuột / ngón tay ngắm vị trí, <b>thả tay</b> hoặc <b>Space</b> để thả quả.</div>
+          <div>• Ghép 2 quả giống nhau (<b>2 → 4 → 8 ... → 2048</b>), đừng để vượt vạch đỏ 2.5s!</div>
         </div>
       </aside>
     </div>
