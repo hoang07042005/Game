@@ -21,12 +21,24 @@
     .nav-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 20, 28, 0.85); color: #e2e8f0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all .15s ease; backdrop-filter: blur(8px); }
     .nav-btn:hover { background: rgba(30, 41, 59, 0.92); border-color: #f59e0b; }
     .nav-btn.active { background: #f59e0b; border-color: #f59e0b; color: #0b0d10; }
-    .corner-tl { position: fixed; top: 14px; left: 14px; z-index: 25; display: flex; flex-direction: column; gap: 8px; }
-    .corner-tr { position: fixed; top: 14px; right: 14px; z-index: 25; display: flex; align-items: center; gap: 7px; }
-    .corner-br { position: fixed; bottom: 16px; right: 16px; z-index: 25; padding: 8px 12px; text-align: right; max-width: 210px; pointer-events: none; }
-    .score-cluster { display: flex; align-items: center; gap: 14px; padding: 8px 14px; }
-    .stat-k { font-size: 9px; font-weight: 800; letter-spacing: 0.1em; color: #94a3b8; text-transform: uppercase; }
-    .stat-v { font-size: 19px; font-weight: 900; line-height: 1.05; }
+    .top-hud { position: fixed; top: 0; left: 0; right: 0; z-index: 25; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .top-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .top-hud-row > * { pointer-events: auto; }
+    .top-stage-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .corner-tl, .corner-tr { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .corner-br { position: fixed; bottom: 14px; right: 12px; z-index: 25; padding: 7px 11px; text-align: right; max-width: 190px; pointer-events: none; }
+    .score-cluster { display: flex; align-items: center; gap: 11px; padding: 6px 11px; }
+    .stat-k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+    .stat-v { font-size: 16px; font-weight: 900; line-height: 1.05; }
+    @media (max-width: 639px) {
+      .nav-btn { padding: 6px 9px; font-size: 11px; border-radius: 10px; }
+      .score-cluster { gap: 9px; padding: 5px 9px; }
+      .stat-v { font-size: 14px; }
+      .corner-br { max-width: 150px; padding: 5px 9px; bottom: 44px; right: 10px; }
+      #hudNextMilestone { display: none; }
+      #tapHint { bottom: 10px; font-size: 10px; padding: 4px 10px; }
+      #knivesLeftBar { left: 10px; bottom: 44px; }
+    }
     /* Slide-over Armory Drawer */
     .armory-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 94vw); background: rgba(11, 14, 20, 0.96); border-left: 1px solid rgba(245, 158, 11, 0.35); backdrop-filter: blur(14px); z-index: 40; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; box-shadow: -20px 0 50px rgba(0, 0, 0, 0.65); }
     .armory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -45,19 +57,11 @@
       <div id="arenaWrap" class="arena-shell">
         <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
 
-        <!-- Center Floating Stage Pill -->
-        <div id="stageBadge" style="pointer-events:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:5px 16px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(15,20,28,0.82);border:1px solid rgba(245,158,11,0.42);color:#fde68a;white-space:nowrap;z-index:20;">
-          MÀN 1 • KHÚC GỖ SỒI
-        </div>
-        <div id="patternBadge" style="pointer-events:none;position:fixed;top:48px;left:50%;transform:translateX(-50%);padding:2px 11px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(15,20,28,0.78);border:1px solid rgba(148,163,184,0.28);color:#fde68a;white-space:nowrap;z-index:20;">
-          ↻ Xoay đều
-        </div>
-
         <!-- Bottom-Left Vertical Blade Rack -->
-        <div id="knivesLeftBar" style="pointer-events:none;position:fixed;left:18px;bottom:22px;display:flex;flex-direction:column-reverse;gap:5px;align-items:center;z-index:20;"></div>
+        <div id="knivesLeftBar" style="pointer-events:none;position:fixed;left:16px;bottom:22px;display:flex;flex-direction:column-reverse;gap:4px;align-items:center;z-index:20;"></div>
 
         <!-- Bottom Center Hint -->
-        <div id="tapHint" style="pointer-events:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#cbd5e1;background:rgba(15,20,28,0.72);border:1px solid rgba(148,163,184,0.2);padding:5px 14px;border-radius:999px;white-space:nowrap;z-index:20;">
+        <div id="tapHint" style="pointer-events:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#cbd5e1;background:rgba(15,20,28,0.72);border:1px solid rgba(148,163,184,0.2);padding:5px 14px;border-radius:999px;white-space:nowrap;z-index:20;">
           Chạm màn hình hoặc nhấn Space để phóng
         </div>
 
@@ -92,27 +96,37 @@
       </div>
     </main>
 
-    <!-- Floating Top-Left Corner HUD -->
-    <div class="corner-tl">
-      <div style="display:flex;align-items:center;gap:7px;">
-        <a href="../index.html" class="nav-btn" title="Quay về GameHub">← Hub</a>
-        <div class="hud-chip score-cluster">
-          <div><div class="stat-k">Màn</div><div id="hudStage" class="stat-v" style="color:#fbbf24;">1</div></div>
-          <div><div class="stat-k">Điểm</div><div id="hudScore" class="stat-v" style="color:#fff;">0</div></div>
-          <div><div class="stat-k">Kỷ lục</div><div id="hudBest" class="stat-v" style="color:#34d399;">0</div></div>
+    <!-- Responsive Top HUD Bar (never overlaps on mobile) -->
+    <div class="top-hud">
+      <div class="top-hud-row">
+        <div class="corner-tl">
+          <a href="../index.html" class="nav-btn" title="Quay về GameHub">← Hub</a>
+          <div class="hud-chip score-cluster">
+            <div><div class="stat-k">Màn</div><div id="hudStage" class="stat-v" style="color:#fbbf24;">1</div></div>
+            <div><div class="stat-k">Điểm</div><div id="hudScore" class="stat-v" style="color:#fff;">0</div></div>
+            <div><div class="stat-k">Kỷ lục</div><div id="hudBest" class="stat-v" style="color:#34d399;">0</div></div>
+          </div>
+        </div>
+
+        <div class="corner-tr">
+          <div id="hudApples" class="hud-chip" style="padding:6px 9px;font-size:11px;font-weight:900;color:#fda4af;">🍎 0</div>
+          <button id="navPlayBtn" type="button" class="nav-btn active">🎯</button>
+          <button id="navArmoryBtn" type="button" class="nav-btn relative">
+            🗡️ <span id="headerUnlockCount">1/36</span>
+            <span id="armoryNewDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:999px;background:#f43f5e;border:2px solid #0b0d10;"></span>
+          </button>
+          <button id="btnSound" type="button" aria-label="Bật hoặc tắt âm thanh" class="nav-btn" style="padding:6px 8px;">🔊</button>
         </div>
       </div>
-    </div>
 
-    <!-- Floating Top-Right Controls -->
-    <div class="corner-tr">
-      <div id="hudApples" class="hud-chip" style="padding:7px 11px;font-size:12px;font-weight:900;color:#fda4af;">🍎 0</div>
-      <button id="navPlayBtn" type="button" class="nav-btn active">🎯</button>
-      <button id="navArmoryBtn" type="button" class="nav-btn relative">
-        🗡️ <span id="headerUnlockCount">1/36</span>
-        <span id="armoryNewDot" class="hidden" style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:999px;background:#f43f5e;border:2px solid #0b0d10;"></span>
-      </button>
-      <button id="btnSound" type="button" aria-label="Bật hoặc tắt âm thanh" class="nav-btn" style="padding:7px 9px;">🔊</button>
+      <div class="top-stage-row">
+        <div id="stageBadge" style="padding:4px 12px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(15,20,28,0.84);border:1px solid rgba(245,158,11,0.42);color:#fde68a;white-space:nowrap;">
+          MÀN 1 • KHÚC GỖ SỒI
+        </div>
+        <div id="patternBadge" style="padding:3px 10px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(15,20,28,0.8);border:1px solid rgba(148,163,184,0.28);color:#fde68a;white-space:nowrap;">
+          ↻ Xoay đều
+        </div>
+      </div>
     </div>
 
     <!-- Floating Bottom-Right Weapon Badge -->
