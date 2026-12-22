@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c110f"/>
+      <stop offset="55%" stop-color="#5b1414"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect x="22" y="22" width="756" height="406" rx="20" fill="none" stroke="url(#gold)" stroke-width="3" stroke-opacity="0.45"/>
+  <circle cx="670" cy="110" r="140" fill="#f59e0b" fill-opacity="0.08"/>
+  <circle cx="140" cy="370" r="130" fill="#fef3c7" fill-opacity="0.06"/>
+  <!-- Left Domino Word Tiles -->
+  <g transform="translate(56,120) rotate(-3)">
+    <rect width="170" height="92" rx="16" fill="#faf4e6" stroke="#d97706" stroke-width="3"/>
+    <text x="85" y="60" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="38" fill="#1c1917">học</text>
+  </g>
+  <g transform="translate(198,195) rotate(2)">
+    <rect width="176" height="92" rx="16" fill="url(#gold)"/>
+    <text x="88" y="60" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="38" fill="#2a1110">sinh</text>
+  </g>
+  <g transform="translate(88,280) rotate(-2)">
+    <rect width="166" height="72" rx="14" fill="#faf4e6" fill-opacity="0.92" stroke="#f59e0b" stroke-width="2"/>
+    <text x="83" y="46" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="28" fill="#7f1d1d">viên</text>
+  </g>
+  <!-- Right Editorial Title -->
+  <g transform="translate(425,130)">
+    <rect width="175" height="32" rx="999" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="87.5" y="21" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="13" letter-spacing="1.5" fill="#fde68a">NỐI TỪ • ĐIỀN TỪ</text>
+    <text x="0" y="102" font-family="Georgia, serif" font-weight="900" font-size="56" fill="#faf4e6">Vua Từ</text>
+    <text x="0" y="160" font-family="Georgia, serif" font-weight="900" font-size="56" fill="url(#gold)">Vựng</text>
+    <text x="0" y="206" font-family="system-ui, sans-serif" font-weight="600" font-size="19" fill="#fde68a" fill-opacity="0.9">Chuẩn Từ điển Tiếng Việt • Đấu Máy &amp; Phòng Chơi</text>
+  </g>
+</svg>

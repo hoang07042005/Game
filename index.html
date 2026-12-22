@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GameHub — Kho Trò Chơi Web</title>
-  <meta name="description" content="GameHub: Kho 8 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
+  <meta name="description" content="GameHub: Kho 9 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
   <link rel="stylesheet" href="styles/tailwind.css?v=20261217" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -130,7 +130,7 @@
     <section id="chartsSection" class="space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-lg sm:text-xl font-bold tracking-tight">Bảng xếp hạng trò chơi</h2>
-        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">8 trò chơi</span>
+        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">9 trò chơi</span>
       </div>
       <div id="chartsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5"></div>
     </section>
@@ -430,6 +430,30 @@
           "Chọn loại tháp ở thanh dưới rồi chạm ô trống trên lưới 9×11 để xây.",
           "Chạm vào tháp đã đặt để xem tầm bắn, nâng cấp lên cấp 2/3 hoặc bán lấy 70% vàng.",
           "Bấm Bắt đầu đợt để gọi quái sớm (+15🪙) và bật tốc độ 2x khi cần."
+        ]
+      },
+      {
+        id: "vua-tu-vung",
+        title: "Vua Từ Vựng — Nối Từ & Điền Từ",
+        category: "Trí tuệ",
+        rating: "4.9",
+        reviews: "5,1N",
+        badge: "2 Chế độ",
+        description: "Trò chơi tiếng Việt chuẩn từ điển giao diện phòng thu sơn mài: Nối Từ thông minh đấu máy & Điền Từ vào chỗ trống.",
+        story: "Thử thách vốn từ tiếng Việt chuẩn từ điển Hoàng Phê trong không gian phòng thu cổ điển khác biệt: nối chuỗi từ ghép 2 tiếng đúng dấu thanh với máy (Dễ/Vừa/Khó) và chinh phục các câu thành ngữ, tục ngữ, chính tả dễ nhầm.",
+        url: "games/vua-tu-vung.html",
+        banner: "images/hub/banner-vua-tu-vung.svg",
+        logo: "images/hub/logo-vua-tu-vung.svg",
+        tags: ["Tiếng Việt", "Nối từ", "Điền từ", "Trí tuệ"],
+        highlights: [
+          { icon: "🔗", title: "Nối Từ Đấu Máy & Tự Luyện", desc: "3 nhịp độ 25s / 18s / 12s, sổ tay từ điển tra cứu nhanh." },
+          { icon: "✍️", title: "Điền Từ Vào Chỗ Trống", desc: "Trắc nghiệm 4 đáp án hoặc tự gõ chính xác theo 3 chủ đề." },
+          { icon: "👑", title: "Giao Diện Phòng Thu Riêng", desc: "Bố cục thanh bên sơn mài, bàn giấy dó và thẻ chữ domino." }
+        ],
+        controls: [
+          "Chọn chế độ 01 Nối Từ hoặc 02 Điền Từ ở thanh bên trái.",
+          "Ở Nối Từ, nhập từ ghép 2 tiếng bắt đầu bằng tiếng cuối của từ trước.",
+          "Ở Điền Từ, chọn đáp án đúng hoặc gõ chính xác từ còn thiếu."
         ]
       }
     ];

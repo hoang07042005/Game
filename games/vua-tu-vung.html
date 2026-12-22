@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vua Từ Vựng — Phòng Thu Nối Từ &amp; Điền Từ Tiếng Việt</title>
+  <meta name="description" content="Vua Từ Vựng Tiếng Việt giao diện phòng thu cổ điển: 2 chế độ Nối Từ thông minh và Điền Từ vào chỗ trống chuẩn từ điển." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-vua-tu-vung.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261222" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --lacquer: #1d1210;
+      --lacquer-soft: #2c1a16;
+      --crimson: #991b1b;
+      --crimson-bright: #b91c1c;
+      --gold: #d97706;
+      --gold-light: #f59e0b;
+      --gold-soft: #fef3c7;
+      --parchment: #faf5ea;
+      --paper: #fffdf8;
+      --ink: #1c1917;
+      --muted: #6c6259;
+      --line: #e4d8c3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--parchment); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    .serif-display { font-family: 'Lora', Georgia, 'Times New Roman', serif; }
+
+    /* Asymmetric Studio Shell: Dark Lacquer Sidebar + Warm Ivory Desk */
+    .studio-shell { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
+    @media (min-width: 960px) { .studio-shell { grid-template-columns: 270px minmax(0, 1fr); } }
+
+    .studio-rail { background: linear-gradient(180deg, #1d1210 0%, #2d1413 60%, #1c110f 100%); color: #f5ede0; padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; border-bottom: 3px solid var(--gold); }
+    @media (min-width: 960px) { .studio-rail { padding: 24px 20px; border-bottom: 0; border-right: 2px solid rgba(217, 119, 6, 0.35); position: sticky; top: 0; height: 100vh; overflow-y: auto; } }
+
+    .rail-brand { display: flex; align-items: center; gap: 12px; }
+    .rail-crest { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #b91c1c, #7f1d1d); border: 2px solid rgba(245, 158, 11, 0.7); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .rail-crest img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rail-title { font-family: 'Lora', Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.15; color: #fef3c7; }
+    .rail-sub { font-size: 11px; color: #d6c3a8; margin-top: 2px; }
+
+    .rail-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 960px) { .rail-nav { grid-template-columns: 1fr; } }
+    .nav-mode { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.18); background: rgba(255, 255, 255, 0.04); color: #e7dcc8; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.16s ease; }
+    .nav-mode:hover { background: rgba(245, 158, 11, 0.12); color: #fef3c7; }
+    .nav-mode.active { background: linear-gradient(135deg, #991b1b, #b91c1c); border-color: #f59e0b; color: #fef3c7; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+    .nav-num { font-family: 'Lora', Georgia, serif; font-size: 11px; color: #fbbf24; font-weight: 700; opacity: 0.9; }
+
+    .rail-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rail-btn { flex: 1; min-width: 104px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.28); background: rgba(255, 255, 255, 0.06); color: #f5ede0; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; transition: background 0.15s ease; }
+    .rail-btn:hover { background: rgba(245, 158, 11, 0.18); }
+
+    .rail-footnote { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(245, 158, 11, 0.2); font-size: 11px; color: #d6c3a8; line-height: 1.5; }
+    @media (max-width: 959px) { .rail-footnote { display: none; } }
+
+    /* Main Desk */
+    .studio-desk { padding: 18px 16px 40px; background-image: radial-gradient(rgba(153, 27, 27, 0.05) 1px, transparent 1px); background-size: 22px 22px; }
+    @media (min-width: 768px) { .studio-desk { padding: 26px 32px 52px; } }
+
+    .desk-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    @media (min-width: 1160px) { .desk-grid { grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.72fr); } }
+
+    .paper-card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px rgba(29, 18, 16, 0.06); }
+    .stage-banner { background: linear-gradient(135deg, #2a1211 0%, #6e1717 55%, #8f1d1d 100%); color: #fef3c7; border: 2px solid var(--gold); border-radius: 22px; padding: 22px; box-shadow: 0 14px 32px rgba(42, 18, 17, 0.22); position: relative; overflow: hidden; }
+    .stage-banner::after { content: ''; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 999px; border: 18px solid rgba(245, 158, 11, 0.09); pointer-events: none; }
+
+    /* Domino Word Tiles */
+    .domino-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .domino-tile { display: inline-flex; align-items: center; justify-content: center; padding: 10px 22px; border-radius: 14px; font-family: 'Lora', Georgia, serif; font-size: 28px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.24); }
+    .domino-tile.ivory { background: #faf4e6; color: #1c1917; border: 2px solid #e7d5b5; }
+    .domino-tile.gold { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #2a1110; border: 2px solid #fef3c7; }
+
+    /* Editorial Stat Strip */
+    .stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .stat-box { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--crimson); border-radius: 14px; padding: 10px 12px; text-align: center; }
+    .stat-box.gold { border-top-color: var(--gold); }
+    .stat-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .stat-val { font-family: 'Lora', Georgia, serif; font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+    /* Distinct Chips & Underline Form */
+    .chip-btn { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--parchment); color: var(--ink); cursor: pointer; transition: all 0.15s ease; }
+    .chip-btn:hover { border-color: var(--crimson); color: var(--crimson); }
+    .chip-btn.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .chip-btn.active-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+    .editorial-input { width: 100%; background: transparent; border: 0; border-bottom: 2.5px solid #c9b89c; padding: 12px 4px; font-size: 18px; font-weight: 700; color: var(--ink); outline: none; transition: border-color 0.15s ease; }
+    .editorial-input:focus { border-bottom-color: var(--crimson); }
+    .wax-btn { padding: 12px 24px; border: none; border-radius: 12px; background: linear-gradient(135deg, #991b1b, #b91c1c); color: #fef3c7; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; cursor: pointer; box-shadow: 0 6px 16px rgba(153, 27, 27, 0.28); transition: transform 0.12s ease, opacity 0.15s ease; flex-shrink: 0; }
+    .wax-btn:hover { opacity: 0.92; }
+    .wax-btn:active { transform: scale(0.98); }
+
+    .manuscript-box { position: relative; background: #fffbf0; border: 2px solid var(--line); border-left: 5px solid var(--crimson); border-radius: 16px; padding: 22px 20px; }
+    .timer-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.32); overflow: hidden; }
+    .timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #fbbf24, #fde68a); transition: width 0.28s linear; }
+
+    .chain-scroll::-webkit-scrollbar { width: 6px; }
+    .chain-scroll::-webkit-scrollbar-thumb { background: rgba(153, 27, 27, 0.28); border-radius: 999px; }
+    @keyframes popIn { 0% { opacity: 0; transform: translateY(8px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    @keyframes shakeX { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .animate-shake { animation: shakeX 0.32s ease-in-out; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- ==================== LEFT LACQUER STUDIO RAIL ==================== -->
+    <aside class="studio-rail">
+      <div class="rail-brand">
+        <div class="rail-crest"><img src="../images/hub/logo-vua-tu-vung.svg" alt="Vua Từ Vựng" /></div>
+        <div style="min-width:0;">
+          <div class="rail-title">Vua Từ Vựng</div>
+          <div class="rail-sub"><span id="dictCountBadge">0</span> từ • <span id="quizCountBadge">0</span> câu đố</div>
+        </div>
+      </div>
+
+      <nav class="rail-nav" aria-label="Chọn chế độ chơi">
+        <button id="tabChain" type="button" class="nav-mode active">
+          <span class="nav-num">01</span>
+          <span>🔗 Nối Từ Tiếng Việt</span>
+        </button>
+        <button id="tabFill" type="button" class="nav-mode">
+          <span class="nav-num">02</span>
+          <span>✍️ Điền Từ Chỗ Trống</span>
+        </button>
+      </nav>
+
+      <div class="rail-tools">
+        <button id="btnOpenDict" type="button" class="rail-btn">📖 Từ điển</button>
+        <button id="btnSoundToggle" type="button" class="rail-btn">🔊 Âm thanh</button>
+        <a href="../index.html" class="rail-btn" style="flex-basis:100%;">← Về GameHub</a>
+      </div>
+
+      <div class="rail-footnote">
+        <b>Chuẩn Từ điển Tiếng Việt</b><br />
+        Thiết kế phòng thu sơn mài &amp; giấy dó riêng biệt. Hỗ trợ chơi trực tiếp trong phòng GameHub.
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT IVORY READING DESK ==================== -->
+    <main class="studio-desk">
+      <!-- ============ VIEW 1: NỐI TỪ ============ -->
+      <section id="viewChain" class="flex flex-col gap-4">
+        <div class="stat-strip">
+          <div class="stat-box"><div class="stat-label">Điểm</div><div id="chainScore" class="stat-val" style="color:var(--crimson);">0</div></div>
+          <div class="stat-box gold"><div class="stat-label">Chuỗi</div><div id="chainLength" class="stat-val" style="color:var(--gold);">0</div></div>
+          <div class="stat-box"><div class="stat-label">Mạng</div><div id="chainLives" class="stat-val" style="font-size:17px;">❤️❤️❤️</div></div>
+          <div class="stat-box gold"><div class="stat-label">Thời gian</div><div id="chainTimer" class="stat-val">18s</div></div>
+        </div>
+
+        <div class="desk-grid">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <!-- Lacquer Stage Banner -->
+            <div class="stage-banner" style="display:flex;flex-direction:column;gap:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#fde68a;font-weight:700;flex-wrap:wrap;">
+                <span id="chainTurnLabel">Lượt của bạn — nối tiếp từ bên dưới</span>
+                <span>Kỷ lục: <strong id="chainBest">0</strong></span>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#fcd34d;font-weight:800;margin-bottom:8px;">Từ hiện tại</div>
+                  <div id="chainCurrentWord" class="domino-row">
+                    <span class="domino-tile ivory">học</span>
+                    <span class="domino-tile gold">sinh</span>
+                  </div>
+                </div>
+                <div style="background:rgba(0,0,0,0.28);border:1px solid rgba(245,158,11,0.45);border-radius:14px;padding:10px 16px;">
+                  <div style="font-size:11px;color:#fde68a;font-weight:700;">Tiếng cần nối đầu</div>
+                  <div id="chainRequiredPrefix" class="serif-display" style="font-size:22px;font-weight:700;color:#fbbf24;">sinh ___</div>
+                </div>
+              </div>
+
+              <div class="timer-track"><div id="chainTimerBar" class="timer-fill" style="width:100%;"></div></div>
+            </div>
+
+            <!-- Underline Editorial Input Form -->
+            <form id="chainForm" class="paper-card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+                <div style="flex:1;min-width:220px;">
+                  <label for="chainInput" style="display:block;font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;">Nhập từ ghép 2 tiếng</label>
+                  <input id="chainInput" type="text" autocomplete="off" placeholder="Ví dụ: sinh viên..." class="editorial-input" />
+                </div>
+                <button id="chainSubmitBtn" type="submit" class="wax-btn">Gửi từ ↵</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <p id="chainFeedback" style="margin:0;font-size:12px;font-weight:600;color:var(--muted);min-height:18px;">
+                  Gõ từ có tiếng đầu trùng khớp (đúng cả dấu thanh) với tiếng cuối của từ trước.
+                </p>
+                <div style="display:flex;gap:8px;">
+                  <button id="chainHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="chainHintsLeft">3</span>)</button>
+                  <button id="chainRestartBtn" type="button" class="chip-btn">🔄 Ván mới</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Rail: Settings & Vertical Chain Log -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="paper-card" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Chế độ &amp; Nhịp độ</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button id="chainModeBot" type="button" class="chip-btn active">Đấu Máy</button>
+                <button id="chainModeSolo" type="button" class="chip-btn">Tự Luyện</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button id="diffEasy" type="button" class="chip-btn">Dễ (25s)</button>
+                <button id="diffNormal" type="button" class="chip-btn active-gold">Vừa (18s)</button>
+                <button id="diffHard" type="button" class="chip-btn">Khó (12s)</button>
+              </div>
+            </div>
+
+            <div class="paper-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h2 class="serif-display" style="margin:0;font-size:16px;font-weight:700;">Nhật ký chuỗi từ</h2>
+                <span id="chainUsedCount" style="font-size:11px;font-weight:700;color:var(--muted);">1 từ</span>
+              </div>
+              <div id="chainHistory" class="chain-scroll" style="max-height:300px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;padding:2px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 2: ĐIỀN TỪ ============ -->
+      <section id="viewFill" class="hidden flex-col gap-4">
+        <div class="stat-strip">
+          <div class="stat-box"><div class="stat-label">Câu</div><div id="fillProgress" class="stat-val">1/10</div></div>
+          <div class="stat-box"><div class="stat-label">Điểm</div><div id="fillScore" class="stat-val" style="color:var(--crimson);">0</div></div>
+          <div class="stat-box gold"><div class="stat-label">Combo</div><div id="fillStreak" class="stat-val" style="color:var(--gold);">0</div></div>
+          <div class="stat-box gold"><div class="stat-label">Kỷ lục</div><div id="fillBest" class="stat-val" style="color:#166534;">0</div></div>
+        </div>
+
+        <div class="desk-grid">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div id="fillQuestionCard" class="paper-card" style="display:flex;flex-direction:column;gap:16px;padding:22px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <span id="fillCategoryBadge" style="padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">Thành ngữ &amp; Tục ngữ</span>
+                <button id="fillHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="fillHintsLeft">3</span>)</button>
+              </div>
+
+              <div class="manuscript-box">
+                <p id="fillSentence" class="serif-display" style="margin:0;font-size:21px;font-weight:700;line-height:1.65;color:var(--ink);"></p>
+                <p id="fillHintText" class="hidden" style="margin:10px 0 0;font-size:12px;font-weight:700;color:#b45309;"></p>
+              </div>
+
+              <div id="fillChoicesBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+              <form id="fillTypeForm" class="hidden flex-col sm:flex-row gap-3 items-end">
+                <div style="flex:1;width:100%;">
+                  <label for="fillTypeInput" style="display:block;font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;">Điền từ chính xác</label>
+                  <input id="fillTypeInput" type="text" autocomplete="off" placeholder="Nhập từ tiếng Việt..." class="editorial-input" />
+                </div>
+                <button id="fillTypeSubmitBtn" type="submit" class="wax-btn">Kiểm tra ↵</button>
+              </form>
+
+              <div id="fillExplainBox" class="hidden animate-pop" style="border-radius:14px;padding:14px;border:1px solid var(--line);">
+                <div id="fillResultTitle" style="font-size:14px;font-weight:800;margin-bottom:4px;"></div>
+                <p id="fillExplainText" style="margin:0;font-size:13px;color:var(--ink);line-height:1.55;"></p>
+                <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+                  <button id="fillNextBtn" type="button" class="wax-btn" style="padding:8px 18px;font-size:12px;">Câu tiếp theo →</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="fillSummaryCard" class="hidden paper-card animate-pop" style="text-align:center;flex-direction:column;align-items:center;gap:12px;padding:34px 20px;">
+              <div style="font-size:46px;">🏆</div>
+              <h2 class="serif-display" style="margin:0;font-size:24px;font-weight:700;">Hoàn thành vòng Điền Từ!</h2>
+              <p id="fillSummaryText" style="margin:0;font-size:14px;color:var(--muted);max-width:420px;"></p>
+              <button id="fillPlayAgainBtn" type="button" class="wax-btn">Chơi vòng mới</button>
+            </div>
+          </div>
+
+          <!-- Right Rail: Mode & Category -->
+          <div class="paper-card" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Cách trả lời</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button id="fillStyleChoice" type="button" class="chip-btn active" style="text-align:left;">Trắc nghiệm (4 đáp án)</button>
+              <button id="fillStyleType" type="button" class="chip-btn" style="text-align:left;">Tự gõ từ chính xác</button>
+            </div>
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-top:4px;">Chủ đề</div>
+            <select id="fillCategorySelect" aria-label="Chọn chủ đề điền từ" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--parchment);font-weight:700;font-size:13px;color:var(--ink);">
+              <option value="all">Tất cả chủ đề</option>
+              <option value="Thành ngữ & Tục ngữ">Thành ngữ &amp; Tục ngữ</option>
+              <option value="Từ vựng từ điển">Từ vựng từ điển</option>
+              <option value="Chính tả dễ nhầm">Chính tả dễ nhầm</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Dictionary Modal -->
+  <div id="dictModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm items-center justify-center p-3 sm:p-5">
+    <div style="background:var(--paper);border:2px solid var(--gold);border-radius:20px;width:100%;max-width:600px;max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);" class="animate-pop">
+      <div style="padding:14px 18px;background:var(--lacquer);color:#fef3c7;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <h2 class="serif-display" style="margin:0;font-size:18px;font-weight:700;">📖 Sổ Tay Từ Điển Tiếng Việt</h2>
+          <p style="margin:2px 0 0;font-size:11px;color:#d6c3a8;">Tra cứu nhanh các từ ghép 2 tiếng chuẩn</p>
+        </div>
+        <button id="btnCloseDict" type="button" style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(245,158,11,0.4);background:transparent;color:#fef3c7;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line);">
+        <input id="dictSearchInput" type="text" placeholder="Nhập tiếng hoặc từ để tra cứu..." class="editorial-input" style="font-size:15px;padding:8px 4px;" />
+      </div>
+      <div id="dictResultList" class="chain-scroll" style="flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;"></div>
+      <div style="padding:10px 16px;border-top:1px solid var(--line);background:var(--parchment);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;">
+        <span id="dictSearchCount">0 từ</span>
+        <span>Chuẩn chính tả Từ điển Tiếng Việt</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBar" style="pointer-events:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;padding:9px 18px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.3);opacity:0;transition:opacity .2s ease;"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. TỪ ĐIỂN TIẾNG VIỆT (TỪ GHÉP / TỪ LÁY 2 TIẾNG CHUẨN CHÍNH TẢ)
+      // Được tuyển chọn kỹ để nối chuỗi mượt mà, chuẩn Từ điển Tiếng Việt Hoàng Phê
+      // =========================================================================
+      const RAW_VIETNAMESE_WORDS = [
+        // Học tập, giáo dục, tri thức
+        "học sinh", "sinh viên", "viên phấn", "phấn đấu", "đấu tranh", "tranh luận", "luận văn", "văn học",
+        "học tập", "tập trung", "trung học", "học bổng", "học hành", "hành động", "động lực", "lực lượng",
+        "lượng giác", "giác quan", "quan tâm", "tâm hồn", "hồn nhiên", "nhiên liệu", "liệu pháp", "pháp luật",
+        "luật sư", "sư phạm", "phạm vi", "vi tính", "tính toán", "toán học", "học vấn", "vấn đề",
+        "đề tài", "tài năng", "năng lực", "lực sĩ", "sĩ diện", "diện tích", "tích cực", "cực kỳ",
+        "kỳ diệu", "diệu kỳ", "kỳ thi", "thi cử", "cử nhân", "nhân tài", "tài liệu", "văn hóa",
+        "hóa học", "học giả", "giả thuyết", "thuyết trình", "trình độ", "độ lượng", "văn minh", "minh bạch",
+        "bạch cầu", "cầu tiến", "tiến bộ", "bộ môn", "môn học", "học viện", "viện sĩ", "trí tuệ",
+        "tuệ giác", "tri thức", "thức tỉnh", "tỉnh táo", "táo bạo", "bạo lực", "giáo dục", "dục vọng",
+        "giáo viên", "viên chức", "chức vụ", "vụ án", "án ngữ", "ngữ văn", "ngữ pháp", "ngữ điệu",
+        "điệu bộ", "thư viện", "sách vở", "bút mực", "bảng đen", "khai giảng", "giảng đường", "đường lối",
+        "lối sống", "sống động", "động từ", "từ điển", "điển hình", "hình học", "hình ảnh", "ảnh hưởng",
+        "hưởng ứng", "ứng dụng", "dụng cụ", "cụ thể", "thể thao", "thao tác", "tác phẩm", "phẩm chất",
+        "chất lượng", "khoa học", "học thuật", "thuật ngữ", "nghiên cứu", "cứu trợ", "trợ giúp", "giúp đỡ",
+
+        // Thiên nhiên, thời tiết, địa lý
+        "thiên nhiên", "tự nhiên", "mặt trời", "trời đất", "đất nước", "nước non", "non sông", "sông núi",
+        "núi rừng", "rừng rậm", "rừng xanh", "xanh biếc", "xanh tươi", "tươi đẹp", "đẹp đẽ", "biển cả",
+        "biển khơi", "khơi nguồn", "nguồn gốc", "gốc rễ", "hoa lá", "lá cây", "cây cối", "cây xanh",
+        "mùa xuân", "xuân sắc", "sắc đẹp", "sắc màu", "màu sắc", "mùa hạ", "mùa thu", "thu hoạch",
+        "mùa đông", "đông đúc", "ánh nắng", "nắng gắt", "nắng sớm", "sớm mai", "mai sau", "sau này",
+        "mưa rào", "mưa phùn", "gió bấc", "gió mùa", "bão táp", "sấm sét", "mây mù", "sương sớm",
+        "sương mù", "trăng rằm", "trăng sáng", "sáng suốt", "sáng tạo", "tạo hóa", "hóa chất", "ánh sáng",
+        "bình minh", "minh mẫn", "hoàng hôn", "hôn nhân", "nhân ái", "ái quốc", "quốc gia", "gia đình",
+        "đồng bằng", "bằng phẳng", "phẳng lặng", "lặng lẽ", "cao nguyên", "nguyên nhân", "nguyên liệu",
+        "nguyên tắc", "tắc nghẽn", "thung lũng", "sa mạc", "đảo nhỏ", "bờ biển", "dòng sông", "suối nguồn",
+        "thác nước", "nước ngọt", "ngọt ngào", "ngào ngạt", "nước mặn", "mặn mà", "khí hậu", "hậu quả",
+        "quả cảm", "cảm xúc", "xúc động", "động đất", "thủy triều", "môi trường", "trường học", "trường tồn",
+
+        // Con người, gia đình, xã hội
+        "con người", "người thân", "thân thiện", "thiện cảm", "cảm ơn", "ơn nghĩa", "nghĩa tình", "tình yêu",
+        "yêu thương", "thương yêu", "thương nhớ", "nhớ nhung", "tình bạn", "bạn bè", "bạn thân", "thân thiết",
+        "thiết thực", "thực tế", "tế nhị", "cha mẹ", "mẹ hiền", "hiền hòa", "hòa bình", "bình yên",
+        "yên bình", "yên tĩnh", "tĩnh lặng", "anh em", "chị em", "ông bà", "con cháu", "họ hàng",
+        "hàng xóm", "láng giềng", "đồng nghiệp", "nghiệp vụ", "đồng hương", "hương vị", "vị trí", "trí nhớ",
+        "nhớ thương", "đồng bào", "bào chế", "cộng đồng", "đồng lòng", "lòng thành", "thành thật", "thật thà",
+        "xã hội", "hội nghị", "nghị lực", "hội nhập", "nhập cư", "nhân dân", "dân tộc", "dân chủ",
+        "chủ động", "chủ nghĩa", "nghĩa vụ", "chủ tịch", "tịch thu", "công dân", "nhân loại", "loại trừ",
+        "trừ khử", "thế hệ", "hệ thống", "thống nhất", "nhất quán", "quán quân", "quân đội", "đội ngũ",
+        "ngũ cốc", "thanh niên", "niên đại", "đại học", "đại diện", "diện mạo", "thiếu nhi", "nhi đồng",
+        "phụ nữ", "nữ tính", "tính cách", "cách mạng", "mạng lưới", "người lớn", "lớn mạnh", "mạnh mẽ",
+        "mạnh dạn", "dạn dĩ", "trẻ em", "trẻ trung", "trung thực", "thực hiện", "hiện đại", "đại dương",
+
+        // Tính cách, phẩm chất, cảm xúc
+        "nhân hậu", "hậu phương", "phương pháp", "phương hướng", "hướng dẫn", "dẫn đầu", "đầu tư", "tư duy",
+        "duy trì", "trì hoãn", "kiên trì", "kiên cường", "cường thịnh", "thịnh vượng", "kiên nhẫn", "nhẫn nại",
+        "dũng cảm", "cảm thông", "thông minh", "thông thái", "thái độ", "độ tin", "chân thành", "thành công",
+        "công bằng", "bằng lòng", "thành đạt", "đạt chuẩn", "chuẩn mực", "mực thước", "thước đo", "khiêm tốn",
+        "tốn kém", "khiêm nhường", "nhường nhịn", "cao thượng", "thượng lưu", "lưu giữ", "giữ gìn", "bình tĩnh",
+        "tĩnh tâm", "tâm trạng", "trạng thái", "vui vẻ", "vui tươi", "vui mừng", "mừng rỡ", "hạnh phúc",
+        "phúc hậu", "phúc đức", "đức độ", "đức hạnh", "buồn bã", "lo lắng", "lắng nghe", "nghe ngóng",
+        "hy vọng", "vọng tưởng", "tưởng tượng", "tượng đài", "đài sen", "tự tin", "tin tưởng", "tin cậy",
+        "tin tức", "tức giận", "giận dữ", "tự hào", "hào phóng", "phóng khoáng", "hào hiệp", "hiệp sĩ",
+        "hiệp lực", "tự giác", "giác ngộ", "ngộ nhận", "nhận thức", "nhận xét", "chăm chỉ", "chỉ bảo",
+        "bảo vệ", "vệ sinh", "sinh hoạt", "hoạt động", "hoạt bát", "siêng năng", "năng động", "cần cù",
+        "cẩn thận", "thận trọng", "trọng tâm", "trọng lượng", "trọng nghĩa", "tỉ mỉ", "chu đáo", "đáo để",
+        "chính trực", "trực tiếp", "tiếp thu", "tiếp nhận", "tiếp sức", "sức mạnh", "sức khỏe", "khỏe mạnh",
+        "lạc quan", "quan điểm", "điểm tựa", "tựa đề", "bi quan", "bất khuất", "kiên định", "định hướng",
+        "định nghĩa", "định luật", "sâu sắc", "sắc bén", "sắc sảo", "tinh tế", "tinh thần", "thần tốc",
+        "tốc độ", "thần kỳ", "rộng lượng", "rộng rãi", "rộng lớn", "bao dung", "dung hòa", "dung dị",
+
+        // Đời sống, lao động, nghề nghiệp, kinh tế
+        "lao động", "công việc", "việc làm", "làm việc", "làm chủ", "chủ đề", "chủ yếu", "yếu tố",
+        "tố chất", "nghề nghiệp", "công nhân", "nhân viên", "nhân lực", "nông dân", "nông nghiệp", "công nghiệp",
+        "thương mại", "kinh tế", "kinh doanh", "doanh nhân", "doanh nghiệp", "thị trường", "tài chính", "chính sách",
+        "sách lược", "lược sử", "sử dụng", "dụng tâm", "tài sản", "sản xuất", "xuất sắc", "xuất khẩu",
+        "khẩu hiệu", "hiệu quả", "quả quyết", "quyết tâm", "quyết định", "quyết liệt", "liệt sĩ", "sản phẩm",
+        "nhập khẩu", "tiết kiệm", "kiệm lời", "lời nói", "nói năng", "lời khuyên", "khuyên bảo", "dành dụm",
+        "đầu bếp", "bác sĩ", "kỹ sư", "kỹ thuật", "kỹ năng", "nghệ sĩ", "nghệ thuật", "ca sĩ",
+        "nhạc sĩ", "họa sĩ", "nhà báo", "báo chí", "chí hướng", "chí công", "nhà văn", "nhà thơ",
+        "thơ ca", "ca hát", "hát múa", "múa lân", "nông thôn", "thôn xóm", "thành phố", "phố cổ",
+        "cổ điển", "cổ tích", "tích lũy", "tích hợp", "hợp tác", "hợp lý", "lý tưởng", "lý thuyết",
+        "lý luận", "đô thị", "thị xã", "xã giao", "giao thông", "thông suốt", "thông báo", "báo cáo",
+        "cáo trạng", "giao lưu", "giao tiếp", "phương tiện", "tiện lợi", "lợi ích", "ích kỷ", "tiện nghi",
+        "nghi lễ", "lễ hội", "hội tụ", "tụ tập", "lễ phép", "phép màu", "phép tính", "an toàn",
+        "toàn diện", "toàn cầu", "cầu nối", "nối tiếp", "tiếp nối", "an ninh", "ninh bình", "an khang",
+
+        // Văn hóa, nghệ thuật, ẩm thực, thể thao
+        "ẩm thực", "thực đơn", "đơn giản", "giản dị", "đơn vị", "vị giác", "món ăn", "ăn uống",
+        "uống nước", "bánh chưng", "bánh mì", "phở bò", "trà xanh", "cà phê", "hương thơm", "thơm ngon",
+        "ngon miệng", "miệng lưỡi", "âm nhạc", "nhạc cụ", "giai điệu", "điệu nhảy", "nhảy múa", "điện ảnh",
+        "ảnh chụp", "sân khấu", "hội họa", "kiến trúc", "trúc xanh", "điêu khắc", "khắc phục", "phục vụ",
+        "phục hồi", "hồi ức", "ức chế", "chế tạo", "tạo dựng", "dựng xây", "xây dựng", "bóng đá",
+        "đá quý", "quý giá", "giá trị", "trị liệu", "quý mến", "mến khách", "khách hàng", "khách sạn",
+        "khách quan", "bóng rổ", "bóng chuyền", "chuyền bóng", "cầu lông", "bơi lội", "chạy bộ", "võ thuật",
+        "cờ vua", "cờ tướng", "tướng quân", "du lịch", "lịch sử", "lịch sự", "sự nghiệp", "sự thật",
+        "sự kiện", "kiện toàn", "di sản", "di tích", "danh lam", "thắng cảnh", "cảnh đẹp", "cảnh quan",
+        "cảnh giác", "truyền thống", "thống kê", "kê khai", "khai thác", "khai phá", "phá cách", "phong tục",
+        "tục ngữ", "thành ngữ", "ca dao", "dân ca", "áo dài", "dài lâu", "lâu đài", "lâu bền", "bền vững",
+        "vững vàng", "vững chắc", "chắc chắn", "bền bỉ", "tết nguyên", "lì xì", "hoa đào", "hoa mai", "hoa sen",
+
+        // Hành động, tư duy, trạng thái thông dụng
+        "phát triển", "triển khai", "triển lãm", "phát minh", "phát hiện", "hiện thực", "hiện tượng", "phát huy",
+        "huy động", "huy hoàng", "hoàng gia", "cải tiến", "tiến hóa", "tiến triển", "tiến hành", "cải cách",
+        "cải thiện", "đổi mới", "mới mẻ", "sáng kiến", "kiến thức", "kiến nghị", "khám phá", "tìm hiểu",
+        "hiểu biết", "biết ơn", "tìm kiếm", "kiếm tìm", "trải nghiệm", "nghiệm thu", "thu thập", "thu nhập",
+        "thu hút", "hút ẩm", "rèn luyện", "luyện tập", "tập thể", "thể hiện", "thể chất", "thể lệ",
+        "trau dồi", "bồi dưỡng", "dưỡng sinh", "chăm sóc", "sóc nhỏ", "nuôi dưỡng", "giữ vững", "đoàn kết",
+        "kết nối", "kết quả", "kết hợp", "kết thúc", "thúc đẩy", "đẩy mạnh", "kết bạn", "kết nghĩa",
+        "chia sẻ", "sẻ chia", "gắn bó", "gắn kết", "hòa hợp", "hòa thuận", "thuận lợi", "thuận tiện",
+        "thuận thảo", "thảo luận", "thảo nguyên", "tôn trọng", "tôn kính", "kính trọng", "kính mến", "yêu quý",
+        "yêu mến", "yêu đời", "đời sống", "đời người", "trân trọng", "bảo tồn", "tồn tại", "tại sao",
+        "bảo đảm", "đảm bảo", "đảm đang", "đảm nhận", "cam kết", "kết cấu", "cấu trúc", "cấu tạo",
+        "thực hành", "hành trình", "trình bày", "bày tỏ", "tỏ tình", "tỏ rõ", "rõ ràng", "hành trang",
+        "trang bị", "trang nghiêm", "nghiêm túc", "túc trực", "nghiêm khắc", "nghiêm minh", "trang trọng",
+        "chuẩn bị", "sẵn sàng", "sàng lọc", "lọc nước", "tập huấn", "huấn luyện", "thi đấu", "tranh tài",
+        "cạnh tranh", "chiến thắng", "thắng lợi", "chiến đấu", "chiến lược", "lược bỏ", "bỏ qua", "qua lại",
+        "lại gần", "gần gũi", "gũi gần", "vượt qua", "vượt bậc", "bậc thầy", "thầy cô", "cô giáo",
+        "khó khăn", "gian nan", "gian khổ", "khổ luyện", "thử thách", "thách thức", "cơ hội", "hội chợ",
+        "thời cơ", "thời gian", "gian hàng", "thời đại", "thời tiết", "tiết học", "tiết trời", "tiết mục",
+        "mục tiêu", "tiêu chuẩn", "tiêu biểu", "biểu tượng", "biểu diễn", "diễn xuất", "diễn đàn", "đàn bầu",
+        "mục đích", "đích thực", "ước mơ", "mơ ước", "mơ mộng", "mộng mơ", "khát vọng", "hoài bão",
+        "tương lai", "quá khứ", "hiện tại", "vĩnh cửu", "bất tận", "tận tâm", "tận tụy", "tận hưởng",
+        "xuất hiện", "tự do", "do dự", "dự án", "dự báo", "dự định", "dự kiến", "tự lập", "lập trường",
+        "lập luận", "lập nghiệp", "độc lập", "tự chủ", "chủ quan", "công tâm", "tâm huyết", "huyết áp",
+        "nhiệt tình", "tình cảm", "tình huống", "huống chi", "nhiệt huyết", "hào hứng", "hứng thú", "thú vị",
+        "say mê", "mê mẩn", "đam mê", "nồng nhiệt", "ấm áp", "ấm cúng", "ấm no", "no đủ", "đủ đầy",
+        "đầy đủ", "phong phú", "phú quý", "giàu có", "giàu sang", "sang trọng", "trọng đại", "tươi sáng",
+        "rực rỡ", "lung linh", "lấp lánh", "huyễn hoặc", "tuyệt vời", "tuyệt đẹp", "hoàn hảo", "hoàn thiện",
+        "hoàn thành", "hoàn toàn", "súc tích", "chỉn chu", "bàng hoàng", "xán lạn", "lãng mạn", "suôn sẻ",
+        "tham quan", "chẩn đoán", "bổ sung", "giấu giếm", "trầm trồ", "ngạc nhiên", "bất ngờ", "ngờ vực",
+        "kỳ vọng", "kỳ công", "kỳ quan", "kỳ tích", "kỳ lạ", "lạ lùng", "thân thuộc", "quen thuộc",
+        "đặc biệt", "biệt thự", "đặc sắc", "đặc sản", "đặc trưng", "trưng bày", "nổi bật", "bật mí",
+        "nổi tiếng", "tiếng nói", "tiếng vang", "vang dội", "vang vọng", "uy tín", "tín nhiệm", "nhiệm vụ",
+        "trách nhiệm", "danh dự", "danh tiếng", "danh nhân", "vinh dự", "vinh quang", "quang minh", "quang cảnh",
+        "tự nhiên", "hiển nhiên", "tất nhiên", "đương nhiên", "ngẫu nhiên", "nhiên hậu", "bỗng nhiên", "đột nhiên"
+      ];
+
+      // Chuẩn hóa từ điển: bỏ trùng lặp, giữ đúng từ 2 tiếng
+      const DICT_LIST = Array.from(
+        new Set(
+          RAW_VIETNAMESE_WORDS
+            .map(w => w.trim().toLowerCase().replace(/\s+/g, ' '))
+            .filter(w => w.split(' ').length === 2 && w !== 'gũi gần' && w !== 'tết nguyên' && w !== 'nhiên hậu' && w !== 'độ tin')
+        )
+      ).sort((a, b) => a.localeCompare(b, 'vi'));
+
+      const DICT_SET = new Set(DICT_LIST);
+
+      // Lập chỉ mục theo tiếng đầu để tra cứu O(1)
+      const BY_FIRST = new Map();
+      for (const word of DICT_LIST) {
+        const [first] = word.split(' ');
+        if (!BY_FIRST.has(first)) BY_FIRST.set(first, []);
+        BY_FIRST.get(first).push(word);
+      }
+
+      // Danh sách từ mở màn tốt (có ít nhất 3 từ nối tiếp được)
+      const GOOD_STARTERS = DICT_LIST.filter(w => {
+        const last = w.split(' ')[1];
+        return (BY_FIRST.get(last) || []).length >= 3;
+      });
+
+      // =========================================================================
+      // 2. NGÂN HÀNG CÂU HỎI ĐIỀN TỪ VÀO CHỖ TRỐNG (CHUẨN TỪ ĐIỂN TIẾNG VIỆT)
+      // =========================================================================
+      const FILL_QUESTIONS = [
+        // --- Thành ngữ & Tục ngữ ---
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Có công mài sắt, có ngày nên ___.",
+          answer: "kim",
+          options: ["kim", "dao", "gươm", "vàng"],
+          explain: "Tục ngữ khuyên con người kiên trì, bền bỉ rèn luyện thì việc khó đến mấy cũng thành công."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Uống nước nhớ ___, ăn quả nhớ kẻ trồng cây.",
+          answer: "nguồn",
+          options: ["nguồn", "suối", "sông", "giếng"],
+          explain: "Nhắc nhở lòng biết ơn đối với tổ tiên và những người đã tạo dựng thành quả cho mình."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Đi một ngày đàng, học một ___ khôn.",
+          answer: "sàng",
+          options: ["sàng", "thúng", "gánh", "bồ"],
+          explain: "Đi đây đi đó, mở rộng tầm nhìn sẽ giúp tích lũy thêm nhiều hiểu biết quý báu."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Gần mực thì đen, gần đèn thì ___.",
+          answer: "rạng",
+          options: ["rạng", "sáng", "tỏ", "chói"],
+          explain: "Môi trường sống và người mình tiếp xúc ảnh hưởng sâu sắc đến nhân cách (bản gốc dùng từ 'rạng')."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Một cây làm chẳng nên non, ba cây chụm lại nên hòn ___ cao.",
+          answer: "núi",
+          options: ["núi", "đồi", "đá", "đảo"],
+          explain: "Đề cao sức mạnh của tinh thần đoàn kết, đồng lòng."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Tốt gỗ hơn tốt nước ___.",
+          answer: "sơn",
+          options: ["sơn", "màu", "vôi", "men"],
+          explain: "Phẩm chất, giá trị bên trong quan trọng hơn vẻ hào nhoáng bề ngoài."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Đất lành ___ đậu.",
+          answer: "chim",
+          options: ["chim", "bướm", "ong", "cò"],
+          explain: "Nơi yên bình, thuận lợi, con người hiền hòa sẽ thu hút nhiều người tìm đến sinh sống."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Lá lành đùm lá ___.",
+          answer: "rách",
+          options: ["rách", "khô", "vàng", "héo"],
+          explain: "Truyền thống tương thân tương ái, người may mắn hơn giúp đỡ người gặp hoạn nạn."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Học ăn, học nói, học gói, học ___.",
+          answer: "mở",
+          options: ["mở", "viết", "làm", "nghe"],
+          explain: "Răn dạy con người cần rèn luyện sự khéo léo, chuẩn mực từ những phép ứng xử nhỏ nhất."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Kiến tha lâu cũng ___ tổ.",
+          answer: "đầy",
+          options: ["đầy", "to", "vững", "đủ"],
+          explain: "Chăm chỉ tích góp từng chút một lâu ngày sẽ đạt được kết quả lớn."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Thua keo này, ta bày ___ khác.",
+          answer: "keo",
+          options: ["keo", "ván", "trận", "lượt"],
+          explain: "Không nản chí trước thất bại, sẵn sàng đứng dậy thử lại theo cách mới."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Ăn kỹ no lâu, cày sâu tốt ___.",
+          answer: "lúa",
+          options: ["lúa", "đất", "cây", "mùa"],
+          explain: "Kinh nghiệm sống và sản xuất: làm việc kỹ lưỡng, chăm chút sẽ mang lại hiệu quả cao."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Chớ thấy sóng cả mà ngã tay ___.",
+          answer: "chèo",
+          options: ["chèo", "lái", "cầm", "vững"],
+          explain: "Khuyên giữ vững ý chí, không bỏ cuộc khi đối mặt với khó khăn lớn."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Đứng núi này trông núi ___.",
+          answer: "nọ",
+          options: ["nọ", "kia", "cao", "xa"],
+          explain: "Chỉ thái độ không bằng lòng với hiện tại, luôn so sánh và mơ tưởng nơi khác."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Một con ngựa đau, cả tàu bỏ ___.",
+          answer: "cỏ",
+          options: ["cỏ", "ăn", "chuồng", "chạy"],
+          explain: "Thể hiện sự đồng cảm, gắn bó mật thiết trong một tập thể."
+        },
+        {
+          category: "Thành ngữ & Tục ngữ",
+          sentence: "Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa ___ nhau.",
+          answer: "lòng",
+          options: ["lòng", "ý", "tai", "tình"],
+          explain: "Khuyên mọi người giao tiếp nhã nhặn, tôn trọng để giữ hòa khí."
+        },
+
+        // --- Từ vựng từ điển ---
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Bài văn tuy ngắn gọn nhưng rất ___, chứa đựng nhiều ý nghĩa sâu xa.",
+          answer: "súc tích",
+          options: ["súc tích", "dài dòng", "mơ hồ", "rời rạc"],
+          explain: "'Súc tích' (từ điển Hoàng Phê): ngắn gọn nhưng chứa đựng nội dung phong phú, sâu sắc."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Không ngừng học hỏi để ___ kiến thức và kỹ năng chuyên môn.",
+          answer: "trau dồi",
+          options: ["trau dồi", "phô trương", "trì hoãn", "lãng quên"],
+          explain: "'Trau dồi': chăm lo rèn luyện thường xuyên để phẩm chất hoặc năng lực ngày càng tốt hơn."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Bà là người rất ___, luôn sẵn lòng giúp đỡ những hoàn cảnh khó khăn.",
+          answer: "nhân hậu",
+          options: ["nhân hậu", "kiêu ngạo", "cố chấp", "thờ ơ"],
+          explain: "'Nhân hậu': có lòng thương người sâu sắc và sống hiền lành, tốt bụng."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Dù gặp nhiều gian khổ, tinh thần chiến đấu của họ vẫn vô cùng ___.",
+          answer: "bất khuất",
+          options: ["bất khuất", "do dự", "yếu đuối", "bị động"],
+          explain: "'Bất khuất': không chịu khuất phục trước bất kỳ thế lực hay thử thách nào."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Trước cảnh sắc hùng vĩ của vịnh Hạ Long, du khách nào cũng phải ___ khen ngợi.",
+          answer: "trầm trồ",
+          options: ["trầm trồ", "thờ ơ", "băn khoăn", "nghi ngờ"],
+          explain: "'Trầm trồ': cất tiếng khen ngợi một cách hết sức ngạc nhiên và thán phục."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Mọi kế hoạch đều được nhóm chuẩn bị rất ___, không để sót chi tiết nào.",
+          answer: "chỉn chu",
+          options: ["chỉn chu", "qua loa", "cẩu thả", "vội vàng"],
+          explain: "'Chỉn chu': chu đáo, cẩn thận và gọn gàng đến từng chi tiết."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Chiến thắng vang dội mở ra một tương lai ___ cho đội bóng trẻ.",
+          answer: "xán lạn",
+          options: ["xán lạn", "ảm đạm", "mịt mù", "bấp bênh"],
+          explain: "'Xán lạn': rực rỡ, tươi sáng tốt đẹp."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Nhờ chuẩn bị kỹ lưỡng, buổi lễ khai mạc đã diễn ra vô cùng ___.",
+          answer: "suôn sẻ",
+          options: ["suôn sẻ", "trắc trở", "lộn xộn", "gián đoạn"],
+          explain: "'Suôn sẻ': trôi chảy, thuận lợi từ đầu đến cuối, không gặp trở ngại."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Người làm khoa học cần giữ thái độ ___ khi đánh giá kết quả thí nghiệm.",
+          answer: "khách quan",
+          options: ["khách quan", "chủ quan", "cảm tính", "thiên vị"],
+          explain: "'Khách quan': xem xét sự việc đúng như bản chất vốn có, không bị chi phối bởi định kiến cá nhân."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Anh ấy là người ___, luôn thẳng thắn bảo vệ lẽ phải.",
+          answer: "chính trực",
+          options: ["chính trực", "khôn lỏi", "ba phải", "rụt rè"],
+          explain: "'Chính trực': ngay thẳng, trung thực và công minh."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Thế hệ trẻ cần biết ___ và phát huy những giá trị văn hóa truyền thống.",
+          answer: "bảo tồn",
+          options: ["bảo tồn", "mai một", "lãng phí", "xóa bỏ"],
+          explain: "'Bảo tồn': giữ gìn, bảo vệ để không bị mất đi hay hư hại theo thời gian."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Cuộc sống ở vùng quê yên bình mang lại cảm giác vô cùng ___.",
+          answer: "thanh bình",
+          options: ["thanh bình", "ồn ào", "xô bồ", "ngột ngạt"],
+          explain: "'Thanh bình': yên ổn, tĩnh lặng và không có sự xáo trộn."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Dù đạt nhiều thành tích cao, bạn ấy vẫn giữ thái độ rất ___.",
+          answer: "khiêm tốn",
+          options: ["khiêm tốn", "tự mãn", "khoe khoang", "ngạo mạn"],
+          explain: "'Khiêm tốn': có ý thức đánh giá đúng mức về bản thân, không tự đề cao mình."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Sáng kiến mới giúp nhà máy tăng năng suất lao động một cách ___.",
+          answer: "đáng kể",
+          options: ["đáng kể", "mơ hồ", "hiếm hoi", "tạm bợ"],
+          explain: "'Đáng kể': ở mức độ nhiều, rõ rệt, đủ để chú ý đến."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Sự ___ của ban tổ chức giúp mọi khách mời cảm thấy hài lòng.",
+          answer: "chu đáo",
+          options: ["chu đáo", "lơ là", "sơ sài", "thất lễ"],
+          explain: "'Chu đáo': cẩn thận, tận tâm lo liệu trọn vẹn mọi việc."
+        },
+        {
+          category: "Từ vựng từ điển",
+          sentence: "Đọc sách mỗi ngày giúp mở rộng ___ và nuôi dưỡng tâm hồn.",
+          answer: "tri thức",
+          options: ["tri thức", "định kiến", "ao ước", "thói quen"],
+          explain: "'Tri thức': những hiểu biết có hệ thống về tự nhiên, xã hội và tư duy."
+        },
+
+        // --- Chính tả dễ nhầm ---
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Cuối tuần này, lớp chúng tôi sẽ đi ___ bảo tàng lịch sử.",
+          answer: "tham quan",
+          options: ["tham quan", "thăm quan", "tham quang", "thăm quang"],
+          explain: "Chuẩn từ điển là 'tham quan' (đến tận nơi xem để mở rộng hiểu biết), không viết 'thăm quan'."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Bác sĩ cần xét nghiệm kỹ trước khi đưa ra ___ chính xác.",
+          answer: "chẩn đoán",
+          options: ["chẩn đoán", "chuẩn đoán", "trẩn đoán", "chẩn đán"],
+          explain: "Chuẩn từ điển là 'chẩn đoán' (khám và xác định bệnh), không phải 'chuẩn đoán'."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Hai vợ chồng ___ nhiều năm mới đủ tiền mua căn nhà nhỏ.",
+          answer: "dành dụm",
+          options: ["dành dụm", "giành dụm", "rành dụm", "dành rụm"],
+          explain: "'Dành dụm' (chữ d) nghĩa là tiết kiệm, gom góp từng chút một; còn 'giành' là tranh lấy."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Học sinh cần ___ thêm kiến thức thực tế ngoài sách giáo khoa.",
+          answer: "bổ sung",
+          options: ["bổ sung", "bổ xung", "bỗ sung", "bổ sưng"],
+          explain: "Chuẩn chính tả là 'bổ sung' (thêm vào cho đủ), không viết 'bổ xung'."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Khung cảnh hoàng hôn trên biển thật ___ và nên thơ.",
+          answer: "lãng mạn",
+          options: ["lãng mạn", "lãng mạng", "lảng mạn", "lãn mạn"],
+          explain: "Chuẩn từ điển là 'lãng mạn' (vần -an), không phải 'lãng mạng'."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Cậu ấy đã hoàn thành bài thi một cách ___.",
+          answer: "xuất sắc",
+          options: ["xuất sắc", "suất sắc", "xuất xắc", "suất xắc"],
+          explain: "'Xuất sắc' (vượt trội hẳn lên); 'suất' dùng cho 'suất ăn', 'năng suất'."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Không nên ___ khuyết điểm mà cần thẳng thắn nhận lỗi để sửa chữa.",
+          answer: "giấu giếm",
+          options: ["giấu giếm", "dấu diếm", "giấu diếm", "dấu giếm"],
+          explain: "Chuẩn chính tả là 'giấu giếm' (cả hai tiếng đều dùng 'gi')."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Nghe tin dữ bất ngờ, ai nấy đều cảm thấy ___.",
+          answer: "bàng hoàng",
+          options: ["bàng hoàng", "bàn hoàn", "bàng hoàn", "bàn hoàng"],
+          explain: "'Bàng hoàng' (vần -ang): sửng sốt, choáng váng vì sự việc xảy ra quá đột ngột."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Chúng ta cần ___ lại thông tin trước khi công bố rộng rãi.",
+          answer: "rà soát",
+          options: ["rà soát", "rà xoát", "dà soát", "già soát"],
+          explain: "Chuẩn từ điển là 'rà soát' (kiểm tra kỹ từng mục một), không viết 'rà xoát'."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Mọi người cùng ___ xây dựng khu phố xanh, sạch, đẹp.",
+          answer: "chung tay",
+          options: ["chung tay", "trung tay", "sung tay", "xung tay"],
+          explain: "'Chung tay' (cùng nhau góp sức); 'trung' dùng trong 'trung tâm', 'trung thực'."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Bài thuyết trình có bố cục mạch lạc và lập luận rất ___.",
+          answer: "chặt chẽ",
+          options: ["chặt chẽ", "chặc chẽ", "chặt chẻ", "trặt trẽ"],
+          explain: "'Chặt chẽ' (vần -ăt và dấu ngã ~): gắn kết lô-gic, không có sơ hở."
+        },
+        {
+          category: "Chính tả dễ nhầm",
+          sentence: "Cô ấy có giọng hát truyền cảm, dễ dàng ___ lòng người nghe.",
+          answer: "lay động",
+          options: ["lay động", "nay động", "lây động", "ray động"],
+          explain: "'Lay động' nghĩa là làm rung chuyển nhẹ hoặc làm xúc động mạnh mẽ tâm hồn."
+        }
+      ];
+
+      // =========================================================================
+      // 3. ÂM THANH TỔNG HỢP (WEB AUDIO API) & STORAGE AN TOÀN
+      // =========================================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function readStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch (_e) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_e) {}
+      }
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(type) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'ok') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === 'err') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.16);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.44);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg, tone) {
+        const el = document.getElementById('toastBar');
+        el.textContent = msg;
+        el.style.background =
+          tone === 'err' ? '#991b1b' : tone === 'ok' ? '#166534' : '#1c1411';
+        el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.opacity = '0';
+        }, 2300);
+      }
+
+      // =========================================================================
+      // 4. TRẠNG THÁI CHUNG & CHUYỂN TAB
+      // =========================================================================
+      const state = {
+        activeTab: 'chain',
+        chainBest: readStorage('vtv_chain_best', 0),
+        fillBest: readStorage('vtv_fill_best', 0),
+        // Nối từ
+        chainMode: 'bot', // 'bot' | 'solo'
+        chainDiff: 'normal', // 'easy' | 'normal' | 'hard'
+        chainTimeLimit: 18,
+        chainTimeLeft: 18,
+        chainTimerId: null,
+        chainScore: 0,
+        chainLives: 3,
+        chainHints: 3,
+        chainOver: false,
+        chainBotThinking: false,
+        chainCurrent: '',
+        chainUsed: new Set(),
+        chainLog: [], // { word, who: 'bot'|'player'|'start' }
+        // Điền từ
+        fillStyle: 'choice', // 'choice' | 'type'
+        fillCategory: 'all',
+        fillDeck: [],
+        fillIndex: 0,
+        fillScore: 0,
+        fillStreak: 0,
+        fillCorrectCount: 0,
+        fillHints: 3,
+        fillAnswered: false
+      };
+
+      const DIFF_CONFIG = {
+        easy: { seconds: 25, points: 10 },
+        normal: { seconds: 18, points: 15 },
+        hard: { seconds: 12, points: 25 }
+      };
+
+      function normalizeInput(raw) {
+        return raw.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        const tabChain = document.getElementById('tabChain');
+        const tabFill = document.getElementById('tabFill');
+        const viewChain = document.getElementById('viewChain');
+        const viewFill = document.getElementById('viewFill');
+
+        if (tab === 'chain') {
+          tabChain.className = 'nav-mode active';
+          tabFill.className = 'nav-mode';
+          viewChain.classList.remove('hidden');
+          viewChain.classList.add('flex');
+          viewFill.classList.add('hidden');
+          viewFill.classList.remove('flex');
+          if (!state.chainOver && !state.chainBotThinking) startChainTimer();
+        } else {
+          tabFill.className = 'nav-mode active';
+          tabChain.className = 'nav-mode';
+          viewFill.classList.remove('hidden');
+          viewFill.classList.add('flex');
+          viewChain.classList.add('hidden');
+          viewChain.classList.remove('flex');
+          stopChainTimer();
+        }
+      }
+
+      // =========================================================================
+      // 5. LOGIC CHẾ ĐỘ 1: NỐI TỪ
+      // =========================================================================
+      function stopChainTimer() {
+        if (state.chainTimerId) {
+          clearInterval(state.chainTimerId);
+          state.chainTimerId = null;
+        }
+      }
+
+      function updateChainTimerUI() {
+        const pct = Math.max(0, (state.chainTimeLeft / state.chainTimeLimit) * 100);
+        const timerEl = document.getElementById('chainTimer');
+        const barEl = document.getElementById('chainTimerBar');
+        timerEl.textContent = `${state.chainTimeLeft}s`;
+        barEl.style.width = `${pct}%`;
+        if (state.chainTimeLeft <= 5) {
+          timerEl.className = 'text-base sm:text-lg font-extrabold text-rose-600';
+          barEl.className = 'h-full bg-rose-400 transition-all duration-300 rounded-full';
+        } else {
+          timerEl.className = 'text-base sm:text-lg font-extrabold text-stone-800';
+          barEl.className = 'h-full bg-amber-400 transition-all duration-300 rounded-full';
+        }
+      }
+
+      function startChainTimer() {
+        stopChainTimer();
+        if (state.chainOver || state.activeTab !== 'chain') return;
+        updateChainTimerUI();
+        state.chainTimerId = setInterval(() => {
+          if (state.chainOver || state.chainBotThinking || state.activeTab !== 'chain') return;
+          state.chainTimeLeft -= 1;
+          updateChainTimerUI();
+          if (state.chainTimeLeft <= 0) {
+            handleChainMistake('⏰ Hết giờ! Bạn mất 1 mạng.');
+            if (!state.chainOver) {
+              state.chainTimeLeft = state.chainTimeLimit;
+              updateChainTimerUI();
+            }
+          }
+        }, 1000);
+      }
+
+      function getNextCandidates(word) {
+        const last = word.split(' ')[1];
+        const list = BY_FIRST.get(last) || [];
+        return list.filter(w => !state.chainUsed.has(w));
+      }
+
+      function renderChain() {
+        const [first, second] = state.chainCurrent.split(' ');
+        document.getElementById('chainCurrentWord').innerHTML =
+          `<span>${first}</span><span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-stone-950">${second}</span>`;
+        document.getElementById('chainRequiredPrefix').textContent = `${second} ___`;
+        document.getElementById('chainScore').textContent = String(state.chainScore);
+        document.getElementById('chainLength').textContent = String(state.chainLog.length);
+        document.getElementById('chainLives').textContent = state.chainLives > 0 ? '❤️'.repeat(state.chainLives) : '💔';
+        document.getElementById('chainHintsLeft').textContent = String(state.chainHints);
+        document.getElementById('chainBest').textContent = String(state.chainBest);
+        document.getElementById('chainUsedCount').textContent = `${state.chainUsed.size} từ đã dùng`;
+
+        const inputEl = document.getElementById('chainInput');
+        const submitBtn = document.getElementById('chainSubmitBtn');
+        const hintBtn = document.getElementById('chainHintBtn');
+        const disabled = state.chainOver || state.chainBotThinking;
+        inputEl.disabled = disabled;
+        submitBtn.disabled = disabled;
+        hintBtn.disabled = disabled || state.chainHints <= 0;
+        submitBtn.classList.toggle('opacity-50', disabled);
+        hintBtn.classList.toggle('opacity-50', disabled || state.chainHints <= 0);
+
+        const hist = document.getElementById('chainHistory');
+        hist.innerHTML = '';
+        state.chainLog.forEach((item, idx) => {
+          const chip = document.createElement('span');
+          const base = 'px-2.5 py-1 rounded-xl text-xs font-bold border animate-pop';
+          if (item.who === 'player') {
+            chip.className = `${base} bg-teal-50 text-teal-900 border-teal-200`;
+            chip.textContent = `${idx + 1}. Bạn: ${item.word}`;
+          } else if (item.who === 'bot') {
+            chip.className = `${base} bg-amber-50 text-amber-900 border-amber-200`;
+            chip.textContent = `${idx + 1}. Máy: ${item.word}`;
+          } else {
+            chip.className = `${base} bg-stone-100 text-stone-700 border-stone-200`;
+            chip.textContent = `${idx + 1}. Mở màn: ${item.word}`;
+          }
+          hist.appendChild(chip);
+        });
+        hist.scrollTop = hist.scrollHeight;
+      }
+
+      function setChainFeedback(msg, tone) {
+        const el = document.getElementById('chainFeedback');
+        el.textContent = msg;
+        el.className =
+          tone === 'err'
+            ? 'text-xs font-bold text-rose-600 min-h-[18px]'
+            : tone === 'ok'
+            ? 'text-xs font-bold text-teal-700 min-h-[18px]'
+            : 'text-xs font-semibold text-stone-600 min-h-[18px]';
+      }
+
+      function handleChainMistake(reason) {
+        playTone('err');
+        state.chainLives -= 1;
+        const inputEl = document.getElementById('chainInput');
+        inputEl.classList.remove('animate-shake');
+        void inputEl.offsetWidth;
+        inputEl.classList.add('animate-shake');
+
+        if (state.chainLives <= 0) {
+          state.chainOver = true;
+          stopChainTimer();
+          const candidates = getNextCandidates(state.chainCurrent);
+          const sample = candidates.length ? ` (Ví dụ hợp lệ: "${candidates[0]}")` : '';
+          setChainFeedback(`Ván kết thúc! Điểm của bạn: ${state.chainScore}.${sample}`, 'err');
+          document.getElementById('chainTurnLabel').textContent = 'Hết mạng — Bấm "Ván mới" để chơi lại';
+          showToast('Hết mạng! Thử ván mới nhé.', 'err');
+        } else {
+          setChainFeedback(reason, 'err');
+        }
+        renderChain();
+      }
+
+      function startChainGame() {
+        stopChainTimer();
+        const cfg = DIFF_CONFIG[state.chainDiff];
+        state.chainTimeLimit = cfg.seconds;
+        state.chainTimeLeft = cfg.seconds;
+        state.chainScore = 0;
+        state.chainLives = 3;
+        state.chainHints = 3;
+        state.chainOver = false;
+        state.chainBotThinking = false;
+        state.chainUsed = new Set();
+        state.chainLog = [];
+
+        const starter = GOOD_STARTERS[Math.floor(Math.random() * GOOD_STARTERS.length)];
+        state.chainCurrent = starter;
+        state.chainUsed.add(starter);
+        state.chainLog.push({ word: starter, who: 'start' });
+
+        document.getElementById('chainInput').value = '';
+        document.getElementById('chainTurnLabel').textContent =
+          state.chainMode === 'bot'
+            ? 'Lượt của bạn — nối tiếp để đánh bại Máy'
+            : 'Chế độ Tự Luyện — nối chuỗi dài nhất có thể';
+        setChainFeedback('Gõ từ ghép 2 tiếng chuẩn từ điển bắt đầu bằng tiếng được tô vàng.', 'info');
+        renderChain();
+        updateChainTimerUI();
+        if (state.activeTab === 'chain') startChainTimer();
+      }
+
+      function botRespond() {
+        state.chainBotThinking = true;
+        stopChainTimer();
+        document.getElementById('chainTurnLabel').textContent = '🤖 Máy đang tìm từ nối...';
+        renderChain();
+
+        setTimeout(() => {
+          if (state.chainOver) return;
+          const candidates = getNextCandidates(state.chainCurrent);
+          if (candidates.length === 0) {
+            state.chainBotThinking = false;
+            state.chainOver = true;
+            state.chainScore += 50;
+            try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'GAMEHUB_SCORE', score: state.chainScore }, location.origin); if (state.chainLength >= 3) window.parent.postMessage({ type: 'GAMEHUB_WIN', passed: true, score: state.chainScore }, location.origin); } } catch {}
+          if (state.chainScore > state.chainBest) {
+              state.chainBest = state.chainScore;
+              writeStorage('vtv_chain_best', state.chainBest);
+            }
+            playTone('win');
+            document.getElementById('chainTurnLabel').textContent = '🎉 Bạn đã thắng Máy (+50 điểm thưởng)!';
+            setChainFeedback('Máy bí từ rồi! Bạn là Vua Nối Từ ván này — bấm "Ván mới" để tiếp tục.', 'ok');
+            showToast('Thắng Máy! +50 điểm thưởng', 'ok');
+            renderChain();
+            return;
+          }
+
+          // Máy ưu tiên chọn từ vẫn còn đường nối cho người chơi ở chế độ Dễ/Vừa
+          let pool = candidates.filter(w => getNextCandidates(w).length > 0);
+          if (pool.length === 0 || state.chainDiff === 'hard') pool = candidates;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+
+          state.chainCurrent = pick;
+          state.chainUsed.add(pick);
+          state.chainLog.push({ word: pick, who: 'bot' });
+          state.chainBotThinking = false;
+
+          // Kiểm tra xem người chơi còn đường đi không
+          if (getNextCandidates(pick).length === 0) {
+            state.chainOver = true;
+            document.getElementById('chainTurnLabel').textContent = `Máy ra từ khóa đuôi "${pick}" — không còn từ nối trong từ điển!`;
+            setChainFeedback('Chuỗi từ đã đi đến ngõ cụt. Bấm "Ván mới" để thử lại!', 'err');
+            renderChain();
+            return;
+          }
+
+          state.chainTimeLeft = state.chainTimeLimit;
+          document.getElementById('chainTurnLabel').textContent = 'Lượt của bạn — nối tiếp từ của Máy';
+          setChainFeedback(`Máy vừa nối "${pick}". Đến lượt bạn!`, 'info');
+          renderChain();
+          startChainTimer();
+          document.getElementById('chainInput').focus();
+        }, 550);
+      }
+
+      function handleChainSubmit(e) {
+        e.preventDefault();
+        if (state.chainOver || state.chainBotThinking) return;
+        const inputEl = document.getElementById('chainInput');
+        const word = normalizeInput(inputEl.value);
+        if (!word) return;
+
+        const parts = word.split(' ');
+        const requiredFirst = state.chainCurrent.split(' ')[1];
+
+        if (parts.length !== 2) {
+          handleChainMistake('Từ phải gồm đúng 2 tiếng tiếng Việt (ví dụ: học sinh).');
+          return;
+        }
+        if (parts[0] !== requiredFirst) {
+          handleChainMistake(`Sai tiếng đầu! Từ của bạn phải bắt đầu bằng "${requiredFirst}" (đúng cả dấu thanh).`);
+          return;
+        }
+        if (state.chainUsed.has(word)) {
+          handleChainMistake(`Từ "${word}" đã được dùng trong ván này rồi.`);
+          return;
+        }
+        if (!DICT_SET.has(word)) {
+          handleChainMistake(`"${word}" không có trong Từ điển Tiếng Việt của game hoặc sai chính tả.`);
+          return;
+        }
+
+        // Hợp lệ
+        playTone('ok');
+        const cfg = DIFF_CONFIG[state.chainDiff];
+        const timeBonus = Math.floor(state.chainTimeLeft / 4);
+        state.chainScore += cfg.points + timeBonus;
+        if (state.chainScore > state.chainBest) {
+          state.chainBest = state.chainScore;
+          writeStorage('vtv_chain_best', state.chainBest);
+        }
+
+        state.chainCurrent = word;
+        state.chainUsed.add(word);
+        state.chainLog.push({ word, who: 'player' });
+        inputEl.value = '';
+        setChainFeedback(`Chuẩn xác! +${cfg.points + timeBonus} điểm.`, 'ok');
+
+        if (state.chainMode === 'bot') {
+          renderChain();
+          botRespond();
+        } else {
+          if (getNextCandidates(word).length === 0) {
+            state.chainOver = true;
+            stopChainTimer();
+            playTone('win');
+            document.getElementById('chainTurnLabel').textContent = '🏆 Bạn đã nối hết nhánh từ này!';
+            setChainFeedback('Tuyệt vời! Không còn từ nào nối tiếp được nữa. Bấm "Ván mới" để chơi tiếp.', 'ok');
+            renderChain();
+            return;
+          }
+          state.chainTimeLeft = state.chainTimeLimit;
+          renderChain();
+          updateChainTimerUI();
+          inputEl.focus();
+        }
+      }
+
+      function useChainHint() {
+        if (state.chainOver || state.chainBotThinking || state.chainHints <= 0) return;
+        const candidates = getNextCandidates(state.chainCurrent);
+        if (candidates.length === 0) {
+          showToast('Không còn từ nối tiếp trong từ điển.', 'err');
+          return;
+        }
+        state.chainHints -= 1;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const secondWord = pick.split(' ')[1];
+        const masked = secondWord.slice(0, 1) + '•'.repeat(Math.max(1, secondWord.length - 1));
+        setChainFeedback(`💡 Gợi ý: "${pick.split(' ')[0]} ${masked}" (gồm ${secondWord.length} ký tự ở tiếng thứ 2)`, 'info');
+        showToast(`Gợi ý: ${pick.split(' ')[0]} ${masked}`, 'ok');
+        renderChain();
+        document.getElementById('chainInput').focus();
+      }
+
+      function updateChainModeButtons() {
+        const botBtn = document.getElementById('chainModeBot');
+        const soloBtn = document.getElementById('chainModeSolo');
+        botBtn.className = state.chainMode === 'bot' ? 'chip-btn active' : 'chip-btn';
+        soloBtn.className = state.chainMode === 'solo' ? 'chip-btn active' : 'chip-btn';
+
+        ['easy', 'normal', 'hard'].forEach(d => {
+          const btn = document.getElementById('diff' + d.charAt(0).toUpperCase() + d.slice(1));
+          btn.className = state.chainDiff === d ? 'chip-btn active-gold' : 'chip-btn';
+        });
+      }
+
+      // =========================================================================
+      // 6. LOGIC CHẾ ĐỘ 2: ĐIỀN TỪ VÀO CHỖ TRỐNG
+      // =========================================================================
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function startFillGame() {
+        const filtered =
+          state.fillCategory === 'all'
+            ? FILL_QUESTIONS
+            : FILL_QUESTIONS.filter(q => q.category === state.fillCategory);
+        state.fillDeck = shuffle(filtered).slice(0, Math.min(10, filtered.length));
+        state.fillIndex = 0;
+        state.fillScore = 0;
+        state.fillStreak = 0;
+        state.fillCorrectCount = 0;
+        state.fillHints = 3;
+        state.fillAnswered = false;
+
+        document.getElementById('fillSummaryCard').classList.add('hidden');
+        document.getElementById('fillSummaryCard').classList.remove('flex');
+        document.getElementById('fillQuestionCard').classList.remove('hidden');
+        renderFillQuestion();
+      }
+
+      function renderFillSentence(q, revealedWord, isCorrect) {
+        const parts = q.sentence.split('___');
+        const el = document.getElementById('fillSentence');
+        if (!revealedWord) {
+          el.innerHTML = `${parts[0]}<span class="inline-block px-3 py-0.5 mx-1 rounded-lg border-2 border-dashed border-teal-500 bg-teal-50 text-teal-800 font-extrabold">______</span>${parts[1] || ''}`;
+        } else {
+          const cls = isCorrect
+            ? 'bg-emerald-100 text-emerald-900 border-emerald-400'
+            : 'bg-amber-100 text-amber-900 border-amber-400';
+          el.innerHTML = `${parts[0]}<span class="inline-block px-2.5 py-0.5 mx-1 rounded-lg border ${cls} font-extrabold">${revealedWord}</span>${parts[1] || ''}`;
+        }
+      }
+
+      function renderFillQuestion() {
+        const q = state.fillDeck[state.fillIndex];
+        if (!q) return;
+
+        state.fillAnswered = false;
+        document.getElementById('fillProgress').textContent = `${state.fillIndex + 1}/${state.fillDeck.length}`;
+        document.getElementById('fillScore').textContent = String(state.fillScore);
+        document.getElementById('fillStreak').textContent = String(state.fillStreak);
+        document.getElementById('fillBest').textContent = String(state.fillBest);
+        document.getElementById('fillHintsLeft').textContent = String(state.fillHints);
+        document.getElementById('fillCategoryBadge').textContent = q.category;
+
+        const hintTextEl = document.getElementById('fillHintText');
+        hintTextEl.classList.add('hidden');
+        hintTextEl.textContent = '';
+
+        const hintBtn = document.getElementById('fillHintBtn');
+        hintBtn.disabled = state.fillHints <= 0;
+        hintBtn.classList.toggle('opacity-50', state.fillHints <= 0);
+
+        const explainBox = document.getElementById('fillExplainBox');
+        explainBox.classList.add('hidden');
+
+        renderFillSentence(q, null, false);
+
+        const choicesBox = document.getElementById('fillChoicesBox');
+        const typeForm = document.getElementById('fillTypeForm');
+        const typeInput = document.getElementById('fillTypeInput');
+        const typeSubmit = document.getElementById('fillTypeSubmitBtn');
+
+        if (state.fillStyle === 'choice') {
+          choicesBox.classList.remove('hidden');
+          choicesBox.classList.add('grid');
+          typeForm.classList.add('hidden');
+          typeForm.classList.remove('flex');
+
+          choicesBox.innerHTML = '';
+          const shuffledOptions = shuffle(q.options);
+          shuffledOptions.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.option = opt;
+            btn.className = 'text-left px-4 py-3 rounded-xl border-2 border-stone-200 bg-white hover:border-teal-600 hover:bg-teal-50/50 font-bold text-stone-800 transition cursor-pointer flex items-center gap-2.5';
+            btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-stone-100 text-stone-600 text-xs font-extrabold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
+            btn.addEventListener('click', () => evaluateFillAnswer(opt));
+            choicesBox.appendChild(btn);
+          });
+        } else {
+          choicesBox.classList.add('hidden');
+          choicesBox.classList.remove('grid');
+          typeForm.classList.remove('hidden');
+          typeForm.classList.add('flex');
+          typeInput.value = '';
+          typeInput.disabled = false;
+          typeSubmit.disabled = false;
+          typeSubmit.classList.remove('opacity-50');
+          setTimeout(() => typeInput.focus(), 50);
+        }
+      }
+
+      function evaluateFillAnswer(userAns) {
+        if (state.fillAnswered) return;
+        const q = state.fillDeck[state.fillIndex];
+        const cleanUser = normalizeInput(userAns);
+        const cleanAns = normalizeInput(q.answer);
+        const isCorrect = cleanUser === cleanAns;
+        state.fillAnswered = true;
+
+        if (isCorrect) {
+          playTone('ok');
+          state.fillStreak += 1;
+          state.fillCorrectCount += 1;
+          const pts = (state.fillStyle === 'type' ? 20 : 10) + Math.min(state.fillStreak - 1, 5) * 5;
+          state.fillScore += pts;
+          try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'GAMEHUB_SCORE', score: state.fillScore }, location.origin); if (state.fillCorrectCount >= 3) window.parent.postMessage({ type: 'GAMEHUB_WIN', passed: true, score: state.fillScore }, location.origin); } } catch {}
+          if (state.fillScore > state.fillBest) {
+            state.fillBest = state.fillScore;
+            writeStorage('vtv_fill_best', state.fillBest);
+          }
+        } else {
+          playTone('err');
+          state.fillStreak = 0;
+        }
+
+        renderFillSentence(q, q.answer, isCorrect);
+        document.getElementById('fillScore').textContent = String(state.fillScore);
+        document.getElementById('fillStreak').textContent = String(state.fillStreak);
+        document.getElementById('fillBest').textContent = String(state.fillBest);
+
+        if (state.fillStyle === 'choice') {
+          const buttons = document.querySelectorAll('#fillChoicesBox button');
+          buttons.forEach(btn => {
+            btn.disabled = true;
+            const opt = btn.dataset.option;
+            if (normalizeInput(opt) === cleanAns) {
+              btn.className = 'text-left px-4 py-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-extrabold text-emerald-900 flex items-center gap-2.5';
+            } else if (normalizeInput(opt) === cleanUser && !isCorrect) {
+              btn.className = 'text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 font-bold text-rose-800 flex items-center gap-2.5';
+            } else {
+              btn.className = 'text-left px-4 py-3 rounded-xl border-2 border-stone-100 bg-stone-50 font-semibold text-stone-400 flex items-center gap-2.5';
+            }
+          });
+        } else {
+          document.getElementById('fillTypeInput').disabled = true;
+          const submitBtn = document.getElementById('fillTypeSubmitBtn');
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-50');
+        }
+
+        const explainBox = document.getElementById('fillExplainBox');
+        const titleEl = document.getElementById('fillResultTitle');
+        const textEl = document.getElementById('fillExplainText');
+        const nextBtn = document.getElementById('fillNextBtn');
+
+        explainBox.classList.remove('hidden');
+        if (isCorrect) {
+          explainBox.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50/70 animate-pop';
+          titleEl.className = 'text-sm font-extrabold text-emerald-800 mb-1';
+          titleEl.textContent = `✅ Chính xác! Đáp án: "${q.answer}"`;
+        } else {
+          explainBox.className = 'rounded-2xl p-4 border border-rose-200 bg-rose-50/70 animate-pop';
+          titleEl.className = 'text-sm font-extrabold text-rose-800 mb-1';
+          titleEl.textContent = `❌ Chưa đúng! Đáp án chuẩn là: "${q.answer}"`;
+        }
+        textEl.textContent = q.explain;
+        nextBtn.textContent =
+          state.fillIndex + 1 >= state.fillDeck.length ? 'Xem tổng kết 🏆' : 'Câu tiếp theo →';
+      }
+
+      function useFillHint() {
+        if (state.fillAnswered || state.fillHints <= 0) return;
+        const q = state.fillDeck[state.fillIndex];
+        state.fillHints -= 1;
+        document.getElementById('fillHintsLeft').textContent = String(state.fillHints);
+        const hintBtn = document.getElementById('fillHintBtn');
+        hintBtn.disabled = true;
+        hintBtn.classList.add('opacity-50');
+
+        if (state.fillStyle === 'choice') {
+          // Loại 2 đáp án sai
+          const wrongBtns = Array.from(document.querySelectorAll('#fillChoicesBox button')).filter(
+            b => normalizeInput(b.dataset.option) !== normalizeInput(q.answer)
+          );
+          shuffle(wrongBtns)
+            .slice(0, 2)
+            .forEach(b => {
+              b.disabled = true;
+              b.className = 'text-left px-4 py-3 rounded-xl border-2 border-stone-100 bg-stone-50 text-stone-300 line-through flex items-center gap-2.5';
+            });
+          showToast('Đã loại 2 đáp án sai!', 'ok');
+        } else {
+          const words = q.answer.split(' ');
+          const clue = words.map(w => w.charAt(0).toUpperCase() + '•'.repeat(Math.max(1, w.length - 1))).join(' ');
+          const hintTextEl = document.getElementById('fillHintText');
+          hintTextEl.textContent = `💡 Gợi ý: "${clue}" (${words.length} tiếng, tổng ${q.answer.replace(/\s+/g, '').length} chữ cái)`;
+          hintTextEl.classList.remove('hidden');
+        }
+      }
+
+      function nextFillStep() {
+        if (state.fillIndex + 1 >= state.fillDeck.length) {
+          playTone('win');
+          document.getElementById('fillQuestionCard').classList.add('hidden');
+          const sum = document.getElementById('fillSummaryCard');
+          sum.classList.remove('hidden');
+          sum.classList.add('flex');
+          document.getElementById('fillSummaryText').textContent =
+            `Bạn trả lời đúng ${state.fillCorrectCount}/${state.fillDeck.length} câu, đạt ${state.fillScore} điểm (Kỷ lục: ${state.fillBest} điểm).`;
+          return;
+        }
+        state.fillIndex += 1;
+        renderFillQuestion();
+      }
+
+      function updateFillStyleButtons() {
+        const cBtn = document.getElementById('fillStyleChoice');
+        const tBtn = document.getElementById('fillStyleType');
+        cBtn.className = state.fillStyle === 'choice' ? 'chip-btn active' : 'chip-btn';
+        tBtn.className = state.fillStyle === 'type' ? 'chip-btn active' : 'chip-btn';
+      }
+
+      // =========================================================================
+      // 7. SỔ TAY TỪ ĐIỂN MODAL
+      // =========================================================================
+      function renderDictList(query) {
+        const q = normalizeInput(query || '');
+        const list = q ? DICT_LIST.filter(w => w.includes(q)) : DICT_LIST;
+        const container = document.getElementById('dictResultList');
+        container.innerHTML = '';
+        const shown = list.slice(0, 180);
+        if (shown.length === 0) {
+          container.innerHTML = '<p class="text-xs text-stone-500 p-2">Không tìm thấy từ phù hợp trong từ điển tích hợp.</p>';
+        } else {
+          shown.forEach(word => {
+            const span = document.createElement('span');
+            span.className = 'px-2.5 py-1 rounded-lg bg-stone-100 text-stone-800 text-xs font-semibold border border-stone-200';
+            span.textContent = word;
+            container.appendChild(span);
+          });
+        }
+        document.getElementById('dictSearchCount').textContent =
+          list.length > 180
+            ? `Hiển thị 180 / ${list.length} từ khớp`
+            : `${list.length} từ khớp`;
+      }
+
+      function openDictModal() {
+        const modal = document.getElementById('dictModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const input = document.getElementById('dictSearchInput');
+        input.value = '';
+        renderDictList('');
+        setTimeout(() => input.focus(), 40);
+      }
+
+      function closeDictModal() {
+        const modal = document.getElementById('dictModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // =========================================================================
+      // 8. GẮN SỰ KIỆN & KHỞI TẠO
+      // =========================================================================
+      function init() {
+        document.getElementById('dictCountBadge').textContent = String(DICT_LIST.length);
+        document.getElementById('quizCountBadge').textContent = String(FILL_QUESTIONS.length);
+
+        document.getElementById('tabChain').addEventListener('click', () => setActiveTab('chain'));
+        document.getElementById('tabFill').addEventListener('click', () => setActiveTab('fill'));
+
+        document.getElementById('btnSoundToggle').addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          document.getElementById('btnSoundToggle').textContent = soundEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+          if (soundEnabled) playTone('ok');
+        });
+
+        document.getElementById('btnOpenDict').addEventListener('click', openDictModal);
+        document.getElementById('btnCloseDict').addEventListener('click', closeDictModal);
+        document.getElementById('dictModal').addEventListener('click', (e) => {
+          if (e.target.id === 'dictModal') closeDictModal();
+        });
+        document.getElementById('dictSearchInput').addEventListener('input', (e) => {
+          renderDictList(e.target.value);
+        });
+
+        // Chain events
+        document.getElementById('chainModeBot').addEventListener('click', () => {
+          state.chainMode = 'bot';
+          updateChainModeButtons();
+          startChainGame();
+        });
+        document.getElementById('chainModeSolo').addEventListener('click', () => {
+          state.chainMode = 'solo';
+          updateChainModeButtons();
+          startChainGame();
+        });
+        ['easy', 'normal', 'hard'].forEach(d => {
+          document.getElementById('diff' + d.charAt(0).toUpperCase() + d.slice(1)).addEventListener('click', () => {
+            state.chainDiff = d;
+            updateChainModeButtons();
+            startChainGame();
+          });
+        });
+        document.getElementById('chainForm').addEventListener('submit', handleChainSubmit);
+        document.getElementById('chainHintBtn').addEventListener('click', useChainHint);
+        document.getElementById('chainRestartBtn').addEventListener('click', startChainGame);
+
+        // Fill events
+        document.getElementById('fillStyleChoice').addEventListener('click', () => {
+          state.fillStyle = 'choice';
+          updateFillStyleButtons();
+          startFillGame();
+        });
+        document.getElementById('fillStyleType').addEventListener('click', () => {
+          state.fillStyle = 'type';
+          updateFillStyleButtons();
+          startFillGame();
+        });
+        document.getElementById('fillCategorySelect').addEventListener('change', (e) => {
+          state.fillCategory = e.target.value;
+          startFillGame();
+        });
+        document.getElementById('fillTypeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('fillTypeInput').value;
+          if (val.trim()) evaluateFillAnswer(val);
+        });
+        document.getElementById('fillHintBtn').addEventListener('click', useFillHint);
+        document.getElementById('fillNextBtn').addEventListener('click', nextFillStep);
+        document.getElementById('fillPlayAgainBtn').addEventListener('click', startFillGame);
+
+        // Start both modes
+        updateChainModeButtons();
+        updateFillStyleButtons();
+        const _ep = new URLSearchParams(location.search);
+        if (_ep.get('embed') === '1') {
+          const _d = _ep.get('difficulty');
+          if (_d === 'extreme') { state.fillStyle = 'type'; updateFillStyleButtons(); updateChainModeButtons(); startChainGame(); startFillGame(); setActiveTab('fill'); }
+          else if (_d === 'hard') { state.chainDiff = 'hard'; state.chainMode = 'bot'; updateChainModeButtons(); updateFillStyleButtons(); startChainGame(); startFillGame(); setActiveTab('chain'); }
+          else { state.chainDiff = 'easy'; state.chainMode = 'bot'; updateChainModeButtons(); updateFillStyleButtons(); startChainGame(); startFillGame(); setActiveTab('chain'); }
+        } else {
+          updateChainModeButtons();
+          updateFillStyleButtons();
+          startChainGame();
+          startFillGame();
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/cloud-save.js"></script>
+  <script>
+    if (window.CloudSave) {
+      CloudSave.init({
+        gameId: 'vua-tu-vung',
+        storageKeys: ['vtv_chain_best', 'vtv_fill_best'],
+        getProgressScore: (keys) => (Number(keys.vtv_chain_best) || 0) + (Number(keys.vtv_fill_best) || 0),
+        onCloudLoaded: () => {}
+      });
+    }
+  </script>
+</body>
+</html>
