@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Phòng Chơi Game — GameHub</title>
   <meta name="description" content="Tạo hoặc tham gia phòng chơi game nhiều người trực tuyến trên GameHub với bảng xếp hạng thời gian thực." />
-  <link rel="icon" type="image/svg+xml" href="images/hub/$1" />
+  <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
   <link rel="stylesheet" href="styles/tailwind.css?v=20261217" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
@@ -122,7 +122,7 @@
       <div class="flex items-center gap-3 min-w-0">
         <a href="index.html" class="play-btn-outline px-3 py-2 text-xs sm:text-sm" style="text-decoration:none;">← GameHub</a>
         <div class="flex items-center gap-2 min-w-0">
-          <img src="images/hub/$1" alt="GameHub" class="w-8 h-8 rounded-lg object-cover shrink-0" />
+          <img src="images/hub/logo-gamehub.svg" alt="GameHub" class="w-8 h-8 rounded-lg object-cover shrink-0" />
           <span class="text-base sm:text-lg font-extrabold truncate">Phòng Chơi Game</span>
         </div>
       </div>
@@ -436,14 +436,14 @@
 
   <script>
     const GAMES = [
-      { id: "fruit-ninja", title: "Chém Hoa Quả", category: "Hành động", url: "games/fruit-ninja.html", logo: "images/hub/$1", presets: { hard: "Màn 40 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
-      { id: "arrow-escape", title: "Arrow Escape", category: "Giải đố", url: "games/arrow-escape.html", logo: "images/hub/$1", presets: { hard: "Level 60 (Khó)", extreme: "Level 100 (Siêu khó)", normal: "Level 1" } },
-      { id: "candy-kingdom", title: "Candy Kingdom", category: "Giải đố", url: "games/candy-kingdom.html", logo: "images/hub/$1", presets: { hard: "Màn 1000 (Khó)", extreme: "Màn 1950 (Siêu khó)", normal: "Màn 1" } },
-      { id: "classic-animal-matching", title: "Nối Thú Cổ Điển", category: "Cổ điển", url: "games/classic-animal-matching-game.html", logo: "images/hub/$1", presets: { hard: "Level 500 (Khó)", extreme: "Level 990 (Siêu khó)", normal: "Level 1" } },
-      { id: "blockudoku", title: "Blockudoku", category: "Giải đố", url: "games/blockudoku.html", logo: "images/hub/$1", presets: { hard: "Màn 35 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
-      { id: "parking-jam", title: "Parking Jam", category: "Giải đố", url: "games/parking-jam.html", logo: "images/hub/$1", presets: { hard: "Bãi 35 (Khó)", extreme: "Bãi 50 (Siêu khó)", normal: "Bãi 1" } },
-      { id: "water-sort", title: "Water Sort", category: "Giải đố", url: "games/water-sort.html", logo: "images/hub/$1", presets: { hard: "Cấp 180 (Khó)", extreme: "Cấp 290 (Siêu khó)", normal: "Cấp 1" } },
-      { id: "tower-defense", title: "Tower Defense 3D", category: "Chiến thuật", url: "games/tower-defense.html", logo: "images/hub/$1", presets: { hard: "Màn 15 (Khó)", extreme: "Màn 20 (Siêu khó)", normal: "Màn 1" } }
+      { id: "fruit-ninja", title: "Chém Hoa Quả", category: "Hành động", url: "games/fruit-ninja.html", logo: "images/hub/logo-fruit-ninja.jpg", presets: { hard: "Màn 40 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
+      { id: "arrow-escape", title: "Arrow Escape", category: "Giải đố", url: "games/arrow-escape.html", logo: "images/hub/logo-arrow-escape.svg", presets: { hard: "Level 60 (Khó)", extreme: "Level 100 (Siêu khó)", normal: "Level 1" } },
+      { id: "candy-kingdom", title: "Candy Kingdom", category: "Giải đố", url: "games/candy-kingdom.html", logo: "images/hub/logo-candy-kingdom.svg", presets: { hard: "Màn 1000 (Khó)", extreme: "Màn 1950 (Siêu khó)", normal: "Màn 1" } },
+      { id: "classic-animal-matching", title: "Nối Thú Cổ Điển", category: "Cổ điển", url: "games/classic-animal-matching-game.html", logo: "images/hub/logo-classic-animal.svg", presets: { hard: "Level 500 (Khó)", extreme: "Level 990 (Siêu khó)", normal: "Level 1" } },
+      { id: "blockudoku", title: "Blockudoku", category: "Giải đố", url: "games/blockudoku.html", logo: "images/hub/logo-blockudoku.svg", presets: { hard: "Màn 35 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
+      { id: "parking-jam", title: "Parking Jam", category: "Giải đố", url: "games/parking-jam.html", logo: "images/hub/logo-parking-jam.svg", presets: { hard: "Bãi 35 (Khó)", extreme: "Bãi 50 (Siêu khó)", normal: "Bãi 1" } },
+      { id: "water-sort", title: "Water Sort", category: "Giải đố", url: "games/water-sort.html", logo: "images/hub/logo-water-sort.svg", presets: { hard: "Cấp 180 (Khó)", extreme: "Cấp 290 (Siêu khó)", normal: "Cấp 1" } },
+      { id: "tower-defense", title: "Tower Defense 3D", category: "Chiến thuật", url: "games/tower-defense.html", logo: "images/hub/logo-tower-defense.png", presets: { hard: "Màn 15 (Khó)", extreme: "Màn 20 (Siêu khó)", normal: "Màn 1" } }
     ];
 
     const ROOMS_KEY = "gamehub_rooms_v1";
