@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Suika Merge — Ghép Hoa Quả Vật Lý</title>
-  <meta name="description" content="Trò chơi Ghép Hoa Quả Vật Lý (Suika Merge): thả 11 loại trái cây chân thực có vật lý 2D, ghép 2 quả giống nhau thành quả lớn hơn đến Dưa Hấu Hoàng Kim 2048." />
+  <meta name="description" content="Trò chơi Ghép Hoa Quả Vật Lý (Suika Merge): thả 16 loại trái cây tròn chân thực có vật lý 2D, ghép 2 quả giống nhau đến Dưa Hoàng Kim 2048." />
   <link rel="icon" type="image/svg+xml" href="../images/hub/logo-suika-merge.svg" />
   <link rel="stylesheet" href="../styles/tailwind.css?v=20261222" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,32 +13,43 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 20% 10%, #fffbeb 0%, #f5ebd1 48%, #e9d9b4 100%); color: #3b2314; overflow-x: hidden; user-select: none; }
-    .orchard-shell { width: 100%; max-width: 1120px; margin: 0 auto; padding: 10px 12px 20px; display: flex; flex-direction: column; gap: 10px; }
-    .orchard-card { background: rgba(255, 253, 247, 0.94); border: 1.5px solid rgba(120, 53, 15, 0.16); border-radius: 18px; box-shadow: 0 8px 22px rgba(69, 26, 3, 0.08); }
-    .orchard-topbar { padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .orchard-btn { padding: 7px 12px; border-radius: 11px; font-size: 12px; font-weight: 800; border: 1.5px solid rgba(120, 53, 15, 0.18); background: #fef7e6; color: #451a03; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background .15s ease; }
-    .orchard-btn:hover { background: #fde68a; }
-    .orchard-btn.primary { background: linear-gradient(135deg, #be123c, #e11d48); border-color: #9f1239; color: #fff; }
-    .orchard-btn.primary:hover { opacity: 0.92; }
-    .orchard-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .orchard-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
-    .arena-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-    .side-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .app-wrap { width: 100%; max-width: 960px; margin: 0 auto; padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: rgba(255, 253, 247, 0.95); border: 1.5px solid rgba(120, 53, 15, 0.16); border-radius: 18px; box-shadow: 0 8px 22px rgba(69, 26, 3, 0.08); }
+    .topbar { padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn { padding: 7px 11px; border-radius: 11px; font-size: 12px; font-weight: 800; border: 1.5px solid rgba(120, 53, 15, 0.18); background: #fef7e6; color: #451a03; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; transition: background .15s ease; }
+    .btn:hover:not(:disabled) { background: #fde68a; }
+    .btn.active { background: #92400e; border-color: #78350f; color: #fff; }
+    .btn.primary { background: linear-gradient(135deg, #be123c, #e11d48); border-color: #9f1239; color: #fff; }
+    .btn.primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* View 1: Focused Play Area */
+    .play-wrap { width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
     .hud-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .hud-cell { padding: 7px 8px; text-align: center; }
+    .hud-cell { padding: 7px 8px; text-align: center; min-width: 0; }
     .hud-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #92400e; }
-    .hud-val { font-size: 19px; font-weight: 900; line-height: 1.1; margin-top: 1px; }
-    .crate-frame { position: relative; width: 100%; height: clamp(460px, 64vh, 590px); border-radius: 22px; padding: 8px; background: linear-gradient(160deg, #9a5a2c 0%, #6b3917 55%, #4b260d 100%); box-shadow: 0 14px 32px rgba(69, 26, 3, 0.25), inset 0 2px 3px rgba(255, 237, 213, 0.3); touch-action: none; cursor: crosshair; }
+    .hud-val { font-size: 19px; font-weight: 900; line-height: 1.15; margin-top: 1px; }
+    .next-cell { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; }
+    .crate-frame { position: relative; width: 100%; height: clamp(460px, 66vh, 620px); border-radius: 22px; padding: 8px; background: linear-gradient(160deg, #9a5a2c 0%, #6b3917 55%, #4b260d 100%); box-shadow: 0 14px 32px rgba(69, 26, 3, 0.25), inset 0 2px 3px rgba(255, 237, 213, 0.3); touch-action: none; cursor: crosshair; }
     .crate-inner { position: relative; width: 100%; height: 100%; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #fffef8 0%, #fcf6e3 68%, #f5e6c4 100%); box-shadow: inset 0 4px 12px rgba(69, 26, 3, 0.14); }
-    .evo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .evo-item { display: flex; align-items: center; gap: 7px; padding: 5px 7px; border-radius: 12px; border: 1px solid rgba(120, 53, 15, 0.14); background: #fffdf7; }
-    .evo-item.locked { opacity: 0.5; background: #f8f1df; }
-    @media (min-width: 900px) {
-      .orchard-shell { height: 100vh; padding: 12px 18px; }
-      .orchard-layout { flex: 1; min-height: 0; grid-template-columns: minmax(380px, 470px) minmax(0, 1fr); gap: 16px; }
-      .crate-frame { flex: 1; height: auto; min-height: 0; max-height: none; }
-      .evo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
+    .boost-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* View 2: Evolution Catalog */
+    .evo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 560px) { .evo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 820px) { .evo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .evo-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 10px; border-radius: 16px; border: 1.5px solid rgba(120, 53, 15, 0.16); background: #fffdf7; }
+    .evo-item.locked { opacity: 0.52; background: #f4ebd4; filter: grayscale(0.45); }
+
+    /* View 3: Guide */
+    .guide-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .guide-grid { grid-template-columns: 1fr 1fr; } }
+    .guide-item { padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .guide-icon { width: 38px; height: 38px; border-radius: 12px; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+
     .hidden { display: none !important; }
     .flex { display: flex; }
     @keyframes popIn { 0% { opacity: 0; transform: scale(0.92) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
@@ -46,87 +57,128 @@
   </style>
 </head>
 <body>
-  <div class="orchard-shell">
-    <header class="orchard-card orchard-topbar">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        <a href="../index.html" class="orchard-btn shrink-0" title="Quay về GameHub">← Hub</a>
-        <img src="../images/hub/logo-suika-merge.svg" alt="Suika Merge" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+  <div class="app-wrap">
+    <!-- Top Bar with 3 Dedicated Tabs -->
+    <header class="card topbar">
+      <div class="brand">
+        <a href="../index.html" class="btn" title="Quay về GameHub">← Hub</a>
+        <img src="../images/hub/logo-suika-merge.svg" alt="Suika Merge" />
         <div style="min-width:0;">
-          <h1 style="margin:0;font-size:17px;font-weight:900;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SUIKA MERGE</h1>
-          <p style="margin:0;font-size:11px;font-weight:600;color:#78350f;white-space:nowrap;">Ghép Hoa Quả Chân Thực • Mục tiêu 2048 Hoàng Kim</p>
+          <h1 style="margin:0;font-size:15px;font-weight:900;color:#451a03;white-space:nowrap;">SUIKA MERGE</h1>
+          <p style="margin:0;font-size:10px;font-weight:700;color:#78350f;white-space:nowrap;">16 Quả Tròn • Từ nhỏ đến lớn</p>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-shrink:0;">
-        <button id="btnSound" type="button" class="orchard-btn">🔊 Âm thanh</button>
-        <button id="btnRestartTop" type="button" class="orchard-btn primary">🔄 Chơi lại</button>
-      </div>
+
+      <nav class="nav-row" aria-label="Điều hướng trò chơi">
+        <button id="tabPlay" type="button" class="btn active">🎮 Chơi</button>
+        <button id="tabEvo" type="button" class="btn">🌿 Quả đã mở (<span id="evoTabCount">1/16</span>)</button>
+        <button id="tabGuide" type="button" class="btn">📖 Hướng dẫn</button>
+        <button id="btnSound" type="button" class="btn" title="Bật/tắt âm thanh">🔊</button>
+        <button id="btnRestartTop" type="button" class="btn primary">🔄</button>
+      </nav>
     </header>
 
-    <div class="orchard-layout">
-      <!-- Left: Crate Arena -->
-      <div class="arena-col">
-        <div id="canvasShell" class="crate-frame">
-          <div class="crate-inner">
-            <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
-            <div id="dangerBanner" class="hidden" style="pointer-events:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:#e11d48;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(225,29,72,0.4);">
-              ⚠️ Sắp tràn hộp! <span id="dangerCountdown">2.5</span>s
-            </div>
-            <div id="gameOverOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(69,26,3,0.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;z-index:20;">
-              <div class="orchard-card animate-pop" style="padding:24px;max-width:300px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-                <div style="font-size:40px;">🍉</div>
-                <h2 style="margin:0;font-size:20px;font-weight:900;color:#be123c;">HỘP ĐÃ TRÀN!</h2>
-                <p id="gameOverText" style="margin:0;font-size:12px;font-weight:600;color:#57534e;line-height:1.5;"></p>
-                <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fef3c7;border-radius:14px;padding:10px;">
-                  <div><div class="hud-lbl">Điểm ván này</div><div id="overScore" class="hud-val" style="color:#be123c;">0</div></div>
-                  <div><div class="hud-lbl">Kỷ lục</div><div id="overBest" class="hud-val" style="color:#15803d;">0</div></div>
-                </div>
-                <button id="btnRetry" type="button" class="orchard-btn primary" style="width:100%;justify-content:center;padding:10px;font-size:14px;">🔄 Chơi ván mới</button>
+    <!-- ==================== VIEW 1: FOCUSED GAMEPLAY ==================== -->
+    <section id="viewPlay" class="play-wrap">
+      <div class="hud-strip">
+        <div class="card hud-cell">
+          <div class="hud-lbl">Điểm</div>
+          <div id="hudScore" class="hud-val" style="color:#be123c;">0</div>
+        </div>
+        <div class="card hud-cell">
+          <div class="hud-lbl">Kỷ lục</div>
+          <div id="hudBest" class="hud-val" style="color:#15803d;">0</div>
+        </div>
+        <div class="card next-cell">
+          <div style="text-align:left;min-width:0;">
+            <div class="hud-lbl">Kế tiếp</div>
+            <div id="hudNextName" style="font-size:11px;font-weight:800;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:66px;">Anh Đào</div>
+          </div>
+          <canvas id="nextPreviewCanvas" width="40" height="40" style="flex-shrink:0;"></canvas>
+        </div>
+      </div>
+
+      <div id="canvasShell" class="crate-frame">
+        <div class="crate-inner">
+          <canvas id="gameCanvas" style="display:block;width:100%;height:100%;"></canvas>
+          <div id="dangerBanner" class="hidden" style="pointer-events:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:#e11d48;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(225,29,72,0.4);">
+            ⚠️ Sắp tràn hộp! <span id="dangerCountdown">2.5</span>s
+          </div>
+          <div id="gameOverOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(69,26,3,0.74);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;z-index:20;">
+            <div class="card animate-pop" style="padding:24px;max-width:290px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <div style="font-size:40px;">🍉</div>
+              <h2 style="margin:0;font-size:20px;font-weight:900;color:#be123c;">HỘP ĐÃ TRÀN!</h2>
+              <p id="gameOverText" style="margin:0;font-size:12px;font-weight:600;color:#57534e;line-height:1.5;"></p>
+              <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fef3c7;border-radius:14px;padding:10px;">
+                <div><div class="hud-lbl">Điểm</div><div id="overScore" class="hud-val" style="color:#be123c;">0</div></div>
+                <div><div class="hud-lbl">Kỷ lục</div><div id="overBest" class="hud-val" style="color:#15803d;">0</div></div>
               </div>
+              <button id="btnRetry" type="button" class="btn primary" style="width:100%;padding:10px;font-size:14px;">🔄 Chơi ván mới</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right: HUD + Boosters + Evolution Catalog + Guide -->
-      <aside class="side-col">
-        <div class="hud-strip">
-          <div class="orchard-card hud-cell">
-            <div class="hud-lbl">Điểm</div>
-            <div id="hudScore" class="hud-val" style="color:#be123c;">0</div>
-          </div>
-          <div class="orchard-card hud-cell">
-            <div class="hud-lbl">Kỷ lục</div>
-            <div id="hudBest" class="hud-val" style="color:#15803d;">0</div>
-          </div>
-          <div class="orchard-card hud-cell" style="display:flex;align-items:center;justify-content:center;gap:6px;">
-            <div style="text-align:left;min-width:0;">
-              <div class="hud-lbl">Kế tiếp</div>
-              <div id="hudNextName" style="font-size:11px;font-weight:800;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72px;">Việt Quất</div>
-            </div>
-            <canvas id="nextPreviewCanvas" width="42" height="42" style="flex-shrink:0;"></canvas>
-          </div>
-        </div>
+      <div class="boost-row">
+        <button id="btnShake" type="button" class="btn" style="padding:10px;">🌀 Lắc hộp (<span id="shakeCount">2</span>)</button>
+        <button id="btnClearSmall" type="button" class="btn" style="padding:10px;">✨ Dọn quả nhỏ (<span id="clearCount">1</span>)</button>
+      </div>
+    </section>
 
-        <div style="display:flex;gap:8px;">
-          <button id="btnShake" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:10px;">🌀 Lắc hộp (<span id="shakeCount">2</span>)</button>
-          <button id="btnClearSmall" type="button" class="orchard-btn" style="flex:1;justify-content:center;padding:10px;">✨ Dọn quả nhỏ (<span id="clearCount">1</span>)</button>
-        </div>
-
-        <div class="orchard-card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <h2 style="margin:0;font-size:14px;font-weight:900;color:#451a03;">🌿 Vòng Tiến Hóa (11 Quả Tròn)</h2>
-            <span id="evoUnlockedBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#166534;">1/11</span>
+    <!-- ==================== VIEW 2: UNLOCKED FRUITS PAGE ==================== -->
+    <section id="viewEvo" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:900;color:#451a03;">🌿 Bộ Sưu Tập Quả Đã Mở</h2>
+            <p style="margin:2px 0 0;font-size:12px;color:#78350f;">Ghép 2 quả giống nhau để tiến hóa qua 16 bậc trái cây tròn từ nhỏ đến lớn.</p>
           </div>
-          <div id="evolutionGrid" class="evo-grid"></div>
+          <span id="evoUnlockedBadge" style="font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;background:#dcfce7;color:#166534;">1 / 16</span>
         </div>
+        <div style="width:100%;height:8px;border-radius:999px;background:#ede0c4;overflow:hidden;">
+          <div id="evoProgressBar" style="height:100%;width:9%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:999px;transition:width .25s ease;"></div>
+        </div>
+      </div>
+      <div id="evolutionGrid" class="evo-grid"></div>
+    </section>
 
-        <div class="orchard-card" style="padding:11px 14px;font-size:12px;line-height:1.5;color:#57361d;">
-          <div style="font-weight:900;color:#451a03;margin-bottom:2px;">📖 Cách chơi nhanh</div>
-          <div>• Kéo chuột / ngón tay ngắm vị trí, <b>thả tay</b> hoặc <b>Space</b> để thả quả.</div>
-          <div>• Ghép 2 quả giống nhau (<b>2 → 4 → 8 ... → 2048</b>), đừng để vượt vạch đỏ 2.5s!</div>
+    <!-- ==================== VIEW 3: GUIDE PAGE ==================== -->
+    <section id="viewGuide" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="padding:18px;">
+        <h2 style="margin:0;font-size:18px;font-weight:900;color:#451a03;">📖 Hướng Dẫn Chơi Suika Merge</h2>
+        <p style="margin:4px 0 0;font-size:13px;color:#78350f;">Nắm vững luật chơi và mẹo đạt mốc 2048 Dưa Hoàng Kim.</p>
+      </div>
+      <div class="guide-grid">
+        <div class="card guide-item">
+          <div class="guide-icon">🎯</div>
+          <div>
+            <div style="font-weight:900;font-size:14px;">Điều khiển thả quả</div>
+            <p style="margin:4px 0 0;font-size:12px;color:#57361d;line-height:1.5;">Di chuột hoặc kéo ngón tay để ngắm vị trí. Thả tay hoặc nhấn <b>Space / ↓</b> để thả quả. Dùng <b>A/D</b> hoặc <b>←/→</b> để dịch chuyển nhanh.</p>
+          </div>
         </div>
-      </aside>
-    </div>
+        <div class="card guide-item">
+          <div class="guide-icon">🍉</div>
+          <div>
+            <div style="font-weight:900;font-size:14px;">Ghép &amp; Tính điểm</div>
+            <p style="margin:4px 0 0;font-size:12px;color:#57361d;line-height:1.5;">2 quả cùng bậc chạm nhau sẽ gộp thành quả lớn hơn theo cấp số nhân: <b>2 → 4 → 8 ... → 2048</b>. Gộp liên tiếp sẽ nhận thưởng <b>Combo x2, x3...</b></p>
+          </div>
+        </div>
+        <div class="card guide-item">
+          <div class="guide-icon">⚠️</div>
+          <div>
+            <div style="font-weight:900;font-size:14px;">Vạch cảnh báo tràn hộp</div>
+            <p style="margin:4px 0 0;font-size:12px;color:#57361d;line-height:1.5;">Nếu bất kỳ quả nào nằm vượt vạch đỏ phía trên quá <b>2.5 giây</b>, thùng gỗ sẽ tràn và kết thúc ván chơi.</p>
+          </div>
+        </div>
+        <div class="card guide-item">
+          <div class="guide-icon">✨</div>
+          <div>
+            <div style="font-weight:900;font-size:14px;">2 Vật phẩm trợ giúp</div>
+            <p style="margin:4px 0 0;font-size:12px;color:#57361d;line-height:1.5;"><b>Lắc hộp (2 lần):</b> tạo lực rung giúp các quả lăn và tự gộp.<br/><b>Dọn quả nhỏ (1 lần):</b> xóa toàn bộ Anh Đào &amp; Việt Quất khi sắp tràn.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div id="toastBar" style="pointer-events:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:#451a03;box-shadow:0 8px 20px rgba(0,0,0,0.3);opacity:0;transition:opacity .2s ease;"></div>
@@ -136,17 +188,22 @@
       'use strict';
 
       const FRUITS = [
-        { level: 0, name: 'Anh Đào', radius: 15, score: 2, body: '#be123c', light: '#ff8aa1', dark: '#4c0519', style: 'cherry' },
-        { level: 1, name: 'Việt Quất', radius: 20, score: 4, body: '#3730a3', light: '#a5b4fc', dark: '#1e1b4b', style: 'blueberry' },
-        { level: 2, name: 'Mận Chín', radius: 26, score: 8, body: '#7e22ce', light: '#d8b4fe', dark: '#3b0764', style: 'plum' },
-        { level: 3, name: 'Quýt Ngọt', radius: 32, score: 16, body: '#ea580c', light: '#fed7aa', dark: '#9a3412', style: 'tangerine' },
-        { level: 4, name: 'Táo Xanh', radius: 38, score: 32, body: '#65a30d', light: '#ecfccb', dark: '#365314', style: 'green_apple' },
-        { level: 5, name: 'Táo Đỏ', radius: 44, score: 64, body: '#dc2626', light: '#fecaca', dark: '#7f1d1d', style: 'red_apple' },
-        { level: 6, name: 'Đào Hồng', radius: 51, score: 128, body: '#fb7185', light: '#ffedd5', dark: '#be123c', style: 'peach' },
-        { level: 7, name: 'Bưởi Hồng', radius: 58, score: 256, body: '#f43f5e', light: '#fde68a', dark: '#9f1239', style: 'grapefruit' },
-        { level: 8, name: 'Dưa Lưới', radius: 66, score: 512, body: '#8fb184', light: '#e6edd2', dark: '#3b5131', style: 'melon' },
-        { level: 9, name: 'Dưa Hấu', radius: 74, score: 1024, body: '#1f8a4c', light: '#4ade80', dark: '#052e16', style: 'watermelon' },
-        { level: 10, name: 'Hoàng Kim', radius: 82, score: 2048, body: '#eab308', light: '#fef9c3', dark: '#78350f', style: 'golden' }
+        { level: 0,  name: 'Việt Quất',   radius: 12, score: 2,     body: '#312e81', light: '#a5b4fc', dark: '#0f172a', style: 'blueberry' },
+        { level: 1,  name: 'Anh Đào',     radius: 15, score: 4,     body: '#be123c', light: '#ff99b0', dark: '#4c0519', style: 'cherry' },
+        { level: 2,  name: 'Nho Xanh',    radius: 18, score: 8,     body: '#65a30d', light: '#e9f79c', dark: '#365314', style: 'green_grape' },
+        { level: 3,  name: 'Mận Hà Nội',  radius: 21, score: 16,    body: '#9f1239', light: '#f9a8d4', dark: '#3b0764', style: 'plum' },
+        { level: 4,  name: 'Chanh Dây',   radius: 24, score: 32,    body: '#6b21a8', light: '#d8b4fe', dark: '#2e1065', style: 'passion' },
+        { level: 5,  name: 'Chanh Tươi',  radius: 27, score: 64,    body: '#16a34a', light: '#bef264', dark: '#14532d', style: 'lime' },
+        { level: 6,  name: 'Quýt Ngọt',   radius: 31, score: 128,   body: '#f97316', light: '#fed7aa', dark: '#9a3412', style: 'tangerine' },
+        { level: 7,  name: 'Táo Xanh',    radius: 35, score: 256,   body: '#84cc16', light: '#ecfccb', dark: '#3f6212', style: 'green_apple' },
+        { level: 8,  name: 'Táo Đỏ',      radius: 39, score: 512,   body: '#dc2626', light: '#fecaca', dark: '#7f1d1d', style: 'red_apple' },
+        { level: 9,  name: 'Đào Hồng',    radius: 43, score: 1024,  body: '#fb7185', light: '#ffedd5', dark: '#be123c', style: 'peach' },
+        { level: 10, name: 'Cam Sành',    radius: 47, score: 2048,  body: '#ea580c', light: '#fde047', dark: '#7c2d12', style: 'orange' },
+        { level: 11, name: 'Lựu Đỏ',      radius: 51, score: 4096,  body: '#b91c1c', light: '#fca5a5', dark: '#450a0a', style: 'pomegranate' },
+        { level: 12, name: 'Bưởi Xanh',   radius: 56, score: 8192,  body: '#86a93f', light: '#ecf5c4', dark: '#3f5a12', style: 'pomelo' },
+        { level: 13, name: 'Dưa Lưới',    radius: 61, score: 16384, body: '#9ab082', light: '#eef3dc', dark: '#3f5233', style: 'melon' },
+        { level: 14, name: 'Dưa Hấu',     radius: 67, score: 32768, body: '#1f8a4c', light: '#4ade80', dark: '#052e16', style: 'watermelon' },
+        { level: 15, name: 'Hoàng Kim',   radius: 73, score: 65536, body: '#eab308', light: '#fef9c3', dark: '#78350f', style: 'golden' }
       ];
 
       function readStore(key, fallback) {
@@ -177,16 +234,12 @@
       function showToast(msg) {
         const el = document.getElementById('toastBar');
         el.textContent = msg; el.style.opacity = '1';
-        clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2100);
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2000);
       }
-
       function emitRoomEvent(type, extra = {}) {
         try { if (window.parent && window.parent !== window) window.parent.postMessage({ type, score: state.score, ...extra }, location.origin); } catch {}
       }
 
-      // =========================================================================
-      // PHOTOREALISTIC VECTOR FRUIT RENDERER (NO CARTOON FACES)
-      // =========================================================================
       function drawLeaf(ctx, x, y, len, wid, rot, col1, col2) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
         const lg = ctx.createLinearGradient(-len, 0, len, 0);
@@ -204,106 +257,157 @@
         ctx.rotate(angle || 0);
         const st = fruit.style;
 
-        // True spherical base body matching 2D physics collider 1:1
-        const g = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.08, 0, 0, r * 1.02);
+        // Multi-stop spherical shading (lit top-left, core color, deep shadow + bounce light)
+        const g = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.06, r * 0.05, r * 0.05, r * 1.05);
         g.addColorStop(0, fruit.light);
-        g.addColorStop(0.45, fruit.body);
+        g.addColorStop(0.32, fruit.body);
+        g.addColorStop(0.86, fruit.dark);
         g.addColorStop(1, fruit.dark);
-        if (st === 'golden') { ctx.shadowColor = 'rgba(245,158,11,0.55)'; ctx.shadowBlur = Math.max(6, r * 0.2); }
+        if (st === 'golden') { ctx.shadowColor = 'rgba(245,158,11,0.55)'; ctx.shadowBlur = Math.max(6, r * 0.22); }
         ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
 
-        // Clipped surface textures inside the exact circle
+        // Clipped surface realism inside the exact collider circle
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
-        ctx.clip();
+        ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2); ctx.clip();
 
-        if (st === 'tangerine' || st === 'grapefruit') {
-          ctx.fillStyle = 'rgba(120,40,10,0.22)';
-          const dots = st === 'grapefruit' ? 28 : 22;
-          for (let i = 0; i < dots; i++) {
-            const a = i * 2.39996, rad = Math.sqrt(i / dots) * r * 0.88;
-            ctx.beginPath(); ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, Math.max(0.8, r * 0.03), 0, Math.PI * 2); ctx.fill();
+        // Subtle warm bounce light from bottom-right for realistic 3D volume
+        const bounce = ctx.createRadialGradient(r * 0.42, r * 0.46, 0, r * 0.42, r * 0.46, r * 0.72);
+        bounce.addColorStop(0, 'rgba(255,248,220,0.22)');
+        bounce.addColorStop(1, 'rgba(255,248,220,0)');
+        ctx.fillStyle = bounce; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+        if (st === 'lime' || st === 'tangerine' || st === 'orange' || st === 'pomelo') {
+          const density = st === 'pomelo' ? 38 : st === 'orange' ? 32 : 24;
+          const poreCol = st === 'pomelo' ? 'rgba(63,90,18,0.22)' : st === 'lime' ? 'rgba(20,83,45,0.24)' : 'rgba(120,36,8,0.25)';
+          ctx.fillStyle = poreCol;
+          for (let i = 0; i < density; i++) {
+            const a = i * 2.39996, rad = Math.sqrt(i / density) * r * 0.9;
+            ctx.beginPath(); ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, Math.max(0.7, r * 0.028), 0, Math.PI * 2); ctx.fill();
           }
-        } else if (st === 'green_apple' || st === 'red_apple') {
-          ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = r * 0.09;
-          for (const sx of [-0.35, 0.05, 0.42]) {
-            ctx.beginPath(); ctx.arc(sx * r, 0, r * 0.92, -0.8, 0.8); ctx.stroke();
+          if (st === 'pomelo') {
+            ctx.fillStyle = 'rgba(236,245,196,0.2)';
+            ctx.beginPath(); ctx.ellipse(-r * 0.25, -r * 0.28, r * 0.45, r * 0.3, -0.5, 0, Math.PI * 2); ctx.fill();
           }
-          if (st === 'green_apple') {
-            ctx.fillStyle = 'rgba(254,249,195,0.45)';
-            for (const [dx, dy] of [[-0.25, 0.3], [0.28, 0.2], [-0.42, -0.1], [0.12, -0.35], [0.35, -0.25], [0, 0.55]]) {
-              ctx.beginPath(); ctx.arc(dx * r, dy * r, r * 0.032, 0, Math.PI * 2); ctx.fill();
-            }
+        } else if (st === 'red_apple' || st === 'green_apple') {
+          // Subtle vertical natural skin striping + warm blush
+          ctx.strokeStyle = st === 'red_apple' ? 'rgba(254,226,226,0.22)' : 'rgba(236,252,203,0.24)';
+          ctx.lineWidth = r * 0.08;
+          for (const sx of [-0.55, -0.2, 0.15, 0.5]) {
+            ctx.beginPath(); ctx.arc(sx * r, 0, r * 0.95, -0.75, 0.75); ctx.stroke();
+          }
+          if (st === 'red_apple') {
+            const blush = ctx.createRadialGradient(-r * 0.2, r * 0.15, r * 0.05, -r * 0.2, r * 0.15, r * 0.55);
+            blush.addColorStop(0, 'rgba(254,240,138,0.28)'); blush.addColorStop(1, 'rgba(254,240,138,0)');
+            ctx.fillStyle = blush; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(254,249,195,0.48)';
+          for (const [dx, dy] of [[-0.25, 0.32], [0.28, 0.22], [-0.42, -0.12], [0.14, -0.36], [0.36, -0.22], [0, 0.54], [-0.1, -0.04]]) {
+            ctx.beginPath(); ctx.arc(dx * r, dy * r, Math.max(0.7, r * 0.025), 0, Math.PI * 2); ctx.fill();
           }
         } else if (st === 'peach') {
-          ctx.strokeStyle = 'rgba(159,18,57,0.24)'; ctx.lineWidth = Math.max(1.4, r * 0.05);
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.86); ctx.quadraticCurveTo(r * 0.14, 0, 0, r * 0.9); ctx.stroke();
-          const blush = ctx.createRadialGradient(r * 0.28, r * 0.22, r * 0.05, r * 0.28, r * 0.22, r * 0.65);
-          blush.addColorStop(0, 'rgba(225,29,72,0.42)'); blush.addColorStop(1, 'rgba(225,29,72,0)');
+          const blush = ctx.createRadialGradient(r * 0.3, r * 0.2, r * 0.05, r * 0.3, r * 0.2, r * 0.7);
+          blush.addColorStop(0, 'rgba(225,29,72,0.5)'); blush.addColorStop(1, 'rgba(225,29,72,0)');
           ctx.fillStyle = blush; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-        } else if (st === 'plum' || st === 'blueberry') {
-          const bloom = ctx.createRadialGradient(-r * 0.18, -r * 0.22, r * 0.1, 0, 0, r * 0.85);
-          bloom.addColorStop(0, 'rgba(238,242,255,0.34)'); bloom.addColorStop(1, 'rgba(238,242,255,0)');
+          ctx.strokeStyle = 'rgba(136,19,55,0.32)'; ctx.lineWidth = Math.max(1.4, r * 0.045);
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.88); ctx.quadraticCurveTo(r * 0.16, 0, 0, r * 0.92); ctx.stroke();
+        } else if (st === 'blueberry' || st === 'plum' || st === 'passion') {
+          // Powdery waxy bloom sheen + tiny speckles on passion fruit
+          const bloom = ctx.createRadialGradient(-r * 0.14, -r * 0.18, r * 0.08, 0, 0, r * 0.86);
+          bloom.addColorStop(0, 'rgba(238,242,255,0.36)'); bloom.addColorStop(1, 'rgba(238,242,255,0)');
           ctx.fillStyle = bloom; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          if (st === 'passion') {
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            for (let i = 0; i < 16; i++) {
+              const a = i * 2.39996, rad = Math.sqrt(i / 16) * r * 0.82;
+              ctx.beginPath(); ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, Math.max(0.7, r * 0.025), 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        } else if (st === 'green_grape') {
+          // Translucent inner glow for real green grape
+          const inner = ctx.createRadialGradient(r * 0.15, r * 0.35, r * 0.06, r * 0.1, r * 0.25, r * 0.72);
+          inner.addColorStop(0, 'rgba(236,252,203,0.48)'); inner.addColorStop(1, 'rgba(236,252,203,0)');
+          ctx.fillStyle = inner; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'pomegranate') {
+          // Rich leathery skin mottled tone
+          ctx.fillStyle = 'rgba(127,29,29,0.24)';
+          for (let i = 0; i < 18; i++) {
+            const a = i * 2.39996, rad = Math.sqrt(i / 18) * r * 0.85;
+            ctx.beginPath(); ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, r * 0.09, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (st === 'melon') {
-          ctx.strokeStyle = 'rgba(245,235,204,0.6)'; ctx.lineWidth = Math.max(1.1, r * 0.028);
+          // Organic raised pale cork netting
+          ctx.strokeStyle = 'rgba(245,235,204,0.68)'; ctx.lineWidth = Math.max(1.1, r * 0.028);
           for (let i = -3; i <= 3; i++) {
-            ctx.beginPath(); ctx.ellipse(i * r * 0.32, 0, r * 0.22, r * 1.05, 0.2, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.ellipse(0, i * r * 0.32, r * 1.05, r * 0.22, -0.15, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(i * r * 0.3, 0, r * 0.2, r * 1.06, 0.22, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(0, i * r * 0.3, r * 1.06, r * 0.2, -0.18, 0, Math.PI * 2); ctx.stroke();
           }
         } else if (st === 'watermelon') {
-          ctx.strokeStyle = 'rgba(5,46,22,0.72)'; ctx.lineWidth = Math.max(2.6, r * 0.11); ctx.lineCap = 'round';
-          for (const sx of [-0.6, -0.3, 0, 0.3, 0.6]) {
-            ctx.beginPath();
-            ctx.moveTo(sx * r, -r * 1.05);
-            ctx.bezierCurveTo((sx - 0.14) * r, -r * 0.4, (sx + 0.12) * r, r * 0.2, (sx - 0.06) * r, r * 0.65);
-            ctx.lineTo(sx * r, r * 1.05);
-            ctx.stroke();
+          // Real wavy dark-emerald watermelon stripes
+          ctx.strokeStyle = 'rgba(5,46,22,0.76)'; ctx.lineWidth = Math.max(2.6, r * 0.115); ctx.lineCap = 'round';
+          for (const sx of [-0.62, -0.32, 0, 0.32, 0.62]) {
+            ctx.beginPath(); ctx.moveTo(sx * r, -r * 1.06);
+            ctx.bezierCurveTo((sx - 0.15) * r, -r * 0.42, (sx + 0.13) * r, r * 0.2, (sx - 0.06) * r, r * 0.68);
+            ctx.lineTo(sx * r, r * 1.06); ctx.stroke();
           }
         } else if (st === 'golden') {
-          ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = Math.max(1.3, r * 0.028);
-          for (let i = -2; i <= 2; i++) {
-            ctx.beginPath(); ctx.ellipse(i * r * 0.36, 0, r * 0.22, r * 1.02, 0.15, 0, Math.PI * 2); ctx.stroke();
-          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.48)'; ctx.lineWidth = Math.max(1.3, r * 0.03);
+          for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(i * r * 0.34, 0, r * 0.22, r * 1.04, 0.15, 0, Math.PI * 2); ctx.stroke(); }
         }
         ctx.restore();
 
-        // Crisp natural border
-        ctx.strokeStyle = fruit.dark;
-        ctx.lineWidth = Math.max(1.1, r * 0.045);
+        // Crisp natural rim
+        ctx.strokeStyle = fruit.dark; ctx.lineWidth = Math.max(1, r * 0.042);
         ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
 
-        // Top stem/calyx kept close to rim so rolling looks 100% smooth
+        // Authentic calyx / stem button
         if (st === 'blueberry') {
-          ctx.fillStyle = '#1e1b4b';
-          ctx.beginPath(); ctx.arc(0, -r * 0.72, r * 0.18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, -r * 0.72, r * 0.2, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'pomegranate') {
+          ctx.fillStyle = '#7f1d1d'; ctx.beginPath();
+          ctx.moveTo(-r * 0.18, -r * 0.8); ctx.lineTo(-r * 0.12, -r * 0.96); ctx.lineTo(0, -r * 0.88); ctx.lineTo(r * 0.12, -r * 0.96); ctx.lineTo(r * 0.18, -r * 0.8); ctx.closePath(); ctx.fill();
         } else if (st === 'golden') {
           ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.arc(0, -r * 0.76, r * 0.11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else {
-          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(1.4, r * 0.08); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.78); ctx.quadraticCurveTo(r * 0.08, -r * 0.98, r * 0.18, -r * 0.95); ctx.stroke();
-          if (r >= 20) drawLeaf(ctx, r * 0.04, -r * 0.82, r * 0.36, r * 0.15, -0.35, '#15803d', '#4ade80');
+          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(1.2, r * 0.075); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.78); ctx.quadraticCurveTo(r * 0.08, -r * 0.96, r * 0.17, -r * 0.94); ctx.stroke();
+          if (r >= 18) drawLeaf(ctx, r * 0.04, -r * 0.82, r * 0.34, r * 0.14, -0.35, '#15803d', '#4ade80');
         }
 
-        // Glossy specular highlight
-        ctx.fillStyle = 'rgba(255,255,255,0.44)';
-        ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.34, r * 0.24, r * 0.12, -0.58, 0, Math.PI * 2); ctx.fill();
+        // Crisp specular light reflection
+        ctx.fillStyle = 'rgba(255,255,255,0.46)';
+        ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.34, r * 0.24, r * 0.11, -0.58, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath(); ctx.arc(-r * 0.16, -r * 0.48, Math.max(1, r * 0.06), 0, Math.PI * 2); ctx.fill();
+
+        // Cute smiling face scaled smoothly to fruit radius
+        const eyeY = r * 0.02, eyeX = r * 0.28, eyeR = Math.max(1.3, r * 0.082);
+        const inkCol = (st === 'blueberry' || st === 'plum' || st === 'passion' || st === 'watermelon') ? '#f8fafc' : '#291509';
+        ctx.fillStyle = inkCol;
+        ctx.beginPath(); ctx.arc(-eyeX, eyeY, eyeR, 0, Math.PI * 2); ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
+        if (eyeR >= 1.8) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-eyeX - eyeR * 0.26, eyeY - eyeR * 0.26, eyeR * 0.34, 0, Math.PI * 2);
+          ctx.arc(eyeX - eyeR * 0.26, eyeY - eyeR * 0.26, eyeR * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,140,165,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(-eyeX * 1.24, eyeY + r * 0.13, r * 0.1, r * 0.055, 0, 0, Math.PI * 2);
+        ctx.ellipse(eyeX * 1.24, eyeY + r * 0.13, r * 0.1, r * 0.055, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = inkCol; ctx.lineWidth = Math.max(1.1, r * 0.06); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, eyeY + r * 0.07, r * 0.15, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
         ctx.restore();
       }
 
-      // =========================================================================
-      // PHYSICS & STATE
-      // =========================================================================
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const state = {
-        width: 400, height: 500, scale: 1, dangerY: 96, dropY: 50, aimX: 200,
+        activeView: 'play', width: 400, height: 540, scale: 1, dangerY: 92, dropY: 48, aimX: 200,
         score: 0, bestScore: readStore('suika_best_score', 0), currentLevel: 0, nextLevel: 1,
         canDrop: true, dropCooldown: 0, bodies: [], nextBodyId: 1, particles: [], floatTexts: [],
         discoveredLevels: new Set([0]), shakeLeft: 2, clearLeft: 1, boxShake: 0, dangerTimer: 0,
@@ -317,6 +421,18 @@
         return 0;
       }
 
+      function switchView(view) {
+        state.activeView = view;
+        document.getElementById('tabPlay').classList.toggle('active', view === 'play');
+        document.getElementById('tabEvo').classList.toggle('active', view === 'evo');
+        document.getElementById('tabGuide').classList.toggle('active', view === 'guide');
+        document.getElementById('viewPlay').classList.toggle('hidden', view !== 'play');
+        document.getElementById('viewEvo').classList.toggle('hidden', view !== 'evo');
+        document.getElementById('viewGuide').classList.toggle('hidden', view !== 'guide');
+        if (view === 'play') resizeCanvas();
+        if (view === 'evo') renderEvolutionPage();
+      }
+
       function updateHUD() {
         document.getElementById('hudScore').textContent = String(state.score);
         document.getElementById('hudBest').textContent = String(state.bestScore);
@@ -327,20 +443,23 @@
         const nextF = FRUITS[state.nextLevel];
         document.getElementById('hudNextName').textContent = nextF.name;
         const nc = document.getElementById('nextPreviewCanvas'), nCtx = nc.getContext('2d');
-        nCtx.clearRect(0, 0, nc.width, nc.height); drawFruit(nCtx, nextF, 22, 24, 15, 0);
-        document.getElementById('evoUnlockedBadge').textContent = `${state.discoveredLevels.size}/${FRUITS.length}`;
+        nCtx.clearRect(0, 0, nc.width, nc.height); drawFruit(nCtx, nextF, 20, 21, 14, 0);
+        const cnt = `${state.discoveredLevels.size}/${FRUITS.length}`;
+        document.getElementById('evoTabCount').textContent = cnt;
+        document.getElementById('evoUnlockedBadge').textContent = `${state.discoveredLevels.size} / ${FRUITS.length}`;
+        document.getElementById('evoProgressBar').style.width = `${Math.round((state.discoveredLevels.size / FRUITS.length) * 100)}%`;
       }
 
-      function renderEvolutionSidebar() {
+      function renderEvolutionPage() {
         const grid = document.getElementById('evolutionGrid'); grid.innerHTML = '';
         FRUITS.forEach(f => {
           const ok = state.discoveredLevels.has(f.level);
           const item = document.createElement('div');
           item.className = 'evo-item' + (ok ? '' : ' locked');
-          const mini = document.createElement('canvas'); mini.width = 40; mini.height = 40; mini.style.flexShrink = '0';
-          drawFruit(mini.getContext('2d'), f, 20, 22, 14, 0);
-          const tx = document.createElement('div'); tx.style.minWidth = '0';
-          tx.innerHTML = `<div style="font-size:11px;font-weight:800;color:#451a03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.level + 1}. ${f.name}</div><div style="font-size:10px;font-weight:700;color:${ok ? '#15803d' : '#92400e'};">+${f.score} đ</div>`;
+          const mini = document.createElement('canvas'); mini.width = 72; mini.height = 72;
+          drawFruit(mini.getContext('2d'), f, 36, 38, 25, 0);
+          const tx = document.createElement('div');
+          tx.innerHTML = `<div style="font-size:13px;font-weight:900;color:#451a03;">${f.level + 1}. ${f.name}</div><div style="font-size:11px;font-weight:700;color:${ok ? '#15803d' : '#92400e'};margin-top:2px;">${ok ? `✓ +${f.score} điểm` : `🔒 +${f.score} điểm`}</div>`;
           item.append(mini, tx); grid.appendChild(item);
         });
       }
@@ -355,21 +474,20 @@
       function clampAimX(rawX) { const pad = getFruitRadius(state.currentLevel) + 6; return Math.max(pad, Math.min(state.width - pad, rawX)); }
 
       function dropCurrentFruit() {
-        if (state.gameOver || !state.canDrop) return;
+        if (state.activeView !== 'play' || state.gameOver || !state.canDrop) return;
         const lvl = state.currentLevel, r = getFruitRadius(lvl), x = clampAimX(state.aimX);
-        state.bodies.push({ id: state.nextBodyId++, level: lvl, x, y: state.dropY, vx: (Math.random() - 0.5) * 0.4, vy: 1.2, r, mass: r * r, ang: 0, angVel: 0, age: 0, popScale: 1, merged: false });
+        state.bodies.push({ id: state.nextBodyId++, level: lvl, x, y: state.dropY, vx: 0, vy: 1.4, r, mass: r * r, ang: 0, angVel: 0, age: 0, popScale: 1, merged: false });
         const isNew = !state.discoveredLevels.has(lvl);
         state.discoveredLevels.add(lvl); playSfx('drop', lvl);
         state.currentLevel = state.nextLevel; state.nextLevel = randomSpawnLevel();
         state.aimX = clampAimX(state.aimX); state.canDrop = false; state.dropCooldown = 14;
-        updateHUD(); if (isNew) renderEvolutionSidebar();
+        updateHUD(); if (isNew && state.activeView === 'evo') renderEvolutionPage();
       }
 
       function seedChallengeFruits(difficulty) {
         const count = difficulty === 'extreme' ? 8 : difficulty === 'hard' ? 5 : 0;
         for (let i = 0; i < count; i++) {
-          const lvl = i % 4;
-          const r = getFruitRadius(lvl);
+          const lvl = i % 4, r = getFruitRadius(lvl);
           const x = r + 14 + (i * ((state.width - r * 2 - 28) / Math.max(1, count - 1)));
           const y = state.height - r - 18 - (i % 2) * r * 1.4;
           state.bodies.push({ id: state.nextBodyId++, level: lvl, x, y, vx: 0, vy: 0, r, mass: r * r, ang: 0, angVel: 0, age: 60, popScale: 1, merged: false });
@@ -380,40 +498,36 @@
       function triggerShakeBox() {
         if (state.gameOver || state.shakeLeft <= 0) return;
         state.shakeLeft -= 1; state.boxShake = 14; playSfx('shake', 0);
-        for (const b of state.bodies) { b.vx += (Math.random() - 0.5) * 11; b.vy -= 4 + Math.random() * 5; }
+        for (const b of state.bodies) { b.vx += (Math.random() - 0.5) * 10; b.vy -= 4 + Math.random() * 4.5; }
         showToast('🌀 Đã lắc hộp trái cây!'); updateHUD();
       }
-
       function triggerClearSmall() {
         if (state.gameOver || state.clearLeft <= 0) return;
         const smalls = state.bodies.filter(b => b.level <= 1);
-        if (!smalls.length) { showToast('Không có Anh Đào hoặc Dâu Tây nào để dọn!'); return; }
+        if (!smalls.length) { showToast('Không có Việt Quất hoặc Anh Đào nào để dọn!'); return; }
         state.clearLeft -= 1;
         smalls.forEach(b => spawnSplash(b.x, b.y, FRUITS[b.level].body, 10));
         state.bodies = state.bodies.filter(b => b.level > 1);
         playSfx('merge', 4); showToast(`✨ Đã dọn ${smalls.length} quả nhỏ!`); updateHUD();
       }
-
       function triggerGameOver() {
         state.gameOver = true; playSfx('over', 0);
         if (state.score > state.bestScore) { state.bestScore = state.score; writeStore('suika_best_score', state.bestScore); }
         const hi = Math.max(...Array.from(state.discoveredLevels));
         document.getElementById('overScore').textContent = String(state.score);
         document.getElementById('overBest').textContent = String(state.bestScore);
-        document.getElementById('gameOverText').textContent = `Quả lớn nhất bạn ghép được: ${FRUITS[hi].name} (Bậc ${hi + 1}/11).`;
+        document.getElementById('gameOverText').textContent = `Quả lớn nhất: ${FRUITS[hi].name} (Bậc ${hi + 1}/16).`;
         document.getElementById('dangerBanner').classList.add('hidden');
         const ov = document.getElementById('gameOverOverlay'); ov.classList.remove('hidden'); ov.classList.add('flex');
         updateHUD();
       }
-
       function resetGame() {
         document.getElementById('gameOverOverlay').classList.add('hidden'); document.getElementById('gameOverOverlay').classList.remove('flex');
         document.getElementById('dangerBanner').classList.add('hidden');
         const ep = new URLSearchParams(location.search);
         const diff = ep.get('embed') === '1' ? ep.get('difficulty') : null;
         state.embedGoal = diff === 'extreme' ? 512 : diff === 'hard' ? 256 : diff === 'normal' ? 64 : 0;
-        state.embedWon = false;
-        state.embedGravityMult = diff === 'extreme' ? 1.25 : 1;
+        state.embedWon = false; state.embedGravityMult = diff === 'extreme' ? 1.25 : 1;
         state.score = 0; state.bodies = []; state.particles = []; state.floatTexts = [];
         state.discoveredLevels = new Set([0]); state.currentLevel = 0; state.nextLevel = 1;
         state.canDrop = true; state.dropCooldown = 0;
@@ -421,25 +535,38 @@
         state.boxShake = 0; state.dangerTimer = 0; state.comboCount = 0; state.comboTimer = 0; state.gameOver = false;
         state.aimX = state.width / 2;
         if (diff === 'hard' || diff === 'extreme') seedChallengeFruits(diff);
-        updateHUD(); renderEvolutionSidebar();
+        updateHUD(); if (state.activeView === 'evo') renderEvolutionPage();
       }
 
+      // Stabilized 2D Circle Physics: natural rolling + zero endless stacked spin!
       function stepPhysics(frameScale = 1) {
         if (state.gameOver) return;
-        if (!state.canDrop) { state.dropCooldown -= 1; if (state.dropCooldown <= 0) state.canDrop = true; }
+        if (!state.canDrop) { state.dropCooldown -= frameScale; if (state.dropCooldown <= 0) state.canDrop = true; }
         state.boxShake = state.boxShake > 0.2 ? state.boxShake * 0.85 : 0;
-        if (state.comboTimer > 0) { state.comboTimer -= 1; if (state.comboTimer === 0) state.comboCount = 0; }
+        if (state.comboTimer > 0) { state.comboTimer -= frameScale; if (state.comboTimer <= 0) state.comboCount = 0; }
 
-        const substeps = 8, gravity = 0.52 * state.scale * state.embedGravityMult, dt = frameScale / substeps;
+        const substeps = 8, gravity = 0.5 * state.scale * state.embedGravityMult, dt = frameScale / substeps;
         const mergesToSpawn = [];
         for (let step = 0; step < substeps; step++) {
           for (const b of state.bodies) {
             if (b.merged) continue;
-            b.vy += gravity * dt; b.vx *= Math.pow(0.994, dt); b.vy *= Math.pow(0.996, dt);
-            b.x += b.vx * dt; b.y += b.vy * dt; b.ang += b.angVel * dt; b.angVel *= Math.pow(0.97, dt);
-            if (b.x - b.r < 4) { b.x = 4 + b.r; b.vx = Math.abs(b.vx) * 0.25; }
-            else if (b.x + b.r > state.width - 4) { b.x = state.width - 4 - b.r; b.vx = -Math.abs(b.vx) * 0.25; }
-            if (b.y + b.r > state.height - 4) { b.y = state.height - 4 - b.r; b.vy = -Math.abs(b.vy) * 0.18; b.vx *= 0.94; b.angVel = b.vx / Math.max(10, b.r); }
+            b.vy += gravity * dt;
+            b.vx *= Math.pow(0.992, dt);
+            b.vy *= Math.pow(0.996, dt);
+            b.x += b.vx * dt; b.y += b.vy * dt;
+            b.ang += b.angVel * dt;
+            // Strong rotational damping so stacked fruits come to rest naturally
+            b.angVel *= Math.pow(0.88, dt);
+
+            if (b.x - b.r < 4) { b.x = 4 + b.r; b.vx = Math.abs(b.vx) * 0.22; }
+            else if (b.x + b.r > state.width - 4) { b.x = state.width - 4 - b.r; b.vx = -Math.abs(b.vx) * 0.22; }
+            if (b.y + b.r > state.height - 4) {
+              b.y = state.height - 4 - b.r;
+              b.vy = Math.abs(b.vy) < 0.25 ? 0 : -Math.abs(b.vy) * 0.14;
+              b.vx *= 0.92;
+              if (Math.abs(b.vx) < 0.06) { b.vx = 0; b.angVel *= 0.65; }
+              else { b.angVel = b.vx / Math.max(10, b.r); }
+            }
           }
           const n = state.bodies.length;
           for (let i = 0; i < n; i++) {
@@ -450,7 +577,17 @@
               if (distSq < minDist * minDist) {
                 if (a.level === b.level && a.level < FRUITS.length - 1) {
                   a.merged = true; b.merged = true;
-                  mergesToSpawn.push({ level: a.level + 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: (a.vx + b.vx) * 0.3, vy: Math.min((a.vy + b.vy) * 0.3, -1.2) });
+                  const tMass = a.mass + b.mass;
+                  // Preserve weighted momentum & natural rolling spin when merging
+                  mergesToSpawn.push({
+                    level: a.level + 1,
+                    x: (a.x * a.mass + b.x * b.mass) / tMass,
+                    y: (a.y * a.mass + b.y * b.mass) / tMass,
+                    vx: (a.vx * a.mass + b.vx * b.mass) / tMass,
+                    vy: Math.min((a.vy * a.mass + b.vy * b.mass) / tMass, -0.8),
+                    ang: (a.ang * a.mass + b.ang * b.mass) / tMass,
+                    angVel: (a.angVel * a.mass + b.angVel * b.mass) / tMass * 0.85
+                  });
                   break;
                 }
                 const dist = Math.sqrt(distSq) || 0.001, nx = dx / dist, ny = dy / dist, overlap = minDist - dist;
@@ -458,24 +595,36 @@
                 a.x -= nx * overlap * rA; a.y -= ny * overlap * rA; b.x += nx * overlap * rB; b.y += ny * overlap * rB;
                 const rvx = b.vx - a.vx, rvy = b.vy - a.vy, velN = rvx * nx + rvy * ny;
                 if (velN < 0) {
-                  const jImp = -1.08 * velN / (1 / a.mass + 1 / b.mass);
+                  const rest = Math.abs(velN) < 0.3 ? 0 : 0.08;
+                  const jImp = -(1 + rest) * velN / (1 / a.mass + 1 / b.mass);
                   a.vx -= (jImp * nx) / a.mass; a.vy -= (jImp * ny) / a.mass;
                   b.vx += (jImp * nx) / b.mass; b.vy += (jImp * ny) / b.mass;
+                  // Only transfer rolling spin when relative tangential motion is meaningful (stops micro-jitter spin!)
                   const tVel = rvx * (-ny) + rvy * nx;
-                  a.angVel += (tVel * 0.015) / Math.max(10, a.r); b.angVel -= (tVel * 0.015) / Math.max(10, b.r);
+                  if (step === 0 && Math.abs(tVel) > 0.38) {
+                    const spinDelta = tVel * 0.045;
+                    a.angVel = Math.max(-0.22, Math.min(0.22, a.angVel + spinDelta / Math.max(12, a.r)));
+                    b.angVel = Math.max(-0.22, Math.min(0.22, b.angVel - spinDelta / Math.max(12, b.r)));
+                  }
                 }
               }
             }
           }
         }
 
+        // Rest sleep cutoff to eliminate endless micro-spinning on stacked pairs
+        for (const b of state.bodies) {
+          if (Math.abs(b.vx) < 0.04) b.vx = 0;
+          if (Math.abs(b.vy) < 0.05) b.vy = 0;
+          if (Math.abs(b.angVel) < 0.008) b.angVel = 0;
+        }
+
         if (mergesToSpawn.length) {
           state.bodies = state.bodies.filter(b => !b.merged);
-          let discoveredNew = false;
           for (const m of mergesToSpawn) {
             const f = FRUITS[m.level], r = getFruitRadius(m.level);
             const cx = Math.max(r + 5, Math.min(state.width - r - 5, m.x)), cy = Math.min(state.height - r - 5, m.y);
-            state.bodies.push({ id: state.nextBodyId++, level: m.level, x: cx, y: cy, vx: m.vx, vy: m.vy, r, mass: r * r, ang: 0, angVel: 0, age: 20, popScale: 0.65, merged: false });
+            state.bodies.push({ id: state.nextBodyId++, level: m.level, x: cx, y: cy, vx: m.vx, vy: m.vy, r, mass: r * r, ang: m.ang, angVel: m.angVel, age: 20, popScale: 0.72, merged: false });
             state.comboCount += 1; state.comboTimer = 55;
             const bonus = state.comboCount > 1 ? Math.round(f.score * 0.25 * (state.comboCount - 1)) : 0;
             state.score += f.score + bonus;
@@ -484,12 +633,15 @@
             if (!state.embedWon && state.embedGoal > 0 && state.score >= state.embedGoal) {
               state.embedWon = true; emitRoomEvent('GAMEHUB_WIN', { passed: true }); showToast(`🏆 Đạt mục tiêu ${state.embedGoal}đ trong phòng!`);
             }
-            if (!state.discoveredLevels.has(m.level)) { state.discoveredLevels.add(m.level); discoveredNew = true; if (m.level >= 7) showToast(`🎉 Mở khóa ${f.name} (+${f.score}đ)!`); }
+            if (!state.discoveredLevels.has(m.level)) {
+              state.discoveredLevels.add(m.level);
+              if (m.level >= 5) showToast(`🎉 Mở khóa ${f.name} (+${f.score}đ)!`);
+            }
             spawnSplash(cx, cy, f.body, 12 + m.level * 2);
-            addFloatText(cx, cy - r * 0.4, state.comboCount > 1 ? `+${f.score + bonus} x${state.comboCount}` : `+${f.score}`, f.stroke);
+            addFloatText(cx, cy - r * 0.4, state.comboCount > 1 ? `+${f.score + bonus} x${state.comboCount}` : `+${f.score}`, f.dark);
             playSfx('merge', m.level);
           }
-          updateHUD(); if (discoveredNew) renderEvolutionSidebar();
+          updateHUD();
         }
 
         let overLine = false;
@@ -534,7 +686,12 @@
       }
 
       let lastFrameAt = 0;
-      function loop(ts) { const fs = lastFrameAt ? Math.min(1.5, Math.max(0.5, (ts - lastFrameAt) / 16.667)) : 1; lastFrameAt = ts; stepPhysics(fs); render(); state.rafId = requestAnimationFrame(loop); }
+      function loop(ts) {
+        const fs = lastFrameAt ? Math.min(1.5, Math.max(0.5, (ts - lastFrameAt) / 16.667)) : 1;
+        lastFrameAt = ts;
+        if (state.activeView === 'play') { stepPhysics(fs); render(); }
+        state.rafId = requestAnimationFrame(loop);
+      }
 
       function resizeCanvas() {
         const inner = canvas.parentElement;
@@ -545,8 +702,8 @@
         canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         state.width = rect.width; state.height = rect.height;
-        state.scale = Math.max(0.72, Math.min(1.02, rect.width / 410));
-        state.dangerY = Math.round(Math.max(106, rect.height * 0.125)); state.dropY = Math.round(state.dangerY * 0.52);
+        state.scale = Math.max(0.72, Math.min(1.02, rect.width / 420));
+        state.dangerY = Math.round(Math.max(92, rect.height * 0.145)); state.dropY = Math.round(state.dangerY * 0.52);
         state.aimX = clampAimX((state.aimX / oldW) * rect.width);
         for (const b of state.bodies) { b.x = (b.x / oldW) * rect.width; b.y = (b.y / oldH) * rect.height; b.r = getFruitRadius(b.level); b.mass = b.r * b.r; }
         render();
@@ -561,12 +718,15 @@
         shell.addEventListener('pointerup', (e) => { if (!dragging || e.target.closest('button') || state.gameOver) return; dragging = false; state.aimX = clampAimX(px(e)); dropCurrentFruit(); });
         shell.addEventListener('pointercancel', () => { dragging = false; });
         window.addEventListener('keydown', (e) => {
-          if (state.gameOver) return;
+          if (state.activeView !== 'play' || state.gameOver) return;
           if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.aimX = clampAimX(state.aimX - 22);
           else if (e.code === 'ArrowRight' || e.code === 'KeyD') state.aimX = clampAimX(state.aimX + 22);
           else if (e.code === 'Space' || e.code === 'ArrowDown') { e.preventDefault(); dropCurrentFruit(); }
         });
-        document.getElementById('btnSound').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? '🔊 Âm thanh' : '🔇 Tắt tiếng'; if (soundOn) playSfx('merge', 2); });
+        document.getElementById('tabPlay').addEventListener('click', () => switchView('play'));
+        document.getElementById('tabEvo').addEventListener('click', () => switchView('evo'));
+        document.getElementById('tabGuide').addEventListener('click', () => switchView('guide'));
+        document.getElementById('btnSound').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇'; if (soundOn) playSfx('merge', 2); });
         document.getElementById('btnRestartTop').addEventListener('click', resetGame);
         document.getElementById('btnRetry').addEventListener('click', resetGame);
         document.getElementById('btnShake').addEventListener('click', triggerShakeBox);
