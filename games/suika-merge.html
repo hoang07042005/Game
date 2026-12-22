@@ -28,7 +28,7 @@
     .hud-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #92400e; }
     .hud-val { font-size: 20px; font-weight: 900; line-height: 1.15; margin-top: 1px; }
     /* Wooden Fruit Crate Frame */
-    .crate-frame { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 580px; border-radius: 24px; padding: 10px; background: linear-gradient(160deg, #9a5a2c 0%, #6b3917 55%, #4b260d 100%); box-shadow: 0 18px 40px rgba(69, 26, 3, 0.28), inset 0 2px 3px rgba(255, 237, 213, 0.3); touch-action: none; cursor: crosshair; }
+    .crate-frame { position: relative; width: 100%; height: clamp(720px, 112vh, 960px); border-radius: 24px; padding: 10px; background: linear-gradient(160deg, #9a5a2c 0%, #6b3917 55%, #4b260d 100%); box-shadow: 0 18px 40px rgba(69, 26, 3, 0.28), inset 0 2px 3px rgba(255, 237, 213, 0.3); touch-action: none; cursor: crosshair; }
     .crate-inner { position: relative; width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #fffef8 0%, #fcf6e3 68%, #f5e6c4 100%); box-shadow: inset 0 4px 14px rgba(69, 26, 3, 0.14); }
     .evo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 560px) { .evo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -133,17 +133,17 @@
       'use strict';
 
       const FRUITS = [
-        { level: 0, name: 'Anh Đào', radius: 16, score: 2, body: '#be123c', light: '#fb7185', stroke: '#7f1d1d', style: 'cherry' },
-        { level: 1, name: 'Dâu Tây', radius: 21, score: 4, body: '#dc2626', light: '#fda4af', stroke: '#881337', style: 'berry' },
-        { level: 2, name: 'Nho Tím', radius: 27, score: 8, body: '#7e22ce', light: '#d8b4fe', stroke: '#4c1d95', style: 'grape' },
-        { level: 3, name: 'Quýt Ngọt', radius: 33, score: 16, body: '#ea580c', light: '#fdba74', stroke: '#9a3412', style: 'citrus' },
-        { level: 4, name: 'Táo Đỏ', radius: 39, score: 32, body: '#c81e1e', light: '#fca5a5', stroke: '#7f1d1d', style: 'apple' },
-        { level: 5, name: 'Lê Xanh', radius: 45, score: 64, body: '#84a92c', light: '#e4f39d', stroke: '#4d6612', style: 'pear' },
-        { level: 6, name: 'Đào Hồng', radius: 52, score: 128, body: '#f4725e', light: '#ffe4c4', stroke: '#b4413c', style: 'peach' },
-        { level: 7, name: 'Dứa Vàng', radius: 59, score: 256, body: '#d99a1e', light: '#fef08a', stroke: '#854d0e', style: 'pineapple' },
-        { level: 8, name: 'Dưa Lưới', radius: 66, score: 512, body: '#8fb184', light: '#e6edd8', stroke: '#486240', style: 'melon' },
-        { level: 9, name: 'Dưa Hấu', radius: 74, score: 1024, body: '#1f6f3b', light: '#4ade80', stroke: '#0c3b1d', style: 'watermelon' },
-        { level: 10, name: 'Hoàng Kim', radius: 82, score: 2048, body: '#eab308', light: '#fef9c3', stroke: '#92400e', style: 'golden' }
+        { level: 0, name: 'Anh Đào', radius: 15, score: 2, body: '#be123c', light: '#ff8aa1', dark: '#4c0519', style: 'cherry' },
+        { level: 1, name: 'Việt Quất', radius: 20, score: 4, body: '#3730a3', light: '#a5b4fc', dark: '#1e1b4b', style: 'blueberry' },
+        { level: 2, name: 'Mận Chín', radius: 26, score: 8, body: '#7e22ce', light: '#d8b4fe', dark: '#3b0764', style: 'plum' },
+        { level: 3, name: 'Quýt Ngọt', radius: 32, score: 16, body: '#ea580c', light: '#fed7aa', dark: '#9a3412', style: 'tangerine' },
+        { level: 4, name: 'Táo Xanh', radius: 38, score: 32, body: '#65a30d', light: '#ecfccb', dark: '#365314', style: 'green_apple' },
+        { level: 5, name: 'Táo Đỏ', radius: 44, score: 64, body: '#dc2626', light: '#fecaca', dark: '#7f1d1d', style: 'red_apple' },
+        { level: 6, name: 'Đào Hồng', radius: 51, score: 128, body: '#fb7185', light: '#ffedd5', dark: '#be123c', style: 'peach' },
+        { level: 7, name: 'Bưởi Hồng', radius: 58, score: 256, body: '#f43f5e', light: '#fde68a', dark: '#9f1239', style: 'grapefruit' },
+        { level: 8, name: 'Dưa Lưới', radius: 66, score: 512, body: '#8fb184', light: '#e6edd2', dark: '#3b5131', style: 'melon' },
+        { level: 9, name: 'Dưa Hấu', radius: 74, score: 1024, body: '#1f8a4c', light: '#4ade80', dark: '#052e16', style: 'watermelon' },
+        { level: 10, name: 'Hoàng Kim', radius: 82, score: 2048, body: '#eab308', light: '#fef9c3', dark: '#78350f', style: 'golden' }
       ];
 
       function readStore(key, fallback) {
@@ -201,208 +201,96 @@
         ctx.rotate(angle || 0);
         const st = fruit.style;
 
-        // Soft ground shadow feel
-        ctx.shadowColor = 'rgba(69,26,3,0.18)';
-        ctx.shadowBlur = Math.max(2, r * 0.14);
-        ctx.shadowOffsetY = Math.max(1, r * 0.05);
+        // True spherical base body matching 2D physics collider 1:1
+        const g = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.08, 0, 0, r * 1.02);
+        g.addColorStop(0, fruit.light);
+        g.addColorStop(0.45, fruit.body);
+        g.addColorStop(1, fruit.dark);
+        if (st === 'golden') { ctx.shadowColor = 'rgba(245,158,11,0.55)'; ctx.shadowBlur = Math.max(6, r * 0.2); }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
 
-        if (st === 'cherry') {
-          // Heart-like glossy cherry
-          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.08, 0, 0, r * 1.05);
-          g.addColorStop(0, '#ff8aa1'); g.addColorStop(0.32, '#e11d48'); g.addColorStop(0.82, '#881337'); g.addColorStop(1, '#4c0519');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(0, -r * 0.65);
-          ctx.bezierCurveTo(r * 0.65, -r * 1.12, r * 1.18, -r * 0.2, r * 0.85, r * 0.62);
-          ctx.bezierCurveTo(r * 0.45, r * 1.08, -r * 0.45, r * 1.08, -r * 0.85, r * 0.62);
-          ctx.bezierCurveTo(-r * 1.18, -r * 0.2, -r * 0.65, -r * 1.12, 0, -r * 0.65);
-          ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(1.4, r * 0.12); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.quadraticCurveTo(r * 0.15, -r * 1.05, r * 0.45, -r * 1.1); ctx.stroke();
-          drawLeaf(ctx, r * 0.08, -r * 0.85, r * 0.65, r * 0.3, -0.55, '#166534', '#4ade80');
-          ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.28, r * 0.2, r * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
-        } else if (st === 'berry') {
-          // Real strawberry: tapered cone + golden seeds + jagged green calyx
-          const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, r * 0.05, r * 1.1);
-          g.addColorStop(0, '#fb7185'); g.addColorStop(0.45, '#dc2626'); g.addColorStop(1, '#7f1d1d');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(0, r * 0.98);
-          ctx.bezierCurveTo(r * 0.78, r * 0.52, r * 1.08, -r * 0.32, r * 0.58, -r * 0.72);
-          ctx.quadraticCurveTo(0, -r * 0.88, -r * 0.58, -r * 0.72);
-          ctx.bezierCurveTo(-r * 1.08, -r * 0.32, -r * 0.78, r * 0.52, 0, r * 0.98);
-          ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          // Recessed golden seeds
-          ctx.fillStyle = '#fde68a';
-          for (const [sx, sy] of [[-0.45, -0.35], [0, -0.4], [0.45, -0.35], [-0.55, 0], [-0.18, -0.05], [0.22, -0.05], [0.55, 0.02], [-0.32, 0.34], [0.05, 0.3], [0.35, 0.36], [0, 0.62]]) {
-            ctx.beginPath(); ctx.ellipse(sx * r, sy * r, r * 0.05, r * 0.085, sx * 0.3, 0, Math.PI * 2); ctx.fill();
+        // Clipped surface textures inside the exact circle
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (st === 'tangerine' || st === 'grapefruit') {
+          ctx.fillStyle = 'rgba(120,40,10,0.22)';
+          const dots = st === 'grapefruit' ? 28 : 22;
+          for (let i = 0; i < dots; i++) {
+            const a = i * 2.39996, rad = Math.sqrt(i / dots) * r * 0.88;
+            ctx.beginPath(); ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, Math.max(0.8, r * 0.03), 0, Math.PI * 2); ctx.fill();
           }
-          // Calyx leaves
-          for (const a of [-2.4, -1.9, -1.57, -1.2, -0.7]) drawLeaf(ctx, 0, -r * 0.74, r * 0.5, r * 0.18, a, '#14532d', '#4ade80');
-          ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.28, r * 0.16, r * 0.09, -0.5, 0, Math.PI * 2); ctx.fill();
-        } else if (st === 'grape') {
-          // Real cluster of glossy purple berries with bloom
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          const berries = [[0, -0.42, 0.37], [-0.38, -0.25, 0.36], [0.38, -0.25, 0.36], [-0.24, 0.12, 0.36], [0.24, 0.12, 0.36], [0, 0.44, 0.35], [-0.46, 0.14, 0.3], [0.46, 0.14, 0.3]];
-          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(0, -r * 0.98); ctx.stroke();
-          drawLeaf(ctx, 0, -r * 0.85, r * 0.58, r * 0.28, -0.45, '#15803d', '#4ade80');
-          for (const [bx, by, br] of berries) {
-            const bg = ctx.createRadialGradient((bx - 0.12) * r, (by - 0.12) * r, r * 0.03, bx * r, by * r, br * r);
-            bg.addColorStop(0, '#e9d5ff'); bg.addColorStop(0.32, '#9333ea'); bg.addColorStop(0.85, '#581c87'); bg.addColorStop(1, '#3b0764');
-            ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx * r, by * r, br * r, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.beginPath(); ctx.arc((bx - 0.11) * r, (by - 0.12) * r, br * r * 0.22, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'green_apple' || st === 'red_apple') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = r * 0.09;
+          for (const sx of [-0.35, 0.05, 0.42]) {
+            ctx.beginPath(); ctx.arc(sx * r, 0, r * 0.92, -0.8, 0.8); ctx.stroke();
           }
-        } else if (st === 'citrus') {
-          // Real tangerine: oblate orange + dimpled peel pores + stem button
-          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.1, 0, 0, r * 1.05);
-          g.addColorStop(0, '#fed7aa'); g.addColorStop(0.28, '#fb923c'); g.addColorStop(0.75, '#ea580c'); g.addColorStop(1, '#9a3412');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.02, r * 0.93, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.fillStyle = 'rgba(154,52,18,0.28)';
-          for (let i = 0; i < 20; i++) {
-            const a = i * 2.39996, rad = Math.sqrt(i / 20) * r * 0.84;
-            ctx.beginPath(); ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad * 0.9, Math.max(0.9, r * 0.032), 0, Math.PI * 2); ctx.fill();
+          if (st === 'green_apple') {
+            ctx.fillStyle = 'rgba(254,249,195,0.45)';
+            for (const [dx, dy] of [[-0.25, 0.3], [0.28, 0.2], [-0.42, -0.1], [0.12, -0.35], [0.35, -0.25], [0, 0.55]]) {
+              ctx.beginPath(); ctx.arc(dx * r, dy * r, r * 0.032, 0, Math.PI * 2); ctx.fill();
+            }
           }
-          ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(0, -r * 0.84, r * 0.1, 0, Math.PI * 2); ctx.fill();
-          drawLeaf(ctx, r * 0.05, -r * 0.86, r * 0.56, r * 0.22, -0.35, '#15803d', '#4ade80');
-          ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.34, r * 0.25, r * 0.13, -0.5, 0, Math.PI * 2); ctx.fill();
-        } else if (st === 'apple') {
-          // Real apple: top/bottom indentation + crimson gradient + woody stem + leaf
-          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r * 1.08);
-          g.addColorStop(0, '#fecaca'); g.addColorStop(0.28, '#ef4444'); g.addColorStop(0.75, '#b91c1c'); g.addColorStop(1, '#7f1d1d');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(0, -r * 0.72);
-          ctx.bezierCurveTo(r * 0.55, -r * 1.12, r * 1.1, -r * 0.45, r * 0.95, r * 0.35);
-          ctx.bezierCurveTo(r * 0.8, r * 0.92, r * 0.35, r * 1.05, 0, r * 0.84);
-          ctx.bezierCurveTo(-r * 0.35, r * 1.05, -r * 0.8, r * 0.92, -r * 0.95, r * 0.35);
-          ctx.bezierCurveTo(-r * 1.1, -r * 0.45, -r * 0.55, -r * 1.12, 0, -r * 0.72);
-          ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.strokeStyle = 'rgba(254,226,226,0.2)'; ctx.lineWidth = r * 0.08;
-          ctx.beginPath(); ctx.arc(r * 0.22, 0, r * 0.75, -0.7, 0.7); ctx.stroke();
-          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(2, r * 0.1); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.68); ctx.quadraticCurveTo(r * 0.08, -r * 1.02, r * 0.22, -r * 1.06); ctx.stroke();
-          drawLeaf(ctx, r * 0.06, -r * 0.88, r * 0.52, r * 0.23, -0.42, '#166534', '#4ade80');
-          ctx.fillStyle = 'rgba(255,255,255,0.44)'; ctx.beginPath(); ctx.ellipse(-r * 0.4, -r * 0.28, r * 0.22, r * 0.11, -0.6, 0, Math.PI * 2); ctx.fill();
-        } else if (st === 'pear') {
-          // Real bell-shaped green pear with russet speckles
-          const g = ctx.createRadialGradient(-r * 0.26, -r * 0.22, r * 0.08, 0, r * 0.18, r * 1.08);
-          g.addColorStop(0, '#f0fcc0'); g.addColorStop(0.4, '#a3c938'); g.addColorStop(0.85, '#658c1b'); g.addColorStop(1, '#3f5a0d');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(0, -r * 0.88);
-          ctx.bezierCurveTo(r * 0.42, -r * 0.88, r * 0.48, -r * 0.34, r * 0.74, r * 0.08);
-          ctx.bezierCurveTo(r * 1.02, r * 0.56, r * 0.62, r * 0.98, 0, r * 0.96);
-          ctx.bezierCurveTo(-r * 0.62, r * 0.98, -r * 1.02, r * 0.56, -r * 0.74, r * 0.08);
-          ctx.bezierCurveTo(-r * 0.48, -r * 0.34, -r * 0.42, -r * 0.88, 0, -r * 0.88);
-          ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.fillStyle = 'rgba(120,53,15,0.22)';
-          for (const [dx, dy] of [[-0.2, 0.35], [0.25, 0.45], [-0.35, 0.6], [0.1, 0.65], [0.4, 0.2], [-0.1, 0.12]]) {
-            ctx.beginPath(); ctx.arc(dx * r, dy * r, r * 0.032, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(2, r * 0.085); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.86); ctx.quadraticCurveTo(r * 0.12, -r * 1.08, r * 0.28, -r * 1.05); ctx.stroke();
-          drawLeaf(ctx, r * 0.08, -r * 0.92, r * 0.46, r * 0.2, -0.3, '#15803d', '#4ade80');
-          ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.beginPath(); ctx.ellipse(-r * 0.3, r * 0.24, r * 0.18, r * 0.1, -0.7, 0, Math.PI * 2); ctx.fill();
         } else if (st === 'peach') {
-          // Velvety cleft peach: golden-amber to rosy blush
-          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.12, 0, 0, r * 1.06);
-          g.addColorStop(0, '#ffedd5'); g.addColorStop(0.32, '#fdba74'); g.addColorStop(0.68, '#fb7185'); g.addColorStop(1, '#be123c');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(0, -r * 0.78);
-          ctx.bezierCurveTo(r * 0.68, -r * 1.05, r * 1.12, -r * 0.25, r * 0.85, r * 0.55);
-          ctx.quadraticCurveTo(r * 0.35, r * 1.06, 0, r * 0.96);
-          ctx.quadraticCurveTo(-r * 0.35, r * 1.06, -r * 0.85, r * 0.55);
-          ctx.bezierCurveTo(-r * 1.12, -r * 0.25, -r * 0.68, -r * 1.05, 0, -r * 0.78);
-          ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.strokeStyle = 'rgba(159,18,57,0.28)'; ctx.lineWidth = Math.max(1.5, r * 0.05);
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.74); ctx.quadraticCurveTo(r * 0.12, 0, 0, r * 0.88); ctx.stroke();
-          drawLeaf(ctx, r * 0.04, -r * 0.8, r * 0.58, r * 0.22, -0.45, '#166534', '#4ade80');
-          drawLeaf(ctx, -r * 0.04, -r * 0.8, r * 0.42, r * 0.16, -2.55, '#15803d', '#86efac');
-          ctx.fillStyle = 'rgba(255,255,255,0.34)'; ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.22, r * 0.24, r * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
-        } else if (st === 'pineapple') {
-          // Real pineapple: diamond scale texture + spiky layered green crown
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          for (const [ang, len, wid] of [[-1.57, 0.72, 0.22], [-1.95, 0.65, 0.2], [-1.18, 0.65, 0.2], [-2.25, 0.55, 0.17], [-0.88, 0.55, 0.17]]) {
-            drawLeaf(ctx, 0, -r * 0.64, r * len, r * wid, ang, '#14532d', '#4ade80');
-          }
-          ctx.shadowColor = 'rgba(69,26,3,0.18)'; ctx.shadowBlur = r * 0.12;
-          const g = ctx.createRadialGradient(-r * 0.25, -r * 0.1, r * 0.1, 0, r * 0.1, r * 1.0);
-          g.addColorStop(0, '#fef08a'); g.addColorStop(0.5, '#eab308'); g.addColorStop(1, '#a16207');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 0.86, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.save(); ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 0.84, r * 0.86, 0, 0, Math.PI * 2); ctx.clip();
-          ctx.strokeStyle = 'rgba(120,53,15,0.45)'; ctx.lineWidth = Math.max(1.2, r * 0.032);
-          for (let d = -r * 1.4; d <= r * 1.4; d += r * 0.34) {
-            ctx.beginPath(); ctx.moveTo(d, -r); ctx.lineTo(d + r * 1.2, r); ctx.moveTo(d + r * 1.2, -r); ctx.lineTo(d, r); ctx.stroke();
-          }
-          ctx.restore();
-          ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.2, r * 0.2, r * 0.11, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(159,18,57,0.24)'; ctx.lineWidth = Math.max(1.4, r * 0.05);
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.86); ctx.quadraticCurveTo(r * 0.14, 0, 0, r * 0.9); ctx.stroke();
+          const blush = ctx.createRadialGradient(r * 0.28, r * 0.22, r * 0.05, r * 0.28, r * 0.22, r * 0.65);
+          blush.addColorStop(0, 'rgba(225,29,72,0.42)'); blush.addColorStop(1, 'rgba(225,29,72,0)');
+          ctx.fillStyle = blush; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'plum' || st === 'blueberry') {
+          const bloom = ctx.createRadialGradient(-r * 0.18, -r * 0.22, r * 0.1, 0, 0, r * 0.85);
+          bloom.addColorStop(0, 'rgba(238,242,255,0.34)'); bloom.addColorStop(1, 'rgba(238,242,255,0)');
+          ctx.fillStyle = bloom; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
         } else if (st === 'melon') {
-          // Real cantaloupe: sage-tan rind with organic raised cork netting
-          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r * 1.02);
-          g.addColorStop(0, '#e6edd2'); g.addColorStop(0.45, '#9cb985'); g.addColorStop(0.88, '#5f7d50'); g.addColorStop(1, '#3b5131');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.clip();
-          ctx.strokeStyle = 'rgba(245,235,204,0.58)'; ctx.lineWidth = Math.max(1.1, r * 0.028);
+          ctx.strokeStyle = 'rgba(245,235,204,0.6)'; ctx.lineWidth = Math.max(1.1, r * 0.028);
           for (let i = -3; i <= 3; i++) {
             ctx.beginPath(); ctx.ellipse(i * r * 0.32, 0, r * 0.22, r * 1.05, 0.2, 0, Math.PI * 2); ctx.stroke();
             ctx.beginPath(); ctx.ellipse(0, i * r * 0.32, r * 1.05, r * 0.22, -0.15, 0, Math.PI * 2); ctx.stroke();
           }
-          ctx.restore();
-          ctx.fillStyle = '#5c462e'; ctx.beginPath(); ctx.arc(0, -r * 0.86, r * 0.09, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.35, r * 0.24, r * 0.12, -0.55, 0, Math.PI * 2); ctx.fill();
         } else if (st === 'watermelon') {
-          // Real watermelon: deep forest green + jagged wavy dark-green stripes + curly vine
-          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r * 1.02);
-          g.addColorStop(0, '#4ade80'); g.addColorStop(0.35, '#1f8a4c'); g.addColorStop(0.8, '#14532d'); g.addColorStop(1, '#052e16');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.99, 0, Math.PI * 2); ctx.clip();
-          ctx.strokeStyle = 'rgba(5,46,22,0.68)'; ctx.lineWidth = Math.max(3, r * 0.11); ctx.lineCap = 'round';
-          for (const sx of [-0.62, -0.32, 0, 0.32, 0.62]) {
+          ctx.strokeStyle = 'rgba(5,46,22,0.72)'; ctx.lineWidth = Math.max(2.6, r * 0.11); ctx.lineCap = 'round';
+          for (const sx of [-0.6, -0.3, 0, 0.3, 0.6]) {
             ctx.beginPath();
             ctx.moveTo(sx * r, -r * 1.05);
-            ctx.bezierCurveTo((sx - 0.16) * r, -r * 0.45, (sx + 0.14) * r, r * 0.15, (sx - 0.08) * r, r * 0.6);
+            ctx.bezierCurveTo((sx - 0.14) * r, -r * 0.4, (sx + 0.12) * r, r * 0.2, (sx - 0.06) * r, r * 0.65);
             ctx.lineTo(sx * r, r * 1.05);
             ctx.stroke();
           }
-          ctx.restore();
-          ctx.strokeStyle = '#14532d'; ctx.lineWidth = Math.max(2, r * 0.075); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.95); ctx.bezierCurveTo(r * 0.12, -r * 1.18, r * 0.34, -r * 1.12, r * 0.28, -r * 0.95); ctx.stroke();
-          ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.36, r * 0.26, r * 0.12, -0.58, 0, Math.PI * 2); ctx.fill();
-        } else {
-          // Golden heirloom melon 2048
-          ctx.shadowColor = 'rgba(245,158,11,0.65)'; ctx.shadowBlur = 16;
-          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.04);
-          g.addColorStop(0, '#fef9c3'); g.addColorStop(0.35, '#facc15'); g.addColorStop(0.8, '#d97706'); g.addColorStop(1, '#78350f');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.clip();
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1.4, r * 0.03);
+        } else if (st === 'golden') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = Math.max(1.3, r * 0.028);
           for (let i = -2; i <= 2; i++) {
-            ctx.beginPath(); ctx.ellipse(i * r * 0.36, 0, r * 0.2, r * 1.02, 0.15, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(i * r * 0.36, 0, r * 0.22, r * 1.02, 0.15, 0, Math.PI * 2); ctx.stroke();
           }
-          ctx.restore();
-          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(-r * 0.28, -r * 0.65); ctx.lineTo(-r * 0.22, -r * 0.96); ctx.lineTo(-r * 0.08, -r * 0.78);
-          ctx.lineTo(0, -r * 1.02); ctx.lineTo(r * 0.08, -r * 0.78); ctx.lineTo(r * 0.22, -r * 0.96); ctx.lineTo(r * 0.28, -r * 0.65);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.34, r * 0.24, r * 0.12, -0.55, 0, Math.PI * 2); ctx.fill();
         }
+        ctx.restore();
+
+        // Crisp natural border
+        ctx.strokeStyle = fruit.dark;
+        ctx.lineWidth = Math.max(1.1, r * 0.045);
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+        // Top stem/calyx kept close to rim so rolling looks 100% smooth
+        if (st === 'blueberry') {
+          ctx.fillStyle = '#1e1b4b';
+          ctx.beginPath(); ctx.arc(0, -r * 0.72, r * 0.18, 0, Math.PI * 2); ctx.fill();
+        } else if (st === 'golden') {
+          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(0, -r * 0.76, r * 0.11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = Math.max(1.4, r * 0.08); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.78); ctx.quadraticCurveTo(r * 0.08, -r * 0.98, r * 0.18, -r * 0.95); ctx.stroke();
+          if (r >= 20) drawLeaf(ctx, r * 0.04, -r * 0.82, r * 0.36, r * 0.15, -0.35, '#15803d', '#4ade80');
+        }
+
+        // Glossy specular highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.44)';
+        ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.34, r * 0.24, r * 0.12, -0.58, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
@@ -467,10 +355,11 @@
         if (state.gameOver || !state.canDrop) return;
         const lvl = state.currentLevel, r = getFruitRadius(lvl), x = clampAimX(state.aimX);
         state.bodies.push({ id: state.nextBodyId++, level: lvl, x, y: state.dropY, vx: (Math.random() - 0.5) * 0.4, vy: 1.2, r, mass: r * r, ang: 0, angVel: 0, age: 0, popScale: 1, merged: false });
+        const isNew = !state.discoveredLevels.has(lvl);
         state.discoveredLevels.add(lvl); playSfx('drop', lvl);
         state.currentLevel = state.nextLevel; state.nextLevel = randomSpawnLevel();
-        state.aimX = clampAimX(state.aimX); state.canDrop = false; state.dropCooldown = 26;
-        updateHUD(); renderEvolutionSidebar();
+        state.aimX = clampAimX(state.aimX); state.canDrop = false; state.dropCooldown = 14;
+        updateHUD(); if (isNew) renderEvolutionSidebar();
       }
 
       function seedChallengeFruits(difficulty) {
@@ -532,13 +421,13 @@
         updateHUD(); renderEvolutionSidebar();
       }
 
-      function stepPhysics() {
+      function stepPhysics(frameScale = 1) {
         if (state.gameOver) return;
         if (!state.canDrop) { state.dropCooldown -= 1; if (state.dropCooldown <= 0) state.canDrop = true; }
         state.boxShake = state.boxShake > 0.2 ? state.boxShake * 0.85 : 0;
         if (state.comboTimer > 0) { state.comboTimer -= 1; if (state.comboTimer === 0) state.comboCount = 0; }
 
-        const substeps = 7, gravity = 0.48 * state.scale * state.embedGravityMult, dt = 1 / substeps;
+        const substeps = 8, gravity = 0.52 * state.scale * state.embedGravityMult, dt = frameScale / substeps;
         const mergesToSpawn = [];
         for (let step = 0; step < substeps; step++) {
           for (const b of state.bodies) {
@@ -566,7 +455,7 @@
                 a.x -= nx * overlap * rA; a.y -= ny * overlap * rA; b.x += nx * overlap * rB; b.y += ny * overlap * rB;
                 const rvx = b.vx - a.vx, rvy = b.vy - a.vy, velN = rvx * nx + rvy * ny;
                 if (velN < 0) {
-                  const jImp = -1.16 * velN / (1 / a.mass + 1 / b.mass);
+                  const jImp = -1.08 * velN / (1 / a.mass + 1 / b.mass);
                   a.vx -= (jImp * nx) / a.mass; a.vy -= (jImp * ny) / a.mass;
                   b.vx += (jImp * nx) / b.mass; b.vy += (jImp * ny) / b.mass;
                   const tVel = rvx * (-ny) + rvy * nx;
@@ -641,7 +530,8 @@
         ctx.globalAlpha = 1; ctx.restore();
       }
 
-      function loop() { stepPhysics(); render(); state.rafId = requestAnimationFrame(loop); }
+      let lastFrameAt = 0;
+      function loop(ts) { const fs = lastFrameAt ? Math.min(1.5, Math.max(0.5, (ts - lastFrameAt) / 16.667)) : 1; lastFrameAt = ts; stepPhysics(fs); render(); state.rafId = requestAnimationFrame(loop); }
 
       function resizeCanvas() {
         const inner = canvas.parentElement;
@@ -653,7 +543,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         state.width = rect.width; state.height = rect.height;
         state.scale = Math.max(0.72, Math.min(1.02, rect.width / 410));
-        state.dangerY = Math.round(rect.height * 0.19); state.dropY = Math.round(rect.height * 0.095);
+        state.dangerY = Math.round(Math.max(106, rect.height * 0.125)); state.dropY = Math.round(state.dangerY * 0.52);
         state.aimX = clampAimX((state.aimX / oldW) * rect.width);
         for (const b of state.bodies) { b.x = (b.x / oldW) * rect.width; b.y = (b.y / oldH) * rect.height; b.r = getFruitRadius(b.level); b.mass = b.r * b.r; }
         render();
