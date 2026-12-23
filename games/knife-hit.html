@@ -606,7 +606,7 @@
         stage: 1, baseStage: 1, score: 0, knivesToThrow: 7, knivesLeft: 7, logAngle: 0, logSpeed: 0.028, speedTimer: 0, targetSpeed: 0.028,
         patterns: ['steady'], patternIdx: 0, patternMode: 'steady', patternDur: 180, logDir: 1, brakeFlash: 0,
         logRecoil: 0, shake: 0, isBoss: false, bossTheme: null, stuckKnives: [], apples: [], flyingKnife: null, bouncingKnife: null,
-        particles: [], trail: [], shatterPieces: [], armoryAnimItems: [], phase: 'playing', pendingUnlockSkin: null, rafId: null
+        particles: [], chips: [], trail: [], shatterPieces: [], armoryAnimItems: [], crackProgress: 0, phase: 'playing', pendingUnlockSkin: null, rafId: null
       };
 
       function getNextMilestoneSkin() { return KNIFE_SKINS.find(s => !save.unlockedIds.includes(s.id)) || null; }
@@ -696,7 +696,7 @@
         game.bossTheme = game.isBoss ? BOSS_THEMES[Math.floor((stageNum / 5 - 1) % BOSS_THEMES.length)] : null;
         game.knivesToThrow = game.isBoss ? Math.min(12, 8 + Math.floor(stageNum / 10)) : Math.min(11, 6 + Math.floor((stageNum - 1) / 3));
         game.knivesLeft = game.knivesToThrow;
-        game.flyingKnife = null; game.bouncingKnife = null; game.shatterPieces = []; game.logRecoil = 0; game.phase = 'playing';
+        game.flyingKnife = null; game.bouncingKnife = null; game.shatterPieces = []; game.chips = []; game.crackProgress = 0; game.logRecoil = 0; game.phase = 'playing';
         game.patterns = buildStagePatterns(stageNum, game.isBoss);
         game.patternIdx = 0;
         game.logDir = stageNum % 2 === 0 ? -1 : 1;
@@ -758,21 +758,101 @@
         updateHUD();
       }
 
-      function triggerStageClear() {
-        game.phase = 'clearing'; sfx('shatter'); game.shake = 10;
-        emitRoomEvent('GAMEHUB_WIN', { passed: true });
-        const baseColor = game.isBoss && game.bossTheme ? game.bossTheme.inner : '#c28144';
-        const barkColor = game.isBoss && game.bossTheme ? game.bossTheme.outer : '#5c3317';
-        for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2;
-          game.shatterPieces.push({ x: game.cx, y: game.logY, vx: Math.cos(ang) * (4 + Math.random() * 4), vy: Math.sin(ang) * (4 + Math.random() * 4) - 3, rot: ang, vrot: (Math.random() - 0.5) * 0.2, color: i % 2 === 0 ? baseColor : barkColor });
+      function spawnWoodChips(x, y, count = 10, power = 1) {
+        const cols = game.isBoss && game.bossTheme
+          ? [game.bossTheme.inner, game.bossTheme.ring, game.bossTheme.outer, "#e2e8f0"]
+          : ["#f3d5a5", "#d9a066", "#a86b32", "#5c3317", "#3d1e0d"];
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+          const spd = (2.6 + Math.random() * 5.2) * power;
+          const w = 5 + Math.random() * 9, h = 2.2 + Math.random() * 3.6;
+          game.chips.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + (Math.random() - 0.5) * 10,
+            vx: Math.cos(ang) * spd * (Math.random() < 0.5 ? -1 : 1) + (Math.random() - 0.5) * 2.5,
+            vy: Math.sin(ang) * spd - 1.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.38,
+            w, h,
+            color: cols[i % cols.length],
+            life: 1
+          });
         }
-        spawnParticles(game.cx, game.logY, '#fbbf24', 22, 6);
+      }
+
+      function executeLogShatter() {
+        game.phase = 'clearing';
+        sfx('shatter');
+        game.shake = 14;
+        const r = game.logRadius;
+        const sprite = buildLogSprite(r, game.isBoss, game.bossTheme);
+        // Build wedge angles from stuck knife cracks (at least 6 balanced wedges)
+        let angles = game.stuckKnives.map(k => ((k.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b);
+        const filtered = [];
+        for (const a of angles) {
+          if (!filtered.length || Math.abs(a - filtered[filtered.length - 1]) > 0.38) filtered.push(a);
+        }
+        if (filtered.length > 1 && Math.abs((filtered[0] + Math.PI * 2) - filtered[filtered.length - 1]) < 0.38) filtered.pop();
+        if (filtered.length < 5) {
+          filtered.length = 0;
+          const n = 6;
+          for (let i = 0; i < n; i++) filtered.push((i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.12);
+        }
+        game.shatterPieces = [];
+        for (let i = 0; i < filtered.length; i++) {
+          const a0 = filtered[i];
+          const a1 = i < filtered.length - 1 ? filtered[i + 1] : filtered[0] + Math.PI * 2;
+          const mid = (a0 + a1) / 2;
+          const worldMid = mid + game.logAngle;
+          const spd = 4.2 + Math.random() * 3.8;
+          // Jagged split edge vertices from center to rim (local coords inside sprite)
+          const pts = [{ x: 0, y: 0 }];
+          const steps = 3;
+          for (let s = 1; s < steps; s++) {
+            const rr = r * (s / steps);
+            const jag = (Math.sin(i * 11 + s * 4.3) * 3.5);
+            pts.push({ x: Math.cos(a0) * rr - Math.sin(a0) * jag, y: Math.sin(a0) * rr + Math.cos(a0) * jag });
+          }
+          // Outer arc rim points
+          const arcSteps = 7;
+          for (let s = 0; s <= arcSteps; s++) {
+            const aa = a0 + ((a1 - a0) * s) / arcSteps;
+            pts.push({ x: Math.cos(aa) * (r + 5), y: Math.sin(aa) * (r + 5) });
+          }
+          for (let s = steps - 1; s >= 1; s--) {
+            const rr = r * (s / steps);
+            const jag = (Math.cos(i * 7 + s * 5.1) * 3.2);
+            pts.push({ x: Math.cos(a1) * rr - Math.sin(a1) * jag, y: Math.sin(a1) * rr + Math.cos(a1) * jag });
+          }
+          game.shatterPieces.push({
+            sprite,
+            pts,
+            a0, a1,
+            x: game.cx,
+            y: game.logY,
+            vx: Math.cos(worldMid) * spd,
+            vy: Math.sin(worldMid) * spd - 3.2,
+            rot: game.logAngle,
+            vrot: (Math.random() < 0.5 ? -1 : 1) * (0.08 + Math.random() * 0.14),
+            alpha: 1
+          });
+        }
+        spawnWoodChips(game.cx, game.logY, 26, 1.35);
+        spawnParticles(game.cx, game.logY, '#f3d5a5', 22, 6);
         const unlockedSkin = checkMilestoneUnlock(game.stage);
         setTimeout(() => {
           if (unlockedSkin) showUnlockModal(unlockedSkin);
           else setupStage(game.stage + 1);
-        }, 680);
+        }, 760);
+      }
+
+      function triggerStageClear() {
+        game.phase = 'cracking';
+        game.crackProgress = 0;
+        game.shake = 7;
+        sfx('hit');
+        emitRoomEvent('GAMEHUB_WIN', { passed: true });
+        spawnWoodChips(game.cx, game.logY + game.logRadius * 0.5, 12, 1.0);
       }
 
       function triggerGameOver() {
@@ -781,7 +861,7 @@
         updateHUD();
         setTimeout(() => {
           const nextSkin = getNextMilestoneSkin();
-          const hint = nextSkin ? `Cần vượt Màn ${nextSkin.milestoneStage} để mở khóa "${nextSkin.name}".` : 'Bạn đã sở hữu toàn bộ 36 mẫu dao!';
+          const hint = nextSkin ? `Cần vượt Màn ${nextSkin.milestoneStage} để mở khóa "${nextSkin.name}".` : 'Bạn đã sở hữu toàn bộ 38 vũ khí & ám khí!';
           document.getElementById('gameOverStats').textContent = `Bạn dừng ở Màn ${game.stage} với ${game.score} điểm (Kỷ lục: ${save.bestScore}). ${hint}`;
           const ov = document.getElementById('gameOverOverlay'); ov.classList.remove('hidden'); ov.classList.add('flex');
         }, 420);
@@ -808,6 +888,13 @@
           game.logAngle += game.logSpeed;
           if (game.brakeFlash > 0) game.brakeFlash = Math.max(0, game.brakeFlash - 0.04);
         }
+        if (game.phase === 'cracking') {
+          game.crackProgress = Math.min(1, game.crackProgress + 0.048);
+          game.logAngle += game.logSpeed * 0.15;
+          game.shake = 5 + game.crackProgress * 5;
+          if (Math.random() < 0.45) spawnWoodChips(game.cx + (Math.random() - 0.5) * game.logRadius, game.logY + (Math.random() - 0.5) * game.logRadius, 1, 0.7);
+          if (game.crackProgress >= 1) executeLogShatter();
+        }
         game.logRecoil = game.logRecoil > 0.1 ? game.logRecoil * 0.78 : 0;
         game.shake = game.shake > 0.2 ? game.shake * 0.82 : 0;
 
@@ -824,10 +911,10 @@
               game.flyingKnife = null; spawnParticles(game.cx, game.logY + game.logRadius, '#fde047', 16, 6);
               triggerGameOver();
             } else {
-              game.stuckKnives.push({ angle: impactAngle, skinId: game.flyingKnife.skinId });
+              game.stuckKnives.push({ angle: impactAngle, skinId: game.flyingKnife.skinId, crackLen: 0.24 + Math.random() * 0.14, crackSeed: Math.random() * 100 });
               game.flyingKnife = null; game.knivesLeft -= 1; game.score += 1;
               if (game.score > save.bestScore) save.bestScore = game.score;
-              game.logRecoil = 11; sfx('hit'); const hitSkin = getSkinById(save.equippedId); spawnParticles(game.cx, game.logY + game.logRadius, '#b45309', 6, 4); spawnParticles(game.cx, game.logY + game.logRadius, hitSkin.accent || '#fde047', 8, 5);
+              game.logRecoil = 11; sfx('hit'); const hitSkin = getSkinById(save.equippedId); spawnWoodChips(game.cx, game.logY + game.logRadius - 2, 10, 1.0); spawnParticles(game.cx, game.logY + game.logRadius, '#e5c191', 7, 4); spawnParticles(game.cx, game.logY + game.logRadius, hitSkin.accent || '#fde047', 6, 4.5);
               for (const apple of game.apples) {
                 if (apple.alive && angleDiff(apple.angle, impactAngle) < 0.27) {
                   apple.alive = false; save.apples += 1; game.score += 5;
@@ -842,7 +929,11 @@
           }
         }
         if (game.bouncingKnife) { game.bouncingKnife.x += game.bouncingKnife.vx; game.bouncingKnife.y += game.bouncingKnife.vy; game.bouncingKnife.vy += 0.55; game.bouncingKnife.rot += game.bouncingKnife.vrot; }
-        for (const p of game.shatterPieces) { p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot; }
+        for (const p of game.shatterPieces) { p.x += p.vx; p.y += p.vy; p.vy += 0.38; p.rot += p.vrot; p.alpha = Math.max(0, p.alpha - 0.012); }
+        for (let i = game.chips.length - 1; i >= 0; i--) {
+          const ch = game.chips[i]; ch.x += ch.vx; ch.y += ch.vy; ch.vy += 0.34; ch.rot += ch.vrot; ch.life -= 0.018;
+          if (ch.life <= 0) game.chips.splice(i, 1);
+        }
         for (let i = game.trail.length - 1; i >= 0; i--) { game.trail[i].life -= 0.08; if (game.trail[i].life <= 0) game.trail.splice(i, 1); }
         for (let i = game.particles.length - 1; i >= 0; i--) {
           const p = game.particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.032;
@@ -853,108 +944,159 @@
       let logSpriteCache = { key: "", canvas: null };
       function seededRand(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
       function buildLogSprite(r, isBoss, theme) {
-        const key = `v2|${Math.round(r)}|${isBoss ? 1 : 0}|${theme ? theme.outer + theme.inner + theme.accent : "oak"}`;
+        const key = `v3|${Math.round(r)}|${isBoss ? 1 : 0}|${theme ? theme.outer + theme.inner + theme.accent : "oak"}`;
         if (logSpriteCache.key === key && logSpriteCache.canvas) return logSpriteCache.canvas;
-        const pad = 28, size = Math.ceil((r + pad) * 2);
+        const pad = 20, size = Math.ceil((r + pad) * 2);
         const off = document.createElement("canvas"); off.width = size; off.height = size;
         const c = off.getContext("2d"); const cx = size / 2, cy = size / 2;
-        const barkDark = isBoss && theme ? theme.outer : "#2d160a";
-        const barkMid = isBoss && theme ? theme.ring : "#5c2e14";
-        const barkLight = isBoss && theme ? theme.inner : "#824822";
-        const woodHeart = isBoss && theme ? theme.inner : "#b87a3d";
-        const woodMid = isBoss && theme ? theme.inner : "#dfa96b";
-        const woodSap = isBoss && theme ? theme.ring : "#f1cc96";
-        const crackCol = isBoss && theme ? theme.accent : "#3d1d0c";
+        const barkOuter = isBoss && theme ? theme.outer : "#3e2212";
+        const barkMid = isBoss && theme ? theme.ring : "#5c341d";
+        const cambium = isBoss && theme ? theme.inner : "#d2a470";
+        const sapwood = isBoss && theme ? theme.inner : "#edd0a3";
+        const midwood = isBoss && theme ? theme.ring : "#dfb176";
+        const heartwood = isBoss && theme ? theme.outer : "#b87c43";
+        const ringDark = isBoss && theme ? "rgba(0,0,0,0.22)" : "rgba(105,58,24,0.28)";
+        const ringLight = isBoss && theme ? "rgba(255,255,255,0.12)" : "rgba(255,238,210,0.22)";
         c.translate(cx, cy);
-        const segs = 56;
+
+        // 1. Clean thick natural bark rim (crisp round silhouette with subtle organic bumps)
         c.beginPath();
-        for (let i = 0; i <= segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          const plate = Math.sin(a * 9) * 2.6 + Math.cos(a * 19 + 0.7) * 1.9 + (seededRand(i) - 0.5) * 1.6;
-          const rad = r + plate;
-          const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+        for (let i = 0; i <= 72; i++) {
+          const a = (i / 72) * Math.PI * 2;
+          const bump = Math.sin(a * 11) * 0.9 + Math.cos(a * 17) * 0.65;
+          const rr = r + bump;
+          const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
           if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
         }
         c.closePath();
-        const bGrad = c.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.5, 0, 0, r + 4);
-        bGrad.addColorStop(0, barkLight); bGrad.addColorStop(0.55, barkMid); bGrad.addColorStop(1, barkDark);
-        c.fillStyle = bGrad; c.fill();
-        for (let i = 0; i < 32; i++) {
-          const a = (i / 32) * Math.PI * 2 + (seededRand(i + 9) - 0.5) * 0.08;
-          c.strokeStyle = i % 3 === 0 ? "rgba(0,0,0,0.58)" : "rgba(180,120,70,0.28)";
-          c.lineWidth = i % 3 === 0 ? 2.1 : 1.1;
-          c.beginPath(); c.moveTo(Math.cos(a) * (r - 12), Math.sin(a) * (r - 12)); c.lineTo(Math.cos(a) * (r + 3.2), Math.sin(a) * (r + 3.2)); c.stroke();
-        }
-        if (!isBoss) {
-          c.fillStyle = "rgba(101,163,13,0.42)";
-          for (let i = 0; i < 9; i++) {
-            const a = seededRand(i * 17) * Math.PI * 2;
-            c.beginPath(); c.ellipse(Math.cos(a) * (r - 3.5), Math.sin(a) * (r - 3.5), 4 + seededRand(i) * 4, 2.2, a, 0, Math.PI * 2); c.fill();
-          }
-        }
-        const faceR = r - 10;
-        c.strokeStyle = isBoss ? barkLight : "#c8965d"; c.lineWidth = 2.6;
-        c.beginPath(); c.arc(0, 0, faceR + 1.2, 0, Math.PI * 2); c.stroke();
-        const offX = -faceR * 0.09, offY = faceR * 0.07;
-        const wGrad = c.createRadialGradient(offX, offY, faceR * 0.06, 0, 0, faceR);
-        wGrad.addColorStop(0, woodHeart); wGrad.addColorStop(0.32, woodMid); wGrad.addColorStop(0.76, woodSap); wGrad.addColorStop(1, isBoss ? barkMid : "#b77e45");
-        c.fillStyle = wGrad; c.beginPath(); c.arc(0, 0, faceR, 0, Math.PI * 2); c.fill();
-        c.save(); c.beginPath(); c.arc(0, 0, faceR, 0, Math.PI * 2); c.clip();
-        for (let idx = 0; idx < 10; idx++) {
-          const frac = 0.1 + idx * 0.088;
+        const bGrad = c.createRadialGradient(0, 0, r - 12, 0, 0, r + 2);
+        bGrad.addColorStop(0, barkMid);
+        bGrad.addColorStop(0.55, barkOuter);
+        bGrad.addColorStop(1, isBoss ? barkOuter : "#261308");
+        c.fillStyle = bGrad;
+        c.fill();
+
+        // Subtle clean fibrous bark notches (evenly spaced, never messy)
+        const barkNotches = 36;
+        for (let i = 0; i < barkNotches; i++) {
+          const a = (i / barkNotches) * Math.PI * 2 + (seededRand(i) - 0.5) * 0.04;
+          c.strokeStyle = i % 2 === 0 ? "rgba(0,0,0,0.42)" : "rgba(210,164,112,0.18)";
+          c.lineWidth = i % 2 === 0 ? 1.5 : 1;
           c.beginPath();
-          for (let i = 0; i <= 56; i++) {
-            const a = (i / 56) * Math.PI * 2;
-            const wob = Math.sin(a * 3 + idx * 0.9) * 2.1 + Math.cos(a * 5 - idx * 1.1) * 1.2;
-            const rr = faceR * frac + wob;
-            const px = offX * (1 - frac * 0.6) + Math.cos(a) * rr;
-            const py = offY * (1 - frac * 0.6) + Math.sin(a) * rr;
-            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
-          }
-          c.closePath();
-          c.strokeStyle = idx % 2 === 0 ? "rgba(78,38,14,0.36)" : "rgba(92,48,18,0.18)";
-          c.lineWidth = idx % 3 === 0 ? 1.9 : 1.05;
+          c.moveTo(Math.cos(a) * (r - 9), Math.sin(a) * (r - 9));
+          c.lineTo(Math.cos(a) * (r + 1), Math.sin(a) * (r + 1));
           c.stroke();
         }
-        c.strokeStyle = "rgba(82,42,16,0.13)"; c.lineWidth = 0.9;
-        for (let i = 0; i < 36; i++) {
-          const a = (i / 36) * Math.PI * 2;
-          c.beginPath(); c.moveTo(offX + Math.cos(a) * 6, offY + Math.sin(a) * 6); c.lineTo(Math.cos(a) * faceR, Math.sin(a) * faceR); c.stroke();
-        }
-        c.fillStyle = "rgba(68,32,12,0.12)";
-        for (let i = 0; i < 160; i++) {
-          const a = seededRand(i * 3.7) * Math.PI * 2;
-          const d = Math.sqrt(seededRand(i * 9.1)) * faceR;
-          c.fillRect(Math.cos(a) * d, Math.sin(a) * d, 1.3, 1.3);
-        }
-        const splits = [{ a: 0.42, l: 0.78, w: 0.065 }, { a: 2.38, l: 0.56, w: 0.05 }, { a: 4.18, l: 0.88, w: 0.075 }, { a: 5.45, l: 0.38, w: 0.04 }];
-        for (const sp of splits) {
-          c.fillStyle = crackCol; c.globalAlpha = 0.78;
+
+        // 2. Smooth inner cambium edge separating bark and freshly cut wood face
+        const faceR = r - 9.5;
+        c.fillStyle = cambium;
+        c.beginPath(); c.arc(0, 0, faceR + 1.4, 0, Math.PI * 2); c.fill();
+
+        // 3. Smooth freshly sawn oak wood cross-section gradient
+        const wGrad = c.createRadialGradient(0, 0, faceR * 0.05, 0, 0, faceR);
+        wGrad.addColorStop(0, isBoss ? sapwood : "#a86b35");
+        wGrad.addColorStop(0.24, heartwood);
+        wGrad.addColorStop(0.58, midwood);
+        wGrad.addColorStop(0.92, sapwood);
+        wGrad.addColorStop(1, cambium);
+        c.fillStyle = wGrad;
+        c.beginPath(); c.arc(0, 0, faceR, 0, Math.PI * 2); c.fill();
+
+        // Clip wood face details
+        c.save(); c.beginPath(); c.arc(0, 0, faceR, 0, Math.PI * 2); c.clip();
+
+        // 4. Clean, smooth, natural concentric annual growth rings (ZERO ugly warping!)
+        const ringRadii = [0.14, 0.23, 0.32, 0.42, 0.52, 0.62, 0.72, 0.81, 0.90, 0.96];
+        ringRadii.forEach((frac, idx) => {
+          const rr = faceR * frac;
+          // Dark latewood ring
+          c.strokeStyle = ringDark;
+          c.lineWidth = idx === 2 || idx === 5 || idx === 8 ? 2.0 : 1.15;
           c.beginPath();
-          c.moveTo(offX + Math.cos(sp.a - sp.w) * 3, offY + Math.sin(sp.a - sp.w) * 3);
-          c.lineTo(offX + Math.cos(sp.a + 0.05) * (faceR * sp.l * 0.46), offY + Math.sin(sp.a + 0.05) * (faceR * sp.l * 0.46));
-          c.lineTo(offX + Math.cos(sp.a) * (faceR * sp.l), offY + Math.sin(sp.a) * (faceR * sp.l));
-          c.lineTo(offX + Math.cos(sp.a - 0.04) * (faceR * sp.l * 0.42), offY + Math.sin(sp.a - 0.04) * (faceR * sp.l * 0.42));
-          c.lineTo(offX + Math.cos(sp.a + sp.w) * 3, offY + Math.sin(sp.a + sp.w) * 3);
-          c.closePath(); c.fill();
+          c.arc(0, 0, rr, 0, Math.PI * 2);
+          c.stroke();
+          // Soft pale earlywood highlight beside it
+          c.strokeStyle = ringLight;
+          c.lineWidth = 0.9;
+          c.beginPath();
+          c.arc(0, 0, rr - 1.6, 0, Math.PI * 2);
+          c.stroke();
+        });
+
+        // 5. Delicate straight radial medullary rays (authentic oak look)
+        c.strokeStyle = "rgba(100,56,24,0.08)";
+        c.lineWidth = 0.9;
+        for (let i = 0; i < 40; i++) {
+          const a = (i / 40) * Math.PI * 2;
+          c.beginPath();
+          c.moveTo(Math.cos(a) * 5, Math.sin(a) * 5);
+          c.lineTo(Math.cos(a) * faceR, Math.sin(a) * faceR);
+          c.stroke();
         }
-        c.globalAlpha = 1;
-        c.fillStyle = "#3a1b0b"; c.beginPath(); c.arc(offX, offY, 6.2, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = "rgba(255,228,185,0.28)"; c.lineWidth = 1; c.beginPath(); c.arc(offX, offY, 7.6, 0, Math.PI * 2); c.stroke();
-        const kx = faceR * 0.36, ky = -faceR * 0.28;
-        c.fillStyle = "rgba(62,30,12,0.52)"; c.beginPath(); c.ellipse(kx, ky, 7.5, 4.5, 0.55, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = "rgba(245,212,165,0.34)"; c.lineWidth = 1.2; c.beginPath(); c.ellipse(kx, ky, 10, 6.5, 0.55, 0, Math.PI * 2); c.stroke();
+
+        // Subtle fine wood grain stipples
+        c.fillStyle = "rgba(92,50,20,0.08)";
+        for (let i = 0; i < 120; i++) {
+          const a = seededRand(i * 4.1) * Math.PI * 2;
+          const d = Math.sqrt(seededRand(i * 8.3)) * faceR;
+          c.fillRect(Math.cos(a) * d, Math.sin(a) * d, 1.2, 1.2);
+        }
+
+        // Clean dark pith core dot
+        c.fillStyle = isBoss ? barkOuter : "#522b13";
+        c.beginPath(); c.arc(0, 0, 4.8, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "rgba(255,235,205,0.32)"; c.lineWidth = 1;
+        c.beginPath(); c.arc(0, 0, 6.2, 0, Math.PI * 2); c.stroke();
         c.restore();
+
+        // 6. Boss steel rivets around bark rim
         if (isBoss) {
           for (let i = 0; i < 8; i++) {
             const a = (i / 8) * Math.PI * 2;
-            const rx = Math.cos(a) * (r - 5.5), ry = Math.sin(a) * (r - 5.5);
-            c.fillStyle = "#e2e8f0"; c.beginPath(); c.arc(rx, ry, 3.6, 0, Math.PI * 2); c.fill();
-            c.fillStyle = barkDark; c.beginPath(); c.arc(rx - 0.8, ry - 0.8, 1.3, 0, Math.PI * 2); c.fill();
+            const rx = Math.cos(a) * (r - 4.8), ry = Math.sin(a) * (r - 4.8);
+            c.fillStyle = "#e2e8f0"; c.beginPath(); c.arc(rx, ry, 3.2, 0, Math.PI * 2); c.fill();
+            c.fillStyle = barkOuter; c.beginPath(); c.arc(rx - 0.7, ry - 0.7, 1.2, 0, Math.PI * 2); c.fill();
           }
         }
         logSpriteCache = { key, canvas: off };
         return off;
+      }
+
+      function drawCrackLine(ctx, angle, r, lenFrac, seed, isBright) {
+        const startR = r - 1;
+        const endR = Math.max(0, r * (1 - lenFrac));
+        const steps = Math.max(3, Math.ceil(lenFrac * 6));
+        ctx.save();
+        ctx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const rr = startR + (endR - startR) * t;
+          const jag = (s === 0 || (lenFrac >= 0.99 && s === steps)) ? 0 : Math.sin(seed + s * 4.7) * 3.8 * (1 - t * 0.35);
+          const px = Math.cos(angle) * rr - Math.sin(angle) * jag;
+          const py = Math.sin(angle) * rr + Math.cos(angle) * jag;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        // Dark fissure
+        ctx.strokeStyle = isBright ? "#231006" : "#3a1b0a";
+        ctx.lineWidth = isBright ? 2.9 : 2.1;
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.stroke();
+        // Warm splintered wood edge highlight
+        ctx.strokeStyle = isBright ? "rgba(255,224,160,0.85)" : "rgba(255,225,180,0.36)";
+        ctx.lineWidth = isBright ? 1.1 : 0.8;
+        ctx.stroke();
+        // Side micro-branch crack near knife impact
+        if (lenFrac > 0.28) {
+          const midR = r * 0.72;
+          const ba = angle + (Math.sin(seed * 3.1) > 0 ? 0.32 : -0.32);
+          ctx.strokeStyle = "rgba(58,27,10,0.72)"; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(angle) * midR, Math.sin(angle) * midR);
+          ctx.lineTo(Math.cos(ba) * (midR - r * 0.16), Math.sin(ba) * (midR - r * 0.16));
+          ctx.stroke();
+        }
+        ctx.restore();
       }
 
       function drawLog() {
@@ -976,29 +1118,38 @@
           ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.ellipse(5, -10.5, 5.2, 2.6, -0.45, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        // Cylindrical 3D bark thickness side underneath the cut face
-        const depth = 14;
-        ctx.save(); ctx.translate(game.cx, y);
-        ctx.shadowColor = "rgba(0,0,0,0.62)"; ctx.shadowBlur = 26; ctx.shadowOffsetY = 12;
-        const sideGrad = ctx.createLinearGradient(-r, 0, r, 0);
-        const sideMid = game.isBoss && game.bossTheme ? game.bossTheme.outer : "#3b1c0c";
-        sideGrad.addColorStop(0, "#1c0b04"); sideGrad.addColorStop(0.32, sideMid); sideGrad.addColorStop(0.7, sideMid); sideGrad.addColorStop(1, "#120702");
-        ctx.fillStyle = sideGrad;
-        ctx.beginPath(); ctx.arc(0, depth, r + 1, 0, Math.PI); ctx.lineTo(-r - 1, 0); ctx.lineTo(r + 1, 0); ctx.closePath(); ctx.fill();
+        // Rotating real oak log sprite with crisp contact shadow
+        const sprite = buildLogSprite(r, game.isBoss, game.bossTheme);
+        ctx.save();
+        ctx.translate(game.cx, y);
+        ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 26; ctx.shadowOffsetY = 9;
+        ctx.rotate(game.logAngle);
+        ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
         ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-        ctx.strokeStyle = "rgba(0,0,0,0.42)"; ctx.lineWidth = 1.4;
-        for (let i = -5; i <= 5; i++) {
-          const sx = (i / 6) * (r * 0.92);
-          ctx.beginPath(); ctx.moveTo(sx, r * 0.42); ctx.lineTo(sx, r + depth - Math.abs(i) * 2.2); ctx.stroke();
+
+        // Draw dynamic cracks radiating inward from EVERY stuck knife
+        const isCracking = game.phase === "cracking";
+        for (let i = 0; i < game.stuckKnives.length; i++) {
+          const k = game.stuckKnives[i];
+          const baseLen = k.crackLen || 0.28;
+          const len = isCracking ? baseLen + (1 - baseLen) * game.crackProgress : baseLen;
+          drawCrackLine(ctx, k.angle, r - 2, len, k.crackSeed || (i * 17.3), isCracking);
+        }
+        // During final cracking phase, glow center split core as cracks converge
+        if (isCracking && game.crackProgress > 0.35) {
+          const cp = (game.crackProgress - 0.35) / 0.65;
+          const cg = ctx.createRadialGradient(0, 0, 1, 0, 0, 14 + cp * 18);
+          cg.addColorStop(0, `rgba(255,235,180,${cp * 0.85})`);
+          cg.addColorStop(0.5, `rgba(245,158,11,${cp * 0.38})`);
+          cg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 14 + cp * 18, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
-        const sprite = buildLogSprite(r, game.isBoss, game.bossTheme);
-        ctx.save(); ctx.translate(game.cx, y); ctx.rotate(game.logAngle);
-        ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
-        ctx.restore();
+
+        // Fixed directional light sheen (top-left warm light, bottom-right soft shadow)
         ctx.save(); ctx.translate(game.cx, y);
         const rim = ctx.createLinearGradient(-r, -r, r, r);
-        rim.addColorStop(0, "rgba(255,244,214,0.2)"); rim.addColorStop(0.5, "rgba(255,255,255,0)"); rim.addColorStop(1, "rgba(0,0,0,0.34)");
+        rim.addColorStop(0, "rgba(255,244,214,0.16)"); rim.addColorStop(0.5, "rgba(255,255,255,0)"); rim.addColorStop(1, "rgba(0,0,0,0.28)");
         ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
@@ -1025,7 +1176,23 @@
           ctx.restore();
         }
         if (game.phase !== 'clearing' && game.phase !== 'unlock_modal') drawLog();
-        else for (const p of game.shatterPieces) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, game.logRadius * 0.65, 0, Math.PI / 3); ctx.closePath(); ctx.fill(); ctx.restore(); }
+        else for (const p of game.shatterPieces) {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.beginPath();
+          p.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.closePath();
+          ctx.save();
+          ctx.clip();
+          ctx.drawImage(p.sprite, -p.sprite.width / 2, -p.sprite.height / 2);
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(42,20,8,0.85)';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
         if (game.phase === "playing" && !game.flyingKnife && game.knivesLeft > 0) {
           const eqSkin = getSkinById(save.equippedId);
           ctx.save(); ctx.translate(game.cx, game.knifeY + Math.sin(nowT * 0.004) * 2.5);
@@ -1034,6 +1201,18 @@
           ctx.restore();
         }
         if (game.bouncingKnife) { ctx.save(); ctx.translate(game.bouncingKnife.x, game.bouncingKnife.y); ctx.rotate(game.bouncingKnife.rot); drawKnifeSprite(ctx, getSkinById(game.bouncingKnife.skinId), 0.96, false); ctx.restore(); }
+        for (const ch of game.chips) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, ch.life);
+          ctx.translate(ch.x, ch.y); ctx.rotate(ch.rot);
+          ctx.fillStyle = ch.color;
+          ctx.beginPath();
+          ctx.moveTo(-ch.w * 0.5, -ch.h * 0.3);
+          ctx.lineTo(ch.w * 0.48, -ch.h * 0.5);
+          ctx.lineTo(ch.w * 0.35, ch.h * 0.48);
+          ctx.lineTo(-ch.w * 0.45, ch.h * 0.35);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
         for (const p of game.particles) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
         ctx.globalAlpha = 1; ctx.restore();
       }
