@@ -30,6 +30,12 @@
     .score-cluster { display: flex; align-items: center; gap: 11px; padding: 6px 11px; }
     .stat-k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; white-space: nowrap; }
     .stat-v { font-size: 16px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
+    @media (max-width: 767px) {
+      .hud-chip, .nav-btn, .armory-drawer, .glass-panel, #gameOverOverlay, #unlockOverlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      .hud-chip { background: rgba(15, 20, 28, 0.92); }
+      .nav-btn { background: rgba(15, 20, 28, 0.95); }
+      .armory-drawer { background: rgba(11, 14, 20, 0.985); }
+    }
     @media (max-width: 639px) {
       .top-hud { padding: 6px 6px; gap: 5px; }
       .corner-tl, .corner-tr { gap: 4px; }
@@ -341,7 +347,8 @@
           ctx.beginPath(); ctx.arc(0, -14, 18 + Math.sin(t * 0.004) * 3, 0, Math.PI * 2); ctx.stroke();
         } else if (fx === "lightning" || fx === "plasma") {
           ctx.strokeStyle = fx === "plasma" ? "#67e8f9" : "#fef08a";
-          ctx.shadowColor = glow; ctx.shadowBlur = 10; ctx.lineWidth = 1.6;
+          if (!isMobilePerf) { ctx.shadowColor = glow; ctx.shadowBlur = 10; }
+          ctx.lineWidth = 1.6;
           for (let b = 0; b < 2; b++) {
             const phase = Math.floor(t / 70) + b * 7;
             ctx.globalAlpha = (phase % 3 === 0) ? 0.92 : 0.35;
@@ -436,7 +443,7 @@
         const pal = locked
           ? { bladeMain: "#52525b", bladeEdge: "#71717a", bladeDark: "#27272a", guard: "#3f3f46", handle: "#18181b", accent: "#52525b", glow: null }
           : skin;
-        if (!locked && pal.glow) { ctx.shadowColor = pal.glow; ctx.shadowBlur = 14; }
+        if (!locked && pal.glow && !isMobilePerf) { ctx.shadowColor = pal.glow; ctx.shadowBlur = 12; }
         const sh = skin.shape;
         const makeBladeGrad = (x0 = -10, x1 = 10) => {
           const g = ctx.createLinearGradient(x0, 0, x1, 0);
@@ -604,6 +611,8 @@
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
+      const isMobilePerf = Boolean(window.matchMedia && window.matchMedia('(max-width: 767px), (pointer: coarse)').matches);
+      let lastArmoryDrawTs = 0;
       const game = {
         activeView: 'play', armoryFilter: 'all', width: 400, height: 520, cx: 200, logY: 175, logRadius: 74, knifeY: 425,
         stage: 1, baseStage: 1, score: 0, knivesToThrow: 7, knivesLeft: 7, logAngle: 0, logSpeed: 0.028, speedTimer: 0, targetSpeed: 0.028,
@@ -1123,14 +1132,15 @@
           ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.ellipse(5, -10.5, 5.2, 2.6, -0.45, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        // Rotating real oak log sprite with crisp contact shadow
+        // Rotating real oak log sprite with lightweight contact shadow (no per-frame shadowBlur)
         const sprite = buildLogSprite(r, game.isBoss, game.bossTheme);
         ctx.save();
         ctx.translate(game.cx, y);
-        ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 26; ctx.shadowOffsetY = 9;
+        const sg = ctx.createRadialGradient(0, 10, r * 0.6, 0, 10, r + 22);
+        sg.addColorStop(0, "rgba(0,0,0,0.48)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 10, r + 22, 0, Math.PI * 2); ctx.fill();
         ctx.rotate(game.logAngle);
         ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
-        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
 
         // Draw dynamic cracks radiating inward from EVERY stuck knife
         const isCracking = game.phase === "cracking";
@@ -1168,7 +1178,7 @@
         ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(game.cx, game.logY, game.logRadius * 2.1, 0, Math.PI * 2); ctx.fill();
         for (const tr of game.trail) {
           ctx.save(); ctx.globalAlpha = Math.max(0, tr.life * 0.55);
-          ctx.fillStyle = tr.color; ctx.shadowColor = tr.glow; ctx.shadowBlur = 10;
+          ctx.fillStyle = tr.color; if (!isMobilePerf) { ctx.shadowColor = tr.glow; ctx.shadowBlur = 8; }
           ctx.beginPath(); ctx.arc(tr.x, tr.y, 4.5 + tr.life * 5, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
@@ -1227,13 +1237,16 @@
         if (game.activeView === "play") renderFrame();
         else if (game.activeView === "armory" && game.armoryAnimItems.length) {
           const nowT = performance.now();
-          for (const item of game.armoryAnimItems) {
-            const pCtx = item.ctx;
-            pCtx.clearRect(0, 0, 96, 104);
-            pCtx.save(); pCtx.translate(48, 56 + Math.sin(nowT * 0.003 + item.idx) * 2);
-            drawWeaponFx(pCtx, item.skin, nowT, "card");
-            drawKnifeSprite(pCtx, item.skin, 0.98, false);
-            pCtx.restore();
+          if (!isMobilePerf || nowT - lastArmoryDrawTs >= 55) {
+            lastArmoryDrawTs = nowT;
+            for (const item of game.armoryAnimItems) {
+              const pCtx = item.ctx;
+              pCtx.clearRect(0, 0, 96, 104);
+              pCtx.save(); pCtx.translate(48, 56 + Math.sin(nowT * 0.003 + item.idx) * 2);
+              drawWeaponFx(pCtx, item.skin, nowT, "card");
+              drawKnifeSprite(pCtx, item.skin, 0.98, false);
+              pCtx.restore();
+            }
           }
         }
         game.rafId = requestAnimationFrame(loop);
@@ -1243,7 +1256,7 @@
         const wrap = document.getElementById('arenaWrap');
         const rect = wrap.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobilePerf ? 1.5 : 2);
         canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         game.width = rect.width; game.height = rect.height; game.cx = rect.width / 2;

@@ -610,10 +610,10 @@
         return `
         <article data-open="${g.id}" class="play-promo snap-start cursor-pointer group">
           <div class="play-promo-media bg-slate-900 border play-border shadow-xs mb-2.5">
-            <img src="${g.banner}" alt="${g.title}" decoding="async" class="play-card-img" />
+            <img src="${g.banner}" alt="${g.title}" loading="lazy" decoding="async" class="play-card-img" />
           </div>
           <div class="flex items-center gap-3 px-0.5">
-            <img src="${g.logo}" alt="${g.title}" class="play-promo-logo border play-border shadow-xs" />
+            <img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-promo-logo border play-border shadow-xs" />
             <div class="min-w-0 flex-1">
               <h3 class="text-sm font-bold truncate leading-snug">${g.title}</h3>
               <div class="text-xs play-muted truncate mt-0.5">${g.category} • <span class="text-amber-500 font-bold">${formatRatingBadge(m)}</span>${m.playCount > 0 ? ` • ${formatCount(m.playCount)} lượt` : ""}</div>
@@ -629,7 +629,7 @@
         return `
         <button type="button" data-open="${g.id}" class="play-row w-full rounded-2xl px-2.5 py-2.5 flex items-center gap-3.5 text-left transition active:scale-[0.99] cursor-pointer">
           <span class="w-5 text-center text-sm font-bold play-muted shrink-0 tabular-nums">${idx + 1}</span>
-          <img src="${g.logo}" alt="${g.title}" decoding="async" class="play-rank-icon border play-border shadow-xs" />
+          <img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-rank-icon border play-border shadow-xs" />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold truncate leading-snug">${g.title}</div>
             <div class="text-xs play-muted truncate mt-0.5">${g.category} • ${g.badge}</div>
@@ -649,7 +649,7 @@
         const m = getGameMetrics(g.id);
         return `
         <button type="button" data-open="${g.id}" class="play-shelf-card text-left group cursor-pointer active:scale-95 transition">
-          <img src="${g.logo}" alt="${g.title}" decoding="async" class="play-shelf-icon border play-border shadow-xs mb-2 group-hover:shadow-md transition" />
+          <img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-shelf-icon border play-border shadow-xs mb-2 group-hover:shadow-md transition" />
           <div class="text-xs font-semibold line-clamp-2 leading-snug">${g.title}</div>
           <div class="text-[11px] play-muted mt-0.5 truncate">${m.ratingCount > 0 ? `<span class="text-amber-500 font-bold">★ ${m.avgRating.toFixed(1)}</span>` : g.badge}</div>
         </button>`;
@@ -810,8 +810,7 @@
     document.getElementById("searchForm").addEventListener("submit", e => { e.preventDefault(); if (currentDetailId) showStorefront(true); renderStore(); });
     searchInput.addEventListener("input", () => { if (currentDetailId) showStorefront(true); renderStore(); });
 
-    // Preload ảnh banner & logo để chuyển trang tức thì
-    GAMES.forEach(g => { const b = new Image(); b.src = g.banner; const l = new Image(); l.src = g.logo; });
+    // Bỏ preload toàn bộ ảnh trên load để tránh nghẽn mạng mobile; ảnh tải lazy theo nhu cầu
 
     initTheme();
     renderTabs();
