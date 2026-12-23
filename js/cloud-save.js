@@ -22,6 +22,17 @@
   let pendingSync = false;
   let lastSyncError = null;
   let adminCheckError = null;
+  const GAME_ID_ALIAS = { "classic-animal": "classic-animal-matching-game" };
+  const normGameId = (id) => (id ? GAME_ID_ALIAS[id] || id : null);
+  let presenceChannel = null;
+  let onlineCounts = {};
+  let baselineProgressScore = null;
+  let ratingPromptedInSession = false;
+  let winObserver = null;
+  const tabSessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const isGamePage = () => Boolean(cfg.gameId && cfg.gameId !== "hub" && cfg.gameId !== "hub-room");
+  const ratedCacheKey = (uid, gid) => `gh_rated:${uid}:${normGameId(gid)}`;
+  const ratingSkipKey = (gid) => `gh_rating_skip:${normGameId(gid)}`;
 
   const isConfigured = () =>
     Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
@@ -162,6 +173,7 @@
       } else if (Object.keys(local.keys).length > 0) {
         await pushToCloud();
       }
+      baselineProgressScore = readLocalPayload().progressScore;
       lastSyncError = null;
       setStatus(`☁️ ${tag} • Đã đồng bộ`, "ok");
     } catch (err) {
@@ -433,6 +445,235 @@
       cfg.onAuthChange(currentUser, isAdminUser);
   }
 
+  /* ==================== PLAYS, LIVE PRESENCE & STAR RATINGS ==================== */
+  function countPresenceState(state) {
+    const counts = {};
+    if (!state) return counts;
+    for (const entries of Object.values(state)) {
+      const seen = new Set();
+      for (const e of entries || []) {
+        const gid = normGameId(e?.game_id);
+        const sid = e?.sid || "";
+        if (!gid || seen.has(`${gid}:${sid}`)) continue;
+        seen.add(`${gid}:${sid}`);
+        counts[gid] = (counts[gid] || 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  function startPresence() {
+    if (!sb || presenceChannel) return;
+    try {
+      presenceChannel = sb.channel("gamehub:presence", { config: { presence: { key: tabSessionId } } });
+      presenceChannel.on("presence", { event: "sync" }, () => {
+        onlineCounts = countPresenceState(presenceChannel.presenceState());
+        if (typeof cfg.onPresenceChange === "function") cfg.onPresenceChange({ ...onlineCounts });
+      });
+      presenceChannel.subscribe(async (status) => {
+        if (status === "SUBSCRIBED" && isGamePage()) {
+          try { await presenceChannel.track({ game_id: normGameId(cfg.gameId), sid: tabSessionId, ts: Date.now() }); } catch (e) { console.warn("[CloudSave] presence track:", e?.message || e); }
+        }
+      });
+    } catch (e) { console.warn("[CloudSave] presence init:", e?.message || e); }
+  }
+
+  async function trackGamePlay(gameId) {
+    const gid = normGameId(gameId || cfg.gameId);
+    if (!sb || !gid || gid === "hub" || gid === "hub-room") return;
+    const dedupeKey = `gh_play_ts:${gid}`;
+    const lastTs = Number(sessionStorage.getItem(dedupeKey) || 0);
+    if (Date.now() - lastTs < 8000) return;
+    sessionStorage.setItem(dedupeKey, String(Date.now()));
+    try {
+      const { error } = await sb.rpc("increment_game_play", { p_game_id: gid });
+      if (error) console.warn("[CloudSave] increment_game_play:", error.message);
+    } catch (e) { console.warn("[CloudSave] trackGamePlay:", e?.message || e); }
+  }
+
+  async function fetchHubStats() {
+    if (!sb) return {};
+    try {
+      const { data, error } = await sb.rpc("get_game_hub_stats");
+      if (error) { console.warn("[CloudSave] get_game_hub_stats:", error.message); return {}; }
+      const map = {};
+      for (const r of data || []) {
+        const gid = normGameId(r.game_id);
+        if (!gid) continue;
+        map[gid] = {
+          playCount: Number(r.play_count) || 0,
+          avgRating: r.avg_rating !== null && r.avg_rating !== undefined ? Number(r.avg_rating) : 0,
+          ratingCount: Number(r.rating_count) || 0,
+        };
+      }
+      return map;
+    } catch (e) { console.warn("[CloudSave] fetchHubStats:", e?.message || e); return {}; }
+  }
+
+  async function fetchMyGameRating(gameId) {
+    const gid = normGameId(gameId || cfg.gameId);
+    if (!sb || !currentUser || !gid) return null;
+    try {
+      const { data, error } = await sb.from("game_ratings").select("rating, comment").eq("user_id", currentUser.id).eq("game_id", gid).maybeSingle();
+      if (error) { console.warn("[CloudSave] fetchMyGameRating:", error.message); return null; }
+      if (data?.rating) localStorage.setItem(ratedCacheKey(currentUser.id, gid), String(data.rating));
+      return data || null;
+    } catch { return null; }
+  }
+
+  async function hasUserRatedGame(gameId) {
+    const gid = normGameId(gameId || cfg.gameId);
+    if (!currentUser || !gid) return true;
+    if (localStorage.getItem(ratedCacheKey(currentUser.id, gid))) return true;
+    const row = await fetchMyGameRating(gid);
+    return Boolean(row && row.rating);
+  }
+
+  async function submitGameRating(gameId, rating, comment = "") {
+    const gid = normGameId(gameId || cfg.gameId);
+    const val = Math.max(1, Math.min(5, Math.round(Number(rating) || 0)));
+    if (!gid || !val) return { error: { message: "Vui lòng chọn số sao từ 1 đến 5." } };
+    if (!sb || !currentUser) return { error: { message: "Vui lòng đăng nhập để gửi đánh giá." } };
+    const cleanComment = String(comment || "").trim().slice(0, 300);
+    const { error } = await sb.from("game_ratings").upsert(
+      { user_id: currentUser.id, game_id: gid, rating: val, comment: cleanComment, updated_at: new Date().toISOString() },
+      { onConflict: "user_id,game_id" }
+    );
+    if (!error) localStorage.setItem(ratedCacheKey(currentUser.id, gid), String(val));
+    return { error };
+  }
+
+  function showMiniToast(text) {
+    let t = document.getElementById("csMiniToast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "csMiniToast";
+      t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483002;background:#0f172a;color:#ecfdf5;border:1px solid rgba(16,185,129,0.55);padding:10px 16px;border-radius:999px;font:700 13px system-ui,-apple-system,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.45);transition:opacity .2s;";
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.style.opacity = "1";
+    t.style.display = "block";
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.opacity = "0"; setTimeout(() => { t.style.display = "none"; }, 220); }, 2600);
+  }
+
+  function openRatingModal(gameId, opts = {}) {
+    const gid = normGameId(gameId || cfg.gameId);
+    if (!gid) return;
+    if (!currentUser) {
+      const m = document.getElementById("csModal");
+      if (m) m.style.display = "flex";
+      showMiniToast("Hãy đăng nhập để đánh giá game!");
+      return;
+    }
+    let modal = document.getElementById("csRatingModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "csRatingModal";
+      modal.style.cssText = "position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.72);backdrop-filter:blur(6px);padding:16px;font-family:system-ui,-apple-system,sans-serif;";
+      modal.innerHTML = `
+        <div style="width:100%;max-width:360px;background:#0f172a;color:#f1f5f9;border:1px solid rgba(148,163,184,0.28);border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.55);text-align:center;">
+          <div style="font-size:28px;margin-bottom:4px;">🎉</div>
+          <h3 id="csRateTitle" style="margin:0;font-size:17px;font-weight:800;">Bạn vừa qua màn!</h3>
+          <p id="csRateSub" style="margin:6px 0 14px;font-size:13px;color:#94a3b8;">Đánh giá nhanh trải nghiệm của bạn cho trò chơi này nhé.</p>
+          <div id="csRateStars" style="display:flex;justify-content:center;gap:8px;margin-bottom:6px;">
+            ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="${n} sao" style="background:none;border:none;font-size:32px;line-height:1;cursor:pointer;color:#475569;transition:transform .12s,color .12s;padding:2px;">★</button>`).join("")}
+          </div>
+          <div id="csRateLabel" style="font-size:12px;font-weight:700;color:#fbbf24;min-height:18px;margin-bottom:10px;">Chọn số sao</div>
+          <textarea id="csRateComment" rows="2" maxlength="300" placeholder="Nhận xét ngắn (không bắt buộc)..." style="width:100%;box-sizing:border-box;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:9px 11px;font-size:13px;resize:none;outline:none;margin-bottom:10px;"></textarea>
+          <p id="csRateErr" style="display:none;margin:0 0 8px;font-size:12px;color:#fb7185;"></p>
+          <div style="display:flex;gap:8px;">
+            <button id="csRateLater" type="button" style="flex:1;padding:10px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-weight:700;font-size:13px;cursor:pointer;">Để sau</button>
+            <button id="csRateSubmit" type="button" style="flex:1.4;padding:10px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">Gửi đánh giá</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+
+    const starLabels = { 1: "Rất tệ", 2: "Chưa hay", 3: "Bình thường", 4: "Khá hay", 5: "Tuyệt vời!" };
+    let selected = Number(opts.initialRating) || 0;
+    const titleEl = modal.querySelector("#csRateTitle");
+    const subEl = modal.querySelector("#csRateSub");
+    const labelEl = modal.querySelector("#csRateLabel");
+    const commentEl = modal.querySelector("#csRateComment");
+    const errEl = modal.querySelector("#csRateErr");
+    const submitBtn = modal.querySelector("#csRateSubmit");
+    const stars = Array.from(modal.querySelectorAll("#csRateStars button"));
+
+    titleEl.textContent = opts.title || "Bạn vừa qua màn!";
+    subEl.textContent = opts.subtitle || "Đánh giá sao cho trò chơi để giúp GameHub hoàn thiện hơn.";
+    commentEl.value = opts.initialComment || "";
+    errEl.style.display = "none";
+
+    const paint = (val) => {
+      stars.forEach(btn => {
+        const n = Number(btn.dataset.star);
+        btn.style.color = n <= val ? "#facc15" : "#475569";
+        btn.style.transform = n <= val ? "scale(1.1)" : "scale(1)";
+      });
+      labelEl.textContent = val ? `${val}/5 • ${starLabels[val]}` : "Chọn số sao";
+    };
+    paint(selected);
+
+    stars.forEach(btn => {
+      btn.onclick = () => { selected = Number(btn.dataset.star); paint(selected); errEl.style.display = "none"; };
+      btn.onmouseenter = () => paint(Number(btn.dataset.star));
+      btn.onmouseleave = () => paint(selected);
+    });
+    modal.querySelector("#csRateLater").onclick = () => {
+      sessionStorage.setItem(ratingSkipKey(gid), "1");
+      modal.style.display = "none";
+    };
+    submitBtn.onclick = async () => {
+      if (!selected) { errEl.textContent = "Vui lòng chọn từ 1 đến 5 sao."; errEl.style.display = "block"; return; }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang gửi...";
+      const { error } = await submitGameRating(gid, selected, commentEl.value);
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Gửi đánh giá";
+      if (error) { errEl.textContent = error.message || "Không gửi được đánh giá."; errEl.style.display = "block"; return; }
+      modal.style.display = "none";
+      showMiniToast(`⭐ Cảm ơn bạn đã đánh giá ${selected}/5 sao!`);
+      if (typeof opts.onSubmitted === "function") opts.onSubmitted(selected, commentEl.value.trim());
+    };
+    modal.style.display = "flex";
+  }
+
+  async function maybePromptRating(gameId) {
+    const gid = normGameId(gameId || cfg.gameId);
+    if (!gid || !isGamePage() || !currentUser || ratingPromptedInSession) return;
+    if (sessionStorage.getItem(ratingSkipKey(gid)) === "1") return;
+    const already = await hasUserRatedGame(gid);
+    if (already || ratingPromptedInSession) return;
+    ratingPromptedInSession = true;
+    setTimeout(() => openRatingModal(gid), 450);
+  }
+
+  function setupWinModalObserver() {
+    if (!isGamePage() || winObserver || typeof MutationObserver === "undefined") return;
+    const ids = new Set(["modal-win", "endLevelModal", "modal-end", "modal-victory", "victory-modal"]);
+    let fired = false;
+    const check = () => {
+      if (fired || ratingPromptedInSession) return;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el || el.classList.contains("hidden")) continue;
+        const st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+        if (st && (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0)) continue;
+        const txt = (el.textContent || "").toLowerCase();
+        if (/thua|thất bại|game over|3\/3/.test(txt)) continue;
+        if (/thắng|hoàn thành|vượt màn|xuất sắc|chiến thắng|victory|win/.test(txt)) {
+          fired = true;
+          maybePromptRating(cfg.gameId);
+          return;
+        }
+      }
+    };
+    winObserver = new MutationObserver(check);
+    winObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
+  }
+
   function wrapLocalStorage() {
     if (storageWrapped) return;
     storageWrapped = true;
@@ -443,6 +684,13 @@
         const tk = localTsKey();
         if (tk) origSet(tk, String(Date.now()));
         scheduleSave();
+        if (isGamePage() && currentUser && baselineProgressScore !== null) {
+          const nextScore = readLocalPayload().progressScore;
+          if (nextScore > baselineProgressScore) {
+            baselineProgressScore = nextScore;
+            maybePromptRating(cfg.gameId);
+          }
+        }
       }
     };
   }
@@ -461,6 +709,7 @@
     cfg = { ...cfg, ...options };
     injectUI();
     wrapLocalStorage();
+    if (isGamePage()) baselineProgressScore = readLocalPayload().progressScore;
 
     if (isConfigured()) {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -475,6 +724,11 @@
       sb.auth.onAuthStateChange((_evt, session) => {
         handleSession(session);
       });
+      startPresence();
+      if (isGamePage()) {
+        trackGamePlay(cfg.gameId);
+        setupWinModalObserver();
+      }
     } else {
       refreshAuthButton();
     }
@@ -485,6 +739,7 @@
     });
     window.addEventListener("beforeunload", () => {
       if (pendingSync) pushToCloud({ keepalive: true });
+      if (presenceChannel && sb) try { sb.removeChannel(presenceChannel); } catch {}
     });
   }
 
@@ -494,6 +749,12 @@
     pushToCloud,
     checkAdminRole,
     isConfigured,
+    fetchHubStats,
+    fetchMyGameRating,
+    submitGameRating,
+    openRatingModal,
+    notifyStageClear: (gid) => maybePromptRating(gid || cfg.gameId),
+    getOnlineCounts: () => ({ ...onlineCounts }),
     getUser: () => currentUser,
     isAdmin: () => isAdminUser,
     signInWithEmail: async (email, password) =>
