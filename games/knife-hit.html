@@ -146,11 +146,14 @@
     <section id="viewArmory" class="armory-drawer hidden">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <div>
-          <h2 style="margin:0;font-size:18px;font-weight:900;color:#fef3c7;">🗡️ Kho 36 Skin</h2>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">Hoa, đồ vật, vũ khí cổ — mở khóa theo mốc màn chơi.</p>
+          <h2 style="margin:0;font-size:18px;font-weight:900;color:#fef3c7;">🗡️ Kho 38 Skin</h2>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">Dao, kiếm, ám khí &amp; thần khí — mở khóa theo mốc màn chơi.</p>
         </div>
-        <div style="padding:5px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.35);color:#fcd34d;font-size:12px;font-weight:900;">
-          <span id="armoryProgressText">1 / 36</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <div style="padding:5px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.35);color:#fcd34d;font-size:12px;font-weight:900;">
+            <span id="armoryProgressText">1 / 38</span>
+          </div>
+          <button id="btnCloseArmory" type="button" aria-label="Đóng kho skin" title="Đóng" style="width:32px;height:32px;border-radius:10px;border:1px solid rgba(148,163,184,0.32);background:rgba(30,41,59,0.9);color:#f1f5f9;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
         </div>
       </div>
       <div style="width:100%;height:7px;border-radius:999px;background:#1e293b;overflow:hidden;">
@@ -1492,6 +1495,7 @@
       function init() {
         document.getElementById('navPlayBtn').addEventListener('click', () => switchView('play'));
         document.getElementById('navArmoryBtn').addEventListener('click', () => switchView('armory'));
+        document.getElementById('btnCloseArmory').addEventListener('click', () => switchView('play'));
         document.getElementById('btnSound').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇'; if (soundOn) sfx('apple'); });
         document.getElementById('arenaWrap').addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) throwKnife(); });
         window.addEventListener('keydown', (e) => { if ((e.code === 'Space' || e.code === 'ArrowUp') && game.activeView === 'play' && game.phase === 'playing') { e.preventDefault(); throwKnife(); } });
