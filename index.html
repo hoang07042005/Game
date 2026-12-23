@@ -183,8 +183,8 @@
         </div>
       </div>
 
-      <!-- CH Play 4-Column Metrics Bar -->
-      <div id="detailStatsBar" class="grid grid-cols-4 divide-x play-border py-2 border-y"></div>
+      <!-- CH Play 3-Column Metrics Bar -->
+      <div id="detailStatsBar" class="grid grid-cols-3 divide-x play-border py-2 border-y"></div>
 
       <!-- CH Play Primary Emerald Pill Action Button (ONLY place that launches the game!) -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -665,8 +665,7 @@
       document.getElementById("detailStatsBar").innerHTML = [
         { top: m.ratingCount > 0 ? `<span class="text-amber-500">★ ${m.avgRating.toFixed(1)}</span>` : "—", sub: m.ratingCount > 0 ? `${formatCount(m.ratingCount)} đánh giá` : "Chưa đánh giá" },
         { top: formatCount(m.playCount), sub: "Lượt chơi" },
-        { top: `<span class="inline-flex items-center justify-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:${m.online > 0 ? "#10b981" : "#64748b"};display:inline-block;"></span>${formatCount(m.online)}</span>`, sub: "Đang chơi" },
-        { top: "0 MB", sub: "Chơi trên web" }
+        { top: `<span class="inline-flex items-center justify-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:${m.online > 0 ? "#10b981" : "#64748b"};display:inline-block;"></span>${formatCount(m.online)}</span>`, sub: "Đang chơi" }
       ].map(s => `
         <div class="px-2 text-center">
           <div class="text-xs sm:text-sm font-extrabold tabular-nums">${s.top}</div>
