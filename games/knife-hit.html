@@ -177,44 +177,44 @@
 
       const KNIFE_SKINS = [
         // Cơ bản & Phổ thông
-        { id: 'steel_classic', name: 'Dao Thép Rèn', cat: 'dao', fx: 'steel', rarity: 'Cơ bản', milestoneStage: 0, milestoneLabel: 'Mặc định ban đầu', shape: 'classic', guardStyle: 'bar', pommel: 'dot', pattern: 'line', bladeMain: '#e2e8f0', bladeEdge: '#ffffff', bladeDark: '#475569', guard: '#b45309', handle: '#5c3317', accent: '#f59e0b', glow: 'rgba(226,232,240,0.45)' },
-        { id: 'crimson_kunai', name: 'Phi Tiêu Tứ Giác', cat: 'amkhi', fx: 'shadow', rarity: 'Phổ thông', milestoneStage: 2, milestoneLabel: 'Vượt Màn 2', shape: 'shuriken4', guardStyle: 'none', pommel: 'ring', pattern: 'none', bladeMain: '#cbd5e1', bladeEdge: '#f8fafc', bladeDark: '#1e293b', guard: '#dc2626', handle: '#1e293b', accent: '#ef4444', glow: 'rgba(239,68,68,0.5)' },
-        { id: 'jade_dagger', name: 'Đoản Đao Ngọc Bích', cat: 'dao', fx: 'nature', rarity: 'Phổ thông', milestoneStage: 3, milestoneLabel: 'Vượt Màn 3', shape: 'tanto', guardStyle: 'diamond', pommel: 'tassel', pattern: 'runes', bladeMain: '#10b981', bladeEdge: '#d1fae5', bladeDark: '#064e3b', guard: '#fbbf24', handle: '#064e3b', accent: '#fde047', glow: 'rgba(16,185,129,0.55)' },
-        { id: 'bamboo_kunai', name: 'Kunai Ám Sát', cat: 'amkhi', fx: 'shadow', rarity: 'Phổ thông', milestoneStage: 4, milestoneLabel: 'Vượt Màn 4', shape: 'kunai_pro', guardStyle: 'ring', pommel: 'ring', pattern: 'core', bladeMain: '#94a3b8', bladeEdge: '#f1f5f9', bladeDark: '#1e293b', guard: '#b91c1c', handle: '#991b1b', accent: '#fca5a5', glow: 'rgba(220,38,38,0.48)' },
-        { id: 'flame_blade', name: 'Hỏa Diệm Đao', cat: 'dao', fx: 'fire', rarity: 'Hiếm', milestoneStage: 5, milestoneLabel: 'Hạ Boss Màn 5', shape: 'flame', guardStyle: 'wings', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#f97316', bladeEdge: '#fef08a', bladeDark: '#991b1b', guard: '#fbbf24', handle: '#450a0a', accent: '#fde047', glow: 'rgba(249,115,22,0.72)' },
-        { id: 'sand_dagger', name: 'Đao Cong Sa Mạc', cat: 'dao', fx: 'gold', rarity: 'Phổ thông', milestoneStage: 6, milestoneLabel: 'Vượt Màn 6', shape: 'scimitar', guardStyle: 'crescent', pommel: 'tassel', pattern: 'dots', bladeMain: '#eab308', bladeEdge: '#fef9c3', bladeDark: '#713f12', guard: '#d97706', handle: '#451a03', accent: '#fde047', glow: 'rgba(234,179,8,0.5)' },
-        { id: 'frost_spear', name: 'Thương Băng Giá', cat: 'dao', fx: 'ice', rarity: 'Hiếm', milestoneStage: 7, milestoneLabel: 'Vượt Màn 7', shape: 'spear', guardStyle: 'diamond', pommel: 'spike', pattern: 'core', bladeMain: '#38bdf8', bladeEdge: '#f0f9ff', bladeDark: '#0369a1', guard: '#bae6fd', handle: '#0c4a6e', accent: '#e0f2fe', glow: 'rgba(56,189,248,0.68)' },
-        { id: 'amkhi_shuriken6', name: 'Lục Giác Huyền Thiết', cat: 'amkhi', fx: 'wind', rarity: 'Hiếm', milestoneStage: 7, milestoneLabel: 'Vượt Màn 7', shape: 'shuriken6', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#94a3b8', bladeEdge: '#f8fafc', bladeDark: '#0f172a', guard: '#38bdf8', handle: '#0f172a', accent: '#7dd3fc', glow: 'rgba(125,211,252,0.6)' },
-        { id: 'ruby_tanto', name: 'Tam Châm Đoạt Hồn', cat: 'amkhi', fx: 'venom', rarity: 'Hiếm', milestoneStage: 8, milestoneLabel: 'Vượt Màn 8', shape: 'needle_tri', guardStyle: 'none', pommel: 'tassel', pattern: 'none', bladeMain: '#22c55e', bladeEdge: '#dcfce7', bladeDark: '#14532d', guard: '#a3e635', handle: '#052e16', accent: '#bef264', glow: 'rgba(34,197,94,0.62)' },
-        { id: 'hunter_saw', name: 'Rìu Chiến Thợ Săn', cat: 'dao', fx: 'wind', rarity: 'Hiếm', milestoneStage: 9, milestoneLabel: 'Vượt Màn 9', shape: 'axe', guardStyle: 'spikes', pommel: 'ring', pattern: 'holes', bladeMain: '#cbd5e1', bladeEdge: '#ffffff', bladeDark: '#334155', guard: '#84cc16', handle: '#365314', accent: '#d9f99d', glow: 'rgba(132,204,22,0.5)' },
-        { id: 'shadow_tanto', name: 'Băng Châm Cực Hàn', cat: 'amkhi', fx: 'ice', rarity: 'Sử thi', milestoneStage: 10, milestoneLabel: 'Hạ Boss Màn 10', shape: 'senbon', guardStyle: 'diamond', pommel: 'gem', pattern: 'none', bladeMain: '#7dd3fc', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#e0f2fe', handle: '#0c4a6e', accent: '#bae6fd', glow: 'rgba(125,211,252,0.78)' },
-        { id: 'obsidian_saw', name: 'Cưa Hắc Diện Thạch', cat: 'dao', fx: 'fire', rarity: 'Hiếm', milestoneStage: 11, milestoneLabel: 'Vượt Màn 11', shape: 'saw', guardStyle: 'spikes', pommel: 'dot', pattern: 'flame_vein', bladeMain: '#475569', bladeEdge: '#fed7aa', bladeDark: '#0f172a', guard: '#f97316', handle: '#020617', accent: '#fb923c', glow: 'rgba(249,115,22,0.55)' },
-        { id: 'amkhi_chakram', name: 'Nguyệt Luân Thần Chết', cat: 'amkhi', fx: 'blood', rarity: 'Sử thi', milestoneStage: 11, milestoneLabel: 'Vượt Màn 11', shape: 'chakram', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#e11d48', bladeEdge: '#ffe4e6', bladeDark: '#4c0519', guard: '#fbbf24', handle: '#1c1917', accent: '#fda4af', glow: 'rgba(244,63,94,0.75)' },
-        { id: 'golden_crescent', name: 'Kim Đao Nhật Quang', cat: 'dao', fx: 'gold', rarity: 'Hiếm', milestoneStage: 12, milestoneLabel: 'Vượt Màn 12', shape: 'scimitar', guardStyle: 'halo', pommel: 'gem', pattern: 'runes', bladeMain: '#facc15', bladeEdge: '#fefce8', bladeDark: '#a16207', guard: '#f59e0b', handle: '#451a03', accent: '#ffffff', glow: 'rgba(250,204,21,0.68)' },
-        { id: 'moon_crescent', name: 'Hắc Phong Luân', cat: 'amkhi', fx: 'wind', rarity: 'Hiếm', milestoneStage: 13, milestoneLabel: 'Vượt Màn 13', shape: 'boomerang', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#cbd5e1', bladeEdge: '#ffffff', bladeDark: '#334155', guard: '#38bdf8', handle: '#0f172a', accent: '#93c5fd', glow: 'rgba(96,165,250,0.62)' },
-        { id: 'copper_classic', name: 'Xà Đao Đồng Cổ', cat: 'dao', fx: 'fire', rarity: 'Phổ thông', milestoneStage: 14, milestoneLabel: 'Vượt Màn 14', shape: 'kris', guardStyle: 'spikes', pommel: 'ring', pattern: 'zigzag', bladeMain: '#ea580c', bladeEdge: '#ffedd5', bladeDark: '#7c2d12', guard: '#f59e0b', handle: '#431407', accent: '#fdba74', glow: 'rgba(234,88,12,0.5)' },
-        { id: 'thunder_bolt', name: 'Tia Chớp Lôi Thần', cat: 'dao', fx: 'lightning', rarity: 'Sử thi', milestoneStage: 15, milestoneLabel: 'Hạ Boss Màn 15', shape: 'lightning', guardStyle: 'diamond', pommel: 'spike', pattern: 'zigzag', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#0369a1', guard: '#38bdf8', handle: '#0f172a', accent: '#fef08a', glow: 'rgba(250,204,21,0.82)' },
-        { id: 'sakura_blade', name: 'Katana Anh Đào', cat: 'dao', fx: 'sakura', rarity: 'Sử thi', milestoneStage: 16, milestoneLabel: 'Vượt Màn 16', shape: 'katana', guardStyle: 'halo', pommel: 'tassel', pattern: 'dots', bladeMain: '#f9a8d4', bladeEdge: '#ffffff', bladeDark: '#be185d', guard: '#fde047', handle: '#500724', accent: '#fbcfe8', glow: 'rgba(244,114,182,0.68)' },
-        { id: 'imperial_bronze', name: 'Liên Hoàn Phi Đao', cat: 'amkhi', fx: 'gold', rarity: 'Sử thi', milestoneStage: 17, milestoneLabel: 'Vượt Màn 17', shape: 'twin_kunai', guardStyle: 'none', pommel: 'tassel', pattern: 'none', bladeMain: '#f59e0b', bladeEdge: '#fef3c7', bladeDark: '#78350f', guard: '#fbbf24', handle: '#451a03', accent: '#fde68a', glow: 'rgba(245,158,11,0.68)' },
-        { id: 'emerald_kris', name: 'Độc Xà Đoản Kiếm', cat: 'dao', fx: 'venom', rarity: 'Sử thi', milestoneStage: 18, milestoneLabel: 'Vượt Màn 18', shape: 'kris', guardStyle: 'spikes', pommel: 'gem', pattern: 'flame_vein', bladeMain: '#10b981', bladeEdge: '#bbf7d0', bladeDark: '#064e3b', guard: '#84cc16', handle: '#022c22', accent: '#bef264', glow: 'rgba(16,185,129,0.72)' },
-        { id: 'neon_cyber', name: 'Lazer Quang Kiếm', cat: 'dao', fx: 'plasma', rarity: 'Sử thi', milestoneStage: 19, milestoneLabel: 'Vượt Màn 19', shape: 'cyber', guardStyle: 'cross', pommel: 'dot', pattern: 'core', bladeMain: '#22d3ee', bladeEdge: '#ffffff', bladeDark: '#0e7490', guard: '#f43f5e', handle: '#0f172a', accent: '#67e8f9', glow: 'rgba(34,211,238,0.82)' },
-        { id: 'venom_kris', name: 'Thập Tự Ám Khí', cat: 'amkhi', fx: 'plasma', rarity: 'Sử thi', milestoneStage: 20, milestoneLabel: 'Hạ Boss Màn 20', shape: 'cross_star', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#c084fc', bladeEdge: '#faf5ff', bladeDark: '#581c87', guard: '#22d3ee', handle: '#1e1b4b', accent: '#f472b6', glow: 'rgba(192,132,252,0.8)' },
-        { id: 'storm_trident', name: 'Đinh Ba Bão Tố', cat: 'than', fx: 'lightning', rarity: 'Sử thi', milestoneStage: 21, milestoneLabel: 'Vượt Màn 21', shape: 'trident', guardStyle: 'wings', pommel: 'gem', pattern: 'core', bladeMain: '#6366f1', bladeEdge: '#e0e7ff', bladeDark: '#312e81', guard: '#38bdf8', handle: '#0f172a', accent: '#7dd3fc', glow: 'rgba(99,102,241,0.75)' },
-        { id: 'amethyst_shard', name: 'Lôi Đỉnh Phi Tiêu', cat: 'amkhi', fx: 'lightning', rarity: 'Huyền thoại', milestoneStage: 22, milestoneLabel: 'Vượt Màn 22', shape: 'shuriken6', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#a855f7', bladeEdge: '#f3e8ff', bladeDark: '#4c1d95', guard: '#facc15', handle: '#1e1b4b', accent: '#fde047', glow: 'rgba(168,85,247,0.82)' },
-        { id: 'magma_saw', name: 'Kích Nguyệt Dung Nham', cat: 'than', fx: 'fire', rarity: 'Huyền thoại', milestoneStage: 23, milestoneLabel: 'Vượt Màn 23', shape: 'halberd', guardStyle: 'spikes', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#dc2626', bladeEdge: '#fef08a', bladeDark: '#450a0a', guard: '#f59e0b', handle: '#1c1917', accent: '#fb923c', glow: 'rgba(239,68,68,0.85)' },
-        { id: 'aurora_crystal', name: 'Phi Châm Cực Quang', cat: 'amkhi', fx: 'ice', rarity: 'Huyền thoại', milestoneStage: 24, milestoneLabel: 'Vượt Màn 24', shape: 'senbon', guardStyle: 'halo', pommel: 'gem', pattern: 'none', bladeMain: '#2dd4bf', bladeEdge: '#f0fdfa', bladeDark: '#0f766e', guard: '#c084fc', handle: '#0f172a', accent: '#99f6e4', glow: 'rgba(45,212,191,0.8)' },
-        { id: 'cyber_saber', name: 'Mũi Khoan Lazer', cat: 'dao', fx: 'plasma', rarity: 'Huyền thoại', milestoneStage: 25, milestoneLabel: 'Hạ Boss Màn 25', shape: 'spiral', guardStyle: 'diamond', pommel: 'dot', pattern: 'core', bladeMain: '#06b6d4', bladeEdge: '#ecfeff', bladeDark: '#0e7490', guard: '#f43f5e', handle: '#0f172a', accent: '#22d3ee', glow: 'rgba(6,182,212,0.82)' },
-        { id: 'solar_lightning', name: 'Hỏa Luân Phượng Vũ', cat: 'amkhi', fx: 'phoenix', rarity: 'Huyền thoại', milestoneStage: 26, milestoneLabel: 'Vượt Màn 26', shape: 'chakram', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#fb923c', bladeEdge: '#fef9c3', bladeDark: '#9a3412', guard: '#facc15', handle: '#431407', accent: '#fde047', glow: 'rgba(251,146,60,0.85)' },
-        { id: 'void_kunai', name: 'Hư Không Phi Đao', cat: 'amkhi', fx: 'shadow', rarity: 'Huyền thoại', milestoneStage: 27, milestoneLabel: 'Vượt Màn 27', shape: 'kunai_pro', guardStyle: 'wings', pommel: 'gem', pattern: 'runes', bladeMain: '#6366f1', bladeEdge: '#e0e7ff', bladeDark: '#1e1b4b', guard: '#c084fc', handle: '#09090b', accent: '#f472b6', glow: 'rgba(129,140,248,0.85)' },
-        { id: 'phoenix_wing', name: 'Lông Vũ Hỏa Phượng', cat: 'than', fx: 'phoenix', rarity: 'Huyền thoại', milestoneStage: 28, milestoneLabel: 'Vượt Màn 28', shape: 'feather', guardStyle: 'wings', pommel: 'tassel', pattern: 'flame_vein', bladeMain: '#e11d48', bladeEdge: '#fde047', bladeDark: '#881337', guard: '#f59e0b', handle: '#4c0519', accent: '#fb923c', glow: 'rgba(225,29,72,0.82)' },
-        { id: 'blood_crescent', name: 'Huyết Hải Cuồng Đao', cat: 'than', fx: 'blood', rarity: 'Huyền thoại', milestoneStage: 29, milestoneLabel: 'Vượt Màn 29', shape: 'wave', guardStyle: 'crescent', pommel: 'spike', pattern: 'zigzag', bladeMain: '#be123c', bladeEdge: '#fecdd3', bladeDark: '#4c0519', guard: '#fbbf24', handle: '#1c1917', accent: '#fb7185', glow: 'rgba(190,18,60,0.82)' },
-        { id: 'trident_ocean', name: 'Kích Hải Vương', cat: 'than', fx: 'water', rarity: 'Thần thoại', milestoneStage: 30, milestoneLabel: 'Hạ Boss Màn 30', shape: 'trident', guardStyle: 'crescent', pommel: 'gem', pattern: 'core', bladeMain: '#0ea5e9', bladeEdge: '#e0f2fe', bladeDark: '#1e3a8a', guard: '#fbbf24', handle: '#172554', accent: '#7dd3fc', glow: 'rgba(14,165,233,0.88)' },
-        { id: 'jade_dragon', name: 'Thanh Long Yển Nguyệt', cat: 'than', fx: 'nature', rarity: 'Thần thoại', milestoneStage: 32, milestoneLabel: 'Vượt Màn 32', shape: 'halberd', guardStyle: 'wings', pommel: 'tassel', pattern: 'runes', bladeMain: '#059669', bladeEdge: '#a7f3d0', bladeDark: '#064e3b', guard: '#fbbf24', handle: '#022c22', accent: '#fde047', glow: 'rgba(16,185,129,0.88)' },
-        { id: 'ghost_cyber', name: 'Kim Cương Băng Kiếm', cat: 'than', fx: 'ice', rarity: 'Thần thoại', milestoneStage: 34, milestoneLabel: 'Vượt Màn 34', shape: 'crystal', guardStyle: 'halo', pommel: 'gem', pattern: 'core', bladeMain: '#bae6fd', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#7dd3fc', handle: '#0c4a6e', accent: '#ffffff', glow: 'rgba(186,230,253,0.9)' },
-        { id: 'galaxy_excalibur', name: 'Thánh Kiếm Thiên Hà', cat: 'than', fx: 'cosmic', rarity: 'Thần thoại', milestoneStage: 35, milestoneLabel: 'Hạ Boss Màn 35', shape: 'excalibur', guardStyle: 'cross', pommel: 'gem', pattern: 'runes', bladeMain: '#818cf8', bladeEdge: '#ffffff', bladeDark: '#312e81', guard: '#fbbf24', handle: '#1e1b4b', accent: '#f472b6', glow: 'rgba(129,140,248,0.9)' },
-        { id: 'inferno_trident', name: 'Hỏa Ngục Đoạn Hồn', cat: 'than', fx: 'phoenix', rarity: 'Thần thoại', milestoneStage: 40, milestoneLabel: 'Hạ Boss Màn 40', shape: 'flame', guardStyle: 'wings', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#ef4444', bladeEdge: '#fef08a', bladeDark: '#7f1d1d', guard: '#fbbf24', handle: '#450a0a', accent: '#fde047', glow: 'rgba(239,68,68,0.92)' },
-        { id: 'diamond_kris', name: 'Thập Tự Thánh Tiêu', cat: 'amkhi', fx: 'holy', rarity: 'Tối thượng', milestoneStage: 45, milestoneLabel: 'Hạ Boss Màn 45', shape: 'cross_star', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#fde047', bladeEdge: '#ffffff', bladeDark: '#a16207', guard: '#f43f5e', handle: '#451a03', accent: '#fef08a', glow: 'rgba(250,204,21,0.95)' },
-        { id: 'imperial_omega', name: 'Kiếm Tối Thượng Omega', cat: 'than', fx: 'cosmic', rarity: 'Tối thượng', milestoneStage: 50, milestoneLabel: 'Hạ Boss Màn 50', shape: 'excalibur', guardStyle: 'halo', pommel: 'gem', pattern: 'runes', bladeMain: '#facc15', bladeEdge: '#ffffff', bladeDark: '#b45309', guard: '#ef4444', handle: '#1c1917', accent: '#fef08a', glow: 'rgba(250,204,21,0.98)' }
+        { id: 'steel_classic', name: 'Dao Thép Bowie', cat: 'dao', fx: 'steel', rarity: 'Cơ bản', milestoneStage: 0, milestoneLabel: 'Mặc định ban đầu', shape: 'bowie', guardStyle: 'sguard', pommel: 'cap', pattern: 'fuller', bladeMain: '#cfdbe8', bladeEdge: '#f8fafc', bladeDark: '#465466', guard: '#d4a143', handle: '#4a2e1d', accent: '#f3cf7a', glow: 'rgba(226,232,240,0.35)' },
+        { id: 'crimson_kunai', name: 'Phi Tiêu Tứ Giác', cat: 'amkhi', fx: 'shadow', rarity: 'Phổ thông', milestoneStage: 2, milestoneLabel: 'Vượt Màn 2', shape: 'shuriken4', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#cbd5e1', bladeEdge: '#f8fafc', bladeDark: '#334155', guard: '#b91c1c', handle: '#1e293b', accent: '#ef4444', glow: 'rgba(239,68,68,0.4)' },
+        { id: 'jade_dagger', name: 'Đoản Đao Ngọc Bích', cat: 'dao', fx: 'nature', rarity: 'Phổ thông', milestoneStage: 3, milestoneLabel: 'Vượt Màn 3', shape: 'tanto', guardStyle: 'tsuba', pommel: 'cap', pattern: 'hamon', bladeMain: '#34d399', bladeEdge: '#ecfdf5', bladeDark: '#065f46', guard: '#d4a143', handle: '#1f2430', accent: '#fde047', glow: 'rgba(16,185,129,0.45)' },
+        { id: 'bamboo_kunai', name: 'Kunai Ám Sát', cat: 'amkhi', fx: 'shadow', rarity: 'Phổ thông', milestoneStage: 4, milestoneLabel: 'Vượt Màn 4', shape: 'kunai_pro', guardStyle: 'ring', pommel: 'ring', pattern: 'ridge', bladeMain: '#c8d4e3', bladeEdge: '#f8fafc', bladeDark: '#3c4856', guard: '#475569', handle: '#991b1b', accent: '#fca5a5', glow: 'rgba(220,38,38,0.38)' },
+        { id: 'flame_blade', name: 'Hỏa Diệm Đao', cat: 'dao', fx: 'fire', rarity: 'Hiếm', milestoneStage: 5, milestoneLabel: 'Hạ Boss Màn 5', shape: 'flame', guardStyle: 'wings', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#2f3542', bladeEdge: '#ffd166', bladeDark: '#171b24', guard: '#e0a938', handle: '#3b1212', accent: '#ff6b1a', glow: 'rgba(249,115,22,0.58)' },
+        { id: 'sand_dagger', name: 'Đao Cong Sa Mạc', cat: 'dao', fx: 'gold', rarity: 'Phổ thông', milestoneStage: 6, milestoneLabel: 'Vượt Màn 6', shape: 'scimitar', guardStyle: 'crescent', pommel: 'tassel', pattern: 'fuller', bladeMain: '#e5c158', bladeEdge: '#fefce8', bladeDark: '#785012', guard: '#c8963e', handle: '#451a03', accent: '#fde68a', glow: 'rgba(234,179,8,0.45)' },
+        { id: 'frost_spear', name: 'Thương Băng Giá', cat: 'dao', fx: 'ice', rarity: 'Hiếm', milestoneStage: 7, milestoneLabel: 'Vượt Màn 7', shape: 'spear', guardStyle: 'diamond', pommel: 'spike', pattern: 'fuller', bladeMain: '#7dd3fc', bladeEdge: '#f0f9ff', bladeDark: '#0369a1', guard: '#cbd5e1', handle: '#172554', accent: '#e0f2fe', glow: 'rgba(56,189,248,0.55)' },
+        { id: 'amkhi_shuriken6', name: 'Lục Giác Huyền Thiết', cat: 'amkhi', fx: 'wind', rarity: 'Hiếm', milestoneStage: 7, milestoneLabel: 'Vượt Màn 7', shape: 'shuriken6', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#c8d6e5', bladeEdge: '#f8fafc', bladeDark: '#334155', guard: '#1e293b', handle: '#0f172a', accent: '#7dd3fc', glow: 'rgba(125,211,252,0.45)' },
+        { id: 'ruby_tanto', name: 'Tam Châm Đoạt Hồn', cat: 'amkhi', fx: 'venom', rarity: 'Hiếm', milestoneStage: 8, milestoneLabel: 'Vượt Màn 8', shape: 'needle_tri', guardStyle: 'none', pommel: 'tassel', pattern: 'none', bladeMain: '#cbd5e1', bladeEdge: '#f0fdf4', bladeDark: '#166534', guard: '#d4a143', handle: '#14532d', accent: '#4ade80', glow: 'rgba(34,197,94,0.48)' },
+        { id: 'hunter_saw', name: 'Rìu Chiến Thợ Săn', cat: 'dao', fx: 'wind', rarity: 'Hiếm', milestoneStage: 9, milestoneLabel: 'Vượt Màn 9', shape: 'axe', guardStyle: 'bar', pommel: 'ring', pattern: 'rivet', bladeMain: '#cfdbe8', bladeEdge: '#f8fafc', bladeDark: '#3a4655', guard: '#8a6220', handle: '#4a2e1d', accent: '#d4a853', glow: 'rgba(132,204,22,0.38)' },
+        { id: 'shadow_tanto', name: 'Băng Châm Cực Hàn', cat: 'amkhi', fx: 'ice', rarity: 'Sử thi', milestoneStage: 10, milestoneLabel: 'Hạ Boss Màn 10', shape: 'senbon', guardStyle: 'diamond', pommel: 'tassel', pattern: 'none', bladeMain: '#bae6fd', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#e2e8f0', handle: '#0c4a6e', accent: '#38bdf8', glow: 'rgba(125,211,252,0.6)' },
+        { id: 'obsidian_saw', name: 'Dao Phay Hắc Diện', cat: 'dao', fx: 'fire', rarity: 'Hiếm', milestoneStage: 11, milestoneLabel: 'Vượt Màn 11', shape: 'cleaver', guardStyle: 'bar', pommel: 'cap', pattern: 'hole', bladeMain: '#94a3b8', bladeEdge: '#fed7aa', bladeDark: '#2c3645', guard: '#c8963e', handle: '#4a2e1d', accent: '#f97316', glow: 'rgba(249,115,22,0.42)' },
+        { id: 'amkhi_chakram', name: 'Nguyệt Luân Huyết Sát', cat: 'amkhi', fx: 'blood', rarity: 'Sử thi', milestoneStage: 11, milestoneLabel: 'Vượt Màn 11', shape: 'chakram', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#cbd5e1', bladeEdge: '#ffe4e6', bladeDark: '#4c0519', guard: '#d4a143', handle: '#1c1917', accent: '#e11d48', glow: 'rgba(244,63,94,0.58)' },
+        { id: 'golden_crescent', name: 'Kim Đao Damascus', cat: 'dao', fx: 'gold', rarity: 'Hiếm', milestoneStage: 12, milestoneLabel: 'Vượt Màn 12', shape: 'damascus', guardStyle: 'sguard', pommel: 'cap', pattern: 'damascus', bladeMain: '#dbe4ee', bladeEdge: '#fefce8', bladeDark: '#4c5a6c', guard: '#d4a143', handle: '#3f2818', accent: '#e5b84b', glow: 'rgba(250,204,21,0.5)' },
+        { id: 'moon_crescent', name: 'Hắc Phong Luân', cat: 'amkhi', fx: 'wind', rarity: 'Hiếm', milestoneStage: 13, milestoneLabel: 'Vượt Màn 13', shape: 'boomerang', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#d2dce6', bladeEdge: '#f8fafc', bladeDark: '#3b4858', guard: '#b48232', handle: '#1e293b', accent: '#7dd3fc', glow: 'rgba(96,165,250,0.48)' },
+        { id: 'copper_classic', name: 'Xà Đao Đồng Cổ', cat: 'dao', fx: 'fire', rarity: 'Phổ thông', milestoneStage: 14, milestoneLabel: 'Vượt Màn 14', shape: 'kris', guardStyle: 'spikes', pommel: 'cap', pattern: 'ridge', bladeMain: '#cbd5e1', bladeEdge: '#fef3c7', bladeDark: '#3b4654', guard: '#e0b14f', handle: '#4c2b1e', accent: '#ea580c', glow: 'rgba(234,88,12,0.42)' },
+        { id: 'thunder_bolt', name: 'Tia Chớp Lôi Thần', cat: 'dao', fx: 'lightning', rarity: 'Sử thi', milestoneStage: 15, milestoneLabel: 'Hạ Boss Màn 15', shape: 'lightning', guardStyle: 'wings', pommel: 'spike', pattern: 'zigzag', bladeMain: '#e2e8f0', bladeEdge: '#ffffff', bladeDark: '#334155', guard: '#d9a441', handle: '#0f172a', accent: '#fde047', glow: 'rgba(250,204,21,0.62)' },
+        { id: 'sakura_blade', name: 'Katana Anh Đào', cat: 'dao', fx: 'sakura', rarity: 'Sử thi', milestoneStage: 16, milestoneLabel: 'Vượt Màn 16', shape: 'katana', guardStyle: 'tsuba', pommel: 'tassel', pattern: 'hamon', bladeMain: '#f1f5f9', bladeEdge: '#ffffff', bladeDark: '#7d8fa3', guard: '#c49a3a', handle: '#1f2430', accent: '#f472b6', glow: 'rgba(244,114,182,0.5)' },
+        { id: 'imperial_bronze', name: 'Liên Hoàn Phi Đao', cat: 'amkhi', fx: 'gold', rarity: 'Sử thi', milestoneStage: 17, milestoneLabel: 'Vượt Màn 17', shape: 'twin_kunai', guardStyle: 'none', pommel: 'ring', pattern: 'none', bladeMain: '#e2e8f0', bladeEdge: '#fef3c7', bladeDark: '#5b4218', guard: '#d4a143', handle: '#3b1f0f', accent: '#fbbf24', glow: 'rgba(245,158,11,0.5)' },
+        { id: 'emerald_kris', name: 'Karambit Độc Xà', cat: 'dao', fx: 'venom', rarity: 'Sử thi', milestoneStage: 18, milestoneLabel: 'Vượt Màn 18', shape: 'karambit', guardStyle: 'ring', pommel: 'karambit_ring', pattern: 'fuller', bladeMain: '#334155', bladeEdge: '#86efac', bladeDark: '#0f172a', guard: '#10b981', handle: '#1c242b', accent: '#4ade80', glow: 'rgba(16,185,129,0.55)' },
+        { id: 'neon_cyber', name: 'Lazer Quang Kiếm', cat: 'dao', fx: 'plasma', rarity: 'Sử thi', milestoneStage: 19, milestoneLabel: 'Vượt Màn 19', shape: 'cyber', guardStyle: 'cross', pommel: 'cap', pattern: 'core', bladeMain: '#22d3ee', bladeEdge: '#ecfeff', bladeDark: '#0e7490', guard: '#334155', handle: '#0f172a', accent: '#f43f5e', glow: 'rgba(34,211,238,0.62)' },
+        { id: 'venom_kris', name: 'Thập Tự Ám Khí', cat: 'amkhi', fx: 'plasma', rarity: 'Sử thi', milestoneStage: 20, milestoneLabel: 'Hạ Boss Màn 20', shape: 'cross_star', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#cbd5e1', bladeEdge: '#faf5ff', bladeDark: '#3b0764', guard: '#c084fc', handle: '#1e1b4b', accent: '#22d3ee', glow: 'rgba(192,132,252,0.62)' },
+        { id: 'storm_trident', name: 'Đinh Ba Bão Tố', cat: 'than', fx: 'lightning', rarity: 'Sử thi', milestoneStage: 21, milestoneLabel: 'Vượt Màn 21', shape: 'trident', guardStyle: 'wings', pommel: 'gem', pattern: 'fuller', bladeMain: '#cbd5e1', bladeEdge: '#e0f2fe', bladeDark: '#312e81', guard: '#38bdf8', handle: '#0f172a', accent: '#7dd3fc', glow: 'rgba(99,102,241,0.6)' },
+        { id: 'amethyst_shard', name: 'Fuma Lôi Tiêu', cat: 'amkhi', fx: 'lightning', rarity: 'Huyền thoại', milestoneStage: 22, milestoneLabel: 'Vượt Màn 22', shape: 'fuma', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#b8c7d9', bladeEdge: '#f3e8ff', bladeDark: '#2c3847', guard: '#c9963b', handle: '#1e1b4b', accent: '#a855f7', glow: 'rgba(168,85,247,0.65)' },
+        { id: 'magma_saw', name: 'Kích Nguyệt Dung Nham', cat: 'than', fx: 'fire', rarity: 'Huyền thoại', milestoneStage: 23, milestoneLabel: 'Vượt Màn 23', shape: 'halberd', guardStyle: 'spikes', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#2c3240', bladeEdge: '#fef08a', bladeDark: '#141720', guard: '#e5b84b', handle: '#2a1612', accent: '#f97316', glow: 'rgba(239,68,68,0.66)' },
+        { id: 'aurora_crystal', name: 'Thiết Phiến Cực Quang', cat: 'amkhi', fx: 'ice', rarity: 'Huyền thoại', milestoneStage: 24, milestoneLabel: 'Vượt Màn 24', shape: 'tessen', guardStyle: 'none', pommel: 'none', pattern: 'none', bladeMain: '#cbd5e1', bladeEdge: '#f0fdfa', bladeDark: '#1e293b', guard: '#e0b14f', handle: '#0f766e', accent: '#5eead4', glow: 'rgba(45,212,191,0.62)' },
+        { id: 'cyber_saber', name: 'Balisong Lazer', cat: 'dao', fx: 'plasma', rarity: 'Huyền thoại', milestoneStage: 25, milestoneLabel: 'Hạ Boss Màn 25', shape: 'balisong', guardStyle: 'none', pommel: 'latch', pattern: 'fuller', bladeMain: '#f1f5f9', bladeEdge: '#ecfeff', bladeDark: '#64748b', guard: '#334155', handle: '#2d4d6e', accent: '#22d3ee', glow: 'rgba(6,182,212,0.6)' },
+        { id: 'solar_lightning', name: 'Hỏa Luân Phượng Vũ', cat: 'amkhi', fx: 'phoenix', rarity: 'Huyền thoại', milestoneStage: 26, milestoneLabel: 'Vượt Màn 26', shape: 'chakram', guardStyle: 'none', pommel: 'none', pattern: 'sun', bladeMain: '#f59e0b', bladeEdge: '#fef9c3', bladeDark: '#7c2d12', guard: '#facc15', handle: '#431407', accent: '#fde047', glow: 'rgba(251,146,60,0.68)' },
+        { id: 'void_kunai', name: 'Hư Không Tiêu Dây', cat: 'amkhi', fx: 'shadow', rarity: 'Huyền thoại', milestoneStage: 27, milestoneLabel: 'Vượt Màn 27', shape: 'rope_dart', guardStyle: 'ring', pommel: 'cord', pattern: 'runes', bladeMain: '#c7d2fe', bladeEdge: '#ffffff', bladeDark: '#1e1b4b', guard: '#c8963e', handle: '#312e81', accent: '#c084fc', glow: 'rgba(129,140,248,0.66)' },
+        { id: 'phoenix_wing', name: 'Lông Vũ Hỏa Phượng', cat: 'than', fx: 'phoenix', rarity: 'Huyền thoại', milestoneStage: 28, milestoneLabel: 'Vượt Màn 28', shape: 'feather', guardStyle: 'wings', pommel: 'tassel', pattern: 'flame_vein', bladeMain: '#e11d48', bladeEdge: '#fde047', bladeDark: '#881337', guard: '#e5b84b', handle: '#4c0519', accent: '#fb923c', glow: 'rgba(225,29,72,0.65)' },
+        { id: 'blood_crescent', name: 'Huyết Hải Cuồng Đao', cat: 'than', fx: 'blood', rarity: 'Huyền thoại', milestoneStage: 29, milestoneLabel: 'Vượt Màn 29', shape: 'wave', guardStyle: 'crescent', pommel: 'spike', pattern: 'hamon', bladeMain: '#cbd5e1', bladeEdge: '#fda4af', bladeDark: '#4c0519', guard: '#d4a143', handle: '#1c1917', accent: '#e11d48', glow: 'rgba(190,18,60,0.65)' },
+        { id: 'trident_ocean', name: 'Kích Hải Vương', cat: 'than', fx: 'water', rarity: 'Thần thoại', milestoneStage: 30, milestoneLabel: 'Hạ Boss Màn 30', shape: 'trident', guardStyle: 'crescent', pommel: 'gem', pattern: 'fuller', bladeMain: '#7dd3fc', bladeEdge: '#f0f9ff', bladeDark: '#1e3a8a', guard: '#e5b84b', handle: '#172554', accent: '#38bdf8', glow: 'rgba(14,165,233,0.72)' },
+        { id: 'jade_dragon', name: 'Thanh Long Yển Nguyệt', cat: 'than', fx: 'nature', rarity: 'Thần thoại', milestoneStage: 32, milestoneLabel: 'Vượt Màn 32', shape: 'halberd', guardStyle: 'wings', pommel: 'tassel', pattern: 'runes', bladeMain: '#34d399', bladeEdge: '#d1fae5', bladeDark: '#064e3b', guard: '#e5b84b', handle: '#062c22', accent: '#fde047', glow: 'rgba(16,185,129,0.72)' },
+        { id: 'ghost_cyber', name: 'Kim Cương Băng Kiếm', cat: 'than', fx: 'ice', rarity: 'Thần thoại', milestoneStage: 34, milestoneLabel: 'Vượt Màn 34', shape: 'crystal', guardStyle: 'halo', pommel: 'gem', pattern: 'core', bladeMain: '#bae6fd', bladeEdge: '#ffffff', bladeDark: '#0284c7', guard: '#93c5fd', handle: '#172554', accent: '#e0f2fe', glow: 'rgba(186,230,253,0.72)' },
+        { id: 'galaxy_excalibur', name: 'Thánh Kiếm Thiên Hà', cat: 'than', fx: 'cosmic', rarity: 'Thần thoại', milestoneStage: 35, milestoneLabel: 'Hạ Boss Màn 35', shape: 'excalibur', guardStyle: 'cross', pommel: 'gem', pattern: 'cosmic_fuller', bladeMain: '#4c1d95', bladeEdge: '#a78bfa', bladeDark: '#1e1b4b', guard: '#e2e8f0', handle: '#1e1b4b', accent: '#38bdf8', glow: 'rgba(129,140,248,0.75)' },
+        { id: 'inferno_trident', name: 'Hỏa Ngục Đoạn Hồn', cat: 'than', fx: 'phoenix', rarity: 'Thần thoại', milestoneStage: 40, milestoneLabel: 'Hạ Boss Màn 40', shape: 'flame', guardStyle: 'wings', pommel: 'spike', pattern: 'flame_vein', bladeMain: '#1f2430', bladeEdge: '#ffd166', bladeDark: '#0f1219', guard: '#e0a938', handle: '#450a0a', accent: '#ff5e1a', glow: 'rgba(239,68,68,0.76)' },
+        { id: 'diamond_kris', name: 'Thập Tự Thánh Tiêu', cat: 'amkhi', fx: 'holy', rarity: 'Tối thượng', milestoneStage: 45, milestoneLabel: 'Hạ Boss Màn 45', shape: 'cross_star', guardStyle: 'none', pommel: 'none', pattern: 'sun', bladeMain: '#fde68a', bladeEdge: '#ffffff', bladeDark: '#92400e', guard: '#e5b84b', handle: '#451a03', accent: '#f43f5e', glow: 'rgba(250,204,21,0.78)' },
+        { id: 'imperial_omega', name: 'Kiếm Tối Thượng Omega', cat: 'than', fx: 'cosmic', rarity: 'Tối thượng', milestoneStage: 50, milestoneLabel: 'Hạ Boss Màn 50', shape: 'excalibur', guardStyle: 'halo', pommel: 'gem', pattern: 'runes', bladeMain: '#f8fafc', bladeEdge: '#ffffff', bladeDark: '#94a3b8', guard: '#e5b84b', handle: '#7f1d1d', accent: '#fde68a', glow: 'rgba(250,204,21,0.82)' }
       ];
 
       const BOSS_THEMES = [
@@ -437,172 +437,333 @@
 
       function drawKnifeSprite(ctx, skin, scale, locked) {
         ctx.save(); ctx.scale(scale, scale);
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         const pal = locked
-          ? { bladeMain: "#52525b", bladeEdge: "#71717a", bladeDark: "#27272a", guard: "#3f3f46", handle: "#18181b", accent: "#52525b", glow: null }
+          ? { bladeMain: '#52525b', bladeEdge: '#71717a', bladeDark: '#27272a', guard: '#3f3f46', handle: '#18181b', accent: '#52525b', glow: null }
           : skin;
-        if (!locked && pal.glow && !isMobilePerf) { ctx.shadowColor = pal.glow; ctx.shadowBlur = 12; }
+        const outline = locked ? '#09090b' : '#090d14';
+        if (!locked && pal.glow && !isMobilePerf) { ctx.shadowColor = pal.glow; ctx.shadowBlur = 9; }
         const sh = skin.shape;
         const makeBladeGrad = (x0 = -10, x1 = 10) => {
           const g = ctx.createLinearGradient(x0, 0, x1, 0);
-          g.addColorStop(0, pal.bladeDark); g.addColorStop(0.45, pal.bladeMain); g.addColorStop(0.55, pal.bladeEdge); g.addColorStop(1, pal.bladeDark);
+          g.addColorStop(0, pal.bladeDark); g.addColorStop(0.46, pal.bladeMain); g.addColorStop(0.54, pal.bladeEdge); g.addColorStop(1, pal.bladeDark);
           return g;
+        };
+        const strokeBlade = (lw = 1.35) => {
+          ctx.strokeStyle = outline; ctx.lineWidth = lw; ctx.stroke();
         };
 
         // ---- ÁM KHÍ ----
-        if (sh === "shuriken4" || sh === "cross_star") {
+        if (sh === 'shuriken4' || sh === 'cross_star') {
           ctx.translate(0, -14);
-          const pts = 4, outerR = sh === "cross_star" ? 26 : 24, innerR = sh === "cross_star" ? 8.5 : 7;
+          const pts = 4, outerR = sh === 'cross_star' ? 27 : 25, innerR = sh === 'cross_star' ? 6.5 : 7.5;
           ctx.fillStyle = makeBladeGrad(-outerR, outerR);
           ctx.beginPath();
           for (let i = 0; i < pts; i++) {
-            const a = (i * Math.PI * 2) / pts, b = a + Math.PI / pts;
-            if (i === 0) ctx.moveTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
-            else ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
-            ctx.lineTo(Math.cos(b) * innerR, Math.sin(b) * innerR);
+            const a = (i * Math.PI * 2) / pts - Math.PI / 2, b = a + Math.PI / pts;
+            const tx = Math.cos(a) * outerR, ty = Math.sin(a) * outerR;
+            const ix = Math.cos(b) * innerR, iy = Math.sin(b) * innerR;
+            if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+            if (sh === 'cross_star') {
+              const mx = Math.cos(a + 0.19) * (outerR * 0.54), my = Math.sin(a + 0.19) * (outerR * 0.54);
+              ctx.lineTo(mx, my);
+            }
+            ctx.lineTo(ix, iy);
           }
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.45;
+          ctx.closePath(); ctx.fill(); strokeBlade(1.4);
+          ctx.shadowBlur = 0;
+          // Two-tone metallic bevel per arm
           for (let i = 0; i < pts; i++) {
-            const a = (i * Math.PI * 2) / pts, b = a + Math.PI / pts;
+            const a = (i * Math.PI * 2) / pts - Math.PI / 2, b = a + Math.PI / pts, c = a - Math.PI / pts;
+            ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.52;
             ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR); ctx.lineTo(Math.cos(b) * innerR, Math.sin(b) * innerR); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = pal.bladeEdge; ctx.globalAlpha = locked ? 0.25 : 0.72;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR); ctx.lineTo(Math.cos(c) * innerR, Math.sin(c) * innerR); ctx.closePath(); ctx.fill();
           }
-          ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-          ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = locked ? "#18181b" : "#09090b"; ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
-          if (!locked) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, 0, sh === 'cross_star' ? 6.8 : 7.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = outline; ctx.lineWidth = 1.1; ctx.stroke();
+          ctx.fillStyle = locked ? '#18181b' : '#090d14'; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+          if (!locked) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.stroke(); }
           ctx.restore(); return;
         }
-        if (sh === "shuriken6") {
+        if (sh === 'shuriken6') {
           ctx.translate(0, -14);
-          ctx.fillStyle = makeBladeGrad(-24, 24);
+          const outerR = 25, innerR = 8.2;
+          ctx.fillStyle = makeBladeGrad(-outerR, outerR);
           ctx.beginPath();
           for (let i = 0; i < 6; i++) {
-            const a = (i * Math.PI) / 3, b = a + Math.PI / 6;
-            const px = Math.cos(a) * 24, py = Math.sin(a) * 24;
-            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            ctx.lineTo(Math.cos(b) * 8.5, Math.sin(b) * 8.5);
+            const a = (i * Math.PI) / 3 - Math.PI / 2, b = a + Math.PI / 6;
+            if (i === 0) ctx.moveTo(Math.cos(a) * outerR, Math.sin(a) * outerR); else ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+            ctx.lineTo(Math.cos(b) * innerR, Math.sin(b) * innerR);
           }
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1; ctx.stroke();
+          ctx.closePath(); ctx.fill(); strokeBlade(1.3);
           ctx.shadowBlur = 0;
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 - Math.PI / 2, b = a + Math.PI / 6;
+            ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.5;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR); ctx.lineTo(Math.cos(b) * innerR, Math.sin(b) * innerR); ctx.closePath(); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
           ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, 0, 7.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = outline; ctx.lineWidth = 1.1; ctx.stroke();
+          ctx.fillStyle = locked ? '#18181b' : '#090d14'; ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, Math.PI * 2); ctx.fill();
+          if (!locked) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.stroke(); }
           ctx.restore(); return;
         }
-        if (sh === "chakram") {
+        if (sh === 'fuma') {
+          ctx.translate(0, -14);
+          ctx.fillStyle = makeBladeGrad(-27, 27);
+          for (let i = 0; i < 4; i++) {
+            ctx.save(); ctx.rotate((i * Math.PI) / 2);
+            ctx.beginPath(); ctx.moveTo(-4, -5); ctx.quadraticCurveTo(-8, -19, 0, -27); ctx.quadraticCurveTo(10, -18, 8, -11); ctx.lineTo(3, -12); ctx.lineTo(4, -5); ctx.closePath();
+            ctx.fill(); strokeBlade(1.2);
+            ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.45;
+            ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, -26); ctx.quadraticCurveTo(9, -18, 7.5, -11); ctx.lineTo(3, -12); ctx.lineTo(3.5, -5); ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = pal.bladeEdge; ctx.fillRect(-1.2, -19, 1.1, 9);
+            ctx.fillStyle = makeBladeGrad(-27, 27);
+            ctx.restore();
+          }
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, 0, 7.6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = outline; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = '#090d14'; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + Math.PI / 4; ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.arc(Math.cos(a) * 5.2, Math.sin(a) * 5.2, 1.1, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore(); return;
+        }
+        if (sh === 'chakram') {
           ctx.translate(0, -14);
           ctx.fillStyle = makeBladeGrad(-22, 22);
-          ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.arc(0, 0, 12.5, 0, Math.PI * 2, true); ctx.fill();
-          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 21.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.arc(0, 0, 12.8, 0, Math.PI * 2, true); ctx.fill();
+          ctx.strokeStyle = outline; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 12.8, 0, Math.PI * 2); ctx.stroke();
+          ctx.shadowBlur = 0;
+          // Outer sharpened bevel band
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 19.6, 0, Math.PI * 2); ctx.stroke();
+          // Razor teeth / flame notches
+          const teeth = skin.pattern === 'sun' ? 12 : 8;
           ctx.fillStyle = pal.bladeEdge;
-          for (let i = 0; i < 8; i++) {
-            const a = (i * Math.PI) / 4;
-            ctx.save(); ctx.rotate(a);
-            ctx.beginPath(); ctx.moveTo(20, -2.5); ctx.lineTo(26, 0); ctx.lineTo(20, 2.5); ctx.closePath(); ctx.fill();
+          for (let i = 0; i < teeth; i++) {
+            ctx.save(); ctx.rotate((i * Math.PI * 2) / teeth);
+            ctx.beginPath(); ctx.moveTo(20.5, -2.1); ctx.lineTo(skin.pattern === 'sun' ? 27 : 25.5, 0); ctx.lineTo(20.5, 2.1); ctx.closePath();
+            ctx.fill(); ctx.strokeStyle = outline; ctx.lineWidth = 0.85; ctx.stroke();
             ctx.restore();
           }
-          ctx.shadowBlur = 0; ctx.strokeStyle = pal.guard; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = pal.guard; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, 0, 13.8, 0, Math.PI * 2); ctx.stroke();
+          if (!locked) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(0, 0, 16.8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
           ctx.restore(); return;
         }
-        if (sh === "boomerang") {
+        if (sh === 'boomerang') {
           ctx.translate(0, -14);
+          ctx.fillStyle = makeBladeGrad(-24, 24);
+          ctx.beginPath(); ctx.moveTo(-24, 15); ctx.quadraticCurveTo(0, -28, 24, 15); ctx.quadraticCurveTo(8, -2, 0, -4); ctx.quadraticCurveTo(-8, -2, -24, 15); ctx.closePath();
+          ctx.fill(); strokeBlade(1.4);
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-20, 10); ctx.quadraticCurveTo(0, -22, 20, 10); ctx.stroke();
+          ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.roundRect(-5, -13, 10, 6.5, 2); ctx.fill(); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.stroke();
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(0, -10, 12, 0); ctx.stroke();
+          ctx.restore(); return;
+        }
+        if (sh === 'tessen') {
+          ctx.translate(0, 22);
+          // Pleated war fan arc
+          const ribs = 7, rOuter = 54, startA = -Math.PI * 0.72, endA = -Math.PI * 0.28;
+          ctx.fillStyle = pal.handle;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, rOuter - 5, startA, endA); ctx.closePath(); ctx.fill(); strokeBlade(1.3);
+          ctx.shadowBlur = 0;
+          // Sharp steel outer tips
           ctx.fillStyle = makeBladeGrad(-22, 22);
-          ctx.beginPath(); ctx.moveTo(-22, 16); ctx.quadraticCurveTo(0, -26, 22, 16); ctx.quadraticCurveTo(0, -6, -22, 16); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.5; ctx.stroke();
-          ctx.shadowBlur = 0; ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(-12, 2); ctx.quadraticCurveTo(0, -11, 12, 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, rOuter, startA, endA); ctx.arc(0, 0, rOuter - 10, endA, startA, true); ctx.closePath(); ctx.fill(); strokeBlade(1.2);
+          for (let i = 0; i < ribs; i++) {
+            const a = startA + (i * (endA - startA)) / (ribs - 1);
+            ctx.strokeStyle = i === 0 || i === ribs - 1 ? pal.bladeEdge : pal.bladeMain; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * (rOuter - 1), Math.sin(a) * (rOuter - 1)); ctx.stroke();
+          }
+          ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.arc(0, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = outline; ctx.lineWidth = 1.1; ctx.stroke();
+          ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, -2, 2.8, 0, Math.PI * 2); ctx.fill();
           ctx.restore(); return;
         }
-        if (sh === "needle_tri" || sh === "senbon") {
-          const offsets = sh === "needle_tri" ? [-10, 0, 10] : [0];
+        if (sh === 'needle_tri' || sh === 'senbon') {
+          const offsets = sh === 'needle_tri' ? [-9.5, 0, 9.5] : [0];
           for (let i = 0; i < offsets.length; i++) {
-            const ox = offsets[i], len = i === 1 || offsets.length === 1 ? -49 : -42;
-            ctx.fillStyle = makeBladeGrad(ox - 3, ox + 3);
-            ctx.beginPath(); ctx.moveTo(ox, len); ctx.lineTo(ox + 2.8, 12); ctx.lineTo(ox, 20); ctx.lineTo(ox - 2.8, 12); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.roundRect(ox - 3.6, 16, 7.2, 18, 2); ctx.fill();
-            ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.arc(ox, 37, 2.8, 0, Math.PI * 2); ctx.fill();
+            const ox = offsets[i], len = (i === 1 || offsets.length === 1) ? -51 : -43;
+            ctx.fillStyle = makeBladeGrad(ox - 2.6, ox + 2.6);
+            ctx.beginPath(); ctx.moveTo(ox, len); ctx.lineTo(ox + 2.5, 11); ctx.lineTo(ox, 17); ctx.lineTo(ox - 2.5, 11); ctx.closePath();
+            ctx.fill(); strokeBlade(1.1);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.roundRect(ox - 3.4, 14, 6.8, 17, 1.8); ctx.fill(); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.arc(ox, 33.5, 2.4, 0, Math.PI * 2); ctx.fill();
           }
-          if (sh === "needle_tri") {
-            ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(-4, 28); ctx.lineTo(4, 28); ctx.lineTo(8, 45); ctx.lineTo(-8, 45); ctx.closePath(); ctx.fill();
-          }
+          ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(-2.8, 35); ctx.lineTo(2.8, 35); ctx.lineTo(sh === 'needle_tri' ? 7 : 5, 47); ctx.lineTo(sh === 'needle_tri' ? -7 : -5, 47); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = outline; ctx.lineWidth = 0.9; ctx.stroke();
           ctx.restore(); return;
         }
-        if (sh === "twin_kunai") {
+        if (sh === 'twin_kunai') {
           for (const side of [-1, 1]) {
-            ctx.save(); ctx.translate(side * 9, side === -1 ? -4 : 2); ctx.rotate(side * 0.14);
-            ctx.fillStyle = makeBladeGrad(-6, 6);
-            ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(7, -14); ctx.lineTo(0, 6); ctx.lineTo(-7, -14); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, 6); ctx.lineTo(-7, -14); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-            ctx.fillStyle = pal.handle; ctx.fillRect(-2.5, 6, 5, 22);
-            ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 32, 4.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.save(); ctx.translate(side * 9.5, side === -1 ? -3 : 2); ctx.rotate(side * 0.16);
+            ctx.fillStyle = makeBladeGrad(-6.5, 6.5);
+            ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(7, -14); ctx.lineTo(0, 6); ctx.lineTo(-7, -14); ctx.closePath();
+            ctx.fill(); strokeBlade(1.2);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(0, 6); ctx.lineTo(-7, -14); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+            ctx.fillStyle = pal.handle; ctx.fillRect(-2.6, 6, 5.2, 20); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.strokeRect(-2.6, 6, 5.2, 20);
+            ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 30.5, 4.4, 0, Math.PI * 2); ctx.stroke();
             ctx.restore();
           }
+          ctx.strokeStyle = pal.guard; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-14, 30); ctx.quadraticCurveTo(0, 42, 14, 33); ctx.stroke();
+          ctx.restore(); return;
+        }
+        if (sh === 'rope_dart') {
+          ctx.fillStyle = makeBladeGrad(-10, 10);
+          ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(10, -24); ctx.lineTo(4.5, -18); ctx.lineTo(3, 6); ctx.lineTo(-3, 6); ctx.lineTo(-4.5, -18); ctx.lineTo(-10, -24); ctx.closePath();
+          ctx.fill(); strokeBlade(1.3);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(0, 6); ctx.lineTo(-3, 6); ctx.lineTo(-4.5, -18); ctx.lineTo(-10, -24); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+          ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.roundRect(-5.5, 4, 11, 8, 2); ctx.fill(); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.stroke();
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 16, 4.2, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = pal.handle; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 20); ctx.bezierCurveTo(-12, 30, 12, 36, -2, 47); ctx.stroke();
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(0, 20); ctx.bezierCurveTo(-12, 30, 12, 36, -2, 47); ctx.stroke(); ctx.setLineDash([]);
+          ctx.restore(); return;
+        }
+        if (sh === 'karambit') {
+          // Deep sickle claw blade + rear index finger ring
+          ctx.fillStyle = makeBladeGrad(-12, 16);
+          ctx.beginPath();
+          ctx.moveTo(3, 6);
+          ctx.quadraticCurveTo(18, -14, -4, -49);
+          ctx.quadraticCurveTo(1, -24, -8, -4);
+          ctx.lineTo(-6, 6);
+          ctx.closePath();
+          ctx.fill(); strokeBlade(1.4);
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(1.5, 3); ctx.quadraticCurveTo(14.5, -14, -3.5, -45); ctx.stroke();
+          ctx.fillStyle = pal.handle; ctx.beginPath(); ctx.moveTo(-6, 6); ctx.quadraticCurveTo(-8, 20, -2, 33); ctx.lineTo(6, 31); ctx.quadraticCurveTo(3, 18, 4, 6); ctx.closePath(); ctx.fill(); strokeBlade(1.2);
+          ctx.strokeStyle = pal.guard; ctx.lineWidth = 1.4; for (const ry of [12, 19, 26]) { ctx.beginPath(); ctx.moveTo(-5, ry); ctx.lineTo(4, ry - 1.5); ctx.stroke(); }
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(3, 38, 6.2, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(3, 38, 7.6, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore(); return;
+        }
+        if (sh === 'balisong') {
+          // Narrow spear blade
+          ctx.fillStyle = makeBladeGrad(-7, 7);
+          ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(6.2, -32); ctx.lineTo(5.6, 6); ctx.lineTo(-5.6, 6); ctx.lineTo(-6.2, -32); ctx.closePath();
+          ctx.fill(); strokeBlade(1.3);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(0, 6); ctx.lineTo(-5.6, 6); ctx.lineTo(-6.2, -32); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+          ctx.fillStyle = pal.accent; ctx.fillRect(-1.2, -35, 2.4, 34);
+          // Dual split anodized handles
+          for (const sx of [-5.2, 1.4]) {
+            ctx.fillStyle = pal.handle; ctx.beginPath(); ctx.roundRect(sx, 7, 3.8, 30, 1.6); ctx.fill(); strokeBlade(1.1);
+            ctx.fillStyle = pal.accent; for (const hy of [14, 22, 30]) { ctx.beginPath(); ctx.arc(sx + 1.9, hy, 1, 0, Math.PI * 2); ctx.fill(); }
+          }
+          // Latch nub
+          ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.roundRect(-2.5, 38, 5, 6, 1.5); ctx.fill(); strokeBlade(1);
           ctx.restore(); return;
         }
 
         // ---- DAO / KIẾM / THẦN KHÍ ----
         ctx.fillStyle = makeBladeGrad(-12, 12);
         ctx.beginPath();
-        if (sh === "kunai_pro") { ctx.moveTo(0, -49); ctx.lineTo(13, -15); ctx.lineTo(0, 7); ctx.lineTo(-13, -15); ctx.closePath(); }
-        else if (sh === "katana") { ctx.moveTo(-2, -52); ctx.quadraticCurveTo(9, -30, 5.5, 6); ctx.lineTo(-3.5, 6); ctx.quadraticCurveTo(-2, -26, -2, -52); ctx.closePath(); }
-        else if (sh === "scimitar") { ctx.moveTo(-8, -48); ctx.quadraticCurveTo(21, -28, 10, 6); ctx.lineTo(-3, 6); ctx.quadraticCurveTo(5, -22, -8, -48); ctx.closePath(); }
-        else if (sh === "flame") { ctx.moveTo(0, -50); ctx.lineTo(8, -32); ctx.lineTo(2.5, -24); ctx.lineTo(12, -13); ctx.lineTo(4.5, -5); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-4.5, -7); ctx.lineTo(-11, -18); ctx.lineTo(-3, -28); ctx.closePath(); }
-        else if (sh === "spear") { ctx.moveTo(0, -51); ctx.lineTo(9, -29); ctx.lineTo(4, -22); ctx.lineTo(3.5, 6); ctx.lineTo(-3.5, 6); ctx.lineTo(-4, -22); ctx.lineTo(-9, -29); ctx.closePath(); }
-        else if (sh === "axe") { ctx.moveTo(0, -44); ctx.lineTo(18, -36); ctx.quadraticCurveTo(22, -21, 13, -10); ctx.lineTo(4, -14); ctx.lineTo(4, 6); ctx.lineTo(-4, 6); ctx.lineTo(-4, -14); ctx.lineTo(-13, -10); ctx.quadraticCurveTo(-22, -21, -18, -36); ctx.closePath(); }
-        else if (sh === "crystal") { ctx.moveTo(0, -50); ctx.lineTo(11, -27); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-11, -27); ctx.closePath(); }
-        else if (sh === "saw") { ctx.moveTo(0, -47); ctx.lineTo(9, -32); ctx.lineTo(9, 6); ctx.lineTo(-6, 6); ctx.lineTo(-6, -2); ctx.lineTo(-13, -6); ctx.lineTo(-6, -10); ctx.lineTo(-13, -14); ctx.lineTo(-6, -18); ctx.lineTo(-13, -22); ctx.lineTo(-12, -29); ctx.lineTo(-5, -33); ctx.closePath(); }
-        else if (sh === "tanto") { ctx.moveTo(-2, -49); ctx.lineTo(8, -32); ctx.lineTo(6.5, 6); ctx.lineTo(-5.5, 6); ctx.lineTo(-6, -37); ctx.closePath(); }
-        else if (sh === "lightning") { ctx.moveTo(3, -50); ctx.lineTo(13, -24); ctx.lineTo(2, -20); ctx.lineTo(12, -3); ctx.lineTo(4, 6); ctx.lineTo(-7, 6); ctx.lineTo(-1, -12); ctx.lineTo(-12, -17); ctx.closePath(); }
-        else if (sh === "kris") { ctx.moveTo(0, -49); ctx.bezierCurveTo(13, -35, -7, -24, 9, -12); ctx.bezierCurveTo(12, -4, 4, 2, 5, 6); ctx.lineTo(-5, 6); ctx.bezierCurveTo(-12, -6, 6, -16, -9, -28); ctx.closePath(); }
-        else if (sh === "cyber") { ctx.moveTo(-4, -49); ctx.lineTo(4, -49); ctx.lineTo(6, -34); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.lineTo(-6, -34); ctx.closePath(); }
-        else if (sh === "trident") { ctx.moveTo(0, -50); ctx.lineTo(4, -22); ctx.lineTo(13, -38); ctx.lineTo(14, -14); ctx.lineTo(5, -7); ctx.lineTo(4.5, 6); ctx.lineTo(-4.5, 6); ctx.lineTo(-5, -7); ctx.lineTo(-14, -14); ctx.lineTo(-13, -38); ctx.lineTo(-4, -22); ctx.closePath(); }
-        else if (sh === "halberd") { ctx.moveTo(0, -51); ctx.lineTo(5, -34); ctx.lineTo(18, -28); ctx.quadraticCurveTo(17, -11, 5, -9); ctx.lineTo(4.5, 6); ctx.lineTo(-4.5, 6); ctx.lineTo(-4.5, -34); ctx.closePath(); }
-        else if (sh === "spiral") { ctx.moveTo(0, -49); ctx.lineTo(8.5, -36); ctx.lineTo(-5, -28); ctx.lineTo(8.5, -20); ctx.lineTo(-5, -12); ctx.lineTo(8.5, -4); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.lineTo(-8.5, -4); ctx.lineTo(5, -12); ctx.lineTo(-8.5, -20); ctx.lineTo(5, -28); ctx.lineTo(-8.5, -36); ctx.closePath(); }
-        else if (sh === "feather") { ctx.moveTo(0, -50); ctx.bezierCurveTo(15, -35, 13, -14, 4, 6); ctx.lineTo(-4, 6); ctx.bezierCurveTo(-13, -14, -15, -35, 0, -50); ctx.closePath(); }
-        else if (sh === "wave") { ctx.moveTo(0, -49); ctx.quadraticCurveTo(12, -38, -2, -28); ctx.quadraticCurveTo(-13, -18, 9, -8); ctx.quadraticCurveTo(12, 0, 5, 6); ctx.lineTo(-5, 6); ctx.quadraticCurveTo(-11, -4, 0, -14); ctx.quadraticCurveTo(8, -24, -6, -34); ctx.closePath(); }
-        else if (sh === "excalibur") { ctx.moveTo(0, -52); ctx.lineTo(10, -34); ctx.lineTo(7, -8); ctx.lineTo(13, -2); ctx.lineTo(7, 6); ctx.lineTo(-7, 6); ctx.lineTo(-13, -2); ctx.lineTo(-7, -8); ctx.lineTo(-10, -34); ctx.closePath(); }
-        else { ctx.moveTo(0, -47); ctx.quadraticCurveTo(9, -28, 7.5, 6); ctx.lineTo(-6.5, 6); ctx.lineTo(-6.5, -30); ctx.closePath(); }
-        ctx.fill();
-        ctx.strokeStyle = locked ? "#3f3f46" : pal.bladeEdge; ctx.lineWidth = 1; ctx.globalAlpha = 0.7; ctx.stroke(); ctx.globalAlpha = 1;
+        if (sh === 'bowie' || sh === 'damascus') { ctx.moveTo(0, -50); ctx.quadraticCurveTo(6, -38, 8.5, -28); ctx.lineTo(7.8, 6); ctx.lineTo(-6.2, 6); ctx.lineTo(-6.2, -36); ctx.quadraticCurveTo(-5, -44, 0, -50); ctx.closePath(); }
+        else if (sh === 'kunai_pro') { ctx.moveTo(0, -50); ctx.lineTo(12.5, -16); ctx.lineTo(0, 7); ctx.lineTo(-12.5, -16); ctx.closePath(); }
+        else if (sh === 'katana') { ctx.moveTo(-2.5, -52); ctx.quadraticCurveTo(9, -30, 5.2, 6); ctx.lineTo(-3.2, 6); ctx.quadraticCurveTo(-1.8, -26, -2.5, -52); ctx.closePath(); }
+        else if (sh === 'scimitar') { ctx.moveTo(-9, -49); ctx.quadraticCurveTo(22, -28, 9.5, 6); ctx.lineTo(-2.5, 6); ctx.quadraticCurveTo(5.5, -22, -9, -49); ctx.closePath(); }
+        else if (sh === 'flame') { ctx.moveTo(0, -51); ctx.lineTo(8, -33); ctx.lineTo(2.5, -25); ctx.lineTo(11.5, -14); ctx.lineTo(4.2, -6); ctx.lineTo(6.8, 6); ctx.lineTo(-6.8, 6); ctx.lineTo(-4.2, -8); ctx.lineTo(-10.5, -19); ctx.lineTo(-2.8, -29); ctx.closePath(); }
+        else if (sh === 'spear') { ctx.moveTo(0, -51); ctx.lineTo(8.5, -29); ctx.lineTo(3.8, -22); ctx.lineTo(3.2, 6); ctx.lineTo(-3.2, 6); ctx.lineTo(-3.8, -22); ctx.lineTo(-8.5, -29); ctx.closePath(); }
+        else if (sh === 'axe') { ctx.moveTo(0, -45); ctx.lineTo(18, -37); ctx.quadraticCurveTo(21, -21, 13, -10); ctx.lineTo(4, -14); ctx.lineTo(4, 6); ctx.lineTo(-4, 6); ctx.lineTo(-4, -14); ctx.lineTo(-13, -10); ctx.quadraticCurveTo(-21, -21, -18, -37); ctx.closePath(); }
+        else if (sh === 'cleaver') { ctx.moveTo(-9, -46); ctx.lineTo(11, -46); ctx.lineTo(11, 4); ctx.lineTo(-9, 6); ctx.closePath(); }
+        else if (sh === 'crystal') { ctx.moveTo(0, -51); ctx.lineTo(10.5, -27); ctx.lineTo(6.8, 6); ctx.lineTo(-6.8, 6); ctx.lineTo(-10.5, -27); ctx.closePath(); }
+        else if (sh === 'tanto') { ctx.moveTo(-2, -50); ctx.lineTo(7.5, -34); ctx.lineTo(6.2, 6); ctx.lineTo(-5.4, 6); ctx.lineTo(-5.8, -38); ctx.closePath(); }
+        else if (sh === 'lightning') { ctx.moveTo(3, -51); ctx.lineTo(12.5, -25); ctx.lineTo(2, -21); ctx.lineTo(11.5, -4); ctx.lineTo(4, 6); ctx.lineTo(-6.5, 6); ctx.lineTo(-1, -12); ctx.lineTo(-11.5, -17); ctx.closePath(); }
+        else if (sh === 'kris') { ctx.moveTo(0, -50); ctx.bezierCurveTo(12.5, -36, -6.5, -24, 8.5, -12); ctx.bezierCurveTo(11.5, -4, 4, 2, 5.2, 6); ctx.lineTo(-5.2, 6); ctx.bezierCurveTo(-11.5, -6, 5.5, -16, -8.5, -28); ctx.closePath(); }
+        else if (sh === 'cyber') { ctx.moveTo(-3.8, -50); ctx.lineTo(4.2, -50); ctx.lineTo(6.2, -35); ctx.lineTo(6.2, 6); ctx.lineTo(-5.8, 6); ctx.lineTo(-5.8, -35); ctx.closePath(); }
+        else if (sh === 'trident') { ctx.moveTo(0, -51); ctx.lineTo(3.8, -22); ctx.lineTo(13, -38); ctx.lineTo(13.5, -14); ctx.lineTo(5, -7); ctx.lineTo(4.2, 6); ctx.lineTo(-4.2, 6); ctx.lineTo(-5, -7); ctx.lineTo(-13.5, -14); ctx.lineTo(-13, -38); ctx.lineTo(-3.8, -22); ctx.closePath(); }
+        else if (sh === 'halberd') { ctx.moveTo(0, -52); ctx.lineTo(4.8, -34); ctx.lineTo(18, -28); ctx.quadraticCurveTo(17, -11, 4.8, -9); ctx.lineTo(4.2, 6); ctx.lineTo(-4.2, 6); ctx.lineTo(-4.2, -34); ctx.closePath(); }
+        else if (sh === 'feather') { ctx.moveTo(0, -51); ctx.bezierCurveTo(14.5, -35, 12.5, -14, 4, 6); ctx.lineTo(-4, 6); ctx.bezierCurveTo(-12.5, -14, -14.5, -35, 0, -51); ctx.closePath(); }
+        else if (sh === 'wave') { ctx.moveTo(0, -50); ctx.quadraticCurveTo(12, -38, -2, -28); ctx.quadraticCurveTo(-13, -18, 9, -8); ctx.quadraticCurveTo(11.5, 0, 5, 6); ctx.lineTo(-5, 6); ctx.quadraticCurveTo(-11, -4, 0, -14); ctx.quadraticCurveTo(8, -24, -6, -34); ctx.closePath(); }
+        else if (sh === 'excalibur') { ctx.moveTo(0, -52); ctx.lineTo(9.2, -34); ctx.lineTo(6.6, -8); ctx.lineTo(11.8, -2); ctx.lineTo(6.8, 6); ctx.lineTo(-6.8, 6); ctx.lineTo(-11.8, -2); ctx.lineTo(-6.6, -8); ctx.lineTo(-9.2, -34); ctx.closePath(); }
+        else { ctx.moveTo(0, -49); ctx.quadraticCurveTo(8.5, -28, 7.2, 6); ctx.lineTo(-6.2, 6); ctx.lineTo(-6.2, -30); ctx.closePath(); }
+        ctx.fill(); strokeBlade(1.4);
         ctx.shadowBlur = 0;
 
-        ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.34;
-        ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(0, 6); ctx.lineTo(-6.5, 6); ctx.closePath(); ctx.fill();
+        // Medial ridge bevel split (shadow facet on left)
+        ctx.fillStyle = pal.bladeDark; ctx.globalAlpha = 0.36;
+        ctx.beginPath(); ctx.moveTo(0, -47); ctx.lineTo(0, 5.5); ctx.lineTo(-6, 5.5); ctx.closePath(); ctx.fill();
         ctx.globalAlpha = 1;
 
-        const pat = skin.pattern || "line";
+        // Blade surface detail (fuller / hamon / damascus / runes)
+        const pat = skin.pattern || 'ridge';
         ctx.strokeStyle = pal.bladeEdge; ctx.fillStyle = pal.accent;
-        if (pat === "holes") { for (const hy of [-31, -21, -11]) { ctx.beginPath(); ctx.arc(0, hy, 2.2, 0, Math.PI * 2); ctx.fill(); } }
-        else if (pat === "runes") { ctx.lineWidth = 1.4; for (const ry of [-33, -22, -11]) { ctx.beginPath(); ctx.moveTo(-3, ry); ctx.lineTo(0, ry - 3.5); ctx.lineTo(3, ry); ctx.lineTo(0, ry + 3.5); ctx.closePath(); ctx.stroke(); } }
-        else if (pat === "core") { ctx.fillStyle = pal.bladeEdge; ctx.fillRect(-1.5, -42, 3, 46); }
-        else if (pat === "flame_vein") { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(0, -42); ctx.lineTo(-3, -28); ctx.lineTo(3, -17); ctx.lineTo(-2, -6); ctx.lineTo(0, 4); ctx.stroke(); }
-        else if (pat === "zigzag") { ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -39); ctx.lineTo(3, -30); ctx.lineTo(-3, -22); ctx.lineTo(3, -14); ctx.lineTo(-3, -6); ctx.lineTo(0, 2); ctx.stroke(); }
-        else if (pat === "dots") { for (const dy of [-34, -24, -14, -4]) { ctx.beginPath(); ctx.arc(0, dy, 1.7, 0, Math.PI * 2); ctx.fill(); } }
-        else { ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(0, 4); ctx.stroke(); }
+        if (pat === 'fuller') {
+          ctx.fillStyle = pal.bladeDark; ctx.fillRect(-1.7, -38, 3.4, 34);
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(1.7, -38); ctx.lineTo(1.7, -4); ctx.stroke();
+        } else if (pat === 'cosmic_fuller') {
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(-2.1, -40, 4.2, 38);
+          ctx.fillStyle = '#e0f2fe';
+          for (const [fx, fy] of [[-0.6, -34], [0.9, -27], [-0.8, -19], [0.6, -12], [0, -6]]) { ctx.beginPath(); ctx.arc(fx, fy, 1, 0, Math.PI * 2); ctx.fill(); }
+        } else if (pat === 'hamon') {
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(2.4, -44); ctx.quadraticCurveTo(5.2, -34, 2.2, -26); ctx.quadraticCurveTo(5.2, -18, 2.2, -10); ctx.quadraticCurveTo(4.6, -2, 2.4, 4); ctx.stroke();
+        } else if (pat === 'damascus') {
+          ctx.strokeStyle = pal.bladeDark; ctx.lineWidth = 1.1;
+          for (let wy = -38; wy <= -4; wy += 7) { ctx.beginPath(); ctx.moveTo(-5, wy); ctx.quadraticCurveTo(0, wy - 4, 6, wy + 2); ctx.stroke(); }
+        } else if (pat === 'hole') {
+          ctx.fillStyle = locked ? '#18181b' : '#090d14'; ctx.beginPath(); ctx.arc(-4.5, -39, 2.7, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(9.2, -44); ctx.lineTo(9.2, 3); ctx.stroke();
+        } else if (pat === 'runes') {
+          ctx.lineWidth = 1.25; ctx.strokeStyle = pal.accent;
+          for (const ry of [-34, -23, -12]) { ctx.beginPath(); ctx.moveTo(-2.8, ry); ctx.lineTo(0, ry - 3.2); ctx.lineTo(2.8, ry); ctx.lineTo(0, ry + 3.2); ctx.closePath(); ctx.stroke(); }
+        } else if (pat === 'core') {
+          ctx.fillStyle = pal.bladeEdge; ctx.fillRect(-1.4, -42, 2.8, 45);
+        } else if (pat === 'flame_vein') {
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(0, -42); ctx.lineTo(-2.8, -28); ctx.lineTo(2.8, -17); ctx.lineTo(-2, -6); ctx.lineTo(0, 4); ctx.stroke();
+        } else if (pat === 'zigzag') {
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(0, -39); ctx.lineTo(2.8, -30); ctx.lineTo(-2.8, -22); ctx.lineTo(2.8, -14); ctx.lineTo(-2.8, -6); ctx.lineTo(0, 2); ctx.stroke();
+        } else if (pat === 'rivet') {
+          ctx.fillStyle = pal.accent; for (const hy of [-31, -21, -11]) { ctx.beginPath(); ctx.arc(0, hy, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        } else {
+          ctx.strokeStyle = pal.bladeEdge; ctx.lineWidth = 1.25; ctx.beginPath(); ctx.moveTo(0, -45); ctx.lineTo(0, 4); ctx.stroke();
+        }
 
-        const gs = skin.guardStyle || "bar";
-        ctx.fillStyle = pal.guard; ctx.strokeStyle = pal.accent;
-        if (gs === "wings") { ctx.beginPath(); ctx.moveTo(-19, 1); ctx.lineTo(-4, 7); ctx.lineTo(4, 7); ctx.lineTo(19, 1); ctx.lineTo(12, 12); ctx.lineTo(-12, 12); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1; ctx.stroke(); }
-        else if (gs === "diamond") { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, 8); ctx.lineTo(0, 16); ctx.lineTo(-14, 8); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1; ctx.stroke(); }
-        else if (gs === "cross") { ctx.fillRect(-16, 5, 32, 6); ctx.fillRect(-5, 2, 10, 12); }
-        else if (gs === "crescent") { ctx.beginPath(); ctx.arc(0, 2, 13.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.lineTo(-8, 12); ctx.lineTo(8, 12); ctx.closePath(); ctx.fill(); }
-        else if (gs === "spikes") { ctx.beginPath(); ctx.moveTo(-16, 3); ctx.lineTo(-10, 11); ctx.lineTo(-4, 5); ctx.lineTo(0, 12); ctx.lineTo(4, 5); ctx.lineTo(10, 11); ctx.lineTo(16, 3); ctx.lineTo(10, 13); ctx.lineTo(-10, 13); ctx.closePath(); ctx.fill(); }
-        else if (gs === "halo") { ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 8, 9.5, 0, Math.PI * 2); ctx.stroke(); ctx.fillRect(-13, 6, 26, 4); }
-        else if (gs === "ring") { ctx.fillRect(-9, 5, 18, 5); }
-        else if (gs !== "none") { ctx.beginPath(); ctx.roundRect(-12, 5, 24, 6.5, 2.5); ctx.fill(); }
+        // Guard / Tsuba separation
+        const gs = skin.guardStyle || 'bar';
+        ctx.fillStyle = pal.guard; ctx.strokeStyle = outline; ctx.lineWidth = 1.2;
+        if (gs === 'wings') { ctx.beginPath(); ctx.moveTo(-18, 1); ctx.lineTo(-4, 6.5); ctx.lineTo(4, 6.5); ctx.lineTo(18, 1); ctx.lineTo(11, 12); ctx.lineTo(-11, 12); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (gs === 'diamond') { ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(13, 8); ctx.lineTo(0, 15); ctx.lineTo(-13, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (gs === 'sguard') { ctx.beginPath(); ctx.moveTo(-14, 4); ctx.quadraticCurveTo(-8, 10, 0, 8); ctx.quadraticCurveTo(8, 6, 14, 12); ctx.lineTo(12, 14); ctx.quadraticCurveTo(7, 9, 0, 11); ctx.quadraticCurveTo(-8, 13, -15, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (gs === 'tsuba') { ctx.beginPath(); ctx.ellipse(0, 8, 11.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1; ctx.stroke(); }
+        else if (gs === 'cross') { ctx.fillRect(-15, 5, 30, 5.5); ctx.strokeRect(-15, 5, 30, 5.5); ctx.fillRect(-4.5, 2, 9, 11); ctx.strokeRect(-4.5, 2, 9, 11); }
+        else if (gs === 'crescent') { ctx.beginPath(); ctx.arc(0, 2, 13, 0.14 * Math.PI, 0.86 * Math.PI); ctx.lineTo(-7.5, 11.5); ctx.lineTo(7.5, 11.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (gs === 'spikes') { ctx.beginPath(); ctx.moveTo(-15, 3); ctx.lineTo(-9, 10.5); ctx.lineTo(-4, 5); ctx.lineTo(0, 11.5); ctx.lineTo(4, 5); ctx.lineTo(9, 10.5); ctx.lineTo(15, 3); ctx.lineTo(9.5, 12.5); ctx.lineTo(-9.5, 12.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (gs === 'halo') { ctx.strokeStyle = pal.guard; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 8, 9, 0, Math.PI * 2); ctx.stroke(); ctx.fillRect(-13, 6, 26, 4); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.strokeRect(-13, 6, 26, 4); }
+        else if (gs === 'ring') { ctx.fillRect(-8.5, 5, 17, 5); ctx.strokeRect(-8.5, 5, 17, 5); }
+        else if (gs !== 'none') { ctx.beginPath(); ctx.roundRect(-11.5, 5, 23, 6, 2); ctx.fill(); ctx.stroke(); }
 
-        ctx.fillStyle = pal.handle; ctx.beginPath(); ctx.roundRect(-4.6, 11, 9.2, 24, 3); ctx.fill();
-        ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.6;
-        for (let y = 14; y <= 30; y += 5.5) { ctx.beginPath(); ctx.moveTo(-4.6, y); ctx.lineTo(4.6, y + 3); ctx.stroke(); }
+        // Tactile matte hilt with diagonal wrap or brass rivets
+        ctx.fillStyle = pal.handle; ctx.beginPath(); ctx.roundRect(-4.2, 11, 8.4, 24, 2.5); ctx.fill();
+        ctx.strokeStyle = outline; ctx.lineWidth = 1.2; ctx.stroke();
+        if (sh === 'bowie' || sh === 'cleaver' || sh === 'damascus' || sh === 'axe') {
+          ctx.fillStyle = pal.accent;
+          for (const ry of [16, 23, 30]) { ctx.beginPath(); ctx.arc(0, ry, 1.5, 0, Math.PI * 2); ctx.fill(); }
+        } else {
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.3;
+          for (let y = 14; y <= 29; y += 5) {
+            ctx.beginPath(); ctx.moveTo(-4, y); ctx.lineTo(4, y + 3); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(4, y); ctx.lineTo(-4, y + 3); ctx.stroke();
+          }
+        }
 
-        const pm = skin.pommel || "dot";
-        if (pm === "ring") { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 40, 5.2, 0, Math.PI * 2); ctx.stroke(); }
-        else if (pm === "gem") { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(0, 33); ctx.lineTo(6.2, 39.5); ctx.lineTo(0, 46); ctx.lineTo(-6.2, 39.5); ctx.closePath(); ctx.fill(); }
-        else if (pm === "spike") { ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.moveTo(-5, 34); ctx.lineTo(5, 34); ctx.lineTo(0, 46); ctx.closePath(); ctx.fill(); }
-        else if (pm === "tassel") { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(-2.8, 35); ctx.lineTo(2.8, 35); ctx.lineTo(6.5, 47); ctx.lineTo(-6.5, 47); ctx.closePath(); ctx.fill(); }
-        else if (pm !== "none") { ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.arc(0, 36.5, 4.6, 0, Math.PI * 2); ctx.fill(); }
+        // Pommel / Ring / Tassel
+        const pm = skin.pommel || 'cap';
+        ctx.strokeStyle = outline; ctx.lineWidth = 1.1;
+        if (pm === 'ring') { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, 39.5, 5, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = outline; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0, 39.5, 6.2, 0, Math.PI * 2); ctx.stroke(); }
+        else if (pm === 'gem') { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(0, 33); ctx.lineTo(5.8, 39.5); ctx.lineTo(0, 46); ctx.lineTo(-5.8, 39.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (pm === 'spike') { ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.moveTo(-4.8, 34); ctx.lineTo(4.8, 34); ctx.lineTo(0, 45.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (pm === 'tassel') { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(-2.6, 35); ctx.lineTo(2.6, 35); ctx.lineTo(6.2, 46.5); ctx.lineTo(-6.2, 46.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else if (pm === 'cap') { ctx.fillStyle = pal.guard; ctx.beginPath(); ctx.roundRect(-5, 34, 10, 4.5, 2); ctx.fill(); ctx.stroke(); }
         ctx.restore();
       }
 
