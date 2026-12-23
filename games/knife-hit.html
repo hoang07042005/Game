@@ -132,9 +132,6 @@
         <div id="stageBadge" style="padding:4px 12px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(15,20,28,0.84);border:1px solid rgba(245,158,11,0.42);color:#fde68a;white-space:nowrap;">
           MÀN 1 • KHÚC GỖ SỒI
         </div>
-        <div id="patternBadge" style="padding:3px 10px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(15,20,28,0.8);border:1px solid rgba(148,163,184,0.28);color:#fde68a;white-space:nowrap;">
-          ↻ Xoay đều
-        </div>
       </div>
     </div>
 
@@ -693,12 +690,6 @@
           game.logDir *= -1;
           game.targetSpeed = base * (1.5 + Math.random() * 0.7) * game.logDir;
           game.patternDur = 30 + Math.floor(Math.random() * 24);
-        }
-        const pb = document.getElementById('patternBadge');
-        if (pb) {
-          pb.textContent = PATTERN_LABELS[mode] || '↻ Xoay đều';
-          pb.style.color = mode === 'brake' ? '#fda4af' : mode === 'burst' ? '#fde047' : mode === 'jitter' ? '#c4b5fd' : '#fde68a';
-          pb.style.borderColor = mode === 'brake' ? 'rgba(244,63,94,0.55)' : mode === 'burst' ? 'rgba(250,204,21,0.55)' : 'rgba(251,191,36,0.22)';
         }
       }
 
