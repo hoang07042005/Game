@@ -21,19 +21,22 @@
     .nav-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 20, 28, 0.85); color: #e2e8f0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all .15s ease; backdrop-filter: blur(8px); }
     .nav-btn:hover { background: rgba(30, 41, 59, 0.92); border-color: #f59e0b; }
     .nav-btn.active { background: #f59e0b; border-color: #f59e0b; color: #0b0d10; }
-    .top-hud { position: fixed; top: 0; left: 0; right: 0; z-index: 25; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-    .top-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .top-hud { position: fixed; top: 0; left: 0; right: 0; z-index: 25; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .top-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; width: 100%; }
     .top-hud-row > * { pointer-events: auto; }
     .top-stage-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-    .corner-tl, .corner-tr { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .corner-tl, .corner-tr { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
     .corner-br { position: fixed; bottom: 14px; right: 12px; z-index: 25; padding: 7px 11px; text-align: right; max-width: 190px; pointer-events: none; }
     .score-cluster { display: flex; align-items: center; gap: 11px; padding: 6px 11px; }
-    .stat-k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
-    .stat-v { font-size: 16px; font-weight: 900; line-height: 1.05; }
+    .stat-k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; white-space: nowrap; }
+    .stat-v { font-size: 16px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
     @media (max-width: 639px) {
-      .nav-btn { padding: 6px 9px; font-size: 11px; border-radius: 10px; }
-      .score-cluster { gap: 9px; padding: 5px 9px; }
-      .stat-v { font-size: 14px; }
+      .top-hud { padding: 6px 6px; gap: 5px; }
+      .corner-tl, .corner-tr { gap: 4px; }
+      .nav-btn { padding: 5px 7px; font-size: 10.5px; border-radius: 9px; gap: 3px; white-space: nowrap; }
+      .score-cluster { gap: 7px; padding: 4px 7px; border-radius: 10px; }
+      .stat-k { font-size: 7.5px; letter-spacing: 0.04em; }
+      .stat-v { font-size: 12.5px; }
       .corner-br { max-width: 150px; padding: 5px 9px; bottom: 44px; right: 10px; }
       #hudNextMilestone { display: none; }
       #tapHint { bottom: 10px; font-size: 10px; padding: 4px 10px; }
@@ -740,8 +743,10 @@
         const newlyUnlocked = KNIFE_SKINS.filter(s => s.milestoneStage > 0 && clearedStage >= s.milestoneStage && !save.unlockedIds.includes(s.id));
         if (newlyUnlocked.length > 0) {
           newlyUnlocked.forEach(s => save.unlockedIds.push(s.id));
+          const latest = newlyUnlocked[newlyUnlocked.length - 1];
+          save.equippedId = latest.id;
           persistSave(); document.getElementById('armoryNewDot').classList.remove('hidden');
-          return newlyUnlocked[0];
+          return latest;
         }
         persistSave();
         return null;
@@ -750,10 +755,10 @@
       function showUnlockModal(skin) {
         game.phase = 'unlock_modal'; game.pendingUnlockSkin = skin; sfx('unlock');
         document.getElementById('unlockKnifeName').textContent = skin.name;
-        document.getElementById('unlockKnifeDesc').textContent = `${skin.rarity} • Mở khóa tại ${skin.milestoneLabel}`;
+        document.getElementById('unlockKnifeDesc').textContent = `${skin.rarity} • Đã tự động trang bị (${skin.milestoneLabel})`;
         const pCanvas = document.getElementById('unlockPreviewCanvas'), pCtx = pCanvas.getContext('2d');
         pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-        pCtx.save(); pCtx.translate(pCanvas.width / 2, pCanvas.height / 2 + 6); drawKnifeSprite(pCtx, skin, 1.35, false); pCtx.restore();
+        pCtx.save(); pCtx.translate(pCanvas.width / 2, pCanvas.height / 2 + 6); drawWeaponFx(pCtx, skin, performance.now(), 'card'); drawKnifeSprite(pCtx, skin, 1.35, false); pCtx.restore();
         const ov = document.getElementById('unlockOverlay'); ov.classList.remove('hidden'); ov.classList.add('flex');
         updateHUD();
       }
