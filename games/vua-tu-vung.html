@@ -1183,9 +1183,104 @@
         }, 550);
       }
 
-      function handleChainSubmit(e) {
+      const ONLINE_OK_KEY = 'vtv_online_ok_v1';
+      const ONLINE_BAD_CACHE = new Set();
+      let onlineChecking = false;
+      function loadOnlineOkCache() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(ONLINE_OK_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch { return []; }
+      }
+      const onlineOkWords = loadOnlineOkCache();
+      function registerOnlineWord(word) {
+        if (!DICT_SET.has(word)) {
+          DICT_SET.add(word);
+          DICT_LIST.push(word);
+          const idx = word.indexOf(' ');
+          const first = idx > 0 ? word.slice(0, idx) : word;
+          let arr = BY_FIRST.get(first);
+          if (!arr) { arr = []; BY_FIRST.set(first, arr); }
+          arr.push(word);
+        }
+        if (!onlineOkWords.includes(word)) {
+          onlineOkWords.push(word);
+          if (onlineOkWords.length > 500) onlineOkWords.shift();
+          try { localStorage.setItem(ONLINE_OK_KEY, JSON.stringify(onlineOkWords)); } catch {}
+        }
+      }
+      onlineOkWords.forEach(w => { if (typeof w === 'string' && w.split(' ').length === 2 && !DICT_SET.has(w)) { DICT_SET.add(w); DICT_LIST.push(w); } });
+
+      async function verifyWordOnline(word) {
+        if (DICT_SET.has(word)) return { ok: true, source: 'local' };
+        if (ONLINE_BAD_CACHE.has(word)) return { ok: false, source: 'cache' };
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+        try {
+          const url = `https://vi.wiktionary.org/w/api.php?action=query&titles=${encodeURIComponent(word)}&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*`;
+          const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (!res.ok) return { ok: false, source: 'neterr' };
+          const data = await res.json();
+          const pages = data?.query?.pages || {};
+          for (const page of Object.values(pages)) {
+            if (!page || page.missing !== undefined || !page.pageid) continue;
+            const text = page?.revisions?.[0]?.slots?.main?.['*'] || '';
+            if (/\{\{langname\|vi\}\}|\{\{-vie-\}\}|==\s*Tiếng Việt\s*==/i.test(text)) {
+              registerOnlineWord(word);
+              return { ok: true, source: 'wiktionary' };
+            }
+          }
+          ONLINE_BAD_CACHE.add(word);
+          return { ok: false, source: 'wiktionary' };
+        } catch {
+          return { ok: false, source: 'neterr' };
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      function acceptValidChainWord(word, fromWeb) {
+        playTone('ok');
+        const cfg = DIFF_CONFIG[state.chainDiff];
+        const timeBonus = Math.floor(state.chainTimeLeft / 4);
+        state.chainScore += cfg.points + timeBonus;
+        if (state.chainScore > state.chainBest) {
+          state.chainBest = state.chainScore;
+          writeStorage('vtv_chain_best', state.chainBest);
+        }
+        state.chainCurrent = word;
+        state.chainUsed.add(word);
+        state.chainLog.push({ word, who: 'player' });
+        document.getElementById('chainInput').value = '';
+        setChainFeedback(
+          fromWeb
+            ? `✅ Hợp lệ (từ Wiktionary Tiếng Việt)! +${cfg.points + timeBonus} điểm.`
+            : `Chuẩn xác! +${cfg.points + timeBonus} điểm.`,
+          'ok'
+        );
+        if (state.chainMode === 'bot') {
+          renderChain();
+          botRespond();
+        } else {
+          if (getNextCandidates(word).length === 0) {
+            state.chainOver = true;
+            stopChainTimer();
+            playTone('win');
+            document.getElementById('chainTurnLabel').textContent = '🏆 Bạn đã nối hết nhánh từ này!';
+            setChainFeedback('Tuyệt vời! Không còn từ nào nối tiếp được nữa. Bấm "Ván mới" để chơi tiếp.', 'ok');
+            renderChain();
+            return;
+          }
+          state.chainTimeLeft = state.chainTimeLimit;
+          renderChain();
+          startChainTimer();
+          document.getElementById('chainInput').focus();
+        }
+      }
+
+      async function handleChainSubmit(e) {
         e.preventDefault();
-        if (state.chainOver || state.chainBotThinking) return;
+        if (state.chainOver || state.chainBotThinking || onlineChecking) return;
         const inputEl = document.getElementById('chainInput');
         let word = normalizeInput(inputEl.value);
         if (!word) return;
@@ -1214,48 +1309,33 @@
           handleChainMistake(`Từ "${word}" đã được dùng trong ván này rồi.`);
           return;
         }
-        if (!DICT_SET.has(word)) {
-          if (DICT_NO_ACCENT_SET.has(stripAccents(word))) {
-            handleChainMistake(`"${word}" gần đúng nhưng sai dấu thanh! Hãy kiểm tra lại chính tả.`);
-          } else {
-            handleChainMistake(`"${word}" không có trong Từ điển Tiếng Việt của game.`);
-          }
+        if (DICT_SET.has(word)) {
+          acceptValidChainWord(word, false);
           return;
         }
 
-        // Hợp lệ
-        playTone('ok');
-        const cfg = DIFF_CONFIG[state.chainDiff];
-        const timeBonus = Math.floor(state.chainTimeLeft / 4);
-        state.chainScore += cfg.points + timeBonus;
-        if (state.chainScore > state.chainBest) {
-          state.chainBest = state.chainScore;
-          writeStorage('vtv_chain_best', state.chainBest);
+        // Chưa có trong kho offline -> tra cứu trực tiếp Wiktionary Tiếng Việt
+        onlineChecking = true;
+        stopChainTimer();
+        const submitBtn = document.getElementById('chainSubmitBtn');
+        submitBtn.disabled = true;
+        setChainFeedback(`🌐 Đang tra cứu "${word}" trên Wiktionary Tiếng Việt...`, 'info');
+        const check = await verifyWordOnline(word);
+        onlineChecking = false;
+        submitBtn.disabled = false;
+        if (state.chainOver) return;
+
+        if (check.ok) {
+          acceptValidChainWord(word, check.source === 'wiktionary');
+          return;
         }
-
-        state.chainCurrent = word;
-        state.chainUsed.add(word);
-        state.chainLog.push({ word, who: 'player' });
-        inputEl.value = '';
-        setChainFeedback(`Chuẩn xác! +${cfg.points + timeBonus} điểm.`, 'ok');
-
-        if (state.chainMode === 'bot') {
-          renderChain();
-          botRespond();
+        if (state.activeTab === 'chain') startChainTimer();
+        if (check.source === 'neterr') {
+          handleChainMistake(`Không kết nối được Wiktionary và "${word}" chưa có trong kho offline.`);
+        } else if (DICT_NO_ACCENT_SET.has(stripAccents(word))) {
+          handleChainMistake(`"${word}" gần đúng nhưng sai dấu thanh! Hãy kiểm tra lại chính tả.`);
         } else {
-          if (getNextCandidates(word).length === 0) {
-            state.chainOver = true;
-            stopChainTimer();
-            playTone('win');
-            document.getElementById('chainTurnLabel').textContent = '🏆 Bạn đã nối hết nhánh từ này!';
-            setChainFeedback('Tuyệt vời! Không còn từ nào nối tiếp được nữa. Bấm "Ván mới" để chơi tiếp.', 'ok');
-            renderChain();
-            return;
-          }
-          state.chainTimeLeft = state.chainTimeLimit;
-          renderChain();
-          updateChainTimerUI();
-          inputEl.focus();
+          handleChainMistake(`"${word}" không có trong từ điển offline lẫn Wiktionary Tiếng Việt.`);
         }
       }
 
@@ -1524,9 +1604,28 @@
           : DICT_LIST;
         const container = document.getElementById('dictResultList');
         container.innerHTML = '';
+        if (q) {
+          const webBar = document.createElement('div');
+          webBar.style.cssText = 'width:100%;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;padding-bottom:10px;border-bottom:1px dashed var(--line);';
+          const wikLink = document.createElement('a');
+          wikLink.href = `https://vi.wiktionary.org/wiki/${encodeURIComponent(q)}`;
+          wikLink.target = '_blank'; wikLink.rel = 'noopener noreferrer';
+          wikLink.style.cssText = 'padding:6px 12px;border-radius:999px;background:var(--emerald);color:#fef3c7;font-size:12px;font-weight:700;text-decoration:none;';
+          wikLink.textContent = `🌐 Tra "${q}" trên Wiktionary ↗`;
+          const vtLink = document.createElement('a');
+          vtLink.href = `https://vtudien.com/viet-viet/dictionary/nghia-cua-tu-${encodeURIComponent(q)}`;
+          vtLink.target = '_blank'; vtLink.rel = 'noopener noreferrer';
+          vtLink.style.cssText = 'padding:6px 12px;border-radius:999px;background:var(--bg);color:var(--emerald);border:1px solid var(--emerald);font-size:12px;font-weight:700;text-decoration:none;';
+          vtLink.textContent = `📖 Tra trên vtudien.com ↗`;
+          webBar.appendChild(wikLink); webBar.appendChild(vtLink);
+          container.appendChild(webBar);
+        }
         const shown = list.slice(0, 180);
         if (shown.length === 0) {
-          container.innerHTML = '<p style="font-size:12.5px;color:var(--muted);padding:8px;">Không tìm thấy từ phù hợp trong từ điển.</p>';
+          const p = document.createElement('p');
+          p.style.cssText = 'font-size:12.5px;color:var(--muted);padding:6px;';
+          p.textContent = 'Chưa thấy trong kho offline — bấm nút bên trên để tra trực tiếp trên web từ điển.';
+          container.appendChild(p);
         } else {
           const frag = document.createDocumentFragment();
           shown.forEach(word => {
@@ -1539,8 +1638,8 @@
         }
         document.getElementById('dictSearchCount').textContent =
           list.length > 180
-            ? `Hiển thị 180 / ${list.length.toLocaleString('vi-VN')} từ khớp`
-            : `${list.length.toLocaleString('vi-VN')} từ khớp`;
+            ? `Hiển thị 180 / ${list.length.toLocaleString('vi-VN')} từ offline (+ Wiktionary Live)`
+            : `${list.length.toLocaleString('vi-VN')} từ offline (+ Wiktionary Live)`;
       }
 
       function openDictModal() {
@@ -1563,7 +1662,7 @@
       // 8. GẮN SỰ KIỆN & KHỞI TẠO
       // =========================================================================
       function init() {
-        document.getElementById('dictCountBadge').textContent = String(DICT_LIST.length);
+        document.getElementById('dictCountBadge').textContent = `${DICT_LIST.length.toLocaleString('vi-VN')}+`;
         document.getElementById('quizCountBadge').textContent = String(FILL_QUESTIONS.length);
 
         document.getElementById('tabChain').addEventListener('click', () => setActiveTab('chain'));
