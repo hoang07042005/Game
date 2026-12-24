@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="EvoClash VN logo">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="55%" stop-color="#1c0d0d"/>
+      <stop offset="100%" stop-color="#09090d"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b00" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#e11d48" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="48" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="106" fill="url(#aura)"/>
+  <circle cx="128" cy="128" r="90" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="16 10"/>
+  <!-- Diagonal blazing greatsword -->
+  <g transform="translate(128,128) rotate(-38)">
+    <polygon points="0,-108 18,-62 12,18 -12,18 -18,-62" fill="url(#blade)" stroke="#fef9c3" stroke-width="2.5"/>
+    <rect x="-4" y="-88" width="8" height="96" rx="4" fill="#fff7ed" opacity="0.55"/>
+    <polygon points="-38,16 38,16 26,32 -26,32" fill="url(#gold)" stroke="#451a03" stroke-width="3"/>
+    <rect x="-9" y="32" width="18" height="40" rx="5" fill="#1e1b18" stroke="#f59e0b" stroke-width="2"/>
+    <polygon points="0,70 12,84 0,98 -12,84" fill="url(#gold)" stroke="#451a03" stroke-width="2"/>
+  </g>
+  <!-- Armored warrior crest -->
+  <g transform="translate(128,136)">
+    <path d="M-36,-10 Q-56,-56 -24,-62 Q-28,-32 -14,-18 Z" fill="url(#gold)" stroke="#451a03" stroke-width="2"/>
+    <path d="M36,-10 Q56,-56 24,-62 Q28,-32 14,-18 Z" fill="url(#gold)" stroke="#451a03" stroke-width="2"/>
+    <circle cx="0" cy="0" r="38" fill="#18181b" stroke="#f97316" stroke-width="4"/>
+    <circle cx="0" cy="0" r="28" fill="#27272a"/>
+    <ellipse cx="-11" cy="-3" rx="6.5" ry="5" fill="#fef08a"/>
+    <ellipse cx="11" cy="-3" rx="6.5" ry="5" fill="#fef08a"/>
+    <circle cx="-11" cy="-3" r="2.5" fill="#ef4444"/>
+    <circle cx="11" cy="-3" r="2.5" fill="#ef4444"/>
+  </g>
+  <!-- Floating XP orbs & sparks -->
+  <circle cx="52" cy="70" r="7" fill="#38bdf8"/>
+  <circle cx="204" cy="84" r="9" fill="#f59e0b"/>
+  <circle cx="64" cy="192" r="6" fill="#ec4899"/>
+  <circle cx="196" cy="186" r="5" fill="#fef08a"/>
+</svg>

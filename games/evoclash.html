@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EvoClash VN - Đấu Trường Tiến Hóa 36 Cấp</title>
+    <meta name="description" content="EvoClash VN: Đấu trường sinh tồn tiến hóa 36 cấp độ — nhặt ngọc XP, chém hạ đối thủ cướp 2/3 điểm và giữ vững Cấp 36 trong 10 phút.">
+    <link rel="icon" type="image/svg+xml" href="../images/hub/logo-evoclash.svg">
+    <link rel="stylesheet" href="../styles/tailwind.css?v=20261222">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #09090d;
+            --panel-bg: rgba(18, 18, 26, 0.92);
+            --fire-orange: #ff5722;
+            --fire-red: #ef4444;
+            --fire-gold: #f59e0b;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: var(--bg-dark); color: #f8fafc; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Chakra Petch', sans-serif; }
+        canvas#gameCanvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+        .btn-fire { background: linear-gradient(135deg, #ff6b00 0%, #e11d48 100%); box-shadow: 0 4px 20px rgba(255, 87, 34, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.3); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-fire:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); box-shadow: 0 8px 28px rgba(255, 87, 34, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4); }
+        .btn-fire:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+        .btn-glass { background: rgba(30, 30, 44, 0.85); border: 1px solid rgba(255, 115, 0, 0.25); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35); transition: all 0.2s ease; }
+        .btn-glass:hover:not(:disabled) { background: rgba(45, 35, 50, 0.95); border-color: rgba(255, 115, 0, 0.65); transform: translateY(-1px); }
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        #rotatePrompt { display: none; }
+        @media (max-width: 900px) and (orientation: portrait) {
+            #rotatePrompt.show-rotate { display: flex !important; }
+        }
+        @keyframes tiltPhone { 0%, 100% { transform: rotate(0deg); } 40%, 60% { transform: rotate(-90deg); } }
+        .phone-tilt { display: inline-block; animation: tiltPhone 2s ease-in-out infinite; }
+        .panel-fire { background: var(--panel-bg); border: 1px solid rgba(255, 107, 0, 0.3); box-shadow: 0 0 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(255, 69, 0, 0.12); backdrop-filter: blur(12px); }
+        @media (max-width: 767px) {
+            .panel-fire, #mainMenu, #deathModal, #vaultModal, #guideModal, #leaderboardModal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+            .panel-fire { background: rgba(18, 18, 26, 0.96); }
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 15, 22, 0.8); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ff6b00, #dc2626); border-radius: 4px; }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 15px rgba(255, 107, 0, 0.5); } 50% { box-shadow: 0 0 30px rgba(239, 68, 68, 0.9); } }
+        .animate-fire-glow { animation: pulseGlow 2s infinite; }
+        @keyframes toastSlide { 0% { transform: translate(-50%, -20px); opacity: 0; } 15% { transform: translate(-50%, 0); opacity: 1; } 85% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -20px); opacity: 0; } }
+        .toast-anim { animation: toastSlide 3s forwards; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <div id="toastContainer" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- Gợi ý xoay ngang màn hình trên Mobile -->
+    <div id="rotatePrompt" class="fixed inset-0 z-50 bg-black/95 items-center justify-center p-6 text-center">
+        <div class="panel-fire rounded-3xl max-w-sm w-full p-6 space-y-4">
+            <div class="text-5xl phone-tilt">📱</div>
+            <h2 class="font-display text-2xl font-bold text-orange-400">Xoay Ngang Màn Hình</h2>
+            <p class="text-sm text-zinc-300 leading-relaxed">Để đấu trường rộng rãi và dễ điều khiển nhất trên mobile, hãy xoay ngang điện thoại và bật chế độ toàn màn hình.</p>
+            <div class="space-y-2.5">
+                <button type="button" onclick="enterLandscapeFullscreen()" class="btn-fire w-full py-3 rounded-2xl font-display font-bold text-sm text-white cursor-pointer">⛶ Xoay ngang &amp; Toàn màn hình</button>
+                <button type="button" onclick="dismissRotatePrompt()" class="btn-glass w-full py-2.5 rounded-2xl text-xs font-bold text-zinc-300 cursor-pointer">Tiếp tục chơi màn dọc</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH CHÍNH -->
+    <div id="mainMenu" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+        <div class="panel-fire rounded-3xl w-full max-w-xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-56 h-56 bg-orange-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-56 h-56 bg-red-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6 relative z-10">
+                <div class="flex items-center gap-2 bg-zinc-900/90 border border-amber-500/40 px-3.5 py-2 rounded-2xl">
+                    <span class="text-xl">🪙</span>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-amber-400/80 font-semibold">Kho Xu</div>
+                        <div id="menuCoins" class="font-display font-bold text-lg text-amber-400 leading-none">0</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <a href="../index.html" class="btn-glass px-3 py-2 rounded-2xl text-xs font-bold text-zinc-200 flex items-center gap-1 cursor-pointer">← Hub</a>
+                    <button id="btnDailyReward" onclick="claimDailyReward()" class="btn-glass px-3 py-2 rounded-2xl text-xs font-bold text-amber-300 flex items-center gap-1 cursor-pointer">
+                        <span>🎁</span><span id="dailyRewardText">Điểm danh (+50)</span>
+                    </button>
+                    <button id="btnToggleFullscreen" type="button" onclick="toggleFullscreen()" class="btn-glass p-2 rounded-2xl text-zinc-300 hover:text-white cursor-pointer" title="Toàn màn hình">⛶</button>
+                    <button id="btnToggleSound" onclick="toggleSound()" class="btn-glass p-2 rounded-2xl text-zinc-300 hover:text-white cursor-pointer" title="Bật/Tắt âm thanh">🔊</button>
+                </div>
+            </div>
+
+            <div class="text-center mb-6 relative z-10">
+                <div class="inline-block px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/40 text-orange-400 text-xs font-bold tracking-widest uppercase mb-2">
+                    36 Cấp Độ Tiến Hóa • Đấu Trường Sinh Tồn
+                </div>
+                <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-r from-amber-300 via-orange-500 to-red-500 bg-clip-text text-transparent drop-shadow">
+                    EVOCLASH VN
+                </h1>
+                <p class="text-zinc-400 text-sm mt-1.5">Nhặt ngọc, chém hạ đối thủ cướp 2/3 điểm và thống trị Cấp 36!</p>
+            </div>
+
+            <div class="space-y-3 mb-6 relative z-10">
+                <input id="playerNameInput" type="text" maxlength="16" placeholder="Nhập tên chiến binh của bạn..."
+                    class="w-full px-4 py-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-700 focus:border-orange-500 focus:outline-none text-white font-semibold text-center text-base placeholder-zinc-500 transition">
+                <button onclick="startGame()" class="btn-fire w-full py-4 rounded-2xl font-display font-bold text-xl tracking-wider text-white uppercase cursor-pointer">
+                    ⚔️ CHƠI NGAY
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 relative z-10">
+                <button onclick="openModal('vaultModal')" class="btn-glass py-3 px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <span class="text-xl">🛡️</span>
+                    <span class="text-xs font-bold text-zinc-200">Kho Cấp Mở</span>
+                    <span id="unlockedCountBadge" class="text-[10px] text-orange-400 font-semibold">1 / 36</span>
+                </button>
+                <button onclick="openModal('guideModal')" class="btn-glass py-3 px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <span class="text-xl">📖</span>
+                    <span class="text-xs font-bold text-zinc-200">Hướng Dẫn</span>
+                    <span class="text-[10px] text-zinc-400">Luật &amp; Mẹo</span>
+                </button>
+                <button onclick="openModal('leaderboardModal')" class="btn-glass py-3 px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <span class="text-xl">🏆</span>
+                    <span class="text-xs font-bold text-zinc-200">BXH Cấp Cao</span>
+                    <span class="text-[10px] text-amber-400">Server Top</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HUD TRONG TRẬN -->
+    <div id="gameHUD" class="fixed inset-0 z-20 pointer-events-none hidden">
+        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-2 max-w-[230px] sm:max-w-xs">
+            <div class="panel-fire rounded-2xl px-3 py-2 flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center font-display font-bold text-base text-white shadow shrink-0">
+                    <span id="hudLevel">1</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div id="hudEvoName" class="font-display font-bold text-xs sm:text-sm text-orange-400 truncate">Người Nguyên Thủy</div>
+                    <div class="text-[11px] text-zinc-300 flex items-center gap-1.5">
+                        <span>Điểm: <b id="hudScore" class="text-white">0</b></span>
+                        <span>•</span>
+                        <span>Hạ: <b id="hudKills" class="text-red-400">0</b></span>
+                    </div>
+                </div>
+                <button id="btnHudFullscreen" type="button" onclick="toggleFullscreen()" class="pointer-events-auto text-[11px] font-bold text-zinc-300 hover:text-white px-2 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700 shrink-0 cursor-pointer" title="Toàn màn hình">⛶</button>
+                <a href="../index.html" class="pointer-events-auto text-[11px] font-bold text-zinc-300 hover:text-white px-2 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700 shrink-0" title="Về GameHub">🏠</a>
+            </div>
+            <div id="lvl36TimerBox" class="hidden panel-fire rounded-2xl px-4 py-2.5 border-amber-400/70 animate-fire-glow">
+                <div class="text-[11px] uppercase tracking-wider font-bold text-amber-300 flex items-center gap-1.5">
+                    <span>🔥</span> <span id="lvl36StatusLabel">GIỮ FULL CẤP 36 (10 PHÚT)</span>
+                </div>
+                <div id="lvl36TimerText" class="font-display font-bold text-2xl text-white tracking-wider mt-0.5">10:00</div>
+                <div id="lvl36RankScoreBox" class="hidden text-xs text-emerald-400 font-bold mt-0.5">
+                    Điểm BXH Server: <span id="hudServerRankScore">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute top-3 right-3 sm:top-4 sm:right-4 panel-fire rounded-2xl p-2.5 w-36 sm:w-52">
+            <div class="text-[10px] sm:text-[11px] font-display font-bold uppercase tracking-wider text-orange-400 mb-1.5 flex items-center justify-between">
+                <span>🏆 BXH</span>
+                <span class="text-zinc-500">Top 5</span>
+            </div>
+            <div id="liveLeaderboard" class="space-y-1 text-[10.5px] sm:text-xs"></div>
+        </div>
+
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md flex flex-col items-center gap-1.5">
+            <div class="w-40 h-2 bg-zinc-900/90 rounded-full overflow-hidden border border-zinc-700/80">
+                <div id="hudDashBar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-75" style="width: 100%"></div>
+            </div>
+            <div class="w-full panel-fire rounded-2xl p-2">
+                <div class="flex justify-between text-[11px] font-bold px-1 mb-1">
+                    <span class="text-orange-300" id="hudXpLabel">Cấp 1 → Cấp 2</span>
+                    <span class="text-zinc-300" id="hudXpNumbers">0 / 500</span>
+                </div>
+                <div class="w-full h-3.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                    <div id="hudXpBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-600 transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-20 sm:bottom-4 right-3 sm:right-4 panel-fire rounded-2xl p-1.5">
+            <canvas id="minimapCanvas" width="120" height="120" class="rounded-xl bg-zinc-950 block w-20 h-20 sm:w-32 sm:h-32"></canvas>
+        </div>
+
+        <div id="mobileControls" class="md:hidden fixed bottom-20 left-3 flex gap-2.5 pointer-events-auto">
+            <button id="btnMobileAttack" type="button" class="w-16 h-16 rounded-full btn-fire font-bold text-2xl flex items-center justify-center shadow-lg active:scale-90">⚔️</button>
+            <button id="btnMobileDash" type="button" class="w-14 h-14 rounded-full bg-cyan-600/90 border border-cyan-300/50 font-bold text-xl flex items-center justify-center shadow-lg active:scale-90 self-end">⚡</button>
+        </div>
+    </div>
+
+    <!-- DEATH MODAL -->
+    <div id="deathModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="panel-fire rounded-3xl w-full max-w-md p-6 text-center">
+            <div class="text-4xl mb-2">💀</div>
+            <h2 class="font-display text-3xl font-bold text-red-500 mb-1">BẠN ĐÃ BỊ HẠ GỤC!</h2>
+            <p id="killedByText" class="text-zinc-400 text-sm mb-5">Bị tiêu diệt bởi đối thủ</p>
+            <div class="grid grid-cols-3 gap-2 bg-zinc-900/80 rounded-2xl p-3.5 mb-5 border border-zinc-800">
+                <div><div class="text-[11px] text-zinc-400">Cấp độ</div><div id="deathLevel" class="font-display font-bold text-xl text-orange-400">1</div></div>
+                <div><div class="text-[11px] text-zinc-400">Tổng điểm</div><div id="deathScore" class="font-display font-bold text-xl text-white">0</div></div>
+                <div><div class="text-[11px] text-zinc-400">Hạ gục</div><div id="deathKills" class="font-display font-bold text-xl text-red-400">0</div></div>
+            </div>
+            <div class="space-y-3">
+                <button id="btnRevive" onclick="revivePlayer()" class="btn-fire w-full py-3.5 rounded-2xl font-display font-bold text-base text-white flex items-center justify-center gap-2 cursor-pointer">
+                    <span>⚡ HỒI SINH GIỮ CẤP (10 🪙)</span>
+                </button>
+                <div class="text-xs text-amber-400/90">Xu hiện có: <b id="deathCoins">0</b> 🪙 (Kèm 3 giây khiên bất tử)</div>
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <button onclick="restartFromScratch()" class="btn-glass py-3 rounded-2xl font-bold text-sm text-zinc-200 cursor-pointer">🔄 Chơi lại</button>
+                    <button onclick="returnToMenu()" class="btn-glass py-3 rounded-2xl font-bold text-sm text-zinc-300 cursor-pointer">🏠 Trang chủ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VAULT MODAL -->
+    <div id="vaultModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div class="panel-fire rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-zinc-800 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-orange-400">🛡️ KHO CẤP MỞ (36 CẤP TIẾN HÓA)</h2>
+                    <p class="text-xs text-zinc-400">Đạt đến cấp độ trong trận đấu để mở khóa vĩnh viễn hình dạng chiến binh</p>
+                </div>
+                <button onclick="closeModal('vaultModal')" class="btn-glass px-4 py-2 rounded-xl font-bold text-zinc-300 cursor-pointer">✕ Đóng</button>
+            </div>
+            <div id="vaultGrid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- GUIDE MODAL -->
+    <div id="guideModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div class="panel-fire rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-zinc-800 flex items-center justify-between">
+                <h2 class="font-display text-2xl font-bold text-orange-400">📖 HƯỚNG DẪN CHƠI</h2>
+                <button onclick="closeModal('guideModal')" class="btn-glass px-4 py-2 rounded-xl font-bold text-zinc-300 cursor-pointer">✕ Đóng</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-sm text-zinc-300 leading-relaxed">
+                <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800">
+                    <h3 class="font-display font-bold text-base text-amber-400 mb-1.5">🎮 1. Điều khiển</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Di chuyển:</b> Di chuột trên màn hình (hoặc chạm kéo trên điện thoại) để chiến binh chạy theo hướng đó.</li>
+                        <li><b>Vung vũ khí chém:</b> Click <b>Chuột Trái</b> hoặc nhấn phím <b>Space</b>.</li>
+                        <li><b>Tăng tốc (Dash):</b> Click <b>Chuột Phải</b> hoặc nhấn phím <b>Shift</b> để lướt nhanh né đòn hoặc truy đuổi.</li>
+                    </ul>
+                </div>
+                <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800">
+                    <h3 class="font-display font-bold text-base text-orange-400 mb-1.5">📈 2. Hệ thống 36 Cấp &amp; Luật Nhân Đôi Điểm</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Khởi đầu ở <b>Cấp 1 (Người Nguyên Thủy)</b> cầm gậy gỗ.</li>
+                        <li>Để lên Cấp 2 cần <b>500 điểm</b>. Mỗi cấp tiếp theo cần số điểm <b>gấp đôi cấp trước</b> (500 → 1K → 2K → 4K → 8K...).</li>
+                        <li>Mỗi khi lên cấp, nhân vật biến đổi hình thù mới, kích thước to hơn, vũ khí dài hơn và tầm đánh vòng cung rộng hơn!</li>
+                    </ul>
+                </div>
+                <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800">
+                    <h3 class="font-display font-bold text-base text-red-400 mb-1.5">⚔️ 3. Luật Cướp 2/3 Điểm</h3>
+                    <p>Chém trúng đối thủ bằng vũ khí sẽ hạ gục họ ngay lập tức. Bạn nhận ngay <b>2/3 (66.7%) tổng số điểm</b> của đối thủ đó!</p>
+                </div>
+                <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800">
+                    <h3 class="font-display font-bold text-base text-emerald-400 mb-1.5">🔥 4. Thử Thách Cấp 36 &amp; Xếp Hạng Server</h3>
+                    <p>Khi đạt <b>Cấp 36</b> và tích đầy 100% thanh điểm, đồng hồ <b>10 phút (10:00)</b> kích hoạt. Giữ vững đủ 10 phút không chết để ghi danh <b>BXH Server Cấp Cao</b>!</p>
+                </div>
+                <div class="bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800">
+                    <h3 class="font-display font-bold text-base text-amber-300 mb-1.5">🪙 5. Quy tắc Tiền Xu &amp; Hồi Sinh</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Điểm danh hàng ngày:</b> Nhận <b>+50 Xu</b> mỗi ngày tại màn hình chính.</li>
+                        <li><b>Hồi sinh:</b> Tiêu <b>10 Xu</b> để hồi sinh giữ nguyên cấp độ hiện tại (kèm 3 giây khiên bất tử).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD MODAL -->
+    <div id="leaderboardModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div class="panel-fire rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-zinc-800 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-amber-400">🏆 BXH SERVER CẤP CAO</h2>
+                    <p class="text-xs text-zinc-400">Vinh danh các chiến binh vượt qua thử thách giữ Full Cấp 36 trong 10 phút</p>
+                </div>
+                <button onclick="closeModal('leaderboardModal')" class="btn-glass px-4 py-2 rounded-xl font-bold text-zinc-300 cursor-pointer">✕ Đóng</button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto"><div id="serverLeaderboardList" class="space-y-2"></div></div>
+        </div>
+    </div>
+
+<script>
+const isMobilePerf = Boolean(window.matchMedia && window.matchMedia('(max-width: 767px), (pointer: coarse)').matches);
+const EMBED_PARAMS = new URLSearchParams(location.search);
+const IS_EMBED = EMBED_PARAMS.get('embed') === '1';
+const EMBED_DIFF = EMBED_PARAMS.get('difficulty') || 'normal';
+const EMBED_WIN_LEVEL = EMBED_DIFF === 'extreme' ? 8 : EMBED_DIFF === 'hard' ? 5 : 3;
+let embedWonSent = false;
+
+function emitRoomEvent(type, extra = {}) {
+    try {
+        if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type, score: player ? Math.floor(player.score) : 0, ...extra }, location.origin);
+        }
+    } catch {}
+}
+
+function formatNumber(num) {
+    if (num < 1000) return Math.floor(num).toString();
+    const suffixes = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+    const tier = Math.floor(Math.log10(Math.abs(num)) / 3);
+    if (tier === 0) return Math.floor(num).toString();
+    const suffix = suffixes[tier] || `e${tier * 3}`;
+    const scale = Math.pow(10, tier * 3);
+    const scaled = num / scale;
+    return (scaled >= 100 ? scaled.toFixed(0) : scaled >= 10 ? scaled.toFixed(1) : scaled.toFixed(2)).replace(/\.00$|\.0$/, '') + suffix;
+}
+
+function getXpRequiredForLevel(level) { return 500 * Math.pow(2, level - 1); }
+
+const EVOLUTIONS = [
+    { level: 1,  name: "Người Nguyên Thủy",     body: "#d6a47c", accent: "#78350f", helmet: "hair",      weapon: "club",       wColor: "#92400e", aura: null },
+    { level: 2,  name: "Thợ Săn Đá",            body: "#c89666", accent: "#57534e", helmet: "bandana",   weapon: "stone_axe",  wColor: "#a8a29e", aura: null },
+    { level: 3,  name: "Chiến Binh Bộ Lạc",     body: "#b88655", accent: "#dc2626", helmet: "feather",   weapon: "spear",      wColor: "#b45309", aura: null },
+    { level: 4,  name: "Lính Giáo Đồng",        body: "#e2b887", accent: "#d97706", helmet: "bronze",    weapon: "spear",      wColor: "#f59e0b", aura: null },
+    { level: 5,  name: "Dân Binh Rìu Sắt",      body: "#cbd5e1", accent: "#475569", helmet: "cap",       weapon: "axe",        wColor: "#94a3b8", aura: null },
+    { level: 6,  name: "Kiếm Sĩ Tập Sự",        body: "#94a3b8", accent: "#2563eb", helmet: "iron",      weapon: "sword",      wColor: "#e2e8f0", aura: null },
+    { level: 7,  name: "Cướp Biển Hải Tặc",     body: "#f1c27d", accent: "#1e293b", helmet: "pirate",    weapon: "cutlass",    wColor: "#cbd5e1", aura: null },
+    { level: 8,  name: "Lính Đánh Thuê",        body: "#64748b", accent: "#b91c1c", helmet: "iron",      weapon: "broadsword", wColor: "#cbd5e1", aura: null },
+    { level: 9,  name: "Chiến Binh Viking",     body: "#e0ac69", accent: "#991b1b", helmet: "viking",    weapon: "hammer",     wColor: "#94a3b8", aura: null },
+    { level: 10, name: "Hiệp Sĩ Bạc",           body: "#e2e8f0", accent: "#3b82f6", helmet: "knight",    weapon: "sword",      wColor: "#f8fafc", aura: "rgba(59,130,246,0.25)" },
+    { level: 11, name: "Ninja Bóng Đêm",        body: "#1e293b", accent: "#ef4444", helmet: "ninja",     weapon: "katana",     wColor: "#e2e8f0", aura: null },
+    { level: 12, name: "Samurai Ronin",         body: "#7f1d1d", accent: "#f59e0b", helmet: "samurai",   weapon: "katana",     wColor: "#f8fafc", aura: "rgba(239,68,68,0.25)" },
+    { level: 13, name: "Đấu Sĩ La Mã",          body: "#b45309", accent: "#dc2626", helmet: "spartan",   weapon: "gladius",    wColor: "#fbbf24", aura: null },
+    { level: 14, name: "Kỵ Sĩ Trường Thương",   body: "#334155", accent: "#eab308", helmet: "knight",    weapon: "halberd",    wColor: "#cbd5e1", aura: null },
+    { level: 15, name: "Tướng Quân Thiết Giáp", body: "#475569", accent: "#f97316", helmet: "horned",    weapon: "battleaxe",  wColor: "#e2e8f0", aura: "rgba(249,115,22,0.28)" },
+    { level: 16, name: "Thích Khách Độc Dược",  body: "#064e3b", accent: "#10b981", helmet: "hood",      weapon: "dagger_lg",  wColor: "#34d399", aura: "rgba(16,185,129,0.28)" },
+    { level: 17, name: "Hiệp Sĩ Thánh Chiến",   body: "#f8fafc", accent: "#eab308", helmet: "paladin",   weapon: "greatsword", wColor: "#fde047", aura: "rgba(250,204,21,0.3)" },
+    { level: 18, name: "Kẻ Săn Quỷ",            body: "#27272a", accent: "#dc2626", helmet: "hood",      weapon: "scythe",     wColor: "#ef4444", aura: "rgba(220,38,38,0.3)" },
+    { level: 19, name: "Pháp Sư Chiến Trận",    body: "#312e81", accent: "#818cf8", helmet: "crown",     weapon: "staff",      wColor: "#a5b4fc", aura: "rgba(129,140,248,0.35)" },
+    { level: 20, name: "Kỵ Sĩ Rồng Lửa",        body: "#991b1b", accent: "#fb923c", helmet: "dragon",    weapon: "dragonblade",wColor: "#f97316", aura: "rgba(249,115,22,0.4)" },
+    { level: 21, name: "Lãnh Chúa Băng Giá",    body: "#0c4a6e", accent: "#38bdf8", helmet: "crown",     weapon: "iceblade",   wColor: "#7dd3fc", aura: "rgba(56,189,248,0.4)" },
+    { level: 22, name: "Chiến Thần Sấm Sét",    body: "#1e1b4b", accent: "#facc15", helmet: "spartan",   weapon: "thunderaxe", wColor: "#fde047", aura: "rgba(250,204,21,0.4)" },
+    { level: 23, name: "Tử Thần Lưỡi Hái",      body: "#09090b", accent: "#a855f7", helmet: "hood",      weapon: "scythe",     wColor: "#c084fc", aura: "rgba(168,85,247,0.4)" },
+    { level: 24, name: "Ác Quỷ Địa Ngục",       body: "#7f1d1d", accent: "#ef4444", helmet: "demon",     weapon: "demonblade", wColor: "#f87171", aura: "rgba(239,68,68,0.45)" },
+    { level: 25, name: "Chiến Binh Cơ Khí",     body: "#3f3f46", accent: "#06b6d4", helmet: "cyber",     weapon: "laserblade", wColor: "#22d3ee", aura: "rgba(6,182,212,0.45)" },
+    { level: 26, name: "Hộ Vệ Thiên Hà",        body: "#1e3a8a", accent: "#60a5fa", helmet: "cyber",     weapon: "halberd",    wColor: "#93c5fd", aura: "rgba(96,165,250,0.45)" },
+    { level: 27, name: "Bá Chủ Hắc Ám",         body: "#18181b", accent: "#9333ea", helmet: "horned",    weapon: "greatsword", wColor: "#a855f7", aura: "rgba(147,51,234,0.48)" },
+    { level: 28, name: "Phượng Hoàng Lửa",      body: "#c2410c", accent: "#fde047", helmet: "phoenix",   weapon: "dragonblade",wColor: "#fbbf24", aura: "rgba(251,146,60,0.5)" },
+    { level: 29, name: "Thiên Sứ Ánh Sáng",     body: "#fef08a", accent: "#ffffff", helmet: "halo",      weapon: "greatsword", wColor: "#ffffff", aura: "rgba(254,240,138,0.55)" },
+    { level: 30, name: "Titan Cổ Đại",          body: "#44403c", accent: "#f97316", helmet: "crown",     weapon: "hammer",     wColor: "#fb923c", aura: "rgba(249,115,22,0.5)" },
+    { level: 31, name: "Long Đế Bất Diệt",      body: "#b91c1c", accent: "#fbbf24", helmet: "dragon",    weapon: "dragonblade",wColor: "#fde047", aura: "rgba(251,191,36,0.55)" },
+    { level: 32, name: "Chúa Tể Hư Không",      body: "#2e1065", accent: "#e879f9", helmet: "demon",     weapon: "scythe",     wColor: "#f0abfc", aura: "rgba(232,121,249,0.55)" },
+    { level: 33, name: "Thần Chiến Tranh",      body: "#991b1b", accent: "#f59e0b", helmet: "spartan",   weapon: "battleaxe",  wColor: "#fbbf24", aura: "rgba(239,68,68,0.6)" },
+    { level: 34, name: "Hoàng Đế Vũ Trụ",       body: "#0f172a", accent: "#38bdf8", helmet: "halo",      weapon: "laserblade", wColor: "#7dd3fc", aura: "rgba(56,189,248,0.6)" },
+    { level: 35, name: "Thực Thể Siêu Nhiên",   body: "#fafafa", accent: "#f43f5e", helmet: "phoenix",   weapon: "dragonblade",wColor: "#fb7185", aura: "rgba(244,63,94,0.65)" },
+    { level: 36, name: "Thần Hủy Diệt Tối Thượng", body: "#09090b", accent: "#ff4500", helmet: "god",    weapon: "godblade",   wColor: "#ff6b00", aura: "rgba(255,69,0,0.75)" }
+].map((e, idx) => {
+    const lvl = idx + 1;
+    const radius = 22 + lvl * 2.2;
+    const weaponLength = 38 + lvl * 4.8;
+    return { ...e, radius, weaponLength, attackRange: radius + weaponLength * 0.92 };
+});
+
+const STORAGE_KEY = 'evoclash_vn_save_v1';
+const DEFAULT_SERVER_LB = [
+    { name: "Hỏa Long Đế", score: 18450, date: "Hôm nay" },
+    { name: "Sát Thần 99", score: 14200, date: "Hôm nay" },
+    { name: "Vua Tiến Hóa", score: 9850, date: "Hôm qua" },
+    { name: "Kiếm Ma VN", score: 6400, date: "2 ngày trước" },
+    { name: "Bóng Đêm 36", score: 3120, date: "3 ngày trước" }
+];
+let saveData = { coins: 50, lastDailyDate: "", maxUnlockedLevel: 1, playerName: "", serverLeaderboard: [...DEFAULT_SERVER_LB] };
+
+function loadSaveData() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            saveData = { ...saveData, ...parsed };
+            if (!Array.isArray(saveData.serverLeaderboard) || !saveData.serverLeaderboard.length) saveData.serverLeaderboard = [...DEFAULT_SERVER_LB];
+        }
+    } catch {}
+    updateMenuUI();
+}
+function persistSaveData() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
+    updateMenuUI();
+}
+function getTodayString() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function updateMenuUI() {
+    document.getElementById('menuCoins').textContent = saveData.coins;
+    document.getElementById('deathCoins').textContent = saveData.coins;
+    document.getElementById('unlockedCountBadge').textContent = `${saveData.maxUnlockedLevel} / 36`;
+    const nameInput = document.getElementById('playerNameInput');
+    if (nameInput && !nameInput.value && saveData.playerName) nameInput.value = saveData.playerName;
+    const btnDaily = document.getElementById('btnDailyReward');
+    const txtDaily = document.getElementById('dailyRewardText');
+    if (saveData.lastDailyDate === getTodayString()) {
+        btnDaily.disabled = true; btnDaily.classList.add('opacity-50', 'cursor-not-allowed');
+        txtDaily.textContent = "Đã điểm danh";
+    } else {
+        btnDaily.disabled = false; btnDaily.classList.remove('opacity-50', 'cursor-not-allowed');
+        txtDaily.textContent = "Điểm danh (+50)";
+    }
+}
+function claimDailyReward() {
+    const today = getTodayString();
+    if (saveData.lastDailyDate === today) { showToast("Bạn đã nhận thưởng điểm danh hôm nay rồi!", "amber"); return; }
+    saveData.coins += 50; saveData.lastDailyDate = today; persistSaveData(); playSound('levelup');
+    showToast("🎉 Điểm danh thành công! Nhận +50 Xu", "emerald");
+}
+function showToast(message, color = "orange") {
+    const container = document.getElementById('toastContainer');
+    const div = document.createElement('div');
+    const colorMap = {
+        orange: "border-orange-500 text-orange-200 bg-zinc-900/95",
+        emerald: "border-emerald-500 text-emerald-200 bg-zinc-900/95",
+        red: "border-red-500 text-red-200 bg-zinc-900/95",
+        amber: "border-amber-500 text-amber-200 bg-zinc-900/95"
+    };
+    div.className = `toast-anim px-5 py-2.5 rounded-2xl border font-bold text-sm shadow-xl ${colorMap[color] || colorMap.orange}`;
+    div.textContent = message;
+    container.appendChild(div);
+    setTimeout(() => div.remove(), 3100);
+}
+
+let audioCtx = null, soundEnabled = true;
+function initAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+}
+function toggleSound() { soundEnabled = !soundEnabled; document.getElementById('btnToggleSound').textContent = soundEnabled ? "🔊" : "🔇"; }
+function playSound(type) {
+    if (!soundEnabled) return;
+    try {
+        initAudio(); if (!audioCtx) return;
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'slash') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(320, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
+            gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now); osc.stop(now + 0.15);
+        } else if (type === 'orb') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(520 + Math.random() * 200, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+            gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'kill') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(180, now); osc.frequency.exponentialRampToValueAtTime(45, now + 0.25);
+            gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'levelup') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(554, now + 0.08);
+            osc.frequency.setValueAtTime(659, now + 0.16); osc.frequency.setValueAtTime(880, now + 0.24);
+            gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now); osc.stop(now + 0.42);
+        }
+    } catch {}
+}
+
+function drawWeapon(ctx, evo, len) {
+    ctx.save();
+    const w = Math.max(4.5, evo.radius * 0.165);
+    const ol = Math.max(1.8, evo.radius * 0.065);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#0f111a';
+    ctx.lineWidth = ol;
+
+    switch (evo.weapon) {
+        case 'club':
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath();
+            ctx.moveTo(0, -w * 0.55); ctx.lineTo(len * 0.92, -w * 1.45);
+            ctx.arc(len * 0.92, 0, w * 1.45, -Math.PI / 2, Math.PI / 2);
+            ctx.lineTo(0, w * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath(); ctx.ellipse(len * 0.72, -w * 0.45, len * 0.18, w * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+            // Wrapping leather band
+            ctx.fillStyle = '#451a03'; ctx.fillRect(len * 0.12, -w * 0.75, len * 0.1, w * 1.5);
+            break;
+
+        case 'stone_axe': case 'axe': case 'battleaxe': case 'thunderaxe':
+            ctx.fillStyle = '#6b3e1f'; ctx.fillRect(0, -w * 0.42, len * 0.96, w * 0.84); ctx.strokeRect(0, -w * 0.42, len * 0.96, w * 0.84);
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath();
+            ctx.moveTo(len * 0.62, -w * 0.4);
+            ctx.quadraticCurveTo(len * 0.82, -w * 2.95, len * 1.08, -w * 1.9);
+            ctx.lineTo(len * 0.98, 0);
+            if (evo.weapon === 'battleaxe' || evo.weapon === 'thunderaxe') {
+                ctx.lineTo(len * 1.08, w * 1.9);
+                ctx.quadraticCurveTo(len * 0.82, w * 2.95, len * 0.62, w * 0.4);
+            } else ctx.lineTo(len * 0.62, w * 0.4);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Bright cutting bevel
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = Math.max(1.2, w * 0.25);
+            ctx.beginPath(); ctx.moveTo(len * 0.72, -w * 2.2); ctx.quadraticCurveTo(len * 1.02, -w * 1.3, len * 0.95, 0); ctx.stroke();
+            // Collar rivet
+            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.76, 0, w * 0.45, 0, Math.PI * 2); ctx.fill();
+            break;
+
+        case 'spear': case 'halberd': case 'staff':
+            ctx.fillStyle = evo.weapon === 'staff' ? '#3730a3' : '#6b3e1f';
+            ctx.fillRect(0, -w * 0.36, len * 0.88, w * 0.72); ctx.strokeRect(0, -w * 0.36, len * 0.88, w * 0.72);
+            if (evo.weapon === 'staff') {
+                ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.88, 0, w * 1.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(len * 0.88, -w * 0.35, w * 0.75, 0, Math.PI * 2); ctx.fill();
+            } else {
+                if (evo.weapon === 'halberd') {
+                    ctx.fillStyle = evo.wColor;
+                    ctx.beginPath(); ctx.moveTo(len * 0.62, -w * 0.3); ctx.quadraticCurveTo(len * 0.78, -w * 2.3, len * 0.9, -w * 1.2); ctx.lineTo(len * 0.82, -w * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+                }
+                ctx.fillStyle = evo.wColor;
+                ctx.beginPath(); ctx.moveTo(len * 0.75, -w * 1.05); ctx.lineTo(len * 1.15, 0); ctx.lineTo(len * 0.75, w * 1.05); ctx.lineTo(len * 0.83, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            break;
+
+        case 'hammer':
+            ctx.fillStyle = '#6b3e1f'; ctx.fillRect(0, -w * 0.42, len * 0.88, w * 0.84); ctx.strokeRect(0, -w * 0.42, len * 0.88, w * 0.84);
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath(); ctx.roundRect(len * 0.66, -w * 2.25, len * 0.36, w * 4.5, w * 0.45); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(len * 0.72, -w * 1.9, len * 0.24, w * 0.85);
+            ctx.fillStyle = evo.accent; ctx.fillRect(len * 0.66, -w * 0.45, len * 0.36, w * 0.9);
+            break;
+
+        case 'scythe':
+            ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -w * 0.36, len * 0.94, w * 0.72); ctx.strokeRect(0, -w * 0.36, len * 0.94, w * 0.72);
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath();
+            ctx.moveTo(len * 0.82, -w * 0.35);
+            ctx.quadraticCurveTo(len * 1.18, -w * 3.8, len * 0.28, -w * 3.2);
+            ctx.quadraticCurveTo(len * 0.84, -w * 1.8, len * 0.74, w * 0.35);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(1.2, w * 0.22);
+            ctx.beginPath(); ctx.moveTo(len * 0.88, -w * 1.2); ctx.quadraticCurveTo(len * 0.92, -w * 3.0, len * 0.38, -w * 3.05); ctx.stroke();
+            break;
+
+        case 'katana': case 'cutlass':
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, -w * 0.4, len * 0.22, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.22, w * 0.8);
+            ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.roundRect(len * 0.19, -w * 1.15, w * 0.55, w * 2.3, w * 0.2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath(); ctx.moveTo(len * 0.22, -w * 0.5); ctx.quadraticCurveTo(len * 0.72, -w * 0.9, len * 1.08, -w * 0.15); ctx.lineTo(len * 0.99, w * 0.42); ctx.lineTo(len * 0.22, w * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1.1, w * 0.2);
+            ctx.beginPath(); ctx.moveTo(len * 0.26, w * 0.2); ctx.quadraticCurveTo(len * 0.72, w * 0.15, len * 0.98, w * 0.25); ctx.stroke();
+            break;
+
+        case 'dagger_lg':
+            ctx.fillStyle = '#064e3b'; ctx.fillRect(0, -w * 0.38, len * 0.25, w * 0.76); ctx.strokeRect(0, -w * 0.38, len * 0.25, w * 0.76);
+            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.moveTo(len * 0.24, -w * 1.3); ctx.lineTo(len * 0.34, 0); ctx.lineTo(len * 0.24, w * 1.3); ctx.lineTo(len * 0.18, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath(); ctx.moveTo(len * 0.26, -w * 0.85); ctx.quadraticCurveTo(len * 0.72, -w * 0.95, len * 1.06, 0); ctx.quadraticCurveTo(len * 0.72, w * 0.95, len * 0.26, w * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
+            break;
+
+        default: {
+            // 2D Hero Swords / Greatswords / Dragon / Ice / Laser / God Blade
+            const isHeroic = evo.level >= 20;
+            // Handle
+            ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -w * 0.44, len * 0.22, w * 0.88); ctx.strokeRect(0, -w * 0.44, len * 0.22, w * 0.88);
+            // Pommel gem
+            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(0, 0, w * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Winged/ornate crossguard
+            ctx.fillStyle = evo.accent;
+            ctx.beginPath();
+            ctx.moveTo(len * 0.17, -w * (isHeroic ? 2.1 : 1.6));
+            ctx.lineTo(len * 0.30, -w * (isHeroic ? 1.4 : 1.1));
+            ctx.lineTo(len * 0.30, w * (isHeroic ? 1.4 : 1.1));
+            ctx.lineTo(len * 0.17, w * (isHeroic ? 2.1 : 1.6));
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Blade
+            if (!isMobilePerf && (evo.weapon === 'laserblade' || evo.weapon === 'godblade' || evo.weapon === 'dragonblade' || evo.weapon === 'iceblade')) {
+                ctx.shadowColor = evo.wColor; ctx.shadowBlur = 12;
+            }
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath();
+            ctx.moveTo(len * 0.24, -w * (isHeroic ? 1.05 : 0.88));
+            ctx.lineTo(len * 0.86, -w * (isHeroic ? 0.82 : 0.66));
+            ctx.lineTo(len * 1.1, 0);
+            ctx.lineTo(len * 0.86, w * (isHeroic ? 0.82 : 0.66));
+            ctx.lineTo(len * 0.24, w * (isHeroic ? 1.05 : 0.88));
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.shadowBlur = 0;
+            // Lower bevel shadow facet
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath(); ctx.moveTo(len * 0.24, 0); ctx.lineTo(len * 1.08, 0); ctx.lineTo(len * 0.86, w * (isHeroic ? 0.8 : 0.64)); ctx.lineTo(len * 0.24, w * (isHeroic ? 1.0 : 0.84)); ctx.closePath(); ctx.fill();
+            // Specular fuller ridge
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.beginPath(); ctx.moveTo(len * 0.28, -w * 0.22); ctx.lineTo(len * 0.92, -w * 0.08); ctx.lineTo(len * 0.92, w * 0.06); ctx.lineTo(len * 0.28, w * 0.16); ctx.closePath(); ctx.fill();
+            break;
+        }
+    }
+    ctx.restore();
+}
+
+function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
+    const evo = EVOLUTIONS[Math.min(EVOLUTIONS.length - 1, Math.max(0, evoIndex))];
+    const scale = options.scale || 1, r = evo.radius * scale, wLen = evo.weaponLength * scale;
+    const swingOffset = options.swingOffset || 0, invincible = options.invincible || false, isFull36 = options.isFull36 || false;
+    const ol = Math.max(2, r * 0.085);
+    const t = Date.now() * 0.005;
+
+    ctx.save(); ctx.translate(x, y);
+
+    // Subtle soft ground shadow (pure 2D grounding!)
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath(); ctx.ellipse(0, r * 0.26, r * 1.04, r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Tier Aura
+    if (evo.aura || isFull36) {
+        const pulse = 1 + Math.sin(t * 1.6) * 0.08;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.42 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = isFull36 ? 'rgba(255, 69, 0, 0.42)' : evo.aura; ctx.fill();
+    }
+    // Orbiting rings for mythic tiers (26+)
+    if (evo.level >= 26) {
+        ctx.save(); ctx.rotate(t * 0.45);
+        ctx.strokeStyle = evo.accent; ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1.5, r * 0.07);
+        ctx.setLineDash([r * 0.45, r * 0.35]);
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.28, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]); ctx.restore();
+    }
+    if (invincible) {
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.54, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)'; ctx.lineWidth = 3.5 * scale;
+        ctx.setLineDash([8 * scale, 6 * scale]); ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    ctx.rotate(angle);
+    ctx.strokeStyle = '#0f111a'; ctx.lineWidth = ol; ctx.lineJoin = 'round';
+
+    // === 1. BACK ACCESSORIES: CAPES, SCARVES, WINGS ===
+    const flutter = Math.sin(t * 2.2) * r * 0.14;
+    if (evo.helmet === 'dragon' || evo.helmet === 'demon' || evo.helmet === 'phoenix' || evo.helmet === 'god' || (evo.level >= 29 && evo.helmet === 'halo')) {
+        const wingCol = evo.helmet === 'phoenix' ? '#fb923c' : evo.helmet === 'god' ? '#ff4500' : evo.helmet === 'halo' ? '#fef9c3' : evo.accent;
+        for (const s of [-1, 1]) {
+            ctx.fillStyle = wingCol;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.15, s * r * 0.45);
+            ctx.quadraticCurveTo(-r * 0.95, s * (r * 1.55 + flutter * 0.5), -r * 1.48, s * (r * 1.25));
+            ctx.lineTo(-r * 0.95, s * r * 0.72);
+            ctx.lineTo(-r * 1.25, s * r * 0.48);
+            ctx.lineTo(-r * 0.45, s * r * 0.25);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+    } else if (evo.level >= 11 && evo.level <= 12) {
+        // Flowing ninja / samurai scarf
+        ctx.fillStyle = evo.accent;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.45, -r * 0.22);
+        ctx.quadraticCurveTo(-r * 1.15, -r * 0.35 + flutter, -r * 1.65, flutter * 1.4);
+        ctx.lineTo(-r * 1.45, r * 0.24 + flutter * 0.8);
+        ctx.quadraticCurveTo(-r * 0.95, r * 0.1 + flutter * 0.4, -r * 0.45, r * 0.22);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (evo.level >= 6) {
+        // Flowing knight/hero cape
+        ctx.fillStyle = evo.accent;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.2, -r * 0.72);
+        ctx.quadraticCurveTo(-r * 1.18, -r * 0.85 + flutter * 0.6, -r * 1.38, -r * 0.42 + flutter);
+        ctx.lineTo(-r * 1.22, r * 0.42 + flutter);
+        ctx.quadraticCurveTo(-r * 1.12, r * 0.82 + flutter * 0.5, -r * 0.2, r * 0.72);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // === 2. WEAPON (Right Hand) ===
+    ctx.save(); ctx.rotate(0.55 + swingOffset); ctx.translate(r * 0.62, r * 0.36); drawWeapon(ctx, evo, wLen); ctx.restore();
+
+    // === 3. 2D SHOULDER PAULDRONS & HANDS ===
+    // Left hand
+    ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.72, r * 0.27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Shoulders / Pauldrons (Lv 5+)
+    if (evo.level >= 5) {
+        ctx.fillStyle = evo.accent;
+        for (const s of [-1, 1]) {
+            ctx.beginPath(); ctx.ellipse(-r * 0.05, s * r * 0.86, r * 0.36, r * 0.26, s * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+    }
+
+    // === 4. MAIN 2D CEL-SHADED BODY ===
+    ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    // Cel-shade inner shadow & top highlight
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r - ol * 0.4, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.arc(-r * 0.28, r * 0.12, r * 0.96, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.ellipse(r * 0.28, -r * 0.38, r * 0.52, r * 0.28, -0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+    // === 5. DISTINCT 2D HELMETS & HEADGEAR ===
+    const h = evo.helmet;
+    if (h === 'hair') {
+        ctx.fillStyle = evo.accent;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.92, -r * 0.35); ctx.lineTo(-r * 1.12, -r * 0.05); ctx.lineTo(-r * 0.95, r * 0.35);
+        ctx.lineTo(-r * 0.6, r * 0.72); ctx.lineTo(-r * 0.15, r * 0.68); ctx.lineTo(0, r * 0.25);
+        ctx.lineTo(-r * 0.18, 0); ctx.lineTo(0, -r * 0.25); ctx.lineTo(-r * 0.15, -r * 0.68); ctx.lineTo(-r * 0.6, -r * 0.72);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (h === 'bandana' || h === 'feather') {
+        ctx.fillStyle = evo.accent; ctx.fillRect(-r * 0.55, -r * 0.88, r * 0.42, r * 1.76); ctx.strokeRect(-r * 0.55, -r * 0.88, r * 0.42, r * 1.76);
+        if (h === 'feather') {
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(-r * 0.6, -r * 0.85, r * 0.48, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+    } else if (h === 'spartan') {
+        ctx.fillStyle = evo.accent;
+        ctx.beginPath(); ctx.roundRect(-r * 0.95, -r * 0.24, r * 1.15, r * 0.48, r * 0.2); ctx.fill(); ctx.stroke();
+    } else if (h === 'pirate') {
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.moveTo(-r * 0.9, -r * 0.75); ctx.quadraticCurveTo(r * 0.1, -r * 1.0, r * 0.2, 0); ctx.quadraticCurveTo(r * 0.1, r * 1.0, -r * 0.9, r * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(-r * 0.28, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    } else if (h === 'samurai') {
+        ctx.fillStyle = evo.accent;
+        ctx.beginPath(); ctx.arc(-r * 0.18, 0, r * 0.78, Math.PI * 0.42, Math.PI * 1.58); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Golden crescent crest (Kuwagata)
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2, r * 0.13);
+        ctx.beginPath(); ctx.moveTo(r * 0.18, -r * 0.72); ctx.quadraticCurveTo(r * 0.35, 0, r * 0.18, r * 0.72); ctx.stroke();
+        ctx.strokeStyle = '#0f111a'; ctx.lineWidth = ol;
+    } else if (h === 'viking' || h === 'horned' || h === 'demon' || h === 'dragon' || h === 'god') {
+        ctx.fillStyle = h === 'god' ? '#fde047' : h === 'dragon' ? '#fbbf24' : '#f8fafc';
+        for (const s of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(r * 0.05, s * r * 0.72);
+            ctx.quadraticCurveTo(r * 0.38, s * r * 1.55, -r * 0.45, s * r * 1.48);
+            ctx.quadraticCurveTo(-r * 0.12, s * r * 1.05, -r * 0.25, s * r * 0.75);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(-r * 0.12, 0, r * 0.78, Math.PI * 0.38, Math.PI * 1.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (h === 'crown' || h === 'halo') {
+        ctx.strokeStyle = evo.accent; ctx.lineWidth = Math.max(2.5, r * 0.14);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.stroke();
+        if (h === 'crown') {
+            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f111a'; ctx.lineWidth = ol * 0.8;
+            for (const oy of [-0.45, 0, 0.45]) { ctx.beginPath(); ctx.arc(r * 0.56, r * oy, r * 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        }
+        ctx.strokeStyle = '#0f111a'; ctx.lineWidth = ol;
+    } else if (h === 'ninja') {
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-r * 0.1, 0, r * 0.86, Math.PI * 0.32, Math.PI * 1.68); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = evo.accent; ctx.fillRect(-r * 0.15, -r * 0.86, r * 0.22, r * 1.72);
+    } else if (h === 'cyber') {
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-r * 0.08, 0, r * 0.82, Math.PI * 0.35, Math.PI * 1.65); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing visor
+        ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.roundRect(r * 0.32, -r * 0.48, r * 0.26, r * 0.96, r * 0.12); ctx.fill(); ctx.stroke();
+    } else {
+        ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(-r * 0.15, 0, r * 0.8, Math.PI * 0.38, Math.PI * 1.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // === 6. EXPRESSIVE 2D EYES ===
+    if (h !== 'cyber') {
+        const eyeCol = evo.level >= 24 ? '#fef08a' : '#ffffff';
+        const pupilCol = evo.level >= 32 ? '#ef4444' : evo.level >= 20 ? '#f97316' : '#0f111a';
+        for (const s of [-1, 1]) {
+            ctx.fillStyle = eyeCol;
+            ctx.beginPath(); ctx.ellipse(r * 0.46, s * r * 0.28, r * 0.19, r * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0f111a'; ctx.lineWidth = Math.max(1.2, ol * 0.6); ctx.stroke();
+            ctx.fillStyle = pupilCol;
+            ctx.beginPath(); ctx.arc(r * 0.52, s * r * 0.28, r * 0.09, 0, Math.PI * 2); ctx.fill();
+        }
+        // Fierce angled eyebrows for high-level fighters
+        if (evo.level >= 8) {
+            ctx.strokeStyle = '#0f111a'; ctx.lineWidth = Math.max(1.8, r * 0.09);
+            ctx.beginPath();
+            ctx.moveTo(r * 0.32, -r * 0.48); ctx.lineTo(r * 0.55, -r * 0.22);
+            ctx.moveTo(r * 0.32, r * 0.48); ctx.lineTo(r * 0.55, r * 0.22);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+const miniCanvas = document.getElementById('minimapCanvas'), miniCtx = miniCanvas.getContext('2d');
+const WORLD_SIZE = 3800, BOT_COUNT = 22, ORB_COUNT = 240;
+const BOT_NAMES = ["Hỏa Long", "Bóng Ma", "Sói Đêm", "Chiến Thần", "Rồng Đỏ", "Tử Thần", "Lôi Phong", "Bạch Hổ", "Kiếm Khách", "Vô Địch", "Hắc Ám", "Đại Bàng", "Thợ Săn", "Lữ Bố", "Ác Quỷ", "Phượng Hoàng", "Bão Táp", "Kỵ Sĩ", "Sát Thủ", "Thiên Ma", "Cường Giả", "Huyết Kiếm", "Thần Sấm", "Bá Vương"];
+let gameState = 'menu', player = null, bots = [], orbs = [], particles = [], slashEffects = [], floatingTexts = [];
+let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, zoom: 1 };
+let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+let lastTime = 0;
+
+function createFighter(isPlayer, name, startLevel = 1, startScore = 0) {
+    const margin = 250;
+    return {
+        id: Math.random().toString(36).slice(2), isPlayer, name,
+        x: margin + Math.random() * (WORLD_SIZE - margin * 2), y: margin + Math.random() * (WORLD_SIZE - margin * 2),
+        angle: Math.random() * Math.PI * 2, level: startLevel, score: startScore, xpInLevel: 0, kills: 0, alive: true,
+        attacking: false, attackTimer: 0, attackDuration: 0.24, attackCooldown: 0, hitTargets: new Set(),
+        stamina: 100, isDashing: false, invincibleTimer: 0,
+        full36Reached: false, lvl36Timer: 600, serverRankActive: false, serverRankScore: 0,
+        aiTargetAngle: Math.random() * Math.PI * 2, aiChangeTimer: 0
+    };
+}
+
+function addScore(fighter, amount) {
+    if (!fighter.alive || amount <= 0) return;
+    fighter.score += amount; fighter.xpInLevel += amount;
+    while (fighter.level < 36) {
+        const req = getXpRequiredForLevel(fighter.level);
+        if (fighter.xpInLevel >= req) {
+            fighter.xpInLevel -= req; fighter.level++;
+            if (fighter.isPlayer) {
+                playSound('levelup');
+                spawnFloatingText(fighter.x, fighter.y - EVOLUTIONS[fighter.level - 1].radius - 20, `TIẾN HÓA CẤP ${fighter.level}!`, '#fbbf24', 22);
+                if (fighter.level > saveData.maxUnlockedLevel) { saveData.maxUnlockedLevel = fighter.level; persistSaveData(); }
+                if (IS_EMBED && !embedWonSent && fighter.level >= EMBED_WIN_LEVEL) { embedWonSent = true; emitRoomEvent('GAMEHUB_WIN', { passed: true }); }
+            }
+            spawnExplosion(fighter.x, fighter.y, EVOLUTIONS[fighter.level - 1].accent, 18);
+        } else break;
+    }
+    if (fighter.isPlayer) emitRoomEvent('GAMEHUB_SCORE');
+    if (fighter.level === 36) {
+        const req36 = getXpRequiredForLevel(36);
+        if (fighter.xpInLevel >= req36) {
+            fighter.xpInLevel = req36;
+            if (!fighter.full36Reached) {
+                fighter.full36Reached = true;
+                if (fighter.isPlayer) { playSound('levelup'); showToast("🔥 ĐÃ FULL ĐIỂM CẤP 36! Hãy giữ vững 10 phút để vào BXH Server!", "amber"); }
+            }
+        }
+    }
+}
+
+function spawnOrb(nearX = null, nearY = null) {
+    const baseReq = getXpRequiredForLevel(player ? player.level : 1);
+    const r = Math.random();
+    let tier = 'normal', value = Math.max(25, Math.floor(baseReq * 0.045)), radius = 7, color = '#38bdf8';
+    if (r > 0.94) { tier = 'super'; value = Math.max(180, Math.floor(baseReq * 0.22)); radius = 13; color = '#f59e0b'; }
+    else if (r > 0.78) { tier = 'rare'; value = Math.max(80, Math.floor(baseReq * 0.1)); radius = 10; color = '#ec4899'; }
+    else { const cols = ['#38bdf8', '#4ade80', '#a78bfa', '#fb7185']; color = cols[Math.floor(Math.random() * cols.length)]; }
+    const margin = 80;
+    return {
+        x: nearX !== null ? Math.max(margin, Math.min(WORLD_SIZE - margin, nearX)) : margin + Math.random() * (WORLD_SIZE - margin * 2),
+        y: nearY !== null ? Math.max(margin, Math.min(WORLD_SIZE - margin, nearY)) : margin + Math.random() * (WORLD_SIZE - margin * 2),
+        value, radius, color, tier, pulse: Math.random() * Math.PI * 2
+    };
+}
+
+function spawnBot() {
+    const pLevel = player ? player.level : 1;
+    const minLvl = Math.max(1, pLevel - 2), maxLvl = Math.min(36, pLevel + 2);
+    const lvl = minLvl + Math.floor(Math.random() * (maxLvl - minLvl + 1));
+    const totalScore = lvl === 1 ? Math.floor(Math.random() * 250) : getXpRequiredForLevel(lvl - 1) * 1.6;
+    const bot = createFighter(false, BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], lvl, Math.floor(totalScore));
+    bot.xpInLevel = Math.floor(getXpRequiredForLevel(lvl) * Math.random() * 0.6);
+    return bot;
+}
+
+function triggerAttack(fighter) {
+    if (!fighter.alive || fighter.attacking || fighter.attackCooldown > 0) return;
+    fighter.attacking = true; fighter.attackTimer = fighter.attackDuration; fighter.attackCooldown = 0.42; fighter.hitTargets.clear();
+    const evo = EVOLUTIONS[fighter.level - 1];
+    slashEffects.push({ x: fighter.x, y: fighter.y, angle: fighter.angle, range: evo.attackRange, color: evo.wColor, life: 0.22, maxLife: 0.22 });
+    if (fighter.isPlayer) playSound('slash');
+}
+function spawnExplosion(x, y, color, count = 24) {
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2, spd = 80 + Math.random() * 260;
+        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, radius: 3 + Math.random() * 5, color, life: 0.4 + Math.random() * 0.4, maxLife: 0.8 });
+    }
+}
+function spawnFloatingText(x, y, text, color = '#ffffff', size = 16) { floatingTexts.push({ x, y, text, color, size, life: 1.1, maxLife: 1.1 }); }
+
+function handleKill(attacker, victim) {
+    if (!victim.alive) return;
+    victim.alive = false; attacker.kills++;
+    const stolenPoints = Math.max(150, Math.floor(victim.score * (2 / 3)));
+    addScore(attacker, stolenPoints);
+    if (attacker.isPlayer && attacker.serverRankActive) attacker.serverRankScore += 250;
+    const vEvo = EVOLUTIONS[victim.level - 1];
+    spawnExplosion(victim.x, victim.y, vEvo.accent, 28); spawnExplosion(victim.x, victim.y, '#ff5722', 14);
+    if (attacker.isPlayer) { playSound('kill'); spawnFloatingText(victim.x, victim.y, `+${formatNumber(stolenPoints)} (2/3 Điểm)`, '#4ade80', 18); }
+    if (victim.isPlayer) { playSound('kill'); onPlayerDeath(attacker.name); }
+    else { setTimeout(() => { if (gameState === 'playing') { const idx = bots.indexOf(victim); if (idx !== -1) bots[idx] = spawnBot(); } }, 2500); }
+}
+
+function getFullscreenEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function updateFullscreenButtons() {
+    const active = Boolean(getFullscreenEl());
+    const icon = active ? '⤢' : '⛶';
+    const b1 = document.getElementById('btnToggleFullscreen');
+    const b2 = document.getElementById('btnHudFullscreen');
+    if (b1) { b1.textContent = icon; b1.title = active ? 'Thoát toàn màn hình' : 'Toàn màn hình'; }
+    if (b2) { b2.textContent = icon; b2.title = active ? 'Thoát toàn màn hình' : 'Toàn màn hình'; }
+}
+async function tryLockLandscape() {
+    try { if (screen.orientation && typeof screen.orientation.lock === 'function') await screen.orientation.lock('landscape'); } catch {}
+}
+async function toggleFullscreen() {
+    const el = document.documentElement;
+    try {
+        if (!getFullscreenEl()) {
+            if (el.requestFullscreen) await el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            if (isMobilePerf) await tryLockLandscape();
+        } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            try { if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock(); } catch {}
+        }
+    } catch { showToast("Trình duyệt không hỗ trợ toàn màn hình tự động.", "amber"); }
+    updateFullscreenButtons();
+    setTimeout(resizeCanvas, 120);
+}
+async function enterLandscapeFullscreen() {
+    await toggleFullscreen();
+    dismissRotatePrompt();
+}
+function dismissRotatePrompt() {
+    const el = document.getElementById('rotatePrompt');
+    if (el) el.classList.remove('show-rotate');
+}
+document.addEventListener('fullscreenchange', () => { updateFullscreenButtons(); resizeCanvas(); });
+document.addEventListener('webkitfullscreenchange', () => { updateFullscreenButtons(); resizeCanvas(); });
+
+function startGame() {
+    initAudio();
+    if (isMobilePerf) {
+        const rp = document.getElementById('rotatePrompt');
+        if (rp && window.innerHeight > window.innerWidth) rp.classList.add('show-rotate');
+        if (!getFullscreenEl() && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().then(() => tryLockLandscape()).catch(() => {});
+        } else tryLockLandscape();
+    }
+    const rawName = document.getElementById('playerNameInput').value.trim();
+    const pName = rawName || "Chiến Binh";
+    saveData.playerName = pName; persistSaveData();
+    player = createFighter(true, pName, 1, 0); player.invincibleTimer = 2.0;
+    embedWonSent = false;
+    bots = []; for (let i = 0; i < BOT_COUNT; i++) bots.push(spawnBot());
+    orbs = []; for (let i = 0; i < ORB_COUNT; i++) orbs.push(spawnOrb());
+    particles = []; slashEffects = []; floatingTexts = [];
+    camera.x = player.x; camera.y = player.y; camera.zoom = 1;
+    gameState = 'playing';
+    document.getElementById('mainMenu').classList.add('hidden');
+    document.getElementById('deathModal').classList.add('hidden'); document.getElementById('deathModal').classList.remove('flex');
+    document.getElementById('gameHUD').classList.remove('hidden');
+}
+
+function onPlayerDeath(killerName) {
+    gameState = 'dead';
+    if (player.serverRankActive && player.serverRankScore > 0) recordServerLeaderboard(player.name, Math.floor(player.serverRankScore));
+    document.getElementById('killedByText').textContent = `Bạn đã bị hạ gục bởi ${killerName}`;
+    document.getElementById('deathLevel').textContent = player.level;
+    document.getElementById('deathScore').textContent = formatNumber(player.score);
+    document.getElementById('deathKills').textContent = player.kills;
+    document.getElementById('deathCoins').textContent = saveData.coins;
+    const btnRevive = document.getElementById('btnRevive');
+    if (saveData.coins < 10) { btnRevive.disabled = true; btnRevive.classList.add('opacity-50', 'cursor-not-allowed'); }
+    else { btnRevive.disabled = false; btnRevive.classList.remove('opacity-50', 'cursor-not-allowed'); }
+    document.getElementById('deathModal').classList.remove('hidden'); document.getElementById('deathModal').classList.add('flex');
+}
+
+function revivePlayer() {
+    if (saveData.coins < 10) { showToast("Không đủ 10 Xu để hồi sinh!", "red"); return; }
+    saveData.coins -= 10; persistSaveData();
+    player.alive = true; player.x = 300 + Math.random() * (WORLD_SIZE - 600); player.y = 300 + Math.random() * (WORLD_SIZE - 600);
+    player.invincibleTimer = 3.0; player.attacking = false; player.stamina = 100;
+    if (player.level === 36 && player.full36Reached && !player.serverRankActive) player.lvl36Timer = 600;
+    gameState = 'playing';
+    document.getElementById('deathModal').classList.add('hidden'); document.getElementById('deathModal').classList.remove('flex');
+    playSound('levelup'); showToast("⚡ Hồi sinh thành công! (-10 Xu, 3s bất tử)", "emerald");
+}
+function restartFromScratch() { startGame(); }
+function returnToMenu() {
+    gameState = 'menu';
+    document.getElementById('deathModal').classList.add('hidden'); document.getElementById('deathModal').classList.remove('flex');
+    document.getElementById('gameHUD').classList.add('hidden'); document.getElementById('mainMenu').classList.remove('hidden');
+    updateMenuUI();
+}
+function recordServerLeaderboard(name, score) {
+    saveData.serverLeaderboard.push({ name, score, date: "Vừa xong" });
+    saveData.serverLeaderboard.sort((a, b) => b.score - a.score);
+    saveData.serverLeaderboard = saveData.serverLeaderboard.slice(0, 15);
+    persistSaveData();
+}
+
+function updateFighter(f, dt) {
+    if (!f.alive) return;
+    const evo = EVOLUTIONS[f.level - 1];
+    if (f.invincibleTimer > 0) f.invincibleTimer -= dt;
+    if (f.attackCooldown > 0) f.attackCooldown -= dt;
+    if (f.attacking) {
+        f.attackTimer -= dt;
+        const allFighters = [player, ...bots];
+        for (const other of allFighters) {
+            if (other === f || !other.alive || other.invincibleTimer > 0 || f.hitTargets.has(other.id)) continue;
+            const otherEvo = EVOLUTIONS[other.level - 1], dx = other.x - f.x, dy = other.y - f.y, dist = Math.hypot(dx, dy);
+            if (dist <= evo.attackRange + otherEvo.radius * 0.7) {
+                let diff = Math.atan2(dy, dx) - f.angle;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                if (Math.abs(diff) <= 1.1) { f.hitTargets.add(other.id); handleKill(f, other); }
+            }
+        }
+        if (f.attackTimer <= 0) f.attacking = false;
+    }
+    let baseSpeed = Math.max(175, 270 - f.level * 2.1);
+    if (f.isDashing && f.stamina > 0) { baseSpeed *= 1.65; f.stamina = Math.max(0, f.stamina - 45 * dt); if (f.stamina <= 0) f.isDashing = false; }
+    else f.stamina = Math.min(100, f.stamina + 22 * dt);
+    if (f.isPlayer) {
+        const dx = mouse.x - canvas.width / 2, dy = mouse.y - canvas.height / 2, dist = Math.hypot(dx, dy);
+        if (dist > 10) { f.angle = Math.atan2(dy, dx); const sf = Math.min(1, dist / 90); f.x += Math.cos(f.angle) * baseSpeed * sf * dt; f.y += Math.sin(f.angle) * baseSpeed * sf * dt; }
+    } else updateBotAI(f, dt, baseSpeed);
+    f.x = Math.max(evo.radius, Math.min(WORLD_SIZE - evo.radius, f.x));
+    f.y = Math.max(evo.radius, Math.min(WORLD_SIZE - evo.radius, f.y));
+    const pr = evo.radius + 18;
+    for (let i = orbs.length - 1; i >= 0; i--) {
+        const o = orbs[i], dx = o.x - f.x, dy = o.y - f.y;
+        if (dx * dx + dy * dy <= (pr + o.radius) * (pr + o.radius)) { addScore(f, o.value); if (f.isPlayer) playSound('orb'); orbs[i] = spawnOrb(); }
+    }
+}
+
+function updateBotAI(bot, dt, speed) {
+    const evo = EVOLUTIONS[bot.level - 1];
+    bot.aiChangeTimer -= dt;
+    let nearestThreat = null, nearestThreatDist = 360 + evo.radius, nearestPrey = null, nearestPreyDist = 420 + evo.attackRange;
+    for (const other of [player, ...bots]) {
+        if (other === bot || !other.alive) continue;
+        const dist = Math.hypot(other.x - bot.x, other.y - bot.y);
+        if (other.level > bot.level && dist < nearestThreatDist) { nearestThreat = other; nearestThreatDist = dist; }
+        else if (other.level <= bot.level && dist < nearestPreyDist) { nearestPrey = other; nearestPreyDist = dist; }
+    }
+    if (nearestThreat) { bot.aiTargetAngle = Math.atan2(bot.y - nearestThreat.y, bot.x - nearestThreat.x); bot.isDashing = (nearestThreatDist < 220 && bot.stamina > 30); }
+    else if (nearestPrey) {
+        bot.aiTargetAngle = Math.atan2(nearestPrey.y - bot.y, nearestPrey.x - bot.x);
+        bot.isDashing = (nearestPreyDist > evo.attackRange && nearestPreyDist < evo.attackRange + 150 && bot.stamina > 50);
+        if (nearestPreyDist <= evo.attackRange * 0.95) triggerAttack(bot);
+    } else {
+        bot.isDashing = false;
+        if (bot.aiChangeTimer <= 0) {
+            let bestOrb = null, bestDist = 450;
+            for (let i = 0; i < orbs.length; i += 2) { const d = Math.hypot(orbs[i].x - bot.x, orbs[i].y - bot.y); if (d < bestDist) { bestDist = d; bestOrb = orbs[i]; } }
+            bot.aiTargetAngle = bestOrb ? Math.atan2(bestOrb.y - bot.y, bestOrb.x - bot.x) : bot.aiTargetAngle + (Math.random() - 0.5) * 1.5;
+            bot.aiChangeTimer = 0.4 + Math.random() * 0.6;
+        }
+    }
+    let diff = bot.aiTargetAngle - bot.angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    bot.angle += diff * Math.min(1, dt * 8);
+    bot.x += Math.cos(bot.angle) * speed * dt; bot.y += Math.sin(bot.angle) * speed * dt;
+}
+
+function updateGame(dt) {
+    if (gameState !== 'playing') return;
+    updateFighter(player, dt);
+    for (const bot of bots) updateFighter(bot, dt);
+    if (player.alive && player.level === 36 && player.full36Reached) {
+        if (!player.serverRankActive) {
+            player.lvl36Timer -= dt;
+            if (player.lvl36Timer <= 0) { player.lvl36Timer = 0; player.serverRankActive = true; playSound('levelup'); showToast("🏆 HOÀN THÀNH 10 PHÚT! Đã kích hoạt Điểm Server Xếp Hạng Cấp Cao!", "emerald"); }
+        } else player.serverRankScore += dt * 15;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt; if (p.life <= 0) particles.splice(i, 1); }
+    for (let i = slashEffects.length - 1; i >= 0; i--) { slashEffects[i].life -= dt; if (slashEffects[i].life <= 0) slashEffects.splice(i, 1); }
+    for (let i = floatingTexts.length - 1; i >= 0; i--) { floatingTexts[i].y -= 38 * dt; floatingTexts[i].life -= dt; if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1); }
+    const targetZoom = Math.max(0.38, 1.05 - (player.level - 1) * 0.018);
+    camera.zoom += (targetZoom - camera.zoom) * Math.min(1, dt * 4);
+    camera.x += (player.x - camera.x) * Math.min(1, dt * 8);
+    camera.y += (player.y - camera.y) * Math.min(1, dt * 8);
+    updateHUD();
+}
+
+function updateHUD() {
+    if (!player) return;
+    const evo = EVOLUTIONS[player.level - 1];
+    document.getElementById('hudLevel').textContent = player.level;
+    document.getElementById('hudEvoName').textContent = evo.name;
+    document.getElementById('hudScore').textContent = formatNumber(player.score);
+    document.getElementById('hudKills').textContent = player.kills;
+    document.getElementById('hudDashBar').style.width = `${player.stamina}%`;
+    const req = getXpRequiredForLevel(player.level);
+    document.getElementById('hudXpBar').style.width = `${Math.min(100, (player.xpInLevel / req) * 100)}%`;
+    document.getElementById('hudXpLabel').textContent = player.level < 36 ? `Cấp ${player.level} → Cấp ${player.level + 1}` : (player.full36Reached ? "CẤP 36 - FULL ĐIỂM 🔥" : "CẤP 36 - TÍCH ĐẦY THANH ĐIỂM");
+    document.getElementById('hudXpNumbers').textContent = `${formatNumber(player.xpInLevel)} / ${formatNumber(req)}`;
+    const timerBox = document.getElementById('lvl36TimerBox');
+    if (player.level === 36 && player.full36Reached) {
+        timerBox.classList.remove('hidden');
+        if (!player.serverRankActive) {
+            const mins = Math.floor(player.lvl36Timer / 60), secs = Math.floor(player.lvl36Timer % 60);
+            document.getElementById('lvl36StatusLabel').textContent = "GIỮ FULL CẤP 36 (10 PHÚT)";
+            document.getElementById('lvl36TimerText').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById('lvl36RankScoreBox').classList.add('hidden');
+        } else {
+            document.getElementById('lvl36StatusLabel').textContent = "ĐANG TÍNH ĐIỂM BXH SERVER!";
+            document.getElementById('lvl36TimerText').textContent = "🏆 ĐẠT CHUẨN";
+            document.getElementById('lvl36RankScoreBox').classList.remove('hidden');
+            document.getElementById('hudServerRankScore').textContent = Math.floor(player.serverRankScore).toLocaleString();
+        }
+    } else timerBox.classList.add('hidden');
+    const all = [player, ...bots].filter(f => f.alive).sort((a, b) => b.score - a.score).slice(0, 5);
+    document.getElementById('liveLeaderboard').innerHTML = all.map((f, i) => `
+        <div class="flex items-center justify-between ${f.isPlayer ? 'text-orange-400 font-bold' : 'text-zinc-300'}">
+            <span class="truncate max-w-[82px] sm:max-w-[105px]">${i + 1}. ${f.name}</span>
+            <span class="font-display text-[10px] sm:text-[11px]">C${f.level}•${formatNumber(f.score)}</span>
+        </div>`).join('');
+}
+
+function renderGame() {
+    ctx.fillStyle = '#0b0b12'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
+    const gridSize = 100;
+    const startX = Math.max(0, Math.floor((camera.x - canvas.width / camera.zoom) / gridSize) * gridSize);
+    const endX = Math.min(WORLD_SIZE, Math.ceil((camera.x + canvas.width / camera.zoom) / gridSize) * gridSize);
+    const startY = Math.max(0, Math.floor((camera.y - canvas.height / camera.zoom) / gridSize) * gridSize);
+    const endY = Math.min(WORLD_SIZE, Math.ceil((camera.y + canvas.height / camera.zoom) / gridSize) * gridSize);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let x = startX; x <= endX; x += gridSize) { ctx.moveTo(x, startY); ctx.lineTo(x, endY); }
+    for (let y = startY; y <= endY; y += gridSize) { ctx.moveTo(startX, y); ctx.lineTo(endX, y); }
+    ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+    const now = Date.now() * 0.004;
+    for (const o of orbs) {
+        const pulse = 1 + Math.sin(now + o.pulse) * 0.15;
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.radius * pulse, 0, Math.PI * 2); ctx.fillStyle = o.color; ctx.fill();
+        if (o.tier !== 'normal') {
+            ctx.beginPath(); ctx.arc(o.x, o.y, o.radius * 1.65 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = o.tier === 'super' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(236, 72, 153, 0.22)'; ctx.fill();
+        }
+    }
+    for (const s of slashEffects) {
+        const alpha = s.life / s.maxLife;
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle); ctx.beginPath(); ctx.arc(0, 0, s.range, -1.05, 1.05);
+        ctx.strokeStyle = s.color; ctx.globalAlpha = alpha * 0.85; ctx.lineWidth = 16 * alpha; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+    }
+    const fighters = [...bots]; if (player && player.alive) fighters.push(player);
+    for (const f of fighters) {
+        if (!f.alive) continue;
+        const evo = EVOLUTIONS[f.level - 1];
+        let swingOffset = 0;
+        if (f.attacking) swingOffset = -1.6 * Math.sin((1 - (f.attackTimer / f.attackDuration)) * Math.PI);
+        drawCharacter(ctx, f.x, f.y, f.angle, f.level - 1, { swingOffset, invincible: f.invincibleTimer > 0, isFull36: f.level === 36 && f.full36Reached });
+        ctx.fillStyle = f.isPlayer ? '#fbbf24' : '#e2e8f0';
+        ctx.font = `700 ${Math.max(13, Math.floor(evo.radius * 0.42))}px Inter, sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(`[C${f.level}] ${f.name}`, f.x, f.y - evo.radius - 12);
+    }
+    for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    for (const t of floatingTexts) { ctx.globalAlpha = Math.max(0, t.life / t.maxLife); ctx.font = `800 ${t.size}px "Chakra Petch", sans-serif`; ctx.fillStyle = t.color; ctx.textAlign = 'center'; ctx.fillText(t.text, t.x, t.y); }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    if (gameState === 'playing' && player) renderMinimap();
+}
+
+function renderMinimap() {
+    const mw = miniCanvas.width, mh = miniCanvas.height;
+    miniCtx.clearRect(0, 0, mw, mh); miniCtx.fillStyle = '#09090f'; miniCtx.fillRect(0, 0, mw, mh);
+    miniCtx.fillStyle = '#ef4444';
+    for (const b of bots) { if (!b.alive) continue; miniCtx.beginPath(); miniCtx.arc((b.x / WORLD_SIZE) * mw, (b.y / WORLD_SIZE) * mh, b.level >= 25 ? 3 : 2, 0, Math.PI * 2); miniCtx.fill(); }
+    if (player && player.alive) { miniCtx.fillStyle = '#fbbf24'; miniCtx.beginPath(); miniCtx.arc((player.x / WORLD_SIZE) * mw, (player.y / WORLD_SIZE) * mh, 3.8, 0, Math.PI * 2); miniCtx.fill(); }
+}
+
+function gameLoop(timestamp) {
+    const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+    lastTime = timestamp;
+    if (gameState === 'playing') updateGame(dt);
+    renderGame();
+    requestAnimationFrame(gameLoop);
+}
+
+function openModal(id) {
+    const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex');
+    if (id === 'vaultModal') renderVaultGrid();
+    if (id === 'leaderboardModal') renderServerLeaderboard();
+}
+function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+
+function renderVaultGrid() {
+    const grid = document.getElementById('vaultGrid'); grid.innerHTML = '';
+    EVOLUTIONS.forEach((evo, idx) => {
+        const unlocked = evo.level <= saveData.maxUnlockedLevel, req = getXpRequiredForLevel(evo.level);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border flex flex-col items-center text-center transition ${unlocked ? 'bg-zinc-900/90 border-orange-500/40 shadow-lg' : 'bg-zinc-950/80 border-zinc-800/80 opacity-65'}`;
+        card.innerHTML = `
+            <div class="w-full flex items-center justify-between text-[11px] font-bold mb-1">
+                <span class="px-2 py-0.5 rounded-lg ${unlocked ? 'bg-orange-500/20 text-orange-400' : 'bg-zinc-800 text-zinc-500'}">Cấp ${evo.level}</span>
+                <span class="${unlocked ? 'text-emerald-400' : 'text-zinc-500'}">${unlocked ? '✓ Đã mở' : '🔒 Khóa'}</span>
+            </div>
+            <canvas width="110" height="90" class="my-1"></canvas>
+            <div class="font-display font-bold text-xs sm:text-sm ${unlocked ? 'text-white' : 'text-zinc-400'} truncate w-full">${evo.name}</div>
+            <div class="text-[10px] text-zinc-400 mt-1 space-y-0.5">
+                <div>Mốc lên cấp: <b class="text-amber-400">${formatNumber(req)}</b></div>
+                <div>Tầm đánh: <b class="text-orange-300">${Math.round(evo.attackRange)}</b></div>
+            </div>`;
+        grid.appendChild(card);
+        const pCtx = card.querySelector('canvas').getContext('2d');
+        if (!unlocked) pCtx.filter = 'grayscale(90%) brightness(0.55)';
+        drawCharacter(pCtx, 46, 48, -0.2, idx, { scale: Math.min(0.68, 34 / evo.radius) });
+    });
+}
+
+function renderServerLeaderboard() {
+    document.getElementById('serverLeaderboardList').innerHTML = saveData.serverLeaderboard.map((entry, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+            <div class="flex items-center justify-between bg-zinc-900/90 border border-zinc-800 px-4 py-3 rounded-2xl">
+                <div class="flex items-center gap-3">
+                    <span class="font-display font-bold text-lg w-8 text-center ${idx < 3 ? 'text-amber-400' : 'text-zinc-500'}">${medal}</span>
+                    <div><div class="font-bold text-white text-sm sm:text-base">${entry.name}</div><div class="text-[11px] text-zinc-500">${entry.date} • Hoàn thành 10 phút Cấp 36</div></div>
+                </div>
+                <div class="font-display font-bold text-lg text-orange-400">${entry.score.toLocaleString()} <span class="text-xs text-zinc-400">đ</span></div>
+            </div>`;
+    }).join('');
+}
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+canvas.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+canvas.addEventListener('mousedown', (e) => { if (gameState !== 'playing' || !player) return; if (e.button === 0) triggerAttack(player); if (e.button === 2) player.isDashing = true; });
+canvas.addEventListener('mouseup', (e) => { if (e.button === 2 && player) player.isDashing = false; });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('keydown', (e) => {
+    if (gameState !== 'playing' || !player) return;
+    if (e.code === 'Space') { e.preventDefault(); triggerAttack(player); }
+    if (e.key === 'Shift') player.isDashing = true;
+});
+window.addEventListener('keyup', (e) => { if (e.key === 'Shift' && player) player.isDashing = false; });
+canvas.addEventListener('touchstart', (e) => { if (gameState !== 'playing') return; mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }, { passive: true });
+canvas.addEventListener('touchmove', (e) => { if (gameState !== 'playing') return; mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }, { passive: true });
+document.getElementById('btnMobileAttack').addEventListener('touchstart', (e) => { e.preventDefault(); if (gameState === 'playing' && player) triggerAttack(player); });
+document.getElementById('btnMobileDash').addEventListener('touchstart', (e) => { e.preventDefault(); if (gameState === 'playing' && player) player.isDashing = true; });
+document.getElementById('btnMobileDash').addEventListener('touchend', () => { if (player) player.isDashing = false; });
+
+window.onload = function () {
+    resizeCanvas();
+    loadSaveData();
+    if (IS_EMBED) startGame();
+    requestAnimationFrame(gameLoop);
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/ui-helpers.js"></script>
+<script src="../js/cloud-save.js"></script>
+<script>
+if (window.CloudSave) {
+    CloudSave.init({
+        gameId: 'evoclash',
+        storageKeys: ['evoclash_vn_save_v1'],
+        getProgressScore: (keys) => {
+            try { const d = JSON.parse(keys.evoclash_vn_save_v1 || '{}'); return (d.maxUnlockedLevel || 1) * 1000 + (d.coins || 0); } catch { return 0; }
+        },
+        onCloudLoaded: () => { if (typeof loadSaveData === 'function') loadSaveData(); }
+    });
+}
+</script>
+</body>
+</html>

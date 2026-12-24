@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="EvoClash VN banner">
+  <defs>
+    <radialGradient id="bga" cx="56%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="52%" stop-color="#190c12"/>
+      <stop offset="100%" stop-color="#09090d"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b00" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#e11d48" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sw" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="gd" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bga)"/>
+  <!-- Subtle arena grid -->
+  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1.5">
+    <path d="M0,120 H960 M0,220 H960 M0,320 H960 M0,420 H960"/>
+    <path d="M120,0 V540 M240,0 V540 M360,0 V540 M480,0 V540 M600,0 V540 M720,0 V540 M840,0 V540"/>
+  </g>
+  <circle cx="560" cy="260" r="280" fill="url(#glow)"/>
+  <circle cx="560" cy="260" r="210" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="22 14"/>
+  <!-- Evolution slash arc -->
+  <path d="M400,115 A210,210 0 0,1 745,355" fill="none" stroke="url(#sw)" stroke-width="22" stroke-linecap="round" opacity="0.82"/>
+  <path d="M425,130 A185,185 0 0,1 720,340" fill="none" stroke="#fef9c3" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+  <!-- Lv.1 Primitive fighter -->
+  <g transform="translate(215,315)">
+    <g transform="rotate(28) translate(28,8)">
+      <polygon points="0,-6 48,-15 52,0 48,15 0,6" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+    </g>
+    <circle cx="0" cy="0" r="32" fill="#d6a47c" stroke="#09090b" stroke-width="4"/>
+    <path d="M-28,12 A30,30 0 0,1 -6,-30 L6,-22 L-10,18 Z" fill="#78350f"/>
+    <circle cx="13" cy="-8" r="5" fill="#fff"/><circle cx="15" cy="-8" r="2.2" fill="#09090b"/>
+    <circle cx="13" cy="8" r="5" fill="#fff"/><circle cx="15" cy="8" r="2.2" fill="#09090b"/>
+  </g>
+  <!-- Lv.18 Knight -->
+  <g transform="translate(365,285)">
+    <circle cx="0" cy="0" r="64" fill="#10b981" opacity="0.2"/>
+    <g transform="rotate(-18) translate(46,10)">
+      <rect x="0" y="-5" width="24" height="10" fill="#1e293b"/>
+      <polygon points="22,-13 118,-7 142,0 118,7 22,13" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+      <rect x="18" y="-22" width="10" height="44" fill="#f59e0b"/>
+    </g>
+    <circle cx="0" cy="0" r="46" fill="#475569" stroke="#09090b" stroke-width="4"/>
+    <path d="M-20,-42 Q-4,-62 20,-36 L-12,38 Q-38,24 -42,-4 Z" fill="#dc2626"/>
+    <circle cx="18" cy="-12" r="7" fill="#fff"/><circle cx="21" cy="-12" r="3" fill="#09090b"/>
+    <circle cx="18" cy="12" r="7" fill="#fff"/><circle cx="21" cy="12" r="3" fill="#09090b"/>
+  </g>
+  <!-- Lv.36 Molten God Boss -->
+  <g transform="translate(615,255)">
+    <circle cx="0" cy="0" r="126" fill="#ff4500" opacity="0.22"/>
+    <g transform="rotate(-24) translate(82,16)">
+      <rect x="0" y="-10" width="38" height="20" fill="#1c1917"/>
+      <polygon points="32,-26 196,-14 238,0 196,14 32,26" fill="url(#sw)" stroke="#fef9c3" stroke-width="3"/>
+      <rect x="38" y="-5" width="150" height="10" rx="5" fill="#fff7ed" opacity="0.55"/>
+      <polygon points="26,-42 46,-28 46,28 26,42" fill="url(#gd)" stroke="#451a03" stroke-width="3"/>
+    </g>
+    <path d="M-66,-22 Q-108,-112 -44,-120 Q-48,-62 -26,-32 Z" fill="url(#gd)" stroke="#451a03" stroke-width="3"/>
+    <path d="M-66,22 Q-108,112 -44,120 Q-48,62 -26,32 Z" fill="url(#gd)" stroke="#451a03" stroke-width="3"/>
+    <circle cx="0" cy="0" r="82" fill="#09090b" stroke="#ff5722" stroke-width="6"/>
+    <circle cx="0" cy="0" r="64" fill="#18181b"/>
+    <ellipse cx="32" cy="-22" rx="15" ry="11" fill="#fef08a"/>
+    <ellipse cx="32" cy="22" rx="15" ry="11" fill="#fef08a"/>
+    <circle cx="35" cy="-22" r="5.5" fill="#ef4444"/>
+    <circle cx="35" cy="22" r="5.5" fill="#ef4444"/>
+  </g>
+  <!-- Evolution arrows -->
+  <g fill="#f59e0b" opacity="0.85">
+    <polygon points="274,300 296,300 296,292 310,305 296,318 296,310 274,310"/>
+    <polygon points="448,274 476,274 476,265 494,280 476,295 476,286 448,286"/>
+  </g>
+  <!-- Floating XP Orbs -->
+  <circle cx="145" cy="145" r="14" fill="#38bdf8"/><circle cx="145" cy="145" r="24" fill="#38bdf8" opacity="0.22"/>
+  <circle cx="830" cy="110" r="16" fill="#f59e0b"/><circle cx="830" cy="110" r="28" fill="#f59e0b" opacity="0.24"/>
+  <circle cx="150" cy="430" r="12" fill="#ec4899"/><circle cx="150" cy="430" r="22" fill="#ec4899" opacity="0.22"/>
+  <circle cx="845" cy="425" r="11" fill="#4ade80"/><circle cx="845" cy="425" r="20" fill="#4ade80" opacity="0.2"/>
+</svg>

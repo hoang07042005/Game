@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'room.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html'];
+const HTML_FILES = ['index.html', 'room.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -72,16 +72,17 @@ const GAME_FILES = [
   'games/vua-tu-vung.html',
   'games/knife-hit.html',
   'games/suika-merge.html',
+  'games/evoclash.html',
 ];
 
-test('index.html: all 11 game entries, room.html, URLs, tags, and counts are valid', () => {
+test('index.html: all 12 game entries, room.html, URLs, tags, and counts are valid', () => {
   const html = readHtml('index.html');
   for (const target of GAME_FILES) {
     assert.ok(html.includes(`url: "${target}"`), `index.html missing game URL: ${target}`);
     assert.ok(fs.existsSync(path.join(ROOT, target)), `Missing target HTML file: ${target}`);
   }
   assert.ok(html.includes('room.html'), 'index.html should reference room.html');
-  assert.ok(html.includes('11 trò chơi'), 'index.html should display 11 trò chơi');
+  assert.ok(html.includes('12 trò chơi'), 'index.html should display 12 trò chơi');
   assert.ok(html.includes('5.000+ Màn Chơi'), 'index.html should display 5.000+ Màn Chơi');
   assert.ok(html.includes('2.000 màn chơi'), 'index.html should describe Arrow Escape with 2.000 màn chơi');
   assert.ok(!html.includes('ta\\u0309i xu\\u00f4\\u0301ng.webp'), 'index.html should not reference accented Vietnamese image path');
