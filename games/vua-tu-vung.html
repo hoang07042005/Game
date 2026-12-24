@@ -325,6 +325,7 @@
 
   <div id="toastBar" style="pointer-events:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;padding:9px 18px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.3);opacity:0;transition:opacity .2s ease;"></div>
 
+  <script src="../js/vi-dict.js"></script>
   <script>
     (function () {
       'use strict';
@@ -463,30 +464,44 @@
         "tự nhiên", "hiển nhiên", "tất nhiên", "đương nhiên", "ngẫu nhiên", "nhiên hậu", "bỗng nhiên", "đột nhiên"
       ];
 
-      // Chuẩn hóa từ điển: bỏ trùng lặp, giữ đúng từ 2 tiếng
+      // Chuẩn hóa & hợp nhất từ điển đầy đủ 45.000+ từ ghép 2 tiếng từ js/vi-dict.js (Viet74K)
+      const _BAD_WORDS = new Set(['gũi gần', 'tết nguyên', 'nhiên hậu', 'độ tin']);
+      const _EXT_WORDS = typeof window.VI_DICT_RAW === 'string' && window.VI_DICT_RAW.length > 0
+        ? window.VI_DICT_RAW.split('|')
+        : [];
+      const _CURATED_SET = new Set(
+        RAW_VIETNAMESE_WORDS
+          .map(w => w.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' '))
+          .filter(w => w.split(' ').length === 2 && !_BAD_WORDS.has(w))
+      );
       const DICT_LIST = Array.from(
-        new Set(
-          RAW_VIETNAMESE_WORDS
-            .map(w => w.trim().toLowerCase().replace(/\s+/g, ' '))
-            .filter(w => w.split(' ').length === 2 && w !== 'gũi gần' && w !== 'tết nguyên' && w !== 'nhiên hậu' && w !== 'độ tin')
-        )
-      ).sort((a, b) => a.localeCompare(b, 'vi'));
+        new Set([..._CURATED_SET, ..._EXT_WORDS])
+      ).filter(w => w && !_BAD_WORDS.has(w) && w.split(' ').length === 2);
 
       const DICT_SET = new Set(DICT_LIST);
 
       // Lập chỉ mục theo tiếng đầu để tra cứu O(1)
       const BY_FIRST = new Map();
       for (const word of DICT_LIST) {
-        const [first] = word.split(' ');
-        if (!BY_FIRST.has(first)) BY_FIRST.set(first, []);
-        BY_FIRST.get(first).push(word);
+        const idx = word.indexOf(' ');
+        const first = idx > 0 ? word.slice(0, idx) : word;
+        let arr = BY_FIRST.get(first);
+        if (!arr) { arr = []; BY_FIRST.set(first, arr); }
+        arr.push(word);
       }
 
-      // Danh sách từ mở màn tốt (có ít nhất 3 từ nối tiếp được)
-      const GOOD_STARTERS = DICT_LIST.filter(w => {
-        const last = w.split(' ')[1];
-        return (BY_FIRST.get(last) || []).length >= 3;
+      // Danh sách từ mở màn ưu tiên từ phổ thông dễ nối (ít nhất 10 từ nối tiếp được)
+      const GOOD_STARTERS = Array.from(_CURATED_SET).filter(w => {
+        const last = w.slice(w.indexOf(' ') + 1);
+        return (BY_FIRST.get(last) || []).length >= 10;
       });
+      if (!GOOD_STARTERS.length) {
+        for (const w of DICT_LIST) {
+          const last = w.slice(w.indexOf(' ') + 1);
+          if ((BY_FIRST.get(last) || []).length >= 5) GOOD_STARTERS.push(w);
+          if (GOOD_STARTERS.length >= 200) break;
+        }
+      }
 
       // =========================================================================
       // 2. NGÂN HÀNG CÂU HỎI ĐIỀN TỪ VÀO CHỖ TRỐNG (CHUẨN TỪ ĐIỂN TIẾNG VIỆT)
@@ -1503,24 +1518,29 @@
       // =========================================================================
       function renderDictList(query) {
         const q = normalizeInput(query || '');
-        const list = q ? DICT_LIST.filter(w => w.includes(q)) : DICT_LIST;
+        const qNo = q ? stripAccents(q) : '';
+        const list = q
+          ? DICT_LIST.filter(w => w.includes(q) || (qNo && stripAccents(w).includes(qNo)))
+          : DICT_LIST;
         const container = document.getElementById('dictResultList');
         container.innerHTML = '';
         const shown = list.slice(0, 180);
         if (shown.length === 0) {
-          container.innerHTML = '<p class="text-xs text-stone-500 p-2">Không tìm thấy từ phù hợp trong từ điển tích hợp.</p>';
+          container.innerHTML = '<p style="font-size:12.5px;color:var(--muted);padding:8px;">Không tìm thấy từ phù hợp trong từ điển.</p>';
         } else {
+          const frag = document.createDocumentFragment();
           shown.forEach(word => {
             const span = document.createElement('span');
-            span.className = 'px-2.5 py-1 rounded-lg bg-stone-100 text-stone-800 text-xs font-semibold border border-stone-200';
+            span.style.cssText = 'padding:5px 10px;border-radius:8px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;border:1px solid var(--line);';
             span.textContent = word;
-            container.appendChild(span);
+            frag.appendChild(span);
           });
+          container.appendChild(frag);
         }
         document.getElementById('dictSearchCount').textContent =
           list.length > 180
-            ? `Hiển thị 180 / ${list.length} từ khớp`
-            : `${list.length} từ khớp`;
+            ? `Hiển thị 180 / ${list.length.toLocaleString('vi-VN')} từ khớp`
+            : `${list.length.toLocaleString('vi-VN')} từ khớp`;
       }
 
       function openDictModal() {
