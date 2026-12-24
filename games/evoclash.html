@@ -400,42 +400,42 @@ function formatNumber(num) {
 function getXpRequiredForLevel(level) { return 500 * Math.pow(2, level - 1); }
 
 const EVOLUTIONS = [
-    { level: 1,  name: "Người Nguyên Thủy",     form: "human",     body: "#eab686", armor: "#92400e", accent: "#a16207", shield: null,      helmet: "hair",      weapon: "club",       wColor: "#9a5b25", aura: null, fx: "none" },
-    { level: 2,  name: "Sói Hoang Rừng Xanh",   form: "wolf",      body: "#94a3b8", armor: "#475569", accent: "#cbd5e1", shield: null,      helmet: "none",      weapon: "stone_axe",  wColor: "#cbd5e1", aura: null, fx: "dust" },
-    { level: 3,  name: "Đại Bàng Săn Mồi",      form: "eagle",     body: "#92400e", armor: "#78350f", accent: "#fde047", shield: null,      helmet: "none",      weapon: "spear",      wColor: "#d97706", aura: null, fx: "dust" },
-    { level: 4,  name: "Lính Giáo Đồng",        form: "human",     body: "#e6c096", armor: "#b45309", accent: "#f59e0b", shield: "bronze",  helmet: "bronze",    weapon: "spear",      wColor: "#fbbf24", aura: null, fx: "gold" },
-    { level: 5,  name: "Gấu Nâu Chiến Binh",    form: "bear",      body: "#7c4a2d", armor: "#451a03", accent: "#d97706", shield: "wood",    helmet: "none",      weapon: "axe",        wColor: "#e2e8f0", aura: null, fx: "steel" },
-    { level: 6,  name: "Kiếm Sĩ Tập Sự",        form: "human",     body: "#dbeafe", armor: "#1d4ed8", accent: "#3b82f6", shield: "iron",    helmet: "iron",      weapon: "sword",      wColor: "#f1f5f9", aura: null, fx: "steel" },
-    { level: 7,  name: "Cá Mập Hải Tặc",        form: "shark",     body: "#64748b", armor: "#1e293b", accent: "#ef4444", shield: "wood",    helmet: "pirate",    weapon: "cutlass",    wColor: "#e2e8f0", aura: null, fx: "dust" },
-    { level: 8,  name: "Lính Đánh Thuê",        form: "human",     body: "#94a3b8", armor: "#991b1b", accent: "#ef4444", shield: "iron",    helmet: "iron",      weapon: "broadsword", wColor: "#f8fafc", aura: null, fx: "steel" },
-    { level: 9,  name: "Chiến Binh Viking",     form: "bear",      body: "#e4b27d", armor: "#7c2d12", accent: "#dc2626", shield: "bronze",  helmet: "viking",    weapon: "hammer",     wColor: "#cbd5e1", aura: null, fx: "steel" },
-    { level: 10, name: "Hiệp Sĩ Bạc",           form: "human",     body: "#f1f5f9", armor: "#2563eb", accent: "#60a5fa", shield: "silver",  helmet: "knight",    weapon: "sword",      wColor: "#ffffff", aura: "rgba(59,130,246,0.22)", fx: "steel" },
-    { level: 11, name: "Ninja Bóng Đêm",        form: "human",     body: "#334155", armor: "#0f172a", accent: "#ef4444", shield: null,      helmet: "ninja",     weapon: "katana",     wColor: "#f8fafc", aura: "rgba(99,102,241,0.18)", fx: "shadow" },
-    { level: 12, name: "Samurai Ronin",         form: "human",     body: "#991b1b", armor: "#7f1d1d", accent: "#fbbf24", shield: null,      helmet: "samurai",   weapon: "katana",     wColor: "#f8fafc", aura: "rgba(239,68,68,0.22)", fx: "blood" },
-    { level: 13, name: "Đấu Sĩ La Mã",          form: "human",     body: "#d97706", armor: "#991b1b", accent: "#fde047", shield: "bronze",  helmet: "spartan",   weapon: "gladius",    wColor: "#fde68a", aura: "rgba(251,191,36,0.18)", fx: "gold" },
-    { level: 14, name: "Kỵ Sĩ Trường Thương",   form: "human",     body: "#64748b", armor: "#334155", accent: "#eab308", shield: "silver",  helmet: "knight",    weapon: "halberd",    wColor: "#e2e8f0", aura: null, fx: "steel" },
-    { level: 15, name: "Minotaur Cuồng Nộ",     form: "bear",      body: "#7f1d1d", armor: "#27272a", accent: "#f97316", shield: "dark",    helmet: "horned",    weapon: "battleaxe",  wColor: "#f1f5f9", aura: "rgba(249,115,22,0.24)", fx: "fire" },
-    { level: 16, name: "Hổ Mang Độc Dược",      form: "serpent",   body: "#10b981", armor: "#064e3b", accent: "#a3e635", shield: null,      helmet: "none",      weapon: "dagger_lg",  wColor: "#6ee7b7", aura: "rgba(16,185,129,0.25)", fx: "poison" },
-    { level: 17, name: "Hiệp Sĩ Thánh Chiến",   form: "human",     body: "#f8fafc", armor: "#ca8a04", accent: "#fde047", shield: "gold",    helmet: "paladin",   weapon: "greatsword", wColor: "#fef08a", aura: "rgba(250,204,21,0.28)", fx: "holy" },
-    { level: 18, name: "Kẻ Săn Quỷ Xương",      form: "skeleton",  body: "#e2e8f0", armor: "#18181b", accent: "#ef4444", shield: "dark",    helmet: "hood",      weapon: "scythe",     wColor: "#fb7185", aura: "rgba(220,38,38,0.28)", fx: "blood" },
-    { level: 19, name: "Pháp Sư Chiến Trận",    form: "human",     body: "#4338ca", armor: "#1e1b4b", accent: "#a5b4fc", shield: null,      helmet: "crown",     weapon: "staff",      wColor: "#c7d2fe", aura: "rgba(129,140,248,0.32)", fx: "cosmic" },
-    { level: 20, name: "Hỏa Long Vương",        form: "dragon",    body: "#dc2626", armor: "#7f1d1d", accent: "#fb923c", shield: "gold",    helmet: "dragon",    weapon: "dragonblade",wColor: "#fb923c", aura: "rgba(249,115,22,0.36)", fx: "fire" },
-    { level: 21, name: "Sói Băng Tuyết",        form: "wolf",      body: "#bae6fd", armor: "#0369a1", accent: "#e0f2fe", shield: "ice",     helmet: "crown",     weapon: "iceblade",   wColor: "#bae6fd", aura: "rgba(56,189,248,0.36)", fx: "ice" },
-    { level: 22, name: "Chiến Thần Sấm Sét",    form: "human",     body: "#3730a3", armor: "#1e1b4b", accent: "#facc15", shield: "gold",    helmet: "spartan",   weapon: "thunderaxe", wColor: "#fef08a", aura: "rgba(250,204,21,0.36)", fx: "lightning" },
-    { level: 23, name: "Tử Thần Lưỡi Hái",      form: "skeleton",  body: "#cbd5e1", armor: "#09090b", accent: "#c084fc", shield: null,      helmet: "hood",      weapon: "scythe",     wColor: "#d8b4fe", aura: "rgba(168,85,247,0.38)", fx: "shadow" },
-    { level: 24, name: "Ác Quỷ Địa Ngục",       form: "dragon",    body: "#991b1b", armor: "#450a0a", accent: "#f87171", shield: "dark",    helmet: "demon",     weapon: "demonblade", wColor: "#fb7185", aura: "rgba(239,68,68,0.4)", fx: "fire" },
-    { level: 25, name: "Chiến Giáp Cơ Khí",     form: "golem",     body: "#52525b", armor: "#18181b", accent: "#22d3ee", shield: "cyber",   helmet: "cyber",     weapon: "laserblade", wColor: "#67e8f9", aura: "rgba(6,182,212,0.4)", fx: "cyber" },
-    { level: 26, name: "Hộ Vệ Thiên Hà",        form: "golem",     body: "#2563eb", armor: "#1e3a8a", accent: "#93c5fd", shield: "cyber",   helmet: "cyber",     weapon: "halberd",    wColor: "#bfdbfe", aura: "rgba(96,165,250,0.4)", fx: "cosmic" },
-    { level: 27, name: "Bá Chủ Hắc Ám",         form: "celestial", body: "#27272a", armor: "#09090b", accent: "#a855f7", shield: "dark",    helmet: "horned",    weapon: "greatsword", wColor: "#c084fc", aura: "rgba(147,51,234,0.44)", fx: "void" },
-    { level: 28, name: "Phượng Hoàng Lửa",      form: "eagle",     body: "#ea580c", armor: "#9a3412", accent: "#fde047", shield: null,      helmet: "phoenix",   weapon: "dragonblade",wColor: "#fde047", aura: "rgba(251,146,60,0.46)", fx: "phoenix" },
-    { level: 29, name: "Thiên Sứ Ánh Sáng",     form: "celestial", body: "#fef08a", armor: "#f8fafc", accent: "#facc15", shield: "gold",    helmet: "halo",      weapon: "greatsword", wColor: "#ffffff", aura: "rgba(254,240,138,0.5)", fx: "holy" },
-    { level: 30, name: "Titan Dung Nham",       form: "golem",     body: "#57534e", armor: "#292524", accent: "#fb923c", shield: "dark",    helmet: "crown",     weapon: "hammer",     wColor: "#fdba74", aura: "rgba(249,115,22,0.46)", fx: "fire" },
-    { level: 31, name: "Long Đế Bất Diệt",      form: "dragon",    body: "#dc2626", armor: "#7f1d1d", accent: "#fde047", shield: "gold",    helmet: "dragon",    weapon: "dragonblade",wColor: "#fde047", aura: "rgba(251,191,36,0.5)", fx: "phoenix" },
-    { level: 32, name: "Chúa Tể Hư Không",      form: "celestial", body: "#581c87", armor: "#2e1065", accent: "#f0abfc", shield: "cyber",   helmet: "demon",     weapon: "scythe",     wColor: "#f5d0fe", aura: "rgba(232,121,249,0.5)", fx: "void" },
-    { level: 33, name: "Thần Chiến Tranh",      form: "celestial", body: "#b91c1c", armor: "#450a0a", accent: "#fbbf24", shield: "gold",    helmet: "spartan",   weapon: "battleaxe",  wColor: "#fde68a", aura: "rgba(239,68,68,0.54)", fx: "blood" },
-    { level: 34, name: "Hoàng Đế Vũ Trụ",       form: "celestial", body: "#1e293b", armor: "#0f172a", accent: "#7dd3fc", shield: "ice",     helmet: "halo",      weapon: "laserblade", wColor: "#e0f2fe", aura: "rgba(56,189,248,0.54)", fx: "cosmic" },
-    { level: 35, name: "Thần Điểu Siêu Nhiên",  form: "eagle",     body: "#f8fafc", armor: "#e11d48", accent: "#fda4af", shield: null,      helmet: "phoenix",   weapon: "dragonblade",wColor: "#ffe4e6", aura: "rgba(244,63,94,0.58)", fx: "phoenix" },
-    { level: 36, name: "Thần Hủy Diệt Tối Thượng", form: "celestial", body: "#18181b", armor: "#450a0a", accent: "#ff6b00", shield: "gold", helmet: "god",      weapon: "godblade",   wColor: "#fde047", aura: "rgba(255,69,0,0.68)", fx: "god" }
+    { level: 1,  name: "Người Tiền Sử",      id: "caveman",      body: "#f1c294", armor: "#92400e", accent: "#d97706", weapon: "club",              wColor: "#a16207", aura: null, fx: "none" },
+    { level: 2,  name: "Chiến Binh Viking",  id: "viking",       body: "#eab88a", armor: "#64748b", accent: "#f8fafc", weapon: "double_axe",        wColor: "#cbd5e1", aura: null, fx: "dust" },
+    { level: 3,  name: "Chiến Binh Sắt",     id: "warrior",      body: "#e2e8f0", armor: "#475569", accent: "#94a3b8", weapon: "iron_sword",        wColor: "#e2e8f0", aura: null, fx: "steel" },
+    { level: 4,  name: "Hiệp Sĩ Bạc",        id: "knight",       body: "#f1f5f9", armor: "#94a3b8", accent: "#e2e8f0", weapon: "winged_broadsword", wColor: "#f8fafc", aura: "rgba(148,163,184,0.22)", fx: "steel" },
+    { level: 5,  name: "Ngự Lâm Pháo Thủ",   id: "musketeer",    body: "#f3c79b", armor: "#1d4ed8", accent: "#fde047", weapon: "rapier",            wColor: "#f1f5f9", aura: null, fx: "gold" },
+    { level: 6,  name: "Ninja Bóng Đêm",     id: "ninja",        body: "#334155", armor: "#0f172a", accent: "#ef4444", weapon: "katana",            wColor: "#cbd5e1", aura: "rgba(99,102,241,0.18)", fx: "shadow" },
+    { level: 7,  name: "Cướp Biển Hải Tặc",  id: "pirate",       body: "#f0be8d", armor: "#1e293b", accent: "#f8fafc", weapon: "cutlass",           wColor: "#e2e8f0", aura: null, fx: "dust" },
+    { level: 8,  name: "Chiến Binh Spartan", id: "spartan",      body: "#eab686", armor: "#b45309", accent: "#dc2626", weapon: "spartan_spear",     wColor: "#fde68a", aura: "rgba(245,158,11,0.18)", fx: "gold" },
+    { level: 9,  name: "Samurai Huyền Thoại",id: "samurai",      body: "#f1c294", armor: "#991b1b", accent: "#fbbf24", weapon: "odachi",            wColor: "#f8fafc", aura: "rgba(239,68,68,0.2)", fx: "blood" },
+    { level: 10, name: "Đặc Nhiệm Thép",     id: "soldier",      body: "#eab686", armor: "#3f6212", accent: "#a3e635", weapon: "combat_machete",    wColor: "#94a3b8", aura: null, fx: "steel" },
+    { level: 11, name: "Gã Đường Phố",       id: "hooligan",     body: "#f0be8d", armor: "#3f3f46", accent: "#f43f5e", weapon: "nail_bat",          wColor: "#b45309", aura: null, fx: "dust" },
+    { level: 12, name: "Chiến Binh Cơ Khí",  id: "cyborg",       body: "#cbd5e1", armor: "#1e293b", accent: "#22d3ee", weapon: "plasma_blade",      wColor: "#67e8f9", aura: "rgba(34,211,238,0.28)", fx: "cyber" },
+    { level: 13, name: "Quái Vật Đỏ",        id: "redmonster",   body: "#ef4444", armor: "#7f1d1d", accent: "#fde047", weapon: "spiked_mace",       wColor: "#94a3b8", aura: "rgba(239,68,68,0.28)", fx: "fire" },
+    { level: 14, name: "Sinh Vật Hành Tinh", id: "alien",        body: "#4ade80", armor: "#15803d", accent: "#c084fc", weapon: "alien_glaive",      wColor: "#a855f7", aura: "rgba(74,222,128,0.28)", fx: "poison" },
+    { level: 15, name: "Thần Sấm Thor",      id: "thor",         body: "#f1c294", armor: "#1d4ed8", accent: "#fde047", weapon: "mjolnir",           wColor: "#cbd5e1", aura: "rgba(56,189,248,0.34)", fx: "lightning" },
+    { level: 16, name: "Đại Pháp Sư",        id: "archmage",     body: "#f1c294", armor: "#312e81", accent: "#fbbf24", weapon: "arcane_staff",      wColor: "#818cf8", aura: "rgba(129,140,248,0.32)", fx: "cosmic" },
+    { level: 17, name: "Ác Quỷ Địa Ngục",    id: "demon",        body: "#dc2626", armor: "#450a0a", accent: "#fb923c", weapon: "hell_flamberge",    wColor: "#fb7185", aura: "rgba(239,68,68,0.36)", fx: "fire" },
+    { level: 18, name: "Tổng Thiên Thần",    id: "archangel",    body: "#fef9c3", armor: "#eab308", accent: "#fde047", weapon: "angel_lance",       wColor: "#ffffff", aura: "rgba(254,240,138,0.4)", fx: "holy" },
+    { level: 19, name: "Nữ Vương Medusa",    id: "medusa",       body: "#34d399", armor: "#064e3b", accent: "#bef264", weapon: "serpent_trident",   wColor: "#6ee7b7", aura: "rgba(16,185,129,0.32)", fx: "poison" },
+    { level: 20, name: "Thủ Lĩnh Apache",    id: "apache",       body: "#d99b66", armor: "#7c2d12", accent: "#ef4444", weapon: "war_tomahawk",      wColor: "#e2e8f0", aura: "rgba(249,115,22,0.25)", fx: "dust" },
+    { level: 21, name: "Đồ Tể Khổng Lồ",     id: "butcher",      body: "#fca5a5", armor: "#27272a", accent: "#dc2626", weapon: "giant_cleaver",     wColor: "#cbd5e1", aura: "rgba(220,38,38,0.3)", fx: "blood" },
+    { level: 22, name: "Khổng Lồ Một Mắt",   id: "cyclops",      body: "#ea9a48", armor: "#57534e", accent: "#fde047", weapon: "bone_club",         wColor: "#fef3c7", aura: null, fx: "dust" },
+    { level: 23, name: "Minotaur Cuồng Nộ",  id: "minotaur",     body: "#991b1b", armor: "#27272a", accent: "#f8fafc", weapon: "minotaur_greataxe", wColor: "#e2e8f0", aura: "rgba(239,68,68,0.32)", fx: "fire" },
+    { level: 24, name: "Hắc Kỵ Sĩ",          id: "darkknight",   body: "#334155", armor: "#09090b", accent: "#ef4444", weapon: "obsidian_claymore", wColor: "#64748b", aura: "rgba(239,68,68,0.36)", fx: "shadow" },
+    { level: 25, name: "Bá Chủ Chiến Trường",id: "warlord",      body: "#2563eb", armor: "#1e3a8a", accent: "#38bdf8", weapon: "warlord_greatsword",wColor: "#bae6fd", aura: "rgba(56,189,248,0.4)", fx: "lightning" },
+    { level: 26, name: "Đồ Long Sĩ",         id: "dragonslayer", body: "#b91c1c", armor: "#450a0a", accent: "#fb923c", weapon: "dragon_tooth_blade",wColor: "#fb923c", aura: "rgba(249,115,22,0.42)", fx: "fire" },
+    { level: 27, name: "Đao Phủ Hắc Ám",     id: "executioner",  body: "#3f3f46", armor: "#09090b", accent: "#dc2626", weapon: "executioner_axe",   wColor: "#f1f5f9", aura: "rgba(220,38,38,0.38)", fx: "blood" },
+    { level: 28, name: "Quái Thú Morbash",   id: "morbash",      body: "#7e22ce", armor: "#3b0764", accent: "#e879f9", weapon: "chaos_warhammer",   wColor: "#c084fc", aura: "rgba(168,85,247,0.42)", fx: "void" },
+    { level: 29, name: "Chiến Binh Tinh Linh",id:"elven",        body: "#fde68a", armor: "#065f46", accent: "#34d399", weapon: "elven_leafblade",   wColor: "#6ee7b7", aura: "rgba(16,185,129,0.4)", fx: "holy" },
+    { level: 30, name: "Tử Thần Lưỡi Hái",   id: "reaper",       body: "#f8fafc", armor: "#09090b", accent: "#fb923c", weapon: "death_scythe",      wColor: "#e2e8f0", aura: "rgba(168,85,247,0.45)", fx: "shadow" },
+    { level: 31, name: "Chúa Tể Tâm Linh",   id: "overmind",     body: "#8b5cf6", armor: "#2e1065", accent: "#f472b6", weapon: "psy_scepter",       wColor: "#f0abfc", aura: "rgba(192,132,252,0.48)", fx: "cosmic" },
+    { level: 32, name: "Chiến Giáp Hexatron",id: "hexatron",     body: "#334155", armor: "#0f172a", accent: "#22d3ee", weapon: "dual_hexblade",     wColor: "#67e8f9", aura: "rgba(34,211,238,0.48)", fx: "cyber" },
+    { level: 33, name: "Đại Tướng Quân",     id: "warmaster",    body: "#dc2626", armor: "#7f1d1d", accent: "#fde047", weapon: "imperial_halberd",  wColor: "#fde68a", aura: "rgba(251,191,36,0.5)", fx: "phoenix" },
+    { level: 34, name: "Vua Côn Trùng",      id: "hiveking",     body: "#84cc16", armor: "#1a2e05", accent: "#bef264", weapon: "mantis_claw",       wColor: "#a3e635", aura: "rgba(132,204,22,0.48)", fx: "poison" },
+    { level: 35, name: "Thợ Săn Vũ Trụ",     id: "spacehunter",  body: "#1e293b", armor: "#0f172a", accent: "#38bdf8", weapon: "star_railblade",    wColor: "#7dd3fc", aura: "rgba(56,189,248,0.54)", fx: "cosmic" },
+    { level: 36, name: "Kẻ Hủy Diệt Cấp 36", id: "annihilator",  body: "#18181b", armor: "#09090b", accent: "#ff4500", weapon: "god_annihilator",   wColor: "#fbbf24", aura: "rgba(255,69,0,0.68)", fx: "god" }
 ].map((e, idx) => {
     const lvl = idx + 1;
     const radius = 22 + lvl * 2.1;
@@ -737,435 +737,271 @@ function drawCharacterFx(ctx, evo, r, t, mode = 'game') {
     ctx.restore();
 }
 
-function drawWeapon(ctx, evo, len) {
-    ctx.save();
-    const w = Math.max(4.5, evo.radius * 0.18);
-    const ol = Math.max(2, evo.radius * 0.072);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
+const BODY_SPRITE_CACHE = new Map();
+const WEAPON_SPRITE_CACHE = new Map();
 
-    switch (evo.weapon) {
-        case 'club':
-            ctx.fillStyle = '#8b4d1d';
-            ctx.beginPath(); ctx.moveTo(0, -w * 0.48); ctx.lineTo(len * 0.9, -w * 1.48); ctx.arc(len * 0.9, 0, w * 1.48, -Math.PI / 2, Math.PI / 2); ctx.lineTo(0, w * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#c88c55'; ctx.beginPath(); ctx.ellipse(len * 0.72, -w * 0.48, len * 0.18, w * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#5c3111'; ctx.fillRect(len * 0.16, -w * 0.56, len * 0.1, w * 1.12);
-            ctx.fillStyle = '#e5e7eb';
-            for (const [sx, sy] of [[0.72, -1.35], [0.92, -1.55], [0.82, 1.42]]) {
-                ctx.beginPath(); ctx.moveTo(len * sx - 3, w * sy); ctx.lineTo(len * sx, w * sy * 1.46); ctx.lineTo(len * sx + 4, w * sy); ctx.closePath(); ctx.fill(); ctx.stroke();
-            }
-            break;
-        case 'stone_axe': case 'axe': case 'battleaxe': case 'thunderaxe': {
-            const dbl = evo.weapon === 'battleaxe' || evo.weapon === 'thunderaxe';
-            ctx.fillStyle = evo.weapon === 'thunderaxe' ? '#334155' : '#6b3e1f';
-            ctx.fillRect(0, -w * 0.4, len * 0.96, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.96, w * 0.8);
-            ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.62, -w * 0.4); ctx.quadraticCurveTo(len * 0.82, -w * 3.2, len * 1.1, -w * 2.05); ctx.lineTo(len * 0.98, 0);
-            if (dbl) { ctx.lineTo(len * 1.1, w * 2.05); ctx.quadraticCurveTo(len * 0.82, w * 3.2, len * 0.62, w * 0.4); }
-            else ctx.lineTo(len * 0.62, w * 0.4);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.moveTo(len * 0.64, 0); ctx.lineTo(len * 0.98, 0); ctx.lineTo(len * (dbl ? 1.06 : 0.64), w * (dbl ? 1.9 : 0.35)); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = evo.weapon === 'thunderaxe' ? '#fef08a' : '#fff'; ctx.lineWidth = Math.max(1.2, w * 0.25);
-            ctx.beginPath(); ctx.moveTo(len * 0.72, -w * 2.45); ctx.quadraticCurveTo(len * 1.04, -w * 1.4, len * 0.95, 0); ctx.stroke();
-            ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.76, 0, w * 0.54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            break;
-        }
-        case 'spear': case 'halberd': case 'staff':
-            ctx.fillStyle = evo.weapon === 'staff' ? '#312e81' : '#6b3e1f';
-            ctx.fillRect(0, -w * 0.36, len * 0.88, w * 0.72); ctx.strokeRect(0, -w * 0.36, len * 0.88, w * 0.72);
-            if (evo.weapon === 'staff') {
-                ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.88, 0, w * 1.75, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(1.4, ol * 0.7);
-                ctx.beginPath(); ctx.arc(len * 0.88, 0, w * 2.2, -1.1, 1.1); ctx.stroke();
-                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(len * 0.84, -w * 0.4, w * 0.68, 0, Math.PI * 2); ctx.fill();
-            } else {
-                if (evo.weapon === 'halberd') {
-                    ctx.fillStyle = evo.wColor;
-                    ctx.beginPath(); ctx.moveTo(len * 0.58, -w * 0.3); ctx.quadraticCurveTo(len * 0.78, -w * 2.7, len * 0.94, -w * 1.35); ctx.lineTo(len * 0.82, -w * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.moveTo(len * 0.64, w * 0.3); ctx.lineTo(len * 0.74, w * 1.25); ctx.lineTo(len * 0.82, w * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
-                }
-                ctx.fillStyle = evo.wColor;
-                ctx.beginPath(); ctx.moveTo(len * 0.72, -w * 1.15); ctx.lineTo(len * 1.18, 0); ctx.lineTo(len * 0.72, w * 1.15); ctx.lineTo(len * 0.84, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.moveTo(len * 0.76, -w * 0.8); ctx.lineTo(len * 1.12, 0); ctx.lineTo(len * 0.84, 0); ctx.closePath(); ctx.fill();
-            }
-            break;
-        case 'hammer':
-            ctx.fillStyle = '#5c3111'; ctx.fillRect(0, -w * 0.42, len * 0.88, w * 0.84); ctx.strokeRect(0, -w * 0.42, len * 0.88, w * 0.84);
-            ctx.fillStyle = evo.wColor; ctx.beginPath(); ctx.roundRect(len * 0.64, -w * 2.45, len * 0.4, w * 4.9, w * 0.4); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.accent; ctx.fillRect(len * 0.64, -w * 0.48, len * 0.4, w * 0.96); ctx.strokeRect(len * 0.64, -w * 0.48, len * 0.4, w * 0.96);
-            ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.fillRect(len * 0.7, -w * 2.1, len * 0.28, w * 0.78);
-            ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(len * 0.7, w * 1.25, len * 0.28, w * 0.85);
-            break;
-        case 'scythe':
-            ctx.fillStyle = '#18181b'; ctx.fillRect(0, -w * 0.36, len * 0.94, w * 0.72); ctx.strokeRect(0, -w * 0.36, len * 0.94, w * 0.72);
-            ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.82, -w * 0.35); ctx.quadraticCurveTo(len * 1.24, -w * 4.2, len * 0.22, -w * 3.4); ctx.quadraticCurveTo(len * 0.82, -w * 1.95, len * 0.74, w * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.2, w * 0.22);
-            ctx.beginPath(); ctx.moveTo(len * 0.84, -w * 0.8); ctx.quadraticCurveTo(len * 1.12, -w * 3.3, len * 0.35, -w * 3.25); ctx.stroke();
-            break;
-        case 'katana': case 'cutlass':
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, -w * 0.4, len * 0.22, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.22, w * 0.8);
-            ctx.fillStyle = evo.weapon === 'katana' ? '#fbbf24' : evo.accent;
-            ctx.beginPath(); ctx.roundRect(len * 0.19, -w * 1.3, w * 0.55, w * 2.6, w * 0.2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.22, -w * 0.5); ctx.quadraticCurveTo(len * 0.74, -w * 0.98, len * 1.12, -w * 0.12); ctx.lineTo(len * 1.0, w * 0.44); ctx.lineTo(len * 0.22, w * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, w * 0.2);
-            ctx.beginPath(); ctx.moveTo(len * 0.26, -w * 0.32); ctx.quadraticCurveTo(len * 0.74, -w * 0.72, len * 1.04, -w * 0.08); ctx.stroke();
-            break;
-        case 'dagger_lg':
-            ctx.fillStyle = '#18181b'; ctx.fillRect(0, -w * 0.4, len * 0.26, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.26, w * 0.8);
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.moveTo(len * 0.22, -w * 1.5); ctx.lineTo(len * 0.34, 0); ctx.lineTo(len * 0.22, w * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.28, -w * 0.8); ctx.quadraticCurveTo(len * 0.65, -w * 0.45, len * 1.04, -w * 0.15); ctx.quadraticCurveTo(len * 0.75, w * 0.45, len * 0.28, w * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
-            break;
-        default: {
-            const big = evo.level >= 17, special = ['dragonblade', 'iceblade', 'demonblade', 'laserblade', 'godblade'].includes(evo.weapon);
-            ctx.fillStyle = '#18181b'; ctx.fillRect(0, -w * 0.44, len * 0.22, w * 0.88); ctx.strokeRect(0, -w * 0.44, len * 0.22, w * 0.88);
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(0, 0, w * 0.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.accent;
-            ctx.beginPath(); ctx.moveTo(len * 0.16, -w * (big ? 2.45 : 1.75)); ctx.lineTo(len * 0.32, -w * (big ? 1.45 : 1.05)); ctx.lineTo(len * 0.32, w * (big ? 1.45 : 1.05)); ctx.lineTo(len * 0.16, w * (big ? 2.45 : 1.75)); ctx.closePath(); ctx.fill(); ctx.stroke();
-            if (!isMobilePerf && evo.level >= 20) { ctx.shadowColor = evo.wColor; ctx.shadowBlur = 10; }
-            ctx.fillStyle = evo.wColor;
-            ctx.beginPath();
-            ctx.moveTo(len * 0.24, -w * (big ? 1.18 : 0.94));
-            ctx.lineTo(len * 0.86, -w * (big ? 0.88 : 0.68));
-            ctx.lineTo(len * (evo.weapon === 'godblade' ? 1.22 : 1.14), 0);
-            ctx.lineTo(len * 0.86, w * (big ? 0.88 : 0.68));
-            ctx.lineTo(len * 0.24, w * (big ? 1.18 : 0.94));
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.moveTo(len * 0.24, 0); ctx.lineTo(len * 1.12, 0); ctx.lineTo(len * 0.86, w * (big ? 0.84 : 0.65)); ctx.lineTo(len * 0.24, w * (big ? 1.12 : 0.88)); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = special ? evo.accent : 'rgba(255,255,255,0.72)';
-            ctx.beginPath(); ctx.moveTo(len * 0.28, -w * 0.24); ctx.lineTo(len * 0.95, -w * 0.08); ctx.lineTo(len * 0.95, w * 0.08); ctx.lineTo(len * 0.28, w * 0.2); ctx.closePath(); ctx.fill();
-            break;
-        }
-    }
-    ctx.restore();
+function makeSvgImg(svg) {
+    const img = new Image();
+    img.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    return img;
 }
 
-function drawShield(ctx, r, type, accent) {
-    const map = { wood: '#92400e', bronze: '#b45309', iron: '#64748b', silver: '#cbd5e1', gold: '#eab308', dark: '#1f2937', ice: '#38bdf8', cyber: '#06b6d4' };
-    const fill = map[type] || '#94a3b8';
-    ctx.save();
-    ctx.translate(r * 0.66, -r * 0.8);
-    ctx.rotate(-0.42);
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    if (type === 'ice' || type === 'cyber') {
-        ctx.moveTo(-r * 0.58, 0); ctx.lineTo(-r * 0.28, -r * 0.28); ctx.lineTo(r * 0.28, -r * 0.28); ctx.lineTo(r * 0.58, 0); ctx.lineTo(r * 0.28, r * 0.28); ctx.lineTo(-r * 0.28, r * 0.28); ctx.closePath();
-    } else if (type === 'dark' || type === 'gold') {
-        ctx.moveTo(-r * 0.62, -r * 0.14); ctx.lineTo(0, -r * 0.3); ctx.lineTo(r * 0.62, -r * 0.14); ctx.lineTo(r * 0.48, r * 0.24); ctx.lineTo(-r * 0.48, r * 0.24); ctx.closePath();
-    } else {
-        ctx.ellipse(0, 0, r * 0.58, r * 0.25, 0, 0, Math.PI * 2);
+function getWeaponSprite(evo) {
+    const key = evo.weapon + "|" + evo.wColor + "|" + evo.accent;
+    if (WEAPON_SPRITE_CACHE.has(key)) return WEAPON_SPRITE_CACHE.get(key);
+    const w = evo.weapon, wc = evo.wColor, ac = evo.accent;
+    const S = "#0b0e14";
+    let g = "";
+    switch (w) {
+        case "club":
+            g = `<path d="M12,46 Q80,38 136,28 A19,19 0 0,1 136,72 Q80,62 12,54 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><path d="M24,45 L30,55 M40,44 L46,56" stroke="#451a03" stroke-width="3"/><ellipse cx="120" cy="43" rx="18" ry="4" fill="#fff" opacity="0.25"/>`;
+            break;
+        case "double_axe":
+            g = `<rect x="10" y="46" width="136" height="8" rx="4" fill="#5c3317" stroke="${S}" stroke-width="3"/><path d="M98,46 Q120,8 148,22 L134,50 L148,78 Q120,92 98,54 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="112" cy="50" r="6" fill="${ac}" stroke="${S}" stroke-width="2.5"/>`;
+            break;
+        case "iron_sword":
+            g = `<rect x="12" y="46" width="28" height="8" rx="3" fill="#334155" stroke="${S}" stroke-width="3"/><rect x="38" y="32" width="7" height="36" rx="3" fill="#94a3b8" stroke="${S}" stroke-width="3"/><polygon points="45,40 134,42 156,50 134,58 45,60" fill="url(#wg)" stroke="${S}" stroke-width="3"/><line x1="50" y1="50" x2="132" y2="50" stroke="#fff" stroke-width="2" opacity="0.6"/>`;
+            break;
+        case "winged_broadsword":
+            g = `<rect x="10" y="45" width="30" height="10" rx="4" fill="#1e293b" stroke="${S}" stroke-width="3"/><path d="M32,20 L48,36 L48,64 L32,80 L40,50 Z" fill="${ac}" stroke="${S}" stroke-width="3"/><polygon points="46,36 130,38 158,50 130,62 46,64" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><polygon points="46,50 154,50 130,60 46,62" fill="#000" opacity="0.16"/>`;
+            break;
+        case "rapier":
+            g = `<rect x="10" y="46" width="24" height="8" rx="3" fill="#1e293b" stroke="${S}" stroke-width="2.8"/><path d="M34,32 A18,18 0 0,1 34,68 Z" fill="${ac}" stroke="${S}" stroke-width="3"/><polygon points="36,45 158,50 36,55" fill="url(#wg)" stroke="${S}" stroke-width="2.8"/>`;
+            break;
+        case "katana":
+            g = `<rect x="10" y="46" width="32" height="8" rx="3" fill="#0f172a" stroke="${S}" stroke-width="2.8"/><ellipse cx="44" cy="50" rx="4" ry="13" fill="${ac}" stroke="${S}" stroke-width="2.8"/><path d="M46,44 Q106,38 156,44 L146,54 Q100,52 46,54 Z" fill="url(#wg)" stroke="${S}" stroke-width="2.8"/>`;
+            break;
+        case "cutlass":
+            g = `<path d="M12,46 L38,46 Q46,66 20,66" fill="none" stroke="${ac}" stroke-width="4" stroke-linecap="round"/><rect x="10" y="46" width="30" height="8" rx="3" fill="#1e293b" stroke="${S}" stroke-width="2.8"/><path d="M40,44 Q104,34 152,32 Q144,58 96,60 L40,56 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "spartan_spear":
+            g = `<rect x="8" y="46" width="114" height="8" rx="4" fill="#78350f" stroke="${S}" stroke-width="3"/><polygon points="116,36 158,50 116,64 124,50" fill="url(#wg)" stroke="${S}" stroke-width="3"/><circle cx="116" cy="50" r="5" fill="${ac}" stroke="${S}" stroke-width="2.5"/>`;
+            break;
+        case "odachi":
+            g = `<rect x="8" y="46" width="40" height="8" rx="3" fill="#7f1d1d" stroke="${S}" stroke-width="2.8"/><rect x="46" y="34" width="7" height="32" rx="3" fill="#fbbf24" stroke="${S}" stroke-width="2.8"/><path d="M52,43 Q112,30 160,38 L150,51 Q106,50 52,55 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "combat_machete":
+            g = `<rect x="10" y="45" width="30" height="10" rx="3" fill="#14532d" stroke="${S}" stroke-width="3"/><path d="M40,40 L120,38 L124,33 L132,38 L152,38 L142,60 L40,58 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "nail_bat":
+            g = `<path d="M10,47 L142,36 A14,14 0 0,1 142,64 L10,53 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/><polygon points="95,38 100,24 106,38" fill="#e2e8f0" stroke="${S}" stroke-width="2.2"/><polygon points="124,35 130,20 136,35" fill="#e2e8f0" stroke="${S}" stroke-width="2.2"/><polygon points="114,62 120,76 126,62" fill="#e2e8f0" stroke="${S}" stroke-width="2.2"/>`;
+            break;
+        case "plasma_blade":
+            g = `<rect x="10" y="44" width="34" height="12" rx="4" fill="#0f172a" stroke="${S}" stroke-width="3"/><rect x="42" y="34" width="8" height="32" rx="3" fill="#334155" stroke="${S}" stroke-width="2.8"/><polygon points="50,41 144,41 158,50 144,59 50,59" fill="url(#wg)" stroke="${S}" stroke-width="2.8"/><line x1="56" y1="50" x2="146" y2="50" stroke="#fff" stroke-width="3"/>`;
+            break;
+        case "spiked_mace":
+            g = `<rect x="10" y="46" width="106" height="8" rx="4" fill="#451a03" stroke="${S}" stroke-width="3"/><circle cx="122" cy="50" r="22" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><polygon points="122,28 122,14 130,29" fill="#f8fafc" stroke="${S}" stroke-width="2.5"/><polygon points="122,72 122,86 130,71" fill="#f8fafc" stroke="${S}" stroke-width="2.5"/><polygon points="142,44 158,50 142,56" fill="#f8fafc" stroke="${S}" stroke-width="2.5"/>`;
+            break;
+        case "alien_glaive":
+            g = `<rect x="28" y="46" width="100" height="8" rx="4" fill="#14532d" stroke="${S}" stroke-width="2.8"/><path d="M122,46 Q142,20 158,50 Q142,80 122,54 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/><path d="M34,46 Q16,24 6,50 Q16,76 34,54 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "mjolnir":
+            g = `<rect x="12" y="45" width="96" height="10" rx="4" fill="#5c3317" stroke="${S}" stroke-width="3"/><rect x="98" y="20" width="46" height="60" rx="9" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><polygon points="116,32 128,48 118,50 126,68 112,50 122,48" fill="#fde047"/>`;
+            break;
+        case "arcane_staff":
+            g = `<rect x="10" y="46" width="116" height="8" rx="4" fill="#312e81" stroke="${S}" stroke-width="3"/><polygon points="136,24 154,50 136,76 118,50" fill="${ac}" stroke="${S}" stroke-width="3"/><circle cx="136" cy="50" r="10" fill="${wc}" stroke="${S}" stroke-width="2.2"/>`;
+            break;
+        case "hell_flamberge":
+            g = `<rect x="10" y="45" width="30" height="10" rx="3" fill="#450a0a" stroke="${S}" stroke-width="3"/><path d="M36,26 L46,38 L46,62 L36,74 Z" fill="${ac}" stroke="${S}" stroke-width="3"/><path d="M46,42 Q66,32 82,42 Q98,52 114,42 Q132,32 156,50 Q132,68 114,58 Q98,48 82,58 Q66,68 46,58 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "angel_lance":
+            g = `<rect x="10" y="46" width="106" height="8" rx="4" fill="#ca8a04" stroke="${S}" stroke-width="3"/><path d="M106,46 Q96,20 120,28 L116,46 Z M106,54 Q96,80 120,72 L116,54 Z" fill="#fef08a" stroke="${S}" stroke-width="2.5"/><polygon points="116,36 160,50 116,64" fill="url(#wg)" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "serpent_trident":
+            g = `<rect x="10" y="46" width="106" height="8" rx="4" fill="#064e3b" stroke="${S}" stroke-width="3"/><path d="M114,30 Q132,20 150,32 L118,44 M114,70 Q132,80 150,68 L118,56" fill="${wc}" stroke="${S}" stroke-width="2.8"/><polygon points="114,43 160,50 114,57" fill="${ac}" stroke="${S}" stroke-width="2.8"/>`;
+            break;
+        case "war_tomahawk":
+            g = `<rect x="10" y="46" width="126" height="8" rx="4" fill="#7c2d12" stroke="${S}" stroke-width="3"/><path d="M104,46 Q124,14 148,26 L136,52 L106,50 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/><ellipse cx="96" cy="64" rx="12" ry="5" transform="rotate(-40 96 64)" fill="${ac}" stroke="${S}" stroke-width="2.2"/>`;
+            break;
+        case "giant_cleaver":
+            g = `<rect x="10" y="44" width="34" height="12" rx="4" fill="#451a03" stroke="${S}" stroke-width="3"/><path d="M42,30 L152,18 L152,78 L42,66 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><circle cx="134" cy="34" r="6" fill="#090d14"/><path d="M52,64 L148,72" stroke="#dc2626" stroke-width="4" opacity="0.65"/>`;
+            break;
+        case "bone_club":
+            g = `<circle cx="16" cy="42" r="8" fill="#fef3c7" stroke="${S}" stroke-width="2.8"/><circle cx="16" cy="58" r="8" fill="#fef3c7" stroke="${S}" stroke-width="2.8"/><path d="M18,45 L132,32 A18,18 0 0,1 132,68 L18,55 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/>`;
+            break;
+        case "minotaur_greataxe":
+            g = `<rect x="10" y="45" width="134" height="10" rx="4" fill="#27272a" stroke="${S}" stroke-width="3"/><path d="M96,45 Q118,4 154,18 L138,50 L154,82 Q118,96 96,55 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><circle cx="116" cy="50" r="8" fill="${ac}" stroke="${S}" stroke-width="2.5"/>`;
+            break;
+        case "obsidian_claymore":
+            g = `<rect x="8" y="45" width="38" height="10" rx="3" fill="#09090b" stroke="${S}" stroke-width="3"/><polygon points="40,22 50,36 50,64 40,78" fill="${ac}" stroke="${S}" stroke-width="3"/><polygon points="48,37 136,40 160,50 136,60 48,63" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><line x1="54" y1="50" x2="144" y2="50" stroke="${ac}" stroke-width="3"/>`;
+            break;
+        case "warlord_greatsword":
+            g = `<rect x="8" y="44" width="34" height="12" rx="4" fill="#1e3a8a" stroke="${S}" stroke-width="3"/><polygon points="36,20 52,32 52,68 36,80" fill="#fbbf24" stroke="${S}" stroke-width="3"/><polygon points="50,34 132,37 160,50 132,63 50,66" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><rect x="56" y="46" width="76" height="8" rx="4" fill="#fff" opacity="0.6"/>`;
+            break;
+        case "dragon_tooth_blade":
+            g = `<rect x="10" y="45" width="30" height="10" rx="3" fill="#450a0a" stroke="${S}" stroke-width="3"/><path d="M40,42 L74,34 L82,42 L104,32 L112,42 L134,32 L158,50 L132,64 L40,60 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>`;
+            break;
+        case "executioner_axe":
+            g = `<rect x="10" y="45" width="130" height="10" rx="4" fill="#18181b" stroke="${S}" stroke-width="3"/><path d="M98,45 Q130,6 156,28 Q144,50 156,72 Q130,94 98,55 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/>`;
+            break;
+        case "chaos_warhammer":
+            g = `<rect x="10" y="45" width="118" height="10" rx="4" fill="#2e1065" stroke="${S}" stroke-width="3"/><polygon points="104,18 148,18 156,50 148,82 104,82" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><circle cx="128" cy="50" r="10" fill="${ac}"/>`;
+            break;
+        case "elven_leafblade":
+            g = `<rect x="10" y="46" width="32" height="8" rx="4" fill="#064e3b" stroke="${S}" stroke-width="2.8"/><path d="M40,46 Q94,28 156,50 Q94,72 40,54 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/><path d="M48,50 L142,50" stroke="#fde047" stroke-width="2.5"/>`;
+            break;
+        case "death_scythe":
+            g = `<rect x="10" y="46" width="132" height="8" rx="4" fill="#09090b" stroke="${S}" stroke-width="3"/><path d="M126,46 Q160,4 52,12 Q116,24 114,54 Z" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><circle cx="124" cy="50" r="10" fill="#f8fafc" stroke="${S}" stroke-width="2.5"/><circle cx="127" cy="48" r="2.5" fill="#fb923c"/>`;
+            break;
+        case "psy_scepter":
+            g = `<rect x="10" y="46" width="112" height="8" rx="4" fill="#2e1065" stroke="${S}" stroke-width="3"/><circle cx="132" cy="50" r="18" fill="none" stroke="${ac}" stroke-width="4"/><circle cx="132" cy="50" r="9" fill="${wc}" stroke="${S}" stroke-width="2.5"/>`;
+            break;
+        case "dual_hexblade":
+            g = `<rect x="10" y="45" width="30" height="10" rx="3" fill="#0f172a" stroke="${S}" stroke-width="3"/><polygon points="40,34 156,42 134,49 40,49" fill="url(#wg)" stroke="${S}" stroke-width="2.8"/><polygon points="40,51 134,51 156,58 40,66" fill="url(#wg)" stroke="${S}" stroke-width="2.8"/>`;
+            break;
+        case "imperial_halberd":
+            g = `<rect x="8" y="46" width="124" height="8" rx="4" fill="#7f1d1d" stroke="${S}" stroke-width="3"/><path d="M104,46 Q120,12 138,24 L126,48 Z M104,54 Q120,88 138,76 L126,52 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/><polygon points="122,38 160,50 122,62" fill="${ac}" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "mantis_claw":
+            g = `<rect x="10" y="46" width="52" height="8" rx="4" fill="#1a2e05" stroke="${S}" stroke-width="3"/><path d="M58,46 Q106,10 156,46 Q126,52 92,42 L134,64 L58,56 Z" fill="url(#wg)" stroke="${S}" stroke-width="3"/>`;
+            break;
+        case "star_railblade":
+            g = `<rect x="10" y="44" width="34" height="12" rx="4" fill="#0f172a" stroke="${S}" stroke-width="3"/><rect x="44" y="38" width="102" height="7" rx="3" fill="url(#wg)" stroke="${S}" stroke-width="2.6"/><rect x="44" y="55" width="102" height="7" rx="3" fill="url(#wg)" stroke="${S}" stroke-width="2.6"/><line x1="46" y1="50" x2="158" y2="50" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>`;
+            break;
+        default: // god_annihilator
+            g = `<rect x="8" y="44" width="34" height="12" rx="4" fill="#18181b" stroke="${S}" stroke-width="3"/><polygon points="36,16 54,32 54,68 36,84" fill="#ff4500" stroke="${S}" stroke-width="3.2"/><polygon points="50,32 134,36 162,50 134,64 50,68" fill="url(#wg)" stroke="${S}" stroke-width="3.2"/><line x1="56" y1="50" x2="150" y2="50" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="50" r="5" fill="#ff4500"/><circle cx="104" cy="50" r="5" fill="#ff4500"/>`;
+            break;
     }
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = accent;
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 100"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="32%" stop-color="${wc}"/><stop offset="100%" stop-color="${wc}" stop-opacity="0.72"/></linearGradient></defs>${g}</svg>`;
+    const img = makeSvgImg(svg);
+    WEAPON_SPRITE_CACHE.set(key, img);
+    return img;
+}
+
+/* Polished Smooth 2D Chibi Hero SVG Sprites (clean 3px stroke, soft gradients, expressive catchlight eyes) */
+function getBodySprite(evo) {
+    if (BODY_SPRITE_CACHE.has(evo.level)) return BODY_SPRITE_CACHE.get(evo.level);
+    const id = evo.id, b = evo.body, ar = evo.armor, ac = evo.accent, S = "#0b0e14";
+
+    let back = "";
+    if (["knight", "archangel", "dragonslayer", "demon", "annihilator"].includes(id)) {
+        const wc = id === "knight" || id === "archangel" ? "#f8fafc" : id === "annihilator" ? "#ff4500" : ac;
+        back = `<path d="M72,96 Q16,42 12,86 Q28,108 58,116 Z" fill="${wc}" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/><path d="M108,96 Q164,42 168,86 Q152,108 122,116 Z" fill="${wc}" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    } else if (["spartan", "musketeer", "samurai", "darkknight", "warlord", "reaper", "warmaster"].includes(id)) {
+        back = `<path d="M58,104 L42,162 Q90,172 138,162 L122,104 Z" fill="${ac}" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    }
+
+    const legs = `<rect x="64" y="142" width="20" height="24" rx="9" fill="${ar}" stroke="${S}" stroke-width="3.2"/><rect x="96" y="142" width="20" height="24" rx="9" fill="${ar}" stroke="${S}" stroke-width="3.2"/>`;
+    const torso = `<path d="M54,108 Q54,94 90,94 Q126,94 126,108 L130,144 Q90,154 50,144 Z" fill="url(#ag)" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/><rect x="53" y="131" width="74" height="9" rx="4" fill="${ac}" stroke="${S}" stroke-width="2.5"/><circle cx="90" cy="115" r="7" fill="${ac}" stroke="${S}" stroke-width="2.4"/>`;
+    const leftArm = `<circle cx="46" cy="122" r="11" fill="${b}" stroke="${S}" stroke-width="3"/>`;
+
+    let head = "", face = "", topHat = "";
+    const eyeCol = evo.level >= 24 ? "#fef08a" : "#ffffff";
+    const pupCol = evo.level >= 28 ? "#ef4444" : "#0b0e14";
+    const stdEyes = `<ellipse cx="75" cy="70" rx="8.5" ry="9.5" fill="${eyeCol}" stroke="${S}" stroke-width="2.5"/><ellipse cx="105" cy="70" rx="8.5" ry="9.5" fill="${eyeCol}" stroke="${S}" stroke-width="2.5"/><circle cx="77" cy="71" r="4.2" fill="${pupCol}"/><circle cx="103" cy="71" r="4.2" fill="${pupCol}"/><circle cx="79" cy="68" r="1.8" fill="#fff"/><circle cx="105" cy="68" r="1.8" fill="#fff"/><path d="M64,58 L84,63 M116,58 L96,63" stroke="${S}" stroke-width="2.8" stroke-linecap="round"/>`;
+
+    if (id === "caveman") {
+        head = `<circle cx="90" cy="68" r="36" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M52,58 Q48,26 72,32 Q90,14 108,32 Q132,26 128,58 Q106,44 90,48 Q74,44 52,58 Z" fill="#5c3317" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>`;
+        face = stdEyes + `<path d="M62,84 Q90,104 118,84 Q110,105 90,107 Q70,105 62,84 Z" fill="#5c3317" stroke="${S}" stroke-width="2.6"/>`;
+    } else if (id === "viking") {
+        head = `<circle cx="90" cy="68" r="36" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M54,60 A36,36 0 0,1 126,60 Z" fill="#64748b" stroke="${S}" stroke-width="3.2"/><path d="M56,48 Q26,34 32,12 Q46,32 64,38 Z" fill="#f8fafc" stroke="${S}" stroke-width="3"/><path d="M124,48 Q154,34 148,12 Q134,32 116,38 Z" fill="#f8fafc" stroke="${S}" stroke-width="3"/>`;
+        face = stdEyes + `<path d="M62,82 Q90,114 118,82 Q104,116 90,118 Q76,116 62,82 Z" fill="#d97706" stroke="${S}" stroke-width="2.6"/>`;
+    } else if (id === "pirate") {
+        head = `<circle cx="90" cy="70" r="35" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M40,56 Q90,14 140,56 Q116,66 90,62 Q64,66 40,56 Z" fill="#18181b" stroke="${S}" stroke-width="3.2"/><circle cx="90" cy="44" r="6.5" fill="#f8fafc"/>`;
+        face = `<ellipse cx="75" cy="72" rx="8" ry="9" fill="#fff" stroke="${S}" stroke-width="2.5"/><circle cx="77" cy="72" r="4" fill="${S}"/><circle cx="79" cy="69" r="1.7" fill="#fff"/><circle cx="105" cy="72" r="8.5" fill="${S}"/><line x1="60" y1="62" x2="120" y2="74" stroke="${S}" stroke-width="2.8"/>`;
+    } else if (["knight", "darkknight", "warlord"].includes(id)) {
+        const vc = id === "darkknight" ? "#ef4444" : id === "warlord" ? "#38bdf8" : S;
+        head = `<rect x="52" y="32" width="76" height="70" rx="28" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = id === "warlord"
+            ? `<path d="M56,42 L42,16 L72,32 M124,42 L138,16 L108,32" fill="${ac}" stroke="${S}" stroke-width="3" stroke-linejoin="round"/>`
+            : `<path d="M54,48 Q28,28 40,14 Q58,32 62,42 Z" fill="#f8fafc" stroke="${S}" stroke-width="3"/><path d="M126,48 Q152,28 140,14 Q122,32 118,42 Z" fill="#f8fafc" stroke="${S}" stroke-width="3"/>`;
+        face = `<rect x="64" y="62" width="52" height="14" rx="6" fill="${S}"/><line x1="76" y1="62" x2="76" y2="92" stroke="${vc}" stroke-width="4" stroke-linecap="round"/><line x1="90" y1="62" x2="90" y2="94" stroke="${vc}" stroke-width="4" stroke-linecap="round"/><line x1="104" y1="62" x2="104" y2="92" stroke="${vc}" stroke-width="4" stroke-linecap="round"/>`;
+    } else if (id === "spartan" || id === "warmaster") {
+        head = `<circle cx="90" cy="68" r="36" fill="${ar}" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M72,34 Q90,2 108,34 L102,48 L78,48 Z" fill="${ac}" stroke="${S}" stroke-width="3.2"/>`;
+        face = `<path d="M62,64 L82,68 L82,78 L66,78 Z M118,64 L98,68 L98,78 L114,78 Z" fill="${S}"/><circle cx="74" cy="72" r="3.5" fill="#fef08a"/><circle cx="106" cy="72" r="3.5" fill="#fef08a"/>`;
+    } else if (id === "samurai") {
+        head = `<circle cx="90" cy="70" r="35" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M44,58 Q90,20 136,58 Z" fill="${ar}" stroke="${S}" stroke-width="3.2"/><path d="M64,36 Q90,8 116,36 Q90,24 64,36 Z" fill="#fde047" stroke="${S}" stroke-width="2.8"/>`;
+        face = stdEyes;
+    } else if (id === "reaper" || id === "executioner") {
+        head = `<path d="M48,74 Q48,24 90,24 Q132,24 132,74 L126,102 L54,102 Z" fill="#0f172a" stroke="${S}" stroke-width="3.2"/>`;
+        face = `<circle cx="90" cy="70" r="28" fill="#f8fafc" stroke="${S}" stroke-width="3"/><circle cx="78" cy="68" r="8" fill="${S}"/><circle cx="102" cy="68" r="8" fill="${S}"/><circle cx="78" cy="68" r="3.5" fill="#fb923c"/><circle cx="102" cy="68" r="3.5" fill="#fb923c"/><rect x="80" y="84" width="20" height="8" rx="3" fill="${S}"/>`;
+    } else if (id === "cyclops") {
+        head = `<circle cx="90" cy="68" r="37" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        face = `<circle cx="90" cy="64" r="18" fill="#fff" stroke="${S}" stroke-width="3.2"/><circle cx="90" cy="64" r="9" fill="#b45309"/><circle cx="90" cy="64" r="4" fill="${S}"/><circle cx="94" cy="60" r="2.2" fill="#fff"/><path d="M72,88 Q90,96 108,88" fill="none" stroke="${S}" stroke-width="3" stroke-linecap="round"/><polygon points="74,89 79,78 84,89" fill="#fff" stroke="${S}" stroke-width="2"/><polygon points="96,89 101,78 106,89" fill="#fff" stroke="${S}" stroke-width="2"/>`;
+    } else if (id === "alien" || id === "overmind" || id === "hiveking") {
+        head = `<ellipse cx="90" cy="64" rx="36" ry="40" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        face = `<ellipse cx="73" cy="68" rx="9" ry="12" transform="rotate(-18 73 68)" fill="${S}"/><ellipse cx="107" cy="68" rx="9" ry="12" transform="rotate(18 107 68)" fill="${S}"/><circle cx="90" cy="48" r="7" fill="${ac}" stroke="${S}" stroke-width="2.5"/><circle cx="74" cy="68" r="3.5" fill="${ac}"/><circle cx="106" cy="68" r="3.5" fill="${ac}"/>`;
+    } else if (id === "cyborg" || id === "hexatron" || id === "spacehunter") {
+        head = `<polygon points="90,26 126,46 126,88 90,104 54,88 54,46" fill="${ar}" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>`;
+        face = `<rect x="64" y="56" width="52" height="18" rx="7" fill="${S}"/><rect x="68" y="60" width="44" height="10" rx="4" fill="${ac}"/><rect x="74" y="62" width="16" height="3" rx="1.5" fill="#fff" opacity="0.65"/>`;
+    } else if (id === "archmage") {
+        head = `<circle cx="90" cy="70" r="34" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M44,54 L136,54 L106,10 L74,10 Z" fill="#1e1b4b" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="90" cy="54" rx="48" ry="10" fill="#312e81" stroke="${S}" stroke-width="3"/>`;
+        face = stdEyes;
+    } else if (["redmonster", "demon", "minotaur", "dragonslayer", "morbash", "annihilator"].includes(id)) {
+        const hc = id === "annihilator" ? "#ff4500" : id === "minotaur" ? "#f8fafc" : "#fde047";
+        head = `<circle cx="90" cy="68" r="36" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M60,46 Q34,20 44,6 Q58,26 70,36 Z" fill="${hc}" stroke="${S}" stroke-width="3"/><path d="M120,46 Q146,20 136,6 Q122,26 110,36 Z" fill="${hc}" stroke="${S}" stroke-width="3"/>`;
+        face = stdEyes + `<path d="M74,88 Q90,82 106,88" fill="none" stroke="${S}" stroke-width="3" stroke-linecap="round"/><polygon points="78,87 82,78 86,87" fill="#fff"/><polygon points="94,87 98,78 102,87" fill="#fff"/>`;
+    } else if (id === "archangel" || id === "elven") {
+        head = `<circle cx="90" cy="70" r="34" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<ellipse cx="90" cy="24" rx="28" ry="8" fill="none" stroke="#fde047" stroke-width="4.5"/>`;
+        face = stdEyes;
+    } else {
+        head = `<circle cx="90" cy="70" r="35" fill="url(#bg)" stroke="${S}" stroke-width="3.2"/>`;
+        topHat = `<path d="M54,58 A36,36 0 0,1 126,58 Z" fill="${ac}" stroke="${S}" stroke-width="3"/>`;
+        face = stdEyes;
+    }
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><radialGradient id="bg" cx="40%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/><stop offset="100%" stop-color="${b}"/></radialGradient><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${ar}"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.82"/></linearGradient></defs>${back}${legs}${torso}${leftArm}${head}${topHat}${face}</svg>`;
+    const img = makeSvgImg(svg);
+    BODY_SPRITE_CACHE.set(evo.level, img);
+    return img;
 }
 
 function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
     const evo = EVOLUTIONS[Math.min(EVOLUTIONS.length - 1, Math.max(0, evoIndex))];
     const scale = options.scale || 1, r = evo.radius * scale, wLen = evo.weaponLength * scale;
     const swingOffset = options.swingOffset || 0, invincible = options.invincible || false, isFull36 = options.isFull36 || false;
-    const ol = Math.max(2.1, r * 0.092);
     const t = options.t !== undefined ? options.t : Date.now() * 0.005;
     const hideFx = Boolean(options.hideFx), fxMode = options.fxMode || 'game';
-    const form = evo.form || 'human';
-    const wag = Math.sin(t * 2.6) * r * 0.16;
+    const facingLeft = Math.cos(angle) < 0;
 
     ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
-    ctx.beginPath(); ctx.ellipse(0, r * 0.28, r * 1.15, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.beginPath(); ctx.ellipse(0, r * 0.85, r * 0.95, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
 
     if (!hideFx && (evo.aura || isFull36)) {
-        const pulse = 1 + Math.sin(t * 1.8) * 0.07;
-        ctx.beginPath(); ctx.arc(0, 0, r * 1.44 * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = isFull36 ? 'rgba(255,69,0,0.44)' : evo.aura; ctx.fill();
+        const pulse = 1 + Math.sin(t * 1.8) * 0.06;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.4 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = isFull36 ? 'rgba(255,69,0,0.42)' : evo.aura; ctx.fill();
     }
     if (!hideFx) drawCharacterFx(ctx, evo, r, t, fxMode);
     if (invincible) {
-        ctx.beginPath(); ctx.arc(0, 0, r * 1.56, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(56,189,248,0.92)'; ctx.lineWidth = 3.5 * scale;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.54, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56,189,248,0.92)'; ctx.lineWidth = 3.2 * scale;
         ctx.setLineDash([8 * scale, 6 * scale]); ctx.stroke(); ctx.setLineDash([]);
     }
 
-    ctx.rotate(angle);
-    ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol; ctx.lineJoin = 'round';
-
-    // === 1. TAILS / WINGS / CAPES (Form-specific silhouettes!) ===
-    if (form === 'wolf') {
-        // Bushy wagging wolf tail
-        ctx.fillStyle = evo.body;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.65, 0);
-        ctx.quadraticCurveTo(-r * 1.35, -r * 0.42 + wag, -r * 1.75, wag * 1.2);
-        ctx.quadraticCurveTo(-r * 1.35, r * 0.42 + wag, -r * 0.65, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (form === 'shark') {
-        // Swept shark tail fin
-        ctx.fillStyle = evo.body;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.72, 0);
-        ctx.lineTo(-r * 1.55, -r * 0.58 + wag * 0.6);
-        ctx.lineTo(-r * 1.25, wag * 0.4);
-        ctx.lineTo(-r * 1.55, r * 0.58 + wag * 0.6);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (form === 'serpent') {
-        // Slithering segmented snake tail
-        for (let s = 3; s >= 1; s--) {
-            const tx = -r * (0.55 + s * 0.36);
-            const ty = Math.sin(t * 3 + s * 1.1) * r * 0.24;
-            const tr = r * (0.55 - s * 0.11);
-            ctx.fillStyle = s % 2 === 0 ? evo.armor : evo.body;
-            ctx.beginPath(); ctx.arc(tx, ty, tr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
-    } else if (form === 'eagle') {
-        // Layered feathered wings + tail fan
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath(); ctx.moveTo(-r * 0.6, 0); ctx.lineTo(-r * 1.5, -r * 0.42); ctx.lineTo(-r * 1.6, 0); ctx.lineTo(-r * 1.5, r * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = evo.body;
-            ctx.beginPath();
-            ctx.moveTo(0, s * r * 0.48);
-            ctx.quadraticCurveTo(-r * 0.45, s * (r * 1.65 + wag * 0.5), -r * 1.45, s * (r * 1.35 + wag * 0.3));
-            ctx.lineTo(-r * 1.05, s * r * 0.85);
-            ctx.lineTo(-r * 1.22, s * r * 0.55);
-            ctx.lineTo(-r * 0.5, s * r * 0.35);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.accent;
-            ctx.beginPath(); ctx.moveTo(-r * 0.2, s * r * 0.72); ctx.lineTo(-r * 1.22, s * r * 1.25); ctx.lineTo(-r * 0.88, s * r * 0.75); ctx.closePath(); ctx.fill();
-        }
-    } else if (form === 'dragon' || form === 'celestial') {
-        // Spiked dragon tail (for dragon) + grand wings
-        if (form === 'dragon') {
-            ctx.fillStyle = evo.armor;
-            ctx.beginPath(); ctx.moveTo(-r * 0.65, -r * 0.2); ctx.quadraticCurveTo(-r * 1.3, wag * 0.5, -r * 1.78, wag); ctx.lineTo(-r * 1.55, wag + r * 0.22); ctx.lineTo(-r * 0.65, r * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-        const wc = evo.helmet === 'god' ? '#ff4500' : evo.helmet === 'halo' ? '#fef9c3' : evo.accent;
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = wc;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.1, s * r * 0.45);
-            ctx.quadraticCurveTo(-r * 0.98, s * (r * 1.72 + wag * 0.4), -r * 1.6, s * r * 1.3);
-            ctx.lineTo(-r * 0.96, s * r * 0.72);
-            ctx.lineTo(-r * 1.34, s * r * 0.48);
-            ctx.lineTo(-r * 0.42, s * r * 0.25);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-    } else if (evo.level >= 6) {
-        // Flowing warrior cape
-        ctx.fillStyle = evo.accent;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.18, -r * 0.85);
-        ctx.quadraticCurveTo(-r * 1.22, -r * 0.94 + wag * 0.4, -r * 1.44, -r * 0.44 + wag * 0.7);
-        ctx.lineTo(-r * 1.26, r * 0.44 + wag * 0.7);
-        ctx.quadraticCurveTo(-r * 1.18, r * 0.9 + wag * 0.4, -r * 0.18, r * 0.85);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-
-    // === 2. RIGHT WEAPON HAND & WEAPON ===
+    const bob = fxMode === 'game' ? Math.sin(t * 3.2) * r * 0.04 : 0;
+    const bImg = getBodySprite(evo);
     ctx.save();
-    ctx.rotate(0.62 + swingOffset);
-    ctx.translate(r * 0.62, r * 0.42);
-    drawWeapon(ctx, evo, wLen);
-    ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(0, 0, r * 0.27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(0, bob);
+    if (facingLeft) ctx.scale(-1, 1);
+    if (bImg.complete && bImg.naturalWidth > 0) {
+        const bSize = r * 2.75;
+        ctx.drawImage(bImg, -bSize * 0.5, -bSize * 0.54, bSize, bSize);
+    } else {
+        ctx.fillStyle = evo.body; ctx.strokeStyle = '#0b0e14'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
 
-    // === 3. LEFT SHIELD / PAW ===
-    if (evo.shield) drawShield(ctx, r, evo.shield, evo.accent);
-    ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.68, r * 0.27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    // === 4. DISTINCT BODY / TORSO BY FORM ===
-    if (form === 'golem') {
-        // Angular octagonal armored mech / rock titan torso
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-            const rx = Math.cos(a) * r * 0.95, ry = Math.sin(a) * r * 1.18;
-            if (i === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
-        }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Glowing core on back/chest
-        ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(-r * 0.1, 0, r * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else if (form === 'bear') {
-        // Huge broad muscular beast shoulders
-        ctx.fillStyle = evo.body;
-        ctx.beginPath(); ctx.ellipse(-r * 0.08, 0, r * 0.92, r * 1.24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath(); ctx.ellipse(-r * 0.2, 0, r * 0.62, r * 0.96, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else if (form === 'serpent') {
-        // Flared cobra hood
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath();
-        ctx.moveTo(r * 0.4, 0); ctx.quadraticCurveTo(r * 0.1, -r * 1.25, -r * 0.65, -r * 0.72);
-        ctx.quadraticCurveTo(-r * 0.95, 0, -r * 0.65, r * 0.72);
-        ctx.quadraticCurveTo(r * 0.1, r * 1.25, r * 0.4, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (form === 'skeleton') {
-        // Dark tattered cloak torso + bone rib bars
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath(); ctx.ellipse(-r * 0.1, 0, r * 0.68, r * 1.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
-        for (const ry of [-0.52, 0, 0.52]) ctx.fillRect(-r * 0.35, r * ry - r * 0.09, r * 0.5, r * 0.18);
-    } else if (form === 'celestial') {
-        // Hovering detached crystal shoulder plates
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath(); ctx.ellipse(-r * 0.08, 0, r * 0.68, r * 1.05, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = evo.accent;
-            ctx.beginPath();
-            ctx.moveTo(r * 0.15, s * r * 0.98); ctx.lineTo(-r * 0.12, s * r * 1.48); ctx.lineTo(-r * 0.55, s * r * 1.12);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-    } else {
-        // Human / Wolf / Eagle / Shark / Dragon shoulders
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath(); ctx.ellipse(-r * 0.08, 0, r * 0.74, r * 1.14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = evo.accent;
-            ctx.beginPath(); ctx.ellipse(-r * 0.04, s * r * 0.95, r * 0.38, r * 0.28, s * 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
-    }
-
-    // === 5. DISTINCT HEAD & FACE ANATOMY BY FORM ===
-    if (form === 'wolf' || form === 'dragon') {
-        // Pointed beast snout + ears/horns
-        ctx.fillStyle = evo.body;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.55, -r * 0.68);
-        ctx.quadraticCurveTo(r * 0.25, -r * 0.72, r * 1.08, -r * 0.22);
-        ctx.quadraticCurveTo(r * 1.24, 0, r * 1.08, r * 0.22);
-        ctx.quadraticCurveTo(r * 0.25, r * 0.72, -r * 0.55, r * 0.68);
-        ctx.quadraticCurveTo(-r * 0.8, 0, -r * 0.55, -r * 0.68);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Pointed ears or dragon horns
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = form === 'dragon' ? '#fde047' : evo.armor;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.15, s * r * 0.55);
-            ctx.lineTo(-r * 0.52, s * r * 1.15);
-            ctx.lineTo(-r * 0.55, s * r * 0.48);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-        // Dark nose tip & nostrils
-        ctx.fillStyle = '#090d14';
-        ctx.beginPath(); ctx.ellipse(r * 1.02, 0, r * 0.14, r * 0.16, 0, 0, Math.PI * 2); ctx.fill();
-        // Fierce beast eyes
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = form === 'dragon' ? '#fef08a' : '#fff';
-            ctx.beginPath(); ctx.ellipse(r * 0.35, s * r * 0.34, r * 0.18, r * 0.11, s * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = form === 'dragon' ? '#ef4444' : '#090d14';
-            ctx.beginPath(); ctx.arc(r * 0.4, s * r * 0.34, r * 0.07, 0, Math.PI * 2); ctx.fill();
-        }
-    } else if (form === 'eagle') {
-        // Feathered head + sharp hooked golden beak
-        ctx.fillStyle = evo.body;
-        ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Hooked beak
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.moveTo(r * 0.62, -r * 0.28); ctx.lineTo(r * 1.24, 0); ctx.lineTo(r * 0.62, r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Crest feathers
-        ctx.fillStyle = evo.accent;
-        ctx.beginPath(); ctx.moveTo(-r * 0.1, -r * 0.18); ctx.lineTo(-r * 0.88, -r * 0.35); ctx.lineTo(-r * 0.68, 0); ctx.lineTo(-r * 0.88, r * 0.35); ctx.lineTo(-r * 0.1, r * 0.18); ctx.closePath(); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(r * 0.42, s * r * 0.3, r * 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#090d14'; ctx.beginPath(); ctx.arc(r * 0.46, s * r * 0.3, r * 0.07, 0, Math.PI * 2); ctx.fill();
-        }
-    } else if (form === 'shark') {
-        // Pointed shark head + dorsal fin + pirate hat
-        ctx.fillStyle = evo.body;
-        ctx.beginPath(); ctx.moveTo(-r * 0.65, -r * 0.65); ctx.quadraticCurveTo(r * 0.5, -r * 0.78, r * 1.12, 0); ctx.quadraticCurveTo(r * 0.5, r * 0.78, -r * 0.65, r * 0.65); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Dorsal fin
-        ctx.fillStyle = evo.armor;
-        ctx.beginPath(); ctx.moveTo(r * 0.05, -r * 0.12); ctx.lineTo(-r * 0.72, 0); ctx.lineTo(r * 0.05, r * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.45, s * r * 0.32, r * 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#090d14'; ctx.beginPath(); ctx.arc(r * 0.48, s * r * 0.32, r * 0.07, 0, Math.PI * 2); ctx.fill();
-        }
-    } else if (form === 'serpent') {
-        // Triangular viper head + forked tongue
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = Math.max(1.5, r * 0.07);
-        ctx.beginPath(); ctx.moveTo(r * 0.9, 0); ctx.lineTo(r * 1.25, 0); ctx.lineTo(r * 1.4, -r * 0.16); ctx.moveTo(r * 1.25, 0); ctx.lineTo(r * 1.4, r * 0.16); ctx.stroke();
-        ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
-        ctx.fillStyle = evo.body;
-        ctx.beginPath(); ctx.moveTo(-r * 0.35, -r * 0.6); ctx.lineTo(r * 0.98, -r * 0.22); ctx.lineTo(r * 0.98, r * 0.22); ctx.lineTo(-r * 0.35, r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.ellipse(r * 0.44, s * r * 0.28, r * 0.16, r * 0.09, s * 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
-    } else if (form === 'bear') {
-        // Round bear snout + round furry ears
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(-r * 0.05, s * r * 0.78, r * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
-        ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(r * 0.12, 0, r * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#d6a47c'; ctx.beginPath(); ctx.ellipse(r * 0.66, 0, r * 0.28, r * 0.34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#090d14'; ctx.beginPath(); ctx.arc(r * 0.82, 0, r * 0.12, 0, Math.PI * 2); ctx.fill();
-        if (evo.helmet === 'viking' || evo.helmet === 'horned') {
-            ctx.fillStyle = '#f8fafc';
-            for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.12, s * r * 0.62); ctx.quadraticCurveTo(r * 0.45, s * r * 1.45, -r * 0.35, s * r * 1.38); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-        }
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.44, s * r * 0.28, r * 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#090d14'; ctx.beginPath(); ctx.arc(r * 0.48, s * r * 0.28, r * 0.07, 0, Math.PI * 2); ctx.fill();
-        }
-    } else if (form === 'skeleton') {
-        // Tapered skull + glowing hollow sockets + hood
-        ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.04, 0, r * 0.82, Math.PI * 0.3, Math.PI * 1.7); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(r * 0.25, 0, r * 0.54, r * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-            ctx.fillStyle = '#090d14'; ctx.beginPath(); ctx.arc(r * 0.42, s * r * 0.24, r * 0.16, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(r * 0.45, s * r * 0.24, r * 0.07, 0, Math.PI * 2); ctx.fill();
-        }
-    } else {
-        // Human / Golem / Celestial head + cel-shading + helmets
-        ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.8, 0, Math.PI * 2); ctx.fill();
-        ctx.save(); ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.78, 0, Math.PI * 2); ctx.clip();
-        ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.arc(-r * 0.2, r * 0.1, r * 0.78, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.24)'; ctx.beginPath(); ctx.ellipse(r * 0.34, -r * 0.28, r * 0.38, r * 0.2, -0.35, 0, Math.PI * 2); ctx.fill();
+    const wImg = getWeaponSprite(evo);
+    if (wImg.complete && wImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.rotate(angle + 0.42 + swingOffset);
+        ctx.translate(r * 0.45, r * 0.32);
+        const wW = wLen * 1.18, wH = wW * (100 / 166);
+        ctx.drawImage(wImg, -wW * 0.08, -wH * 0.5, wW, wH);
+        ctx.fillStyle = evo.body; ctx.strokeStyle = '#0b0e14'; ctx.lineWidth = Math.max(1.8, r * 0.075);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
-        ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.8, 0, Math.PI * 2); ctx.stroke();
-
-        const h = evo.helmet;
-        if (h === 'hair') {
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(-r * 0.16, 0, r * 0.72, Math.PI * 0.35, Math.PI * 1.65); ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else if (h === 'spartan' || h === 'paladin') {
-            ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.7, Math.PI * 0.38, Math.PI * 1.62); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = h === 'paladin' ? '#fde047' : evo.accent;
-            ctx.beginPath(); ctx.roundRect(-r * 0.82, -r * 0.22, r * 1.14, r * 0.44, r * 0.2); ctx.fill(); ctx.stroke();
-        } else if (h === 'horned' || h === 'demon' || h === 'god') {
-            ctx.fillStyle = h === 'god' ? '#fde047' : '#f8fafc';
-            for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.12, s * r * 0.62); ctx.quadraticCurveTo(r * 0.42, s * r * 1.5, -r * 0.4, s * r * 1.44); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-            ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.68, Math.PI * 0.38, Math.PI * 1.62); ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else if (h === 'samurai') {
-            ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.08, 0, r * 0.72, Math.PI * 0.42, Math.PI * 1.58); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2, r * 0.13);
-            ctx.beginPath(); ctx.moveTo(r * 0.24, -r * 0.68); ctx.quadraticCurveTo(r * 0.42, 0, r * 0.24, r * 0.68); ctx.stroke();
-            ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
-        } else if (h === 'ninja') {
-            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-r * 0.08, 0, r * 0.76, Math.PI * 0.32, Math.PI * 1.68); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.accent; ctx.fillRect(-r * 0.15, -r * 0.78, r * 0.22, r * 1.56);
-        } else if (h === 'cyber') {
-            ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.04, 0, r * 0.72, Math.PI * 0.36, Math.PI * 1.64); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.roundRect(r * 0.32, -r * 0.44, r * 0.24, r * 0.88, r * 0.12); ctx.fill(); ctx.stroke();
-        } else if (h === 'crown' || h === 'halo') {
-            ctx.strokeStyle = evo.accent; ctx.lineWidth = Math.max(2.6, r * 0.14);
-            ctx.beginPath(); ctx.arc(r * 0.06, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
-        } else {
-            ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.68, Math.PI * 0.4, Math.PI * 1.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-        if (h !== 'cyber') {
-            for (const s of [-1, 1]) {
-                ctx.fillStyle = evo.level >= 24 ? '#fef08a' : '#fff';
-                ctx.beginPath(); ctx.ellipse(r * 0.48, s * r * 0.24, r * 0.17, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#090d14'; ctx.lineWidth = Math.max(1.2, ol * 0.55); ctx.stroke();
-                ctx.fillStyle = evo.level >= 32 ? '#ef4444' : '#090d14';
-                ctx.beginPath(); ctx.arc(r * 0.54, s * r * 0.24, r * 0.08, 0, Math.PI * 2); ctx.fill();
-            }
-        }
     }
     ctx.restore();
 }
@@ -1486,14 +1322,27 @@ function updateHUD() {
 function renderGame() {
     ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
-    const gridSize = 100;
-    const startX = Math.max(0, Math.floor((camera.x - canvas.width / camera.zoom) / gridSize) * gridSize);
-    const endX = Math.min(WORLD_SIZE, Math.ceil((camera.x + canvas.width / camera.zoom) / gridSize) * gridSize);
-    const startY = Math.max(0, Math.floor((camera.y - canvas.height / camera.zoom) / gridSize) * gridSize);
-    const endY = Math.min(WORLD_SIZE, Math.ceil((camera.y + canvas.height / camera.zoom) / gridSize) * gridSize);
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1.5; ctx.beginPath();
-    for (let x = startX; x <= endX; x += gridSize) { ctx.moveTo(x, startY); ctx.lineTo(x, endY); }
-    for (let y = startY; y <= endY; y += gridSize) { ctx.moveTo(startX, y); ctx.lineTo(endX, y); }
+    const hexR = 64, dx = hexR * 1.5, dy = hexR * Math.sqrt(3);
+    const halfW = (canvas.width / camera.zoom) * 0.56, halfH = (canvas.height / camera.zoom) * 0.56;
+    const minCol = Math.max(0, Math.floor((camera.x - halfW) / dx) - 1);
+    const maxCol = Math.min(Math.ceil(WORLD_SIZE / dx), Math.ceil((camera.x + halfW) / dx) + 1);
+    const minRow = Math.max(0, Math.floor((camera.y - halfH) / dy) - 1);
+    const maxRow = Math.min(Math.ceil(WORLD_SIZE / dy), Math.ceil((camera.y + halfH) / dy) + 1);
+    ctx.strokeStyle = 'rgba(148,163,184,0.11)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let col = minCol; col <= maxCol; col++) {
+        const cx = col * dx;
+        const yOff = (col & 1) ? dy * 0.5 : 0;
+        for (let row = minRow; row <= maxRow; row++) {
+            const cy = row * dy + yOff;
+            if (cx < -hexR || cx > WORLD_SIZE + hexR || cy < -hexR || cy > WORLD_SIZE + hexR) continue;
+            for (let k = 0; k < 6; k++) {
+                const a = (k * Math.PI) / 3;
+                const vx = cx + hexR * Math.cos(a), vy = cy + hexR * Math.sin(a);
+                if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+            }
+            ctx.closePath();
+        }
+    }
     ctx.stroke();
     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
     const now = Date.now() * 0.004;
@@ -1608,7 +1457,7 @@ function renderVaultGrid() {
         const cvs = card.querySelector('canvas'), pCtx = cvs.getContext('2d');
         const scale = Math.min(0.62, 30 / evo.radius);
         if (!ok) {
-            pCtx.filter = 'grayscale(95%) brightness(0.5)';
+            pCtx.globalAlpha = 0.38;
             drawCharacter(pCtx, 48, 44, -0.25, idx, { scale, hideFx: true });
         } else {
             drawCharacter(pCtx, 48, 44, -0.25, idx, { scale, t: performance.now() * 0.004, fxMode: 'vault' });
@@ -1667,6 +1516,7 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { if (e.key === 'Shift' && player) player.isDashing = false; });
 
 window.onload = function () {
+    EVOLUTIONS.forEach(e => { getBodySprite(e); getWeaponSprite(e); });
     resizeCanvas();
     loadSaveData();
     checkRotatePrompt();
