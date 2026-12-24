@@ -88,7 +88,8 @@
 
         /* In-Game HUD (Explicit layout, zero overlap!) */
         #gameHUD { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
-        .hud-tl { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 6px; max-width: 240px; }
+        .hud-tl { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 6px; max-width: 340px; }
+        .hud-tl-row { display: flex; align-items: flex-start; gap: 8px; }
         .hud-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 7px 10px; display: flex; align-items: center; gap: 8px; pointer-events: auto; }
         .hud-lv { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #ff7a18, #e11d48); display: flex; align-items: center; justify-content: center; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 16px; color: #fff; flex-shrink: 0; }
         .hud-name { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 12.5px; color: #fdba74; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 118px; }
@@ -101,9 +102,9 @@
         .hud-lb-row.me { color: #fbbf24; font-weight: 800; }
         .hud-lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 86px; }
 
-        /* Minimap placed cleanly under leaderboard on landscape, tucked compactly */
-        .hud-map { position: absolute; top: 118px; right: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
-        #minimapCanvas { display: block; width: 76px; height: 76px; border-radius: 8px; background: #07090e; }
+        /* Minimap placed at top-left corner */
+        .hud-map { flex-shrink: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+        #minimapCanvas { display: block; width: 72px; height: 72px; border-radius: 8px; background: #07090e; }
 
         /* Bottom Center XP + Stamina Bar */
         .hud-bottom { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(360px, calc(100vw - 260px)); min-width: 170px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -116,12 +117,12 @@
 
         /* Left Virtual Joystick (Movement) */
         .joy-zone {
-            position: fixed; left: 18px; bottom: 18px; width: 116px; height: 116px; border-radius: 999px;
+            position: fixed; left: 18px; bottom: 18px; width: 144px; height: 144px; border-radius: 999px;
             background: rgba(15, 20, 30, 0.58); border: 2px solid rgba(255, 132, 36, 0.42);
             pointer-events: auto; touch-action: none; display: flex; align-items: center; justify-content: center;
         }
         .joy-knob {
-            width: 48px; height: 48px; border-radius: 999px; pointer-events: none;
+            width: 60px; height: 60px; border-radius: 999px; pointer-events: none;
             background: radial-gradient(circle at 35% 35%, #fde68a, #ff6b00 68%, #9a3412);
             border: 2px solid rgba(255, 255, 255, 0.55); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
             transform: translate(0px, 0px);
@@ -129,15 +130,15 @@
 
         /* Right Action Buttons (Attack & Dash) */
         .act-zone {
-            position: fixed; right: 18px; bottom: 18px; display: flex; align-items: flex-end; gap: 10px;
+            position: fixed; right: 18px; bottom: 18px; display: flex; align-items: flex-end; gap: 12px;
             pointer-events: auto; touch-action: none;
         }
         .act-btn {
             border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center;
             color: #fff; font-weight: 800; cursor: pointer; touch-action: none;
         }
-        .act-attack { width: 78px; height: 78px; font-size: 26px; }
-        .act-dash { width: 58px; height: 58px; font-size: 20px; border: 2px solid rgba(103, 232, 249, 0.65); background: linear-gradient(135deg, #06b6d4, #2563eb); box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4); }
+        .act-attack { width: 96px; height: 96px; font-size: 32px; }
+        .act-dash { width: 70px; height: 70px; font-size: 24px; border: 2px solid rgba(103, 232, 249, 0.65); background: linear-gradient(135deg, #06b6d4, #2563eb); box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4); }
         .act-lbl { font-size: 8.5px; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1; margin-top: 2px; }
 
         /* Modals */
@@ -165,19 +166,17 @@
             .hero-title { font-size: 26px; }
             .hero-sub { display: none; }
             .play-btn { padding: 10px; font-size: 16px; }
-            .joy-zone { width: 98px; height: 98px; left: 14px; bottom: 12px; }
-            .joy-knob { width: 42px; height: 42px; }
-            .act-attack { width: 68px; height: 68px; font-size: 22px; }
-            .act-dash { width: 50px; height: 50px; font-size: 18px; }
-            .hud-map { top: auto; bottom: 12px; left: 124px; right: auto; }
+            .joy-zone { width: 124px; height: 124px; left: 14px; bottom: 12px; }
+            .joy-knob { width: 52px; height: 52px; }
+            .act-attack { width: 84px; height: 84px; font-size: 28px; }
+            .act-dash { width: 62px; height: 62px; font-size: 21px; }
             #minimapCanvas { width: 58px; height: 58px; }
         }
         @media (max-width: 600px) {
             .hud-tr { width: 132px; padding: 6px 8px; }
             .hud-lb-name { max-width: 68px; }
-            .hud-map { top: 108px; }
-            #minimapCanvas { width: 62px; height: 62px; }
-            .hud-bottom { bottom: 112px; width: calc(100vw - 24px); }
+            #minimapCanvas { width: 58px; height: 58px; }
+            .hud-bottom { bottom: 142px; width: calc(100vw - 24px); }
         }
     </style>
 </head>
@@ -247,14 +246,19 @@
     <!-- HUD TRONG TRẬN -->
     <div id="gameHUD" class="hidden">
         <div class="hud-tl">
-            <div class="hud-card">
-                <div class="hud-lv"><span id="hudLevel">1</span></div>
-                <div style="min-width:0;flex:1;">
-                    <div id="hudEvoName" class="hud-name">Người Nguyên Thủy</div>
-                    <div class="hud-meta">Điểm: <b id="hudScore" style="color:#fff;">0</b> • Hạ: <b id="hudKills" style="color:#fb7185;">0</b></div>
+            <div class="hud-tl-row">
+                <div class="hud-map">
+                    <canvas id="minimapCanvas" width="120" height="120"></canvas>
                 </div>
-                <button id="btnHudFullscreen" type="button" onclick="toggleFullscreen()" class="hud-mini-btn" title="Toàn màn hình">⛶</button>
-                <a href="../index.html" class="hud-mini-btn" title="Về GameHub">🏠</a>
+                <div class="hud-card">
+                    <div class="hud-lv"><span id="hudLevel">1</span></div>
+                    <div style="min-width:0;flex:1;">
+                        <div id="hudEvoName" class="hud-name">Người Nguyên Thủy</div>
+                        <div class="hud-meta">Điểm: <b id="hudScore" style="color:#fff;">0</b> • Hạ: <b id="hudKills" style="color:#fb7185;">0</b></div>
+                    </div>
+                    <button id="btnHudFullscreen" type="button" onclick="toggleFullscreen()" class="hud-mini-btn" title="Toàn màn hình">⛶</button>
+                    <a href="../index.html" class="hud-mini-btn" title="Về GameHub">🏠</a>
+                </div>
             </div>
             <div id="lvl36TimerBox" class="hud-timer hidden">
                 <div style="font-size:10px;font-weight:800;color:#fde047;letter-spacing:0.06em;">🔥 <span id="lvl36StatusLabel">GIỮ FULL CẤP 36 (10 PHÚT)</span></div>
@@ -266,10 +270,6 @@
         <div class="hud-tr">
             <div class="hud-lb-title"><span>🏆 BXH</span><span style="color:#64748b;">Top 5</span></div>
             <div id="liveLeaderboard"></div>
-        </div>
-
-        <div class="hud-map">
-            <canvas id="minimapCanvas" width="120" height="120"></canvas>
         </div>
 
         <div class="hud-bottom">
@@ -1008,7 +1008,7 @@ function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
 
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const miniCanvas = document.getElementById('minimapCanvas'), miniCtx = miniCanvas.getContext('2d');
-const WORLD_SIZE = 3800, BOT_COUNT = 22, ORB_COUNT = 240;
+const WORLD_SIZE = 2200, BOT_COUNT = 16, ORB_COUNT = 140;
 const BOT_NAMES = ["Hỏa Long", "Bóng Ma", "Sói Đêm", "Chiến Thần", "Rồng Đỏ", "Tử Thần", "Lôi Phong", "Bạch Hổ", "Kiếm Khách", "Vô Địch", "Hắc Ám", "Đại Bàng", "Thợ Săn", "Lữ Bố", "Ác Quỷ", "Phượng Hoàng", "Bão Táp", "Kỵ Sĩ", "Sát Thủ", "Thiên Ma", "Cường Giả", "Huyết Kiếm", "Thần Sấm", "Bá Vương"];
 let gameState = 'menu', player = null, bots = [], orbs = [], particles = [], slashEffects = [], floatingTexts = [];
 let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, zoom: 1 };
@@ -1017,7 +1017,7 @@ let joy = { active: false, id: null, dx: 0, dy: 0 };
 let lastTime = 0;
 
 function createFighter(isPlayer, name, startLevel = 1, startScore = 0) {
-    const m = 250;
+    const m = 160;
     return {
         id: Math.random().toString(36).slice(2), isPlayer, name,
         x: m + Math.random() * (WORLD_SIZE - m * 2), y: m + Math.random() * (WORLD_SIZE - m * 2),
@@ -1164,7 +1164,7 @@ function onPlayerDeath(killerName) {
 function revivePlayer() {
     if (saveData.coins < 10) { showToast("Không đủ 10 Xu!"); return; }
     saveData.coins -= 10; persistSaveData();
-    player.alive = true; player.x = 300 + Math.random() * (WORLD_SIZE - 600); player.y = 300 + Math.random() * (WORLD_SIZE - 600);
+    player.alive = true; player.x = 200 + Math.random() * (WORLD_SIZE - 400); player.y = 200 + Math.random() * (WORLD_SIZE - 400);
     player.invincibleTimer = 3.0; player.attacking = false; player.stamina = 100;
     if (player.level === 36 && player.full36Reached && !player.serverRankActive) player.lvl36Timer = 600;
     gameState = 'playing'; document.getElementById('deathModal').classList.add('hidden');
@@ -1322,13 +1322,13 @@ function updateHUD() {
 function renderGame() {
     ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
-    const hexR = 64, dx = hexR * 1.5, dy = hexR * Math.sqrt(3);
+    const hexR = 28, dx = hexR * 1.5, dy = hexR * Math.sqrt(3);
     const halfW = (canvas.width / camera.zoom) * 0.56, halfH = (canvas.height / camera.zoom) * 0.56;
     const minCol = Math.max(0, Math.floor((camera.x - halfW) / dx) - 1);
     const maxCol = Math.min(Math.ceil(WORLD_SIZE / dx), Math.ceil((camera.x + halfW) / dx) + 1);
     const minRow = Math.max(0, Math.floor((camera.y - halfH) / dy) - 1);
     const maxRow = Math.min(Math.ceil(WORLD_SIZE / dy), Math.ceil((camera.y + halfH) / dy) + 1);
-    ctx.strokeStyle = 'rgba(148,163,184,0.11)'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(148,163,184,0.11)'; ctx.lineWidth = 1.2; ctx.beginPath();
     for (let col = minCol; col <= maxCol; col++) {
         const cx = col * dx;
         const yOff = (col & 1) ? dy * 0.5 : 0;
@@ -1398,8 +1398,14 @@ function renderMinimap() {
     const mw = miniCanvas.width, mh = miniCanvas.height;
     miniCtx.clearRect(0, 0, mw, mh); miniCtx.fillStyle = '#07090e'; miniCtx.fillRect(0, 0, mw, mh);
     miniCtx.fillStyle = '#ef4444';
-    for (const b of bots) { if (!b.alive) continue; miniCtx.beginPath(); miniCtx.arc((b.x / WORLD_SIZE) * mw, (b.y / WORLD_SIZE) * mh, b.level >= 25 ? 3 : 2, 0, Math.PI * 2); miniCtx.fill(); }
-    if (player && player.alive) { miniCtx.fillStyle = '#fbbf24'; miniCtx.beginPath(); miniCtx.arc((player.x / WORLD_SIZE) * mw, (player.y / WORLD_SIZE) * mh, 4, 0, Math.PI * 2); miniCtx.fill(); }
+    for (const o of orbs) { miniCtx.beginPath(); miniCtx.arc((o.x / WORLD_SIZE) * mw, (o.y / WORLD_SIZE) * mh, o.tier === 'normal' ? 1.2 : 2, 0, Math.PI * 2); miniCtx.fill(); }
+    miniCtx.fillStyle = '#f59e0b';
+    for (const b of bots) { if (!b.alive) continue; miniCtx.beginPath(); miniCtx.arc((b.x / WORLD_SIZE) * mw, (b.y / WORLD_SIZE) * mh, b.level >= 25 ? 3 : 2.2, 0, Math.PI * 2); miniCtx.fill(); }
+    if (player && player.alive) {
+        const px = (player.x / WORLD_SIZE) * mw, py = (player.y / WORLD_SIZE) * mh;
+        miniCtx.fillStyle = '#22c55e'; miniCtx.beginPath(); miniCtx.arc(px, py, 4.2, 0, Math.PI * 2); miniCtx.fill();
+        miniCtx.strokeStyle = '#bbf7d0'; miniCtx.lineWidth = 1.4; miniCtx.stroke();
+    }
 }
 
 function gameLoop(ts) {
