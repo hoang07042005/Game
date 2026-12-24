@@ -93,6 +93,8 @@
             <h2 style="margin:0;font-size:20px;font-weight:900;color:#fb7185;">VA CHẠM!</h2>
             <p id="gameOverStats" style="margin:0;font-size:12px;color:#cbd5e1;line-height:1.5;"></p>
             <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+              <button id="btnReviveApple" type="button" style="width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff;font-weight:900;font-size:14px;cursor:pointer;">🍎 Hồi sinh (-10 🍎)</button>
+              <div style="font-size:11px;color:#fda4af;font-weight:700;">Táo hiện có: <span id="gameOverApples">0</span> 🍎</div>
               <button id="btnRetry" type="button" style="width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#f97316);color:#0b0d10;font-weight:900;font-size:14px;cursor:pointer;">🔄 Chơi lại</button>
               <button id="btnGoArmoryFromOver" type="button" class="nav-btn" style="width:100%;justify-content:center;padding:9px;">🗡️ Mở Kho Skin</button>
             </div>
@@ -1044,8 +1046,21 @@
           const nextSkin = getNextMilestoneSkin();
           const hint = nextSkin ? `Cần vượt Màn ${nextSkin.milestoneStage} để mở khóa "${nextSkin.name}".` : 'Bạn đã sở hữu toàn bộ 38 vũ khí & ám khí!';
           document.getElementById('gameOverStats').textContent = `Bạn dừng ở Màn ${game.stage} với ${game.score} điểm (Kỷ lục: ${save.bestScore}). ${hint}`;
+          document.getElementById('gameOverApples').textContent = save.apples;
+          const btnRev = document.getElementById('btnReviveApple');
+          btnRev.disabled = save.apples < 10;
+          btnRev.style.opacity = save.apples < 10 ? '0.45' : '1';
+          btnRev.style.cursor = save.apples < 10 ? 'not-allowed' : 'pointer';
           const ov = document.getElementById('gameOverOverlay'); ov.classList.remove('hidden'); ov.classList.add('flex');
         }, 420);
+      }
+
+      function reviveWithApples() {
+        if (save.apples < 10) { showToast('Cần đủ 10 🍎 để hồi sinh!'); return; }
+        save.apples -= 10; persistSave();
+        document.getElementById('gameOverOverlay').classList.add('hidden'); document.getElementById('gameOverOverlay').classList.remove('flex');
+        game.phase = 'playing'; game.bouncingKnife = null; game.flyingKnife = null; game.trail = [];
+        sfx('apple'); updateHUD(); showToast('🍎 Hồi sinh thành công! (-10 Táo)');
       }
 
       function restartRun() {
@@ -1511,6 +1526,7 @@
         document.getElementById('btnSound').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇'; if (soundOn) sfx('apple'); });
         document.getElementById('arenaWrap').addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) throwKnife(); });
         window.addEventListener('keydown', (e) => { if ((e.code === 'Space' || e.code === 'ArrowUp') && game.activeView === 'play' && game.phase === 'playing') { e.preventDefault(); throwKnife(); } });
+        document.getElementById('btnReviveApple').addEventListener('click', reviveWithApples);
         document.getElementById('btnRetry').addEventListener('click', restartRun);
         document.getElementById('btnGoArmoryFromOver').addEventListener('click', () => { restartRun(); switchView('armory'); });
         document.getElementById('btnEquipUnlocked').addEventListener('click', () => {
