@@ -12,272 +12,313 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --emerald: #0d3b2e;
-      --emerald-mid: #145340;
-      --brass: #c58f1a;
-      --brass-light: #f2c96b;
-      --newsprint: #f3efe6;
-      --sheet: #fffdf8;
-      --ink: #17211d;
-      --muted: #5b6660;
-      --rule: #d5cbb8;
-      --crimson: #a11a2c;
+      --emerald: #0f4c3a;
+      --emerald-deep: #082d22;
+      --emerald-soft: #e6f2ed;
+      --brass: #d49b27;
+      --brass-light: #f6d57a;
+      --bg: #f4efe6;
+      --card: #fffdf9;
+      --ink: #16201c;
+      --muted: #5c6862;
+      --line: #ddd3c2;
+      --crimson: #b42334;
+      --crimson-soft: #fdecee;
+      --ok: #0b6e4f;
+      --ok-soft: #e7f6f0;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(15, 40, 30, 0.08);
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--newsprint); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); min-height: 100vh; overflow-x: hidden;
+      background: radial-gradient(circle at 12% 0%, rgba(212,155,39,0.12), transparent 36%), radial-gradient(circle at 90% 10%, rgba(15,76,58,0.09), transparent 34%), var(--bg);
+    }
     .serif-display { font-family: 'Lora', Georgia, 'Times New Roman', serif; }
 
-    /* Broadsheet Newspaper Shell (NO vertical sidebar!) */
-    .paper-shell { max-width: 1120px; margin: 0 auto; padding: 14px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
-    .masthead { background: var(--sheet); border-top: 4px solid var(--emerald); border-bottom: 3px double var(--ink); padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .masthead-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .masthead-brand img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1.5px solid var(--brass); }
-    .masthead-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--crimson); }
-    .masthead-title { font-family: 'Lora', Georgia, serif; font-size: 24px; font-weight: 700; line-height: 1.05; color: var(--emerald); letter-spacing: -0.01em; }
-    .masthead-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-    .rail-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 4px; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; transition: all .14s ease; }
-    .rail-btn:hover { background: var(--emerald); border-color: var(--emerald); color: #fef3c7; }
+    .studio-shell { max-width: 920px; margin: 0 auto; padding: 14px 14px 44px; display: flex; flex-direction: column; gap: 14px; }
 
-    /* Editorial Bookmark Underline Tabs */
-    .ribbon-nav { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid var(--rule); gap: 0; background: var(--sheet); }
-    .nav-mode { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border: none; border-bottom: 4px solid transparent; background: transparent; color: var(--muted); font-size: 14px; font-weight: 800; letter-spacing: 0.02em; cursor: pointer; transition: all .15s ease; }
-    .nav-mode:hover { background: rgba(13, 59, 46, 0.05); color: var(--emerald); }
-    .nav-mode.active { color: var(--emerald); border-bottom-color: var(--crimson); background: rgba(197, 143, 26, 0.1); }
-    .nav-num { font-family: 'Lora', Georgia, serif; font-size: 12px; color: var(--crimson); font-weight: 700; }
+    /* Compact single-row header */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; box-shadow: 0 4px 16px rgba(15,40,30,0.05); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; flex-shrink: 0; border: 1.5px solid var(--brass); }
+    .brand-title { font-family: 'Lora', Georgia, serif; font-size: 20px; font-weight: 700; line-height: 1.05; color: var(--emerald); white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; transition: all .15s ease; white-space: nowrap; }
+    .icon-btn:hover { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    @media (max-width: 560px) {
+      .brand-title { font-size: 17px; }
+      .brand-sub { display: none; }
+      .icon-btn { padding: 7px 9px; font-size: 11.5px; }
+      .icon-btn .btn-lbl { display: none; }
+    }
 
-    /* Emerald Felt Broadcast Stage */
-    .stage-banner { background: radial-gradient(circle at 20% 20%, #1b6b52 0%, #0d3b2e 65%, #07241c 100%); color: #fef3c7; border: 2px solid var(--brass); border-radius: 6px; padding: 24px 22px; box-shadow: 0 12px 28px rgba(7, 36, 28, 0.22); position: relative; }
-    .domino-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .domino-tile { display: inline-flex; align-items: center; justify-content: center; padding: 12px 26px; border-radius: 6px; font-family: 'Lora', Georgia, serif; font-size: 32px; font-weight: 700; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
-    .domino-tile.ivory { background: #fffdf5; color: #17211d; border: 2px solid #d5cbb8; }
-    .domino-tile.gold { background: linear-gradient(135deg, #fde68a, #d4a017); color: #1c1917; border: 2px solid #fef9c3; }
+    /* Segmented Pill Mode Tabs */
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .nav-mode { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border: none; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; transition: all .16s ease; }
+    .nav-mode:hover { color: var(--emerald); background: var(--emerald-soft); }
+    .nav-mode.active { background: var(--emerald); color: #fef3c7; box-shadow: 0 4px 12px rgba(15,76,58,0.25); }
 
-    /* Clean 3-column Broadsheet Bento Controls */
-    .bento-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    .desk-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
-    @media (min-width: 860px) { .bento-3 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr) minmax(0, 0.85fr); } .desk-grid { grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.65fr); } }
-    .paper-card { background: var(--sheet); border: 1px solid var(--rule); border-top: 3px solid var(--emerald); border-radius: 4px; padding: 16px; }
-    .stat-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .stat-box { background: var(--newsprint); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; text-align: center; }
-    .stat-box.gold { border-left: 3px solid var(--brass); }
-    .stat-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-    .stat-val { font-family: 'Lora', Georgia, serif; font-size: 21px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    /* Stats Strip */
+    .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 480px) { .stats-row { gap: 6px; } }
+    .stat-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; text-align: center; box-shadow: 0 2px 8px rgba(15,40,30,0.03); }
+    .stat-label { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .stat-val { font-family: 'Lora', Georgia, serif; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.2; margin-top: 1px; }
+    .stat-val.crimson { color: var(--crimson); }
+    .stat-val.emerald { color: var(--emerald); }
+    .stat-val.urgent { color: #e11d48; animation: pulseTxt 0.8s ease-in-out infinite; }
+    @keyframes pulseTxt { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 
-    .chip-btn { padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; border: 1px solid var(--rule); background: var(--newsprint); color: var(--ink); cursor: pointer; transition: all .14s ease; }
+    /* Emerald Hero Stage */
+    .hero-stage {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(246,213,122,0.16), transparent 44%),
+        radial-gradient(circle at 85% 85%, rgba(16,185,129,0.18), transparent 42%),
+        linear-gradient(145deg, #165c46 0%, #0f4c3a 55%, #082d22 100%);
+      color: #fef3c7; border: 1.5px solid rgba(212,155,39,0.55); border-radius: var(--radius); padding: 20px 20px 18px;
+      box-shadow: 0 14px 32px rgba(8,45,34,0.22); display: flex; flex-direction: column; gap: 14px;
+    }
+    .domino-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .domino-tile { display: inline-flex; align-items: center; justify-content: center; padding: 10px 22px; border-radius: 12px; font-family: 'Lora', Georgia, serif; font-size: clamp(24px, 5vw, 34px); font-weight: 700; box-shadow: 0 5px 0 rgba(0,0,0,0.28); }
+    .domino-tile.ivory { background: #fffdf8; color: #16201c; border: 1.5px solid #e7dece; }
+    .domino-tile.gold { background: linear-gradient(135deg, #fde68a, #d49b27); color: #1c1917; border: 1.5px solid #fef9c3; }
+    .prefix-pill { background: rgba(0,0,0,0.26); border: 1px dashed rgba(246,213,122,0.65); border-radius: 12px; padding: 9px 16px; text-align: center; cursor: pointer; transition: background .15s ease; }
+    .prefix-pill:hover { background: rgba(0,0,0,0.4); }
+    .timer-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(0,0,0,0.34); overflow: hidden; }
+    .timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d49b27, #fde68a); transition: width 0.28s linear, background 0.2s ease; }
+    .timer-fill.urgent { background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+    /* Cards & Controls */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .control-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+    .chip-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .chip-btn { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; transition: all .14s ease; }
     .chip-btn:hover { border-color: var(--emerald); color: var(--emerald); }
     .chip-btn.active { background: var(--emerald); border-color: var(--emerald); color: #fef3c7; }
     .chip-btn.active-gold { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .chip-btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
-    .editorial-input { width: 100%; background: var(--newsprint); border: 2px solid var(--rule); border-radius: 4px; padding: 12px 14px; font-size: 17px; font-weight: 700; color: var(--ink); outline: none; transition: border-color .15s ease; }
-    .editorial-input:focus { border-color: var(--emerald); background: #fff; }
-    .wax-btn { padding: 12px 22px; border: 2px solid var(--emerald); border-radius: 4px; background: var(--emerald); color: #fef3c7; font-weight: 800; font-size: 14px; cursor: pointer; transition: opacity .14s ease; flex-shrink: 0; }
-    .wax-btn:hover { opacity: 0.9; }
+    .input-row { display: flex; gap: 8px; }
+    @media (max-width: 480px) { .input-row { flex-direction: column; } }
+    .editorial-input { flex: 1; width: 100%; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 12px 15px; font-size: 16px; font-weight: 700; color: var(--ink); outline: none; transition: all .15s ease; }
+    .editorial-input:focus { border-color: var(--emerald); background: #fff; box-shadow: 0 0 0 3px rgba(15,76,58,0.12); }
+    .primary-btn { padding: 12px 24px; border: none; border-radius: 12px; background: linear-gradient(135deg, #14624b, #0f4c3a); color: #fef3c7; font-weight: 800; font-size: 14px; cursor: pointer; transition: transform .1s ease, opacity .15s ease; flex-shrink: 0; box-shadow: 0 6px 14px rgba(15,76,58,0.22); }
+    .primary-btn:hover { opacity: 0.94; }
+    .primary-btn:active { transform: translateY(1px); }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .manuscript-box { background: #fffcf2; border: 1.5px solid var(--rule); border-left: 5px solid var(--emerald); border-radius: 4px; padding: 22px 20px; }
-    .timer-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
-    .timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f2c96b, #fde68a); transition: width 0.28s linear; }
+    .fb-line { margin: 0; font-size: 12.5px; font-weight: 700; min-height: 18px; color: var(--muted); }
+    .fb-ok { color: var(--ok) !important; }
+    .fb-err { color: var(--crimson) !important; }
+
+    /* Fill Mode */
+    .manuscript-box { background: #fbf7ee; border: 1.5px solid var(--line); border-left: 5px solid var(--emerald); border-radius: 14px; padding: 20px; }
+    .choices-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .choices-grid { grid-template-columns: 1fr 1fr; } }
+    .choice-btn { width: 100%; text-align: left; padding: 13px 15px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font-size: 14.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all .14s ease; }
+    .choice-btn:hover:not(:disabled) { border-color: var(--emerald); background: var(--emerald-soft); }
+    .choice-btn.correct { border-color: var(--ok) !important; background: var(--ok-soft) !important; color: #064e3b !important; }
+    .choice-btn.wrong { border-color: var(--crimson) !important; background: var(--crimson-soft) !important; color: #7f1d1d !important; }
+    .choice-btn.muted { opacity: 0.45; background: #f3f0e8; }
+    .choice-btn.eliminated { opacity: 0.35; text-decoration: line-through; background: #f3f0e8; }
+    .choice-badge { width: 26px; height: 26px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--emerald); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .explain-box { border-radius: 14px; padding: 14px 16px; border: 1.5px solid var(--line); }
+    .explain-box.ok { border-color: #6ee7b7; background: var(--ok-soft); }
+    .explain-box.err { border-color: #fda4af; background: var(--crimson-soft); }
+    .explain-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .explain-box.ok .explain-title { color: #065f46; }
+    .explain-box.err .explain-title { color: #9f1239; }
+    .cat-select { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-size: 12px; color: var(--ink); outline: none; cursor: pointer; }
+
+    /* Chain history chips */
+    .chain-scroll { max-height: 124px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
     .chain-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
-    .chain-scroll::-webkit-scrollbar-thumb { background: rgba(13, 59, 46, 0.28); border-radius: 999px; }
+    .chain-scroll::-webkit-scrollbar-thumb { background: rgba(15,76,58,0.28); border-radius: 999px; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(8,20,16,0.62); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-sheet { background: var(--card); border: 2px solid var(--brass); border-radius: 20px; width: 100%; max-width: 600px; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+    .modal-head { padding: 14px 18px; background: var(--emerald); color: #fef3c7; display: flex; align-items: center; justify-content: space-between; }
+    .modal-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(246,213,122,0.45); background: rgba(0,0,0,0.18); color: #fef3c7; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .modal-foot { padding: 10px 16px; border-top: 1px solid var(--line); background: var(--bg); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
     @keyframes popIn { 0% { opacity: 0; transform: translateY(8px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
     @keyframes shakeX { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-    .animate-shake { animation: shakeX 0.32s ease-in-out; }
+    .animate-shake { animation: shakeX 0.3s ease-in-out; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="paper-shell">
-    <!-- ==================== BROADSHEET MASTHEAD ==================== -->
-    <header class="masthead">
-      <div class="masthead-brand">
-        <img src="../images/hub/logo-vua-tu-vung.svg" alt="Vua Từ Vựng" />
+  <div class="studio-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="../images/hub/logo-vua-tu-vung.jpg" alt="Vua Từ Vựng" />
         <div style="min-width:0;">
-          <div class="masthead-kicker">Số đặc biệt • <span id="dictCountBadge">0</span> từ &amp; <span id="quizCountBadge">0</span> câu</div>
-          <div class="masthead-title">VUA TỪ VỰNG</div>
+          <div class="brand-title">Vua Từ Vựng</div>
+          <div class="brand-sub"><span id="dictCountBadge">0</span> từ ghép • <span id="quizCountBadge">0</span> câu hỏi</div>
         </div>
       </div>
-      <div class="masthead-tools">
-        <button id="btnOpenDict" type="button" class="rail-btn">📖 Sổ tay</button>
-        <button id="btnSoundToggle" type="button" class="rail-btn">🔊 Âm thanh</button>
-        <a href="../index.html" class="rail-btn">← Hub</a>
+      <div class="top-actions">
+        <button id="btnOpenDict" type="button" class="icon-btn" title="Sổ tay từ điển">📖 <span class="btn-lbl">Sổ tay</span></button>
+        <button id="btnSoundToggle" type="button" class="icon-btn" title="Bật/tắt âm thanh">🔊 <span class="btn-lbl">Âm thanh</span></button>
+        <a href="../index.html" class="icon-btn">← Hub</a>
       </div>
     </header>
 
-    <!-- Bookmark Mode Ribbon -->
-    <nav class="ribbon-nav" aria-label="Chọn chế độ chơi">
-      <button id="tabChain" type="button" class="nav-mode active">
-        <span class="nav-num">I.</span>
-        <span>🔗 NỐI TỪ TIẾNG VIỆT</span>
-      </button>
-      <button id="tabFill" type="button" class="nav-mode">
-        <span class="nav-num">II.</span>
-        <span>✍️ ĐIỀN TỪ CHỖ TRỐNG</span>
-      </button>
+    <!-- Mode Switch -->
+    <nav class="mode-switch" aria-label="Chọn chế độ chơi">
+      <button id="tabChain" type="button" class="nav-mode active">🔗 Nối Từ</button>
+      <button id="tabFill" type="button" class="nav-mode">✍️ Điền Từ</button>
     </nav>
 
     <!-- ============ VIEW 1: NỐI TỪ ============ -->
-    <main id="viewChain" class="flex flex-col gap-3">
-      <!-- Wide Emerald Felt Stage -->
-      <div class="stage-banner" style="display:flex;flex-direction:column;gap:16px;">
+    <main id="viewChain" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Điểm</div><div id="chainScore" class="stat-val crimson">0</div></div>
+        <div class="stat-card"><div class="stat-label">Chuỗi</div><div id="chainLength" class="stat-val emerald">0</div></div>
+        <div class="stat-card"><div class="stat-label">Mạng</div><div id="chainLives" class="stat-val" style="font-size:15px;">❤️❤️❤️</div></div>
+        <div class="stat-card"><div class="stat-label">Giờ</div><div id="chainTimer" class="stat-val">18s</div></div>
+      </div>
+
+      <div class="hero-stage">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#fde68a;font-weight:700;flex-wrap:wrap;">
           <span id="chainTurnLabel">Lượt của bạn — nối tiếp từ bên dưới</span>
           <span>Kỷ lục: <strong id="chainBest">0</strong></span>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
           <div>
-            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.14em;color:#f2c96b;font-weight:800;margin-bottom:8px;">Từ hiện tại</div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--brass-light);font-weight:800;margin-bottom:8px;">Từ hiện tại</div>
             <div id="chainCurrentWord" class="domino-row">
               <span class="domino-tile ivory">học</span>
               <span class="domino-tile gold">sinh</span>
             </div>
           </div>
-          <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(242,201,107,0.5);border-radius:6px;padding:10px 18px;text-align:center;">
+          <div class="prefix-pill" id="prefixQuickFill" title="Bấm để điền nhanh tiếng đầu">
             <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#fde68a;font-weight:700;">Tiếng nối đầu</div>
-            <div id="chainRequiredPrefix" class="serif-display" style="font-size:24px;font-weight:700;color:#f2c96b;">sinh ___</div>
+            <div id="chainRequiredPrefix" class="serif-display" style="font-size:22px;font-weight:700;color:var(--brass-light);">sinh ___</div>
           </div>
         </div>
         <div class="timer-track"><div id="chainTimerBar" class="timer-fill" style="width:100%;"></div></div>
       </div>
 
-      <!-- 3-Column Broadsheet Bento Desk -->
-      <div class="bento-3">
-        <!-- Col 1: Input Form -->
-        <form id="chainForm" class="paper-card" style="display:flex;flex-direction:column;gap:12px;">
-          <label for="chainInput" style="font-size:10px;font-weight:800;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;">Nhập từ ghép 2 tiếng</label>
+      <form id="chainForm" class="card" style="display:flex;flex-direction:column;gap:11px;">
+        <label for="chainInput" style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:var(--muted);text-transform:uppercase;">Nhập từ ghép 2 tiếng (hoặc chỉ gõ tiếng thứ 2)</label>
+        <div class="input-row">
+          <input id="chainInput" type="text" autocomplete="off" placeholder="Ví dụ: sinh viên (hoặc chỉ gõ: viên)..." class="editorial-input" />
+          <button id="chainSubmitBtn" type="submit" class="primary-btn">Gửi ↵</button>
+        </div>
+        <p id="chainFeedback" class="fb-line">Gõ từ có tiếng đầu trùng khớp (đúng cả dấu thanh) hoặc gõ nhanh tiếng thứ 2.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="chainInput" type="text" autocomplete="off" placeholder="Ví dụ: sinh viên..." class="editorial-input" style="flex:1;min-width:190px;" />
-            <button id="chainSubmitBtn" type="submit" class="wax-btn">Gửi ↵</button>
-          </div>
-          <p id="chainFeedback" style="margin:0;font-size:12px;font-weight:600;color:var(--muted);min-height:18px;">
-            Gõ từ có tiếng đầu trùng khớp (đúng cả dấu thanh) với tiếng cuối của từ trước.
-          </p>
-          <div style="display:flex;gap:8px;">
             <button id="chainHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="chainHintsLeft">3</span>)</button>
             <button id="chainRestartBtn" type="button" class="chip-btn">🔄 Ván mới</button>
           </div>
-        </form>
-
-        <!-- Col 2: Mode & Tempo -->
-        <div class="paper-card" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);">Chế độ &amp; Nhịp độ</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button id="chainModeBot" type="button" class="chip-btn active">Đấu Máy</button>
-            <button id="chainModeSolo" type="button" class="chip-btn">Tự Luyện</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button id="diffEasy" type="button" class="chip-btn">Dễ (25s)</button>
-            <button id="diffNormal" type="button" class="chip-btn active-gold">Vừa (18s)</button>
-            <button id="diffHard" type="button" class="chip-btn">Khó (12s)</button>
-          </div>
         </div>
+      </form>
 
-        <!-- Col 3: Scoreboard Dial -->
-        <div class="paper-card">
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;">Bảng điểm trực tiếp</div>
-          <div class="stat-strip">
-            <div class="stat-box"><div class="stat-label">Điểm</div><div id="chainScore" class="stat-val" style="color:var(--crimson);">0</div></div>
-            <div class="stat-box gold"><div class="stat-label">Chuỗi</div><div id="chainLength" class="stat-val" style="color:var(--emerald);">0</div></div>
-            <div class="stat-box"><div class="stat-label">Mạng</div><div id="chainLives" class="stat-val" style="font-size:15px;">❤️❤️❤️</div></div>
-            <div class="stat-box gold"><div class="stat-label">Giờ</div><div id="chainTimer" class="stat-val">18s</div></div>
-          </div>
+      <div class="control-bar">
+        <div class="chip-group">
+          <button id="chainModeBot" type="button" class="chip-btn active">Đấu Máy</button>
+          <button id="chainModeSolo" type="button" class="chip-btn">Tự Luyện</button>
+        </div>
+        <div class="chip-group">
+          <button id="diffEasy" type="button" class="chip-btn">Dễ (25s)</button>
+          <button id="diffNormal" type="button" class="chip-btn active-gold">Vừa (18s)</button>
+          <button id="diffHard" type="button" class="chip-btn">Khó (12s)</button>
         </div>
       </div>
 
-      <!-- Horizontal Live Chain Ribbon -->
-      <div class="paper-card">
+      <div class="card" style="padding:14px 16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <h2 class="serif-display" style="margin:0;font-size:15px;font-weight:700;color:var(--emerald);">Dòng chảy chuỗi từ</h2>
           <span id="chainUsedCount" style="font-size:11px;font-weight:700;color:var(--muted);">1 từ</span>
         </div>
-        <div id="chainHistory" class="chain-scroll" style="max-height:110px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;padding:2px;"></div>
+        <div id="chainHistory" class="chain-scroll"></div>
       </div>
     </main>
 
     <!-- ============ VIEW 2: ĐIỀN TỪ ============ -->
-    <section id="viewFill" class="hidden flex-col gap-3">
-      <div class="stat-strip" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));">
-        <div class="stat-box"><div class="stat-label">Câu</div><div id="fillProgress" class="stat-val">1/10</div></div>
-        <div class="stat-box"><div class="stat-label">Điểm</div><div id="fillScore" class="stat-val" style="color:var(--crimson);">0</div></div>
-        <div class="stat-box gold"><div class="stat-label">Combo</div><div id="fillStreak" class="stat-val" style="color:var(--emerald);">0</div></div>
-        <div class="stat-box gold"><div class="stat-label">Kỷ lục</div><div id="fillBest" class="stat-val" style="color:#166534;">0</div></div>
+    <section id="viewFill" class="hidden" style="flex-direction:column;gap:12px;">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Câu</div><div id="fillProgress" class="stat-val">1/10</div></div>
+        <div class="stat-card"><div class="stat-label">Điểm</div><div id="fillScore" class="stat-val crimson">0</div></div>
+        <div class="stat-card"><div class="stat-label">Combo</div><div id="fillStreak" class="stat-val emerald">0</div></div>
+        <div class="stat-card"><div class="stat-label">Kỷ lục</div><div id="fillBest" class="stat-val" style="color:#166534;">0</div></div>
       </div>
 
-      <div class="desk-grid">
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div id="fillQuestionCard" class="paper-card" style="display:flex;flex-direction:column;gap:16px;padding:22px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-              <span id="fillCategoryBadge" style="padding:4px 12px;border-radius:4px;font-size:11px;font-weight:800;background:#fef3c7;color:#7c2d12;border:1px solid var(--brass);">Thành ngữ &amp; Tục ngữ</span>
-                <button id="fillHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="fillHintsLeft">3</span>)</button>
-              </div>
+      <div class="control-bar">
+        <div class="chip-group">
+          <button id="fillStyleChoice" type="button" class="chip-btn active">Trắc nghiệm</button>
+          <button id="fillStyleType" type="button" class="chip-btn">Tự gõ</button>
+        </div>
+        <select id="fillCategorySelect" aria-label="Chọn chủ đề điền từ" class="cat-select">
+          <option value="all">Tất cả chủ đề</option>
+          <option value="Thành ngữ & Tục ngữ">Thành ngữ &amp; Tục ngữ</option>
+          <option value="Từ vựng từ điển">Từ vựng từ điển</option>
+          <option value="Chính tả dễ nhầm">Chính tả dễ nhầm</option>
+        </select>
+      </div>
 
-              <div class="manuscript-box">
-                <p id="fillSentence" class="serif-display" style="margin:0;font-size:21px;font-weight:700;line-height:1.65;color:var(--ink);"></p>
-                <p id="fillHintText" class="hidden" style="margin:10px 0 0;font-size:12px;font-weight:700;color:#b45309;"></p>
-              </div>
+      <div id="fillQuestionCard" class="card" style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span id="fillCategoryBadge" style="padding:5px 12px;border-radius:999px;font-size:11px;font-weight:800;background:#fef3c7;color:#7c2d12;border:1px solid var(--brass);">Thành ngữ &amp; Tục ngữ</span>
+          <button id="fillHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="fillHintsLeft">3</span>)</button>
+        </div>
 
-              <div id="fillChoicesBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div class="manuscript-box">
+          <p id="fillSentence" class="serif-display" style="margin:0;font-size:clamp(18px,3.6vw,22px);font-weight:700;line-height:1.65;color:var(--ink);"></p>
+          <p id="fillHintText" class="hidden" style="margin:10px 0 0;font-size:12.5px;font-weight:700;color:#b45309;"></p>
+        </div>
 
-              <form id="fillTypeForm" class="hidden flex-col sm:flex-row gap-3 items-end">
-                <div style="flex:1;width:100%;">
-                  <label for="fillTypeInput" style="display:block;font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;">Điền từ chính xác</label>
-                  <input id="fillTypeInput" type="text" autocomplete="off" placeholder="Nhập từ tiếng Việt..." class="editorial-input" />
-                </div>
-                <button id="fillTypeSubmitBtn" type="submit" class="wax-btn">Kiểm tra ↵</button>
-              </form>
+        <div id="fillChoicesBox" class="choices-grid"></div>
 
-              <div id="fillExplainBox" class="hidden animate-pop" style="border-radius:14px;padding:14px;border:1px solid var(--line);">
-                <div id="fillResultTitle" style="font-size:14px;font-weight:800;margin-bottom:4px;"></div>
-                <p id="fillExplainText" style="margin:0;font-size:13px;color:var(--ink);line-height:1.55;"></p>
-                <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-                  <button id="fillNextBtn" type="button" class="wax-btn" style="padding:8px 18px;font-size:12px;">Câu tiếp theo →</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="fillSummaryCard" class="hidden paper-card animate-pop" style="text-align:center;flex-direction:column;align-items:center;gap:12px;padding:34px 20px;">
-              <div style="font-size:46px;">🏆</div>
-              <h2 class="serif-display" style="margin:0;font-size:24px;font-weight:700;">Hoàn thành vòng Điền Từ!</h2>
-              <p id="fillSummaryText" style="margin:0;font-size:14px;color:var(--muted);max-width:420px;"></p>
-              <button id="fillPlayAgainBtn" type="button" class="wax-btn">Chơi vòng mới</button>
-            </div>
+        <form id="fillTypeForm" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <label for="fillTypeInput" style="font-size:10.5px;font-weight:800;letter-spacing:0.06em;color:var(--muted);text-transform:uppercase;">Điền từ chính xác</label>
+          <div class="input-row">
+            <input id="fillTypeInput" type="text" autocomplete="off" placeholder="Nhập từ tiếng Việt..." class="editorial-input" />
+            <button id="fillTypeSubmitBtn" type="submit" class="primary-btn">Kiểm tra ↵</button>
           </div>
+        </form>
 
-          <!-- Right Rail: Mode & Category -->
-          <div class="paper-card" style="display:flex;flex-direction:column;gap:12px;">
-            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Cách trả lời</div>
-            <div style="display:flex;flex-direction:column;gap:6px;">
-              <button id="fillStyleChoice" type="button" class="chip-btn active" style="text-align:left;">Trắc nghiệm (4 đáp án)</button>
-              <button id="fillStyleType" type="button" class="chip-btn" style="text-align:left;">Tự gõ từ chính xác</button>
-            </div>
-            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-top:4px;">Chủ đề</div>
-            <select id="fillCategorySelect" aria-label="Chọn chủ đề điền từ" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--parchment);font-weight:700;font-size:13px;color:var(--ink);">
-              <option value="all">Tất cả chủ đề</option>
-              <option value="Thành ngữ & Tục ngữ">Thành ngữ &amp; Tục ngữ</option>
-              <option value="Từ vựng từ điển">Từ vựng từ điển</option>
-              <option value="Chính tả dễ nhầm">Chính tả dễ nhầm</option>
-            </select>
+        <div id="fillExplainBox" class="hidden explain-box animate-pop">
+          <div id="fillResultTitle" class="explain-title"></div>
+          <p id="fillExplainText" style="margin:0;font-size:13px;color:var(--ink);line-height:1.55;"></p>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button id="fillNextBtn" type="button" class="primary-btn" style="padding:9px 18px;font-size:12.5px;">Câu tiếp theo →</button>
           </div>
         </div>
-      </section>
+      </div>
+
+      <div id="fillSummaryCard" class="hidden card animate-pop" style="text-align:center;flex-direction:column;align-items:center;gap:12px;padding:34px 20px;">
+        <div style="font-size:46px;">🏆</div>
+        <h2 class="serif-display" style="margin:0;font-size:24px;font-weight:700;color:var(--emerald);">Hoàn thành vòng Điền Từ!</h2>
+        <p id="fillSummaryText" style="margin:0;font-size:14px;color:var(--muted);max-width:420px;"></p>
+        <button id="fillPlayAgainBtn" type="button" class="primary-btn">Chơi vòng mới</button>
+      </div>
+    </section>
   </div>
 
   <!-- Dictionary Modal -->
-  <div id="dictModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm items-center justify-center p-3 sm:p-5">
-    <div style="background:var(--paper);border:2px solid var(--gold);border-radius:20px;width:100%;max-width:600px;max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);" class="animate-pop">
-      <div style="padding:14px 18px;background:var(--lacquer);color:#fef3c7;display:flex;align-items:center;justify-content:space-between;">
+  <div id="dictModal" class="hidden modal-backdrop">
+    <div class="modal-sheet animate-pop">
+      <div class="modal-head">
         <div>
           <h2 class="serif-display" style="margin:0;font-size:18px;font-weight:700;">📖 Sổ Tay Từ Điển Tiếng Việt</h2>
-          <p style="margin:2px 0 0;font-size:11px;color:#d6c3a8;">Tra cứu nhanh các từ ghép 2 tiếng chuẩn</p>
+          <p style="margin:2px 0 0;font-size:11px;color:#d6eee5;">Tra cứu nhanh các từ ghép 2 tiếng chuẩn</p>
         </div>
-        <button id="btnCloseDict" type="button" style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(245,158,11,0.4);background:transparent;color:#fef3c7;font-weight:800;cursor:pointer;">✕</button>
+        <button id="btnCloseDict" type="button" class="modal-close" aria-label="Đóng sổ tay">✕</button>
       </div>
       <div style="padding:12px 16px;border-bottom:1px solid var(--line);">
-        <input id="dictSearchInput" type="text" placeholder="Nhập tiếng hoặc từ để tra cứu..." class="editorial-input" style="font-size:15px;padding:8px 4px;" />
+        <input id="dictSearchInput" type="text" placeholder="Nhập tiếng hoặc từ để tra cứu..." class="editorial-input" style="font-size:14.5px;padding:10px 13px;" />
       </div>
-      <div id="dictResultList" class="chain-scroll" style="flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;"></div>
-      <div style="padding:10px 16px;border-top:1px solid var(--line);background:var(--parchment);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;">
+      <div id="dictResultList" class="chain-scroll" style="flex:1;overflow-y:auto;padding:14px 16px;align-content:flex-start;max-height:none;"></div>
+      <div class="modal-foot">
         <span id="dictSearchCount">0 từ</span>
-        <span>Chuẩn chính tả Từ điển Tiếng Việt</span>
+        <span>Nhấn Esc để đóng</span>
       </div>
     </div>
   </div>
@@ -857,8 +898,8 @@
         chainBest: readStorage('vtv_chain_best', 0),
         fillBest: readStorage('vtv_fill_best', 0),
         // Nối từ
-        chainMode: 'bot', // 'bot' | 'solo'
-        chainDiff: 'normal', // 'easy' | 'normal' | 'hard'
+        chainMode: ['bot','solo'].includes(readStorage('vtv_chain_mode', 'bot')) ? readStorage('vtv_chain_mode', 'bot') : 'bot',
+        chainDiff: ['easy','normal','hard'].includes(readStorage('vtv_chain_diff', 'normal')) ? readStorage('vtv_chain_diff', 'normal') : 'normal',
         chainTimeLimit: 18,
         chainTimeLeft: 18,
         chainTimerId: null,
@@ -891,6 +932,10 @@
       function normalizeInput(raw) {
         return raw.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
       }
+      function stripAccents(str) {
+        return normalizeInput(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+      }
+      const DICT_NO_ACCENT_SET = new Set(DICT_LIST.map(w => stripAccents(w)));
 
       function setActiveTab(tab) {
         state.activeTab = tab;
@@ -903,17 +948,15 @@
           tabChain.className = 'nav-mode active';
           tabFill.className = 'nav-mode';
           viewChain.classList.remove('hidden');
-          viewChain.classList.add('flex');
+          viewChain.style.display = 'flex';
           viewFill.classList.add('hidden');
-          viewFill.classList.remove('flex');
           if (!state.chainOver && !state.chainBotThinking) startChainTimer();
         } else {
           tabFill.className = 'nav-mode active';
           tabChain.className = 'nav-mode';
           viewFill.classList.remove('hidden');
-          viewFill.classList.add('flex');
+          viewFill.style.display = 'flex';
           viewChain.classList.add('hidden');
-          viewChain.classList.remove('flex');
           stopChainTimer();
         }
       }
@@ -935,11 +978,11 @@
         timerEl.textContent = `${state.chainTimeLeft}s`;
         barEl.style.width = `${pct}%`;
         if (state.chainTimeLeft <= 5) {
-          timerEl.className = 'text-base sm:text-lg font-extrabold text-rose-600';
-          barEl.className = 'h-full bg-rose-400 transition-all duration-300 rounded-full';
+          timerEl.className = 'stat-val urgent';
+          barEl.className = 'timer-fill urgent';
         } else {
-          timerEl.className = 'text-base sm:text-lg font-extrabold text-stone-800';
-          barEl.className = 'h-full bg-amber-400 transition-all duration-300 rounded-full';
+          timerEl.className = 'stat-val';
+          barEl.className = 'timer-fill';
         }
       }
 
@@ -1129,18 +1172,27 @@
         e.preventDefault();
         if (state.chainOver || state.chainBotThinking) return;
         const inputEl = document.getElementById('chainInput');
-        const word = normalizeInput(inputEl.value);
+        let word = normalizeInput(inputEl.value);
         if (!word) return;
 
-        const parts = word.split(' ');
         const requiredFirst = state.chainCurrent.split(' ')[1];
+        let parts = word.split(' ');
+        // Linh hoạt: nếu chỉ nhập 1 tiếng -> tự động ghép tiếng đầu bắt buộc
+        if (parts.length === 1) {
+          word = `${requiredFirst} ${parts[0]}`;
+          parts = word.split(' ');
+        }
 
         if (parts.length !== 2) {
-          handleChainMistake('Từ phải gồm đúng 2 tiếng tiếng Việt (ví dụ: học sinh).');
+          handleChainMistake('Hãy nhập từ ghép đúng 2 tiếng (hoặc chỉ gõ tiếng thứ 2).');
           return;
         }
         if (parts[0] !== requiredFirst) {
-          handleChainMistake(`Sai tiếng đầu! Từ của bạn phải bắt đầu bằng "${requiredFirst}" (đúng cả dấu thanh).`);
+          if (stripAccents(parts[0]) === stripAccents(requiredFirst)) {
+            handleChainMistake(`Sai dấu thanh! Tiếng đầu phải là "${requiredFirst}", không phải "${parts[0]}".`);
+          } else {
+            handleChainMistake(`Sai tiếng đầu! Từ phải bắt đầu bằng "${requiredFirst}".`);
+          }
           return;
         }
         if (state.chainUsed.has(word)) {
@@ -1148,7 +1200,11 @@
           return;
         }
         if (!DICT_SET.has(word)) {
-          handleChainMistake(`"${word}" không có trong Từ điển Tiếng Việt của game hoặc sai chính tả.`);
+          if (DICT_NO_ACCENT_SET.has(stripAccents(word))) {
+            handleChainMistake(`"${word}" gần đúng nhưng sai dấu thanh! Hãy kiểm tra lại chính tả.`);
+          } else {
+            handleChainMistake(`"${word}" không có trong Từ điển Tiếng Việt của game.`);
+          }
           return;
         }
 
@@ -1356,11 +1412,11 @@
             btn.disabled = true;
             const opt = btn.dataset.option;
             if (normalizeInput(opt) === cleanAns) {
-              btn.className = 'text-left px-4 py-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-extrabold text-emerald-900 flex items-center gap-2.5';
+              btn.className = 'choice-btn correct';
             } else if (normalizeInput(opt) === cleanUser && !isCorrect) {
-              btn.className = 'text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 font-bold text-rose-800 flex items-center gap-2.5';
+              btn.className = 'choice-btn wrong';
             } else {
-              btn.className = 'text-left px-4 py-3 rounded-xl border-2 border-stone-100 bg-stone-50 font-semibold text-stone-400 flex items-center gap-2.5';
+              btn.className = 'choice-btn muted';
             }
           });
         } else {
@@ -1377,12 +1433,12 @@
 
         explainBox.classList.remove('hidden');
         if (isCorrect) {
-          explainBox.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50/70 animate-pop';
-          titleEl.className = 'text-sm font-extrabold text-emerald-800 mb-1';
+          explainBox.className = 'explain-box ok animate-pop';
+          titleEl.className = 'explain-title';
           titleEl.textContent = `✅ Chính xác! Đáp án: "${q.answer}"`;
         } else {
-          explainBox.className = 'rounded-2xl p-4 border border-rose-200 bg-rose-50/70 animate-pop';
-          titleEl.className = 'text-sm font-extrabold text-rose-800 mb-1';
+          explainBox.className = 'explain-box err animate-pop';
+          titleEl.className = 'explain-title';
           titleEl.textContent = `❌ Chưa đúng! Đáp án chuẩn là: "${q.answer}"`;
         }
         textEl.textContent = q.explain;
@@ -1408,7 +1464,7 @@
             .slice(0, 2)
             .forEach(b => {
               b.disabled = true;
-              b.className = 'text-left px-4 py-3 rounded-xl border-2 border-stone-100 bg-stone-50 text-stone-300 line-through flex items-center gap-2.5';
+              b.className = 'choice-btn eliminated';
             });
           showToast('Đã loại 2 đáp án sai!', 'ok');
         } else {
@@ -1426,7 +1482,7 @@
           document.getElementById('fillQuestionCard').classList.add('hidden');
           const sum = document.getElementById('fillSummaryCard');
           sum.classList.remove('hidden');
-          sum.classList.add('flex');
+          sum.style.display = 'flex';
           document.getElementById('fillSummaryText').textContent =
             `Bạn trả lời đúng ${state.fillCorrectCount}/${state.fillDeck.length} câu, đạt ${state.fillScore} điểm (Kỷ lục: ${state.fillBest} điểm).`;
           return;
@@ -1468,9 +1524,9 @@
       }
 
       function openDictModal() {
+        stopChainTimer();
         const modal = document.getElementById('dictModal');
         modal.classList.remove('hidden');
-        modal.classList.add('flex');
         const input = document.getElementById('dictSearchInput');
         input.value = '';
         renderDictList('');
@@ -1480,7 +1536,7 @@
       function closeDictModal() {
         const modal = document.getElementById('dictModal');
         modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        if (state.activeTab === 'chain' && !state.chainOver && !state.chainBotThinking) startChainTimer();
       }
 
       // =========================================================================
@@ -1495,7 +1551,7 @@
 
         document.getElementById('btnSoundToggle').addEventListener('click', () => {
           soundEnabled = !soundEnabled;
-          document.getElementById('btnSoundToggle').textContent = soundEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+          document.getElementById('btnSoundToggle').innerHTML = soundEnabled ? '🔊 <span class="btn-lbl">Âm thanh</span>' : '🔇 <span class="btn-lbl">Tắt</span>';
           if (soundEnabled) playTone('ok');
         });
 
@@ -1510,21 +1566,32 @@
 
         // Chain events
         document.getElementById('chainModeBot').addEventListener('click', () => {
-          state.chainMode = 'bot';
-          updateChainModeButtons();
-          startChainGame();
+          state.chainMode = 'bot'; writeStorage('vtv_chain_mode', 'bot');
+          updateChainModeButtons(); startChainGame();
         });
         document.getElementById('chainModeSolo').addEventListener('click', () => {
-          state.chainMode = 'solo';
-          updateChainModeButtons();
-          startChainGame();
+          state.chainMode = 'solo'; writeStorage('vtv_chain_mode', 'solo');
+          updateChainModeButtons(); startChainGame();
         });
         ['easy', 'normal', 'hard'].forEach(d => {
           document.getElementById('diff' + d.charAt(0).toUpperCase() + d.slice(1)).addEventListener('click', () => {
-            state.chainDiff = d;
-            updateChainModeButtons();
-            startChainGame();
+            state.chainDiff = d; writeStorage('vtv_chain_diff', d);
+            updateChainModeButtons(); startChainGame();
           });
+        });
+        document.getElementById('prefixQuickFill').addEventListener('click', () => {
+          if (state.chainOver || state.chainBotThinking) return;
+          const inp = document.getElementById('chainInput');
+          inp.value = state.chainCurrent.split(' ')[1] + ' ';
+          inp.focus();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !document.getElementById('dictModal').classList.contains('hidden')) {
+            closeDictModal();
+          } else if (e.key === 'Enter' && state.activeTab === 'fill' && state.fillAnswered) {
+            const sum = document.getElementById('fillSummaryCard');
+            if (sum.classList.contains('hidden')) nextFillStep();
+          }
         });
         document.getElementById('chainForm').addEventListener('submit', handleChainSubmit);
         document.getElementById('chainHintBtn').addEventListener('click', useChainHint);
