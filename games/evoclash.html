@@ -72,6 +72,9 @@
         .hero-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
         .name-input { width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(11, 14, 22, 0.96); border: 1.5px solid var(--border-dim); color: #fff; font-size: 15px; font-weight: 600; text-align: center; outline: none; }
         .name-input:focus { border-color: var(--orange); }
+        .diff-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .diff-btn { padding: 8px 6px; border-radius: 12px; font-size: 12px; font-weight: 800; color: #cbd5e1; background: rgba(18, 22, 34, 0.9); border: 1px solid var(--border-dim); cursor: pointer; transition: .15s; }
+        .diff-btn.active { color: #fff; border-color: #fb923c; background: linear-gradient(135deg, rgba(255,107,0,0.35), rgba(225,29,72,0.35)); box-shadow: 0 0 14px rgba(255,107,0,0.28); }
         .play-btn { width: 100%; padding: 13px; border-radius: 14px; font-family: 'Chakra Petch', sans-serif; font-size: 19px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
         .menu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
         .menu-tile { padding: 10px 6px; border-radius: 14px; flex-direction: column; gap: 3px; text-align: center; }
@@ -221,6 +224,11 @@
             </div>
 
             <input id="playerNameInput" type="text" maxlength="16" placeholder="Nhập tên chiến binh của bạn..." class="name-input">
+            <div class="diff-row" role="group" aria-label="Chọn mức độ">
+                <button type="button" data-diff="easy" onclick="setDifficulty('easy')" class="diff-btn">🟢 Dễ</button>
+                <button type="button" data-diff="medium" onclick="setDifficulty('medium')" class="diff-btn active">🟡 Vừa</button>
+                <button type="button" data-diff="hard" onclick="setDifficulty('hard')" class="diff-btn">🔴 Khó</button>
+            </div>
             <button type="button" onclick="startGame()" class="btn-fire play-btn">⚔️ CHƠI NGAY</button>
 
             <div class="menu-grid">
@@ -363,9 +371,16 @@
             <div class="modal-head">
                 <div>
                     <h2 class="modal-title" style="color:#fbbf24;">🏆 BXH SERVER CẤP CAO</h2>
-                    <div style="font-size:11.5px;color:var(--muted);">Vinh danh chiến binh vượt qua thử thách Cấp 36</div>
+                    <div style="font-size:11.5px;color:var(--muted);">Bảng xếp hạng riêng theo từng mức độ</div>
                 </div>
                 <button type="button" onclick="closeModal('leaderboardModal')" class="btn-glass top-pill">✕ Đóng</button>
+            </div>
+            <div style="padding:10px 18px 0;">
+                <div class="diff-row">
+                    <button type="button" data-lb-diff="easy" onclick="switchLbTab('easy')" class="diff-btn">🟢 Dễ</button>
+                    <button type="button" data-lb-diff="medium" onclick="switchLbTab('medium')" class="diff-btn active">🟡 Vừa</button>
+                    <button type="button" data-lb-diff="hard" onclick="switchLbTab('hard')" class="diff-btn">🔴 Khó</button>
+                </div>
             </div>
             <div class="modal-body"><div id="serverLeaderboardList"></div></div>
         </div>
@@ -444,14 +459,40 @@ const EVOLUTIONS = [
 });
 
 const STORAGE_KEY = 'evoclash_vn_save_v1';
-const DEFAULT_SERVER_LB = [
-    { name: "Hỏa Long Đế", score: 18450, date: "Hôm nay" },
-    { name: "Sát Thần 99", score: 14200, date: "Hôm nay" },
-    { name: "Vua Tiến Hóa", score: 9850, date: "Hôm qua" },
-    { name: "Kiếm Ma VN", score: 6400, date: "2 ngày trước" },
-    { name: "Bóng Đêm 36", score: 3120, date: "3 ngày trước" }
-];
-let saveData = { coins: 50, lastDailyDate: "", maxUnlockedLevel: 1, playerName: "", serverLeaderboard: [...DEFAULT_SERVER_LB] };
+const DIFFICULTIES = {
+    easy:   { label: 'Dễ',  botSpeed: 0.54, botDash: 1.24, botCount: 14, botTurn: 5.0, orbMult: 1.25, botAtkCd: 0.65 },
+    medium: { label: 'Vừa', botSpeed: 0.68, botDash: 1.38, botCount: 18, botTurn: 6.4, orbMult: 1.0,  botAtkCd: 0.50 },
+    hard:   { label: 'Khó', botSpeed: 0.84, botDash: 1.50, botCount: 22, botTurn: 8.0, orbMult: 0.85, botAtkCd: 0.42 }
+};
+const DEFAULT_SERVER_LBS = {
+    easy: [
+        { name: "Chiến Binh Tập Sự", score: 8200, date: "Hôm nay" },
+        { name: "Gió Nhẹ VN", score: 5400, date: "Hôm qua" },
+        { name: "Tân Thủ 36", score: 2900, date: "2 ngày trước" }
+    ],
+    medium: [
+        { name: "Hỏa Long Đế", score: 18450, date: "Hôm nay" },
+        { name: "Sát Thần 99", score: 14200, date: "Hôm nay" },
+        { name: "Vua Tiến Hóa", score: 9850, date: "Hôm qua" },
+        { name: "Kiếm Ma VN", score: 6400, date: "2 ngày trước" },
+        { name: "Bóng Đêm 36", score: 3120, date: "3 ngày trước" }
+    ],
+    hard: [
+        { name: "Thần Hủy Diệt", score: 31200, date: "Hôm nay" },
+        { name: "Độc Cô Cầu Bại", score: 24800, date: "Hôm nay" },
+        { name: "Ma Đế 36", score: 16900, date: "Hôm qua" }
+    ]
+};
+const cloneDefaultLbs = () => ({ easy: [...DEFAULT_SERVER_LBS.easy], medium: [...DEFAULT_SERVER_LBS.medium], hard: [...DEFAULT_SERVER_LBS.hard] });
+let currentDifficulty = 'medium', activeLbTab = 'medium';
+let saveData = { coins: 50, lastDailyDate: "", maxUnlockedLevel: 1, playerName: "", difficulty: "medium", serverLeaderboards: cloneDefaultLbs() };
+function getDiffConfig() { return DIFFICULTIES[currentDifficulty] || DIFFICULTIES.medium; }
+function setDifficulty(diff) {
+    currentDifficulty = DIFFICULTIES[diff] ? diff : 'medium';
+    saveData.difficulty = currentDifficulty;
+    document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === currentDifficulty));
+    persistSaveData();
+}
 
 function loadSaveData() {
     try {
@@ -459,9 +500,18 @@ function loadSaveData() {
         if (raw) {
             const parsed = JSON.parse(raw);
             saveData = { ...saveData, ...parsed };
-            if (!Array.isArray(saveData.serverLeaderboard) || !saveData.serverLeaderboard.length) saveData.serverLeaderboard = [...DEFAULT_SERVER_LB];
+            if (!saveData.serverLeaderboards || typeof saveData.serverLeaderboards !== 'object') {
+                saveData.serverLeaderboards = cloneDefaultLbs();
+                if (Array.isArray(parsed.serverLeaderboard) && parsed.serverLeaderboard.length) saveData.serverLeaderboards.medium = parsed.serverLeaderboard;
+            }
+            for (const k of ['easy', 'medium', 'hard']) {
+                if (!Array.isArray(saveData.serverLeaderboards[k]) || !saveData.serverLeaderboards[k].length) saveData.serverLeaderboards[k] = [...DEFAULT_SERVER_LBS[k]];
+            }
         }
     } catch {}
+    currentDifficulty = DIFFICULTIES[saveData.difficulty] ? saveData.difficulty : 'medium';
+    activeLbTab = currentDifficulty;
+    document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === currentDifficulty));
     updateMenuUI();
 }
 function persistSaveData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} updateMenuUI(); }
@@ -1008,7 +1058,47 @@ function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
 
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const miniCanvas = document.getElementById('minimapCanvas'), miniCtx = miniCanvas.getContext('2d');
-const WORLD_SIZE = 2200, BOT_COUNT = 16, ORB_COUNT = 140;
+const WORLD_SIZE = 3400, ORB_COUNT = 220;
+// Đấu trường nhiều góc khúc (cắt góc bậc thang 20 góc ngoài + tường chắn chiến thuật bên trong)
+const ARENA_BLOCKS = [
+    { x: 0, y: 0, w: 660, h: 320, edge: true }, { x: 0, y: 320, w: 320, h: 340, edge: true },
+    { x: 2740, y: 0, w: 660, h: 320, edge: true }, { x: 3080, y: 320, w: 320, h: 340, edge: true },
+    { x: 0, y: 3080, w: 660, h: 320, edge: true }, { x: 0, y: 2740, w: 320, h: 340, edge: true },
+    { x: 2740, y: 3080, w: 660, h: 320, edge: true }, { x: 3080, y: 2740, w: 320, h: 340, edge: true },
+    { x: 1420, y: 0, w: 560, h: 200, edge: true }, { x: 1420, y: 3200, w: 560, h: 200, edge: true },
+    { x: 0, y: 1420, w: 200, h: 560, edge: true }, { x: 3200, y: 1420, w: 200, h: 560, edge: true },
+    { x: 960, y: 880, w: 280, h: 110 }, { x: 2160, y: 880, w: 280, h: 110 },
+    { x: 960, y: 2410, w: 280, h: 110 }, { x: 2160, y: 2410, w: 280, h: 110 },
+    { x: 760, y: 1560, w: 120, h: 280 }, { x: 2520, y: 1560, w: 120, h: 280 }
+];
+function resolveArenaCollision(x, y, r) {
+    let px = Math.max(r, Math.min(WORLD_SIZE - r, x)), py = Math.max(r, Math.min(WORLD_SIZE - r, y));
+    for (const b of ARENA_BLOCKS) {
+        const cx = Math.max(b.x, Math.min(b.x + b.w, px)), cy = Math.max(b.y, Math.min(b.y + b.h, py));
+        const dx = px - cx, dy = py - cy, distSq = dx * dx + dy * dy;
+        if (distSq < r * r) {
+            if (distSq > 0.0001) { const dist = Math.sqrt(distSq); px = cx + (dx / dist) * r; py = cy + (dy / dist) * r; }
+            else {
+                const dl = px - b.x, dr = (b.x + b.w) - px, dt = py - b.y, db = (b.y + b.h) - py;
+                const m = Math.min(dl, dr, dt, db);
+                if (m === dl) px = b.x - r; else if (m === dr) px = b.x + b.w + r; else if (m === dt) py = b.y - r; else py = b.y + b.h + r;
+            }
+        }
+    }
+    return { x: px, y: py };
+}
+function isPlayablePos(x, y, pad = 28) {
+    if (x < pad || x > WORLD_SIZE - pad || y < pad || y > WORLD_SIZE - pad) return false;
+    for (const b of ARENA_BLOCKS) { if (x > b.x - pad && x < b.x + b.w + pad && y > b.y - pad && y < b.y + b.h + pad) return false; }
+    return true;
+}
+function randomPlayablePos(pad = 60) {
+    for (let i = 0; i < 60; i++) {
+        const x = pad + Math.random() * (WORLD_SIZE - pad * 2), y = pad + Math.random() * (WORLD_SIZE - pad * 2);
+        if (isPlayablePos(x, y, pad)) return { x, y };
+    }
+    return { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 };
+}
 const BOT_NAMES = ["Hỏa Long", "Bóng Ma", "Sói Đêm", "Chiến Thần", "Rồng Đỏ", "Tử Thần", "Lôi Phong", "Bạch Hổ", "Kiếm Khách", "Vô Địch", "Hắc Ám", "Đại Bàng", "Thợ Săn", "Lữ Bố", "Ác Quỷ", "Phượng Hoàng", "Bão Táp", "Kỵ Sĩ", "Sát Thủ", "Thiên Ma", "Cường Giả", "Huyết Kiếm", "Thần Sấm", "Bá Vương"];
 let gameState = 'menu', player = null, bots = [], orbs = [], particles = [], slashEffects = [], floatingTexts = [];
 let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, zoom: 1 };
@@ -1017,10 +1107,10 @@ let joy = { active: false, id: null, dx: 0, dy: 0 };
 let lastTime = 0;
 
 function createFighter(isPlayer, name, startLevel = 1, startScore = 0) {
-    const m = 160;
+    const pos = randomPlayablePos(140);
     return {
         id: Math.random().toString(36).slice(2), isPlayer, name,
-        x: m + Math.random() * (WORLD_SIZE - m * 2), y: m + Math.random() * (WORLD_SIZE - m * 2),
+        x: pos.x, y: pos.y,
         angle: Math.random() * Math.PI * 2, level: startLevel, score: startScore, xpInLevel: 0, kills: 0, alive: true,
         attacking: false, attackTimer: 0, attackDuration: 0.24, attackCooldown: 0, hitTargets: new Set(),
         stamina: 100, isDashing: false, dashTrail: [], dashTrailTimer: 0, invincibleTimer: 0, full36Reached: false, lvl36Timer: 600, serverRankActive: false, serverRankScore: 0,
@@ -1052,12 +1142,13 @@ function addScore(f, amount) {
 }
 
 function spawnOrb() {
-    const baseReq = getXpRequiredForLevel(player ? player.level : 1), r = Math.random();
-    let tier = 'normal', value = Math.max(25, Math.floor(baseReq * 0.045)), radius = 7, color = '#38bdf8';
-    if (r > 0.94) { tier = 'super'; value = Math.max(180, Math.floor(baseReq * 0.22)); radius = 13; color = '#f59e0b'; }
-    else if (r > 0.78) { tier = 'rare'; value = Math.max(80, Math.floor(baseReq * 0.1)); radius = 10; color = '#ec4899'; }
+    const baseReq = getXpRequiredForLevel(player ? player.level : 1), r = Math.random(), om = getDiffConfig().orbMult;
+    let tier = 'normal', value = Math.max(25, Math.floor(baseReq * 0.045 * om)), radius = 7, color = '#38bdf8';
+    if (r > 0.94) { tier = 'super'; value = Math.max(180, Math.floor(baseReq * 0.22 * om)); radius = 13; color = '#f59e0b'; }
+    else if (r > 0.78) { tier = 'rare'; value = Math.max(80, Math.floor(baseReq * 0.1 * om)); radius = 10; color = '#ec4899'; }
     else { const cols = ['#38bdf8', '#4ade80', '#a78bfa', '#fb7185']; color = cols[Math.floor(Math.random() * cols.length)]; }
-    return { x: 80 + Math.random() * (WORLD_SIZE - 160), y: 80 + Math.random() * (WORLD_SIZE - 160), value, radius, color, tier, pulse: Math.random() * Math.PI * 2 };
+    const pos = randomPlayablePos(50);
+    return { x: pos.x, y: pos.y, value, radius, color, tier, pulse: Math.random() * Math.PI * 2 };
 }
 
 function spawnBot() {
@@ -1071,7 +1162,7 @@ function spawnBot() {
 
 function triggerAttack(f) {
     if (!f.alive || f.attacking || f.attackCooldown > 0) return;
-    f.attacking = true; f.attackTimer = f.attackDuration; f.attackCooldown = 0.42; f.hitTargets.clear();
+    f.attacking = true; f.attackTimer = f.attackDuration; f.attackCooldown = f.isPlayer ? 0.42 : getDiffConfig().botAtkCd; f.hitTargets.clear();
     const atkEvo = EVOLUTIONS[f.level - 1];
     slashEffects.push({ x: f.x, y: f.y, angle: f.angle, range: atkEvo.attackRange, color: atkEvo.wColor, accent: atkEvo.accent, fx: atkEvo.fx, life: 0.22, maxLife: 0.22 });
     if (f.isPlayer) playSound('slash');
@@ -1140,7 +1231,7 @@ function startGame() {
     const pName = document.getElementById('playerNameInput').value.trim() || "Chiến Binh";
     saveData.playerName = pName; persistSaveData();
     player = createFighter(true, pName, 1, 0); player.invincibleTimer = 2.0; embedWonSent = false;
-    bots = []; for (let i = 0; i < BOT_COUNT; i++) bots.push(spawnBot());
+    bots = []; const bc = getDiffConfig().botCount; for (let i = 0; i < bc; i++) bots.push(spawnBot());
     orbs = []; for (let i = 0; i < ORB_COUNT; i++) orbs.push(spawnOrb());
     particles = []; slashEffects = []; floatingTexts = [];
     camera.x = player.x; camera.y = player.y; camera.zoom = 1; gameState = 'playing';
@@ -1164,7 +1255,8 @@ function onPlayerDeath(killerName) {
 function revivePlayer() {
     if (saveData.coins < 10) { showToast("Không đủ 10 Xu!"); return; }
     saveData.coins -= 10; persistSaveData();
-    player.alive = true; player.x = 200 + Math.random() * (WORLD_SIZE - 400); player.y = 200 + Math.random() * (WORLD_SIZE - 400);
+    const rPos = randomPlayablePos(140);
+    player.alive = true; player.x = rPos.x; player.y = rPos.y;
     player.invincibleTimer = 3.0; player.attacking = false; player.stamina = 100;
     if (player.level === 36 && player.full36Reached && !player.serverRankActive) player.lvl36Timer = 600;
     gameState = 'playing'; document.getElementById('deathModal').classList.add('hidden');
@@ -1179,9 +1271,10 @@ function returnToMenu() {
     updateMenuUI();
 }
 function recordServerLeaderboard(name, score) {
-    saveData.serverLeaderboard.push({ name, score, date: "Vừa xong" });
-    saveData.serverLeaderboard.sort((a, b) => b.score - a.score);
-    saveData.serverLeaderboard = saveData.serverLeaderboard.slice(0, 15);
+    const lb = saveData.serverLeaderboards[currentDifficulty] || (saveData.serverLeaderboards[currentDifficulty] = []);
+    lb.push({ name, score, date: "Vừa xong" });
+    lb.sort((a, b) => b.score - a.score);
+    saveData.serverLeaderboards[currentDifficulty] = lb.slice(0, 15);
     persistSaveData();
 }
 
@@ -1204,9 +1297,10 @@ function updateFighter(f, dt) {
         }
         if (f.attackTimer <= 0) f.attacking = false;
     }
-    let baseSpeed = Math.max(175, 270 - f.level * 2.1);
+    const cfg = getDiffConfig();
+    let baseSpeed = Math.max(175, 270 - f.level * 2.1) * (f.isPlayer ? 1 : cfg.botSpeed);
     if (f.isDashing && f.stamina > 0) {
-        baseSpeed *= 1.65; f.stamina = Math.max(0, f.stamina - 45 * dt); if (f.stamina <= 0) f.isDashing = false;
+        baseSpeed *= (f.isPlayer ? 1.65 : cfg.botDash); f.stamina = Math.max(0, f.stamina - 45 * dt); if (f.stamina <= 0) f.isDashing = false;
         f.dashTrailTimer -= dt;
         if (f.dashTrailTimer <= 0) {
             f.dashTrail.push({ x: f.x, y: f.y, angle: f.angle, r: evo.radius, color: evo.accent, alpha: 0.42 });
@@ -1231,8 +1325,8 @@ function updateFighter(f, dt) {
         }
     } else updateBotAI(f, dt, baseSpeed);
 
-    f.x = Math.max(evo.radius, Math.min(WORLD_SIZE - evo.radius, f.x));
-    f.y = Math.max(evo.radius, Math.min(WORLD_SIZE - evo.radius, f.y));
+    const clamped = resolveArenaCollision(f.x, f.y, evo.radius);
+    f.x = clamped.x; f.y = clamped.y;
     const pr = evo.radius + 18;
     for (let i = orbs.length - 1; i >= 0; i--) {
         const o = orbs[i], dx = o.x - f.x, dy = o.y - f.y;
@@ -1266,7 +1360,7 @@ function updateBotAI(bot, dt, speed) {
     let diff = bot.aiTargetAngle - bot.angle;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    bot.angle += diff * Math.min(1, dt * 8);
+    bot.angle += diff * Math.min(1, dt * getDiffConfig().botTurn);
     bot.x += Math.cos(bot.angle) * speed * dt; bot.y += Math.sin(bot.angle) * speed * dt;
 }
 
@@ -1320,15 +1414,16 @@ function updateHUD() {
 }
 
 function renderGame() {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#060911'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
-    const hexR = 28, dx = hexR * 1.5, dy = hexR * Math.sqrt(3);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+    const hexR = 16, dx = hexR * 1.5, dy = hexR * Math.sqrt(3);
     const halfW = (canvas.width / camera.zoom) * 0.56, halfH = (canvas.height / camera.zoom) * 0.56;
     const minCol = Math.max(0, Math.floor((camera.x - halfW) / dx) - 1);
     const maxCol = Math.min(Math.ceil(WORLD_SIZE / dx), Math.ceil((camera.x + halfW) / dx) + 1);
     const minRow = Math.max(0, Math.floor((camera.y - halfH) / dy) - 1);
     const maxRow = Math.min(Math.ceil(WORLD_SIZE / dy), Math.ceil((camera.y + halfH) / dy) + 1);
-    ctx.strokeStyle = 'rgba(148,163,184,0.11)'; ctx.lineWidth = 1.2; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(148,163,184,0.10)'; ctx.lineWidth = 1; ctx.beginPath();
     for (let col = minCol; col <= maxCol; col++) {
         const cx = col * dx;
         const yOff = (col & 1) ? dy * 0.5 : 0;
@@ -1345,6 +1440,10 @@ function renderGame() {
     }
     ctx.stroke();
     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+    for (const b of ARENA_BLOCKS) {
+        ctx.fillStyle = b.edge ? '#060911' : '#1e293b'; ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = b.edge ? '#ef4444' : '#f97316'; ctx.lineWidth = 6; ctx.strokeRect(b.x, b.y, b.w, b.h);
+    }
     const now = Date.now() * 0.004;
     for (const o of orbs) {
         const pulse = 1 + Math.sin(now + o.pulse) * 0.14;
@@ -1396,7 +1495,11 @@ function renderGame() {
 
 function renderMinimap() {
     const mw = miniCanvas.width, mh = miniCanvas.height;
-    miniCtx.clearRect(0, 0, mw, mh); miniCtx.fillStyle = '#07090e'; miniCtx.fillRect(0, 0, mw, mh);
+    miniCtx.clearRect(0, 0, mw, mh); miniCtx.fillStyle = '#0f172a'; miniCtx.fillRect(0, 0, mw, mh);
+    for (const b of ARENA_BLOCKS) {
+        miniCtx.fillStyle = b.edge ? '#05070c' : '#334155';
+        miniCtx.fillRect((b.x / WORLD_SIZE) * mw, (b.y / WORLD_SIZE) * mh, (b.w / WORLD_SIZE) * mw, (b.h / WORLD_SIZE) * mh);
+    }
     miniCtx.fillStyle = '#ef4444';
     for (const o of orbs) { miniCtx.beginPath(); miniCtx.arc((o.x / WORLD_SIZE) * mw, (o.y / WORLD_SIZE) * mh, o.tier === 'normal' ? 1.2 : 2, 0, Math.PI * 2); miniCtx.fill(); }
     miniCtx.fillStyle = '#f59e0b';
@@ -1437,7 +1540,7 @@ function startVaultAnimLoop() {
 function openModal(id) {
     document.getElementById(id).classList.remove('hidden');
     if (id === 'vaultModal') renderVaultGrid();
-    if (id === 'leaderboardModal') renderServerLeaderboard();
+    if (id === 'leaderboardModal') { activeLbTab = currentDifficulty; renderServerLeaderboard(); }
 }
 function closeModal(id) {
     document.getElementById(id).classList.add('hidden');
@@ -1473,12 +1576,16 @@ function renderVaultGrid() {
     if (vaultUnlockedCards.length) startVaultAnimLoop();
 }
 
+function switchLbTab(diff) { activeLbTab = DIFFICULTIES[diff] ? diff : 'medium'; renderServerLeaderboard(); }
 function renderServerLeaderboard() {
-    document.getElementById('serverLeaderboardList').innerHTML = saveData.serverLeaderboard.map((e, i) => `
+    document.querySelectorAll('[data-lb-diff]').forEach(b => b.classList.toggle('active', b.dataset.lbDiff === activeLbTab));
+    const list = (saveData.serverLeaderboards && saveData.serverLeaderboards[activeLbTab]) || [];
+    const lbl = (DIFFICULTIES[activeLbTab] || DIFFICULTIES.medium).label;
+    document.getElementById('serverLeaderboardList').innerHTML = list.map((e, i) => `
         <div class="lb-row">
             <div style="display:flex;align-items:center;gap:10px;">
                 <span class="font-display" style="font-size:16px;font-weight:700;width:28px;text-align:center;color:${i < 3 ? '#fbbf24' : '#64748b'};">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
-                <div><div style="font-weight:800;font-size:13.5px;">${e.name}</div><div style="font-size:10.5px;color:#94a3b8;">${e.date} • Hoàn thành Cấp 36</div></div>
+                <div><div style="font-weight:800;font-size:13.5px;">${e.name}</div><div style="font-size:10.5px;color:#94a3b8;">${e.date} • Mức ${lbl} • Cấp 36</div></div>
             </div>
             <div class="font-display" style="font-size:16px;font-weight:700;color:#fb923c;">${e.score.toLocaleString()} đ</div>
         </div>`).join('');
