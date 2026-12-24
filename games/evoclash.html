@@ -400,42 +400,42 @@ function formatNumber(num) {
 function getXpRequiredForLevel(level) { return 500 * Math.pow(2, level - 1); }
 
 const EVOLUTIONS = [
-    { level: 1,  name: "Người Nguyên Thủy",     body: "#eab686", armor: "#92400e", accent: "#78350f", shield: null,      helmet: "hair",      weapon: "club",       wColor: "#9a5b25", aura: null },
-    { level: 2,  name: "Thợ Săn Đá",            body: "#dca474", armor: "#57534e", accent: "#a8a29e", shield: "wood",    helmet: "bandana",   weapon: "stone_axe",  wColor: "#cbd5e1", aura: null },
-    { level: 3,  name: "Chiến Binh Bộ Lạc",     body: "#c98f60", armor: "#b91c1c", accent: "#dc2626", shield: "wood",    helmet: "feather",   weapon: "spear",      wColor: "#d97706", aura: null },
-    { level: 4,  name: "Lính Giáo Đồng",        body: "#e6c096", armor: "#b45309", accent: "#f59e0b", shield: "bronze",  helmet: "bronze",    weapon: "spear",      wColor: "#fbbf24", aura: null },
-    { level: 5,  name: "Dân Binh Rìu Sắt",      body: "#cbd5e1", armor: "#475569", accent: "#94a3b8", shield: "iron",    helmet: "cap",       weapon: "axe",        wColor: "#e2e8f0", aura: null },
-    { level: 6,  name: "Kiếm Sĩ Tập Sự",        body: "#dbeafe", armor: "#1d4ed8", accent: "#3b82f6", shield: "iron",    helmet: "iron",      weapon: "sword",      wColor: "#f1f5f9", aura: null },
-    { level: 7,  name: "Cướp Biển Hải Tặc",     body: "#f1c27d", armor: "#1e293b", accent: "#dc2626", shield: "wood",    helmet: "pirate",    weapon: "cutlass",    wColor: "#e2e8f0", aura: null },
-    { level: 8,  name: "Lính Đánh Thuê",        body: "#94a3b8", armor: "#991b1b", accent: "#ef4444", shield: "iron",    helmet: "iron",      weapon: "broadsword", wColor: "#f8fafc", aura: null },
-    { level: 9,  name: "Chiến Binh Viking",     body: "#e4b27d", armor: "#7c2d12", accent: "#dc2626", shield: "bronze",  helmet: "viking",    weapon: "hammer",     wColor: "#cbd5e1", aura: null },
-    { level: 10, name: "Hiệp Sĩ Bạc",           body: "#f1f5f9", armor: "#2563eb", accent: "#60a5fa", shield: "silver",  helmet: "knight",    weapon: "sword",      wColor: "#ffffff", aura: "rgba(59,130,246,0.22)" },
-    { level: 11, name: "Ninja Bóng Đêm",        body: "#334155", armor: "#0f172a", accent: "#ef4444", shield: null,      helmet: "ninja",     weapon: "katana",     wColor: "#f8fafc", aura: null },
-    { level: 12, name: "Samurai Ronin",         body: "#991b1b", armor: "#7f1d1d", accent: "#fbbf24", shield: null,      helmet: "samurai",   weapon: "katana",     wColor: "#f8fafc", aura: "rgba(239,68,68,0.22)" },
-    { level: 13, name: "Đấu Sĩ La Mã",          body: "#d97706", armor: "#991b1b", accent: "#fde047", shield: "bronze",  helmet: "spartan",   weapon: "gladius",    wColor: "#fde68a", aura: null },
-    { level: 14, name: "Kỵ Sĩ Trường Thương",   body: "#64748b", armor: "#334155", accent: "#eab308", shield: "silver",  helmet: "knight",    weapon: "halberd",    wColor: "#e2e8f0", aura: null },
-    { level: 15, name: "Tướng Quân Thiết Giáp", body: "#475569", armor: "#1e293b", accent: "#f97316", shield: "dark",    helmet: "horned",    weapon: "battleaxe",  wColor: "#f1f5f9", aura: "rgba(249,115,22,0.24)" },
-    { level: 16, name: "Thích Khách Độc Dược",  body: "#065f46", armor: "#022c22", accent: "#34d399", shield: null,      helmet: "hood",      weapon: "dagger_lg",  wColor: "#6ee7b7", aura: "rgba(16,185,129,0.25)" },
-    { level: 17, name: "Hiệp Sĩ Thánh Chiến",   body: "#f8fafc", armor: "#ca8a04", accent: "#fde047", shield: "gold",    helmet: "paladin",   weapon: "greatsword", wColor: "#fef08a", aura: "rgba(250,204,21,0.28)" },
-    { level: 18, name: "Kẻ Săn Quỷ",            body: "#3f3f46", armor: "#18181b", accent: "#ef4444", shield: "dark",    helmet: "hood",      weapon: "scythe",     wColor: "#fb7185", aura: "rgba(220,38,38,0.28)" },
-    { level: 19, name: "Pháp Sư Chiến Trận",    body: "#4338ca", armor: "#1e1b4b", accent: "#a5b4fc", shield: null,      helmet: "crown",     weapon: "staff",      wColor: "#c7d2fe", aura: "rgba(129,140,248,0.32)" },
-    { level: 20, name: "Kỵ Sĩ Rồng Lửa",        body: "#b91c1c", armor: "#7f1d1d", accent: "#fb923c", shield: "gold",    helmet: "dragon",    weapon: "dragonblade",wColor: "#fb923c", aura: "rgba(249,115,22,0.36)" },
-    { level: 21, name: "Lãnh Chúa Băng Giá",    body: "#0284c7", armor: "#0c4a6e", accent: "#7dd3fc", shield: "ice",     helmet: "crown",     weapon: "iceblade",   wColor: "#bae6fd", aura: "rgba(56,189,248,0.36)" },
-    { level: 22, name: "Chiến Thần Sấm Sét",    body: "#3730a3", armor: "#1e1b4b", accent: "#facc15", shield: "gold",    helmet: "spartan",   weapon: "thunderaxe", wColor: "#fef08a", aura: "rgba(250,204,21,0.36)" },
-    { level: 23, name: "Tử Thần Lưỡi Hái",      body: "#27272a", armor: "#09090b", accent: "#c084fc", shield: null,      helmet: "hood",      weapon: "scythe",     wColor: "#d8b4fe", aura: "rgba(168,85,247,0.38)" },
-    { level: 24, name: "Ác Quỷ Địa Ngục",       body: "#991b1b", armor: "#450a0a", accent: "#f87171", shield: "dark",    helmet: "demon",     weapon: "demonblade", wColor: "#fb7185", aura: "rgba(239,68,68,0.4)" },
-    { level: 25, name: "Chiến Binh Cơ Khí",     body: "#52525b", armor: "#18181b", accent: "#22d3ee", shield: "cyber",   helmet: "cyber",     weapon: "laserblade", wColor: "#67e8f9", aura: "rgba(6,182,212,0.4)" },
-    { level: 26, name: "Hộ Vệ Thiên Hà",        body: "#2563eb", armor: "#1e3a8a", accent: "#93c5fd", shield: "cyber",   helmet: "cyber",     weapon: "halberd",    wColor: "#bfdbfe", aura: "rgba(96,165,250,0.4)" },
-    { level: 27, name: "Bá Chủ Hắc Ám",         body: "#27272a", armor: "#09090b", accent: "#a855f7", shield: "dark",    helmet: "horned",    weapon: "greatsword", wColor: "#c084fc", aura: "rgba(147,51,234,0.44)" },
-    { level: 28, name: "Phượng Hoàng Lửa",      body: "#ea580c", armor: "#9a3412", accent: "#fde047", shield: "gold",    helmet: "phoenix",   weapon: "dragonblade",wColor: "#fde047", aura: "rgba(251,146,60,0.46)" },
-    { level: 29, name: "Thiên Sứ Ánh Sáng",     body: "#fef08a", armor: "#f8fafc", accent: "#facc15", shield: "gold",    helmet: "halo",      weapon: "greatsword", wColor: "#ffffff", aura: "rgba(254,240,138,0.5)" },
-    { level: 30, name: "Titan Cổ Đại",          body: "#57534e", armor: "#292524", accent: "#fb923c", shield: "dark",    helmet: "crown",     weapon: "hammer",     wColor: "#fdba74", aura: "rgba(249,115,22,0.46)" },
-    { level: 31, name: "Long Đế Bất Diệt",      body: "#dc2626", armor: "#7f1d1d", accent: "#fde047", shield: "gold",    helmet: "dragon",    weapon: "dragonblade",wColor: "#fde047", aura: "rgba(251,191,36,0.5)" },
-    { level: 32, name: "Chúa Tể Hư Không",      body: "#581c87", armor: "#2e1065", accent: "#f0abfc", shield: "cyber",   helmet: "demon",     weapon: "scythe",     wColor: "#f5d0fe", aura: "rgba(232,121,249,0.5)" },
-    { level: 33, name: "Thần Chiến Tranh",      body: "#b91c1c", armor: "#450a0a", accent: "#fbbf24", shield: "gold",    helmet: "spartan",   weapon: "battleaxe",  wColor: "#fde68a", aura: "rgba(239,68,68,0.54)" },
-    { level: 34, name: "Hoàng Đế Vũ Trụ",       body: "#1e293b", armor: "#0f172a", accent: "#7dd3fc", shield: "ice",     helmet: "halo",      weapon: "laserblade", wColor: "#e0f2fe", aura: "rgba(56,189,248,0.54)" },
-    { level: 35, name: "Thực Thể Siêu Nhiên",   body: "#f8fafc", armor: "#e11d48", accent: "#fda4af", shield: "gold",    helmet: "phoenix",   weapon: "dragonblade",wColor: "#ffe4e6", aura: "rgba(244,63,94,0.58)" },
-    { level: 36, name: "Thần Hủy Diệt Tối Thượng", body: "#18181b", armor: "#450a0a", accent: "#ff6b00", shield: "gold",  helmet: "god",      weapon: "godblade",   wColor: "#fde047", aura: "rgba(255,69,0,0.68)" }
+    { level: 1,  name: "Người Nguyên Thủy",     body: "#eab686", armor: "#92400e", accent: "#a16207", shield: null,      helmet: "hair",      weapon: "club",       wColor: "#9a5b25", aura: null, fx: "none" },
+    { level: 2,  name: "Thợ Săn Đá",            body: "#dca474", armor: "#57534e", accent: "#a8a29e", shield: "wood",    helmet: "bandana",   weapon: "stone_axe",  wColor: "#cbd5e1", aura: null, fx: "dust" },
+    { level: 3,  name: "Chiến Binh Bộ Lạc",     body: "#c98f60", armor: "#b91c1c", accent: "#ef4444", shield: "wood",    helmet: "feather",   weapon: "spear",      wColor: "#d97706", aura: null, fx: "dust" },
+    { level: 4,  name: "Lính Giáo Đồng",        body: "#e6c096", armor: "#b45309", accent: "#f59e0b", shield: "bronze",  helmet: "bronze",    weapon: "spear",      wColor: "#fbbf24", aura: null, fx: "gold" },
+    { level: 5,  name: "Dân Binh Rìu Sắt",      body: "#cbd5e1", armor: "#475569", accent: "#94a3b8", shield: "iron",    helmet: "cap",       weapon: "axe",        wColor: "#e2e8f0", aura: null, fx: "steel" },
+    { level: 6,  name: "Kiếm Sĩ Tập Sự",        body: "#dbeafe", armor: "#1d4ed8", accent: "#3b82f6", shield: "iron",    helmet: "iron",      weapon: "sword",      wColor: "#f1f5f9", aura: null, fx: "steel" },
+    { level: 7,  name: "Cướp Biển Hải Tặc",     body: "#f1c27d", armor: "#1e293b", accent: "#dc2626", shield: "wood",    helmet: "pirate",    weapon: "cutlass",    wColor: "#e2e8f0", aura: null, fx: "dust" },
+    { level: 8,  name: "Lính Đánh Thuê",        body: "#94a3b8", armor: "#991b1b", accent: "#ef4444", shield: "iron",    helmet: "iron",      weapon: "broadsword", wColor: "#f8fafc", aura: null, fx: "steel" },
+    { level: 9,  name: "Chiến Binh Viking",     body: "#e4b27d", armor: "#7c2d12", accent: "#dc2626", shield: "bronze",  helmet: "viking",    weapon: "hammer",     wColor: "#cbd5e1", aura: null, fx: "steel" },
+    { level: 10, name: "Hiệp Sĩ Bạc",           body: "#f1f5f9", armor: "#2563eb", accent: "#60a5fa", shield: "silver",  helmet: "knight",    weapon: "sword",      wColor: "#ffffff", aura: "rgba(59,130,246,0.22)", fx: "steel" },
+    { level: 11, name: "Ninja Bóng Đêm",        body: "#334155", armor: "#0f172a", accent: "#ef4444", shield: null,      helmet: "ninja",     weapon: "katana",     wColor: "#f8fafc", aura: "rgba(99,102,241,0.18)", fx: "shadow" },
+    { level: 12, name: "Samurai Ronin",         body: "#991b1b", armor: "#7f1d1d", accent: "#fbbf24", shield: null,      helmet: "samurai",   weapon: "katana",     wColor: "#f8fafc", aura: "rgba(239,68,68,0.22)", fx: "blood" },
+    { level: 13, name: "Đấu Sĩ La Mã",          body: "#d97706", armor: "#991b1b", accent: "#fde047", shield: "bronze",  helmet: "spartan",   weapon: "gladius",    wColor: "#fde68a", aura: "rgba(251,191,36,0.18)", fx: "gold" },
+    { level: 14, name: "Kỵ Sĩ Trường Thương",   body: "#64748b", armor: "#334155", accent: "#eab308", shield: "silver",  helmet: "knight",    weapon: "halberd",    wColor: "#e2e8f0", aura: null, fx: "steel" },
+    { level: 15, name: "Tướng Quân Thiết Giáp", body: "#475569", armor: "#1e293b", accent: "#f97316", shield: "dark",    helmet: "horned",    weapon: "battleaxe",  wColor: "#f1f5f9", aura: "rgba(249,115,22,0.24)", fx: "fire" },
+    { level: 16, name: "Thích Khách Độc Dược",  body: "#065f46", armor: "#022c22", accent: "#34d399", shield: null,      helmet: "hood",      weapon: "dagger_lg",  wColor: "#6ee7b7", aura: "rgba(16,185,129,0.25)", fx: "poison" },
+    { level: 17, name: "Hiệp Sĩ Thánh Chiến",   body: "#f8fafc", armor: "#ca8a04", accent: "#fde047", shield: "gold",    helmet: "paladin",   weapon: "greatsword", wColor: "#fef08a", aura: "rgba(250,204,21,0.28)", fx: "holy" },
+    { level: 18, name: "Kẻ Săn Quỷ",            body: "#3f3f46", armor: "#18181b", accent: "#ef4444", shield: "dark",    helmet: "hood",      weapon: "scythe",     wColor: "#fb7185", aura: "rgba(220,38,38,0.28)", fx: "blood" },
+    { level: 19, name: "Pháp Sư Chiến Trận",    body: "#4338ca", armor: "#1e1b4b", accent: "#a5b4fc", shield: null,      helmet: "crown",     weapon: "staff",      wColor: "#c7d2fe", aura: "rgba(129,140,248,0.32)", fx: "cosmic" },
+    { level: 20, name: "Kỵ Sĩ Rồng Lửa",        body: "#b91c1c", armor: "#7f1d1d", accent: "#fb923c", shield: "gold",    helmet: "dragon",    weapon: "dragonblade",wColor: "#fb923c", aura: "rgba(249,115,22,0.36)", fx: "fire" },
+    { level: 21, name: "Lãnh Chúa Băng Giá",    body: "#0284c7", armor: "#0c4a6e", accent: "#7dd3fc", shield: "ice",     helmet: "crown",     weapon: "iceblade",   wColor: "#bae6fd", aura: "rgba(56,189,248,0.36)", fx: "ice" },
+    { level: 22, name: "Chiến Thần Sấm Sét",    body: "#3730a3", armor: "#1e1b4b", accent: "#facc15", shield: "gold",    helmet: "spartan",   weapon: "thunderaxe", wColor: "#fef08a", aura: "rgba(250,204,21,0.36)", fx: "lightning" },
+    { level: 23, name: "Tử Thần Lưỡi Hái",      body: "#27272a", armor: "#09090b", accent: "#c084fc", shield: null,      helmet: "hood",      weapon: "scythe",     wColor: "#d8b4fe", aura: "rgba(168,85,247,0.38)", fx: "shadow" },
+    { level: 24, name: "Ác Quỷ Địa Ngục",       body: "#991b1b", armor: "#450a0a", accent: "#f87171", shield: "dark",    helmet: "demon",     weapon: "demonblade", wColor: "#fb7185", aura: "rgba(239,68,68,0.4)", fx: "fire" },
+    { level: 25, name: "Chiến Binh Cơ Khí",     body: "#52525b", armor: "#18181b", accent: "#22d3ee", shield: "cyber",   helmet: "cyber",     weapon: "laserblade", wColor: "#67e8f9", aura: "rgba(6,182,212,0.4)", fx: "cyber" },
+    { level: 26, name: "Hộ Vệ Thiên Hà",        body: "#2563eb", armor: "#1e3a8a", accent: "#93c5fd", shield: "cyber",   helmet: "cyber",     weapon: "halberd",    wColor: "#bfdbfe", aura: "rgba(96,165,250,0.4)", fx: "cosmic" },
+    { level: 27, name: "Bá Chủ Hắc Ám",         body: "#27272a", armor: "#09090b", accent: "#a855f7", shield: "dark",    helmet: "horned",    weapon: "greatsword", wColor: "#c084fc", aura: "rgba(147,51,234,0.44)", fx: "void" },
+    { level: 28, name: "Phượng Hoàng Lửa",      body: "#ea580c", armor: "#9a3412", accent: "#fde047", shield: "gold",    helmet: "phoenix",   weapon: "dragonblade",wColor: "#fde047", aura: "rgba(251,146,60,0.46)", fx: "phoenix" },
+    { level: 29, name: "Thiên Sứ Ánh Sáng",     body: "#fef08a", armor: "#f8fafc", accent: "#facc15", shield: "gold",    helmet: "halo",      weapon: "greatsword", wColor: "#ffffff", aura: "rgba(254,240,138,0.5)", fx: "holy" },
+    { level: 30, name: "Titan Cổ Đại",          body: "#57534e", armor: "#292524", accent: "#fb923c", shield: "dark",    helmet: "crown",     weapon: "hammer",     wColor: "#fdba74", aura: "rgba(249,115,22,0.46)", fx: "fire" },
+    { level: 31, name: "Long Đế Bất Diệt",      body: "#dc2626", armor: "#7f1d1d", accent: "#fde047", shield: "gold",    helmet: "dragon",    weapon: "dragonblade",wColor: "#fde047", aura: "rgba(251,191,36,0.5)", fx: "phoenix" },
+    { level: 32, name: "Chúa Tể Hư Không",      body: "#581c87", armor: "#2e1065", accent: "#f0abfc", shield: "cyber",   helmet: "demon",     weapon: "scythe",     wColor: "#f5d0fe", aura: "rgba(232,121,249,0.5)", fx: "void" },
+    { level: 33, name: "Thần Chiến Tranh",      body: "#b91c1c", armor: "#450a0a", accent: "#fbbf24", shield: "gold",    helmet: "spartan",   weapon: "battleaxe",  wColor: "#fde68a", aura: "rgba(239,68,68,0.54)", fx: "blood" },
+    { level: 34, name: "Hoàng Đế Vũ Trụ",       body: "#1e293b", armor: "#0f172a", accent: "#7dd3fc", shield: "ice",     helmet: "halo",      weapon: "laserblade", wColor: "#e0f2fe", aura: "rgba(56,189,248,0.54)", fx: "cosmic" },
+    { level: 35, name: "Thực Thể Siêu Nhiên",   body: "#f8fafc", armor: "#e11d48", accent: "#fda4af", shield: "gold",    helmet: "phoenix",   weapon: "dragonblade",wColor: "#ffe4e6", aura: "rgba(244,63,94,0.58)", fx: "phoenix" },
+    { level: 36, name: "Thần Hủy Diệt Tối Thượng", body: "#18181b", armor: "#450a0a", accent: "#ff6b00", shield: "gold",  helmet: "god",      weapon: "godblade",   wColor: "#fde047", aura: "rgba(255,69,0,0.68)", fx: "god" }
 ].map((e, idx) => {
     const lvl = idx + 1;
     const radius = 22 + lvl * 2.1;
@@ -523,80 +523,321 @@ function playSound(type) {
     } catch {}
 }
 
-/* ==================== EVOWARS.IO TOP-DOWN 2D ART RENDERER ==================== */
+/* ==================== EVOWARS.IO TOP-DOWN 2D ART & VFX RENDERER ==================== */
+function drawFourPointStar(ctx, x, y, r, color) {
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.closePath(); ctx.fill();
+}
+
+function drawCharacterFx(ctx, evo, r, t, mode = 'game') {
+    const fx = evo.fx || 'none';
+    if (fx === 'none') return;
+    const isVault = mode === 'vault';
+    const small = isVault || isMobilePerf;
+    ctx.save();
+
+    if (fx === 'dust') {
+        const count = small ? 3 : 4;
+        for (let i = 0; i < count; i++) {
+            const p = (t * 0.9 + i * (1 / count)) % 1;
+            const ang = i * 2.1 + Math.sin(t * 0.8 + i) * 0.35;
+            const dist = r * (0.72 + p * 0.65);
+            ctx.fillStyle = `rgba(210,180,140,${(1 - p) * 0.38})`;
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, r * (0.14 + p * 0.14), 0, Math.PI * 2); ctx.fill();
+        }
+    } else if (fx === 'steel') {
+        ctx.globalCompositeOperation = 'lighter';
+        const p = (t * 1.4) % 2;
+        if (p < 1.1) {
+            const ang = -0.8 + p * 1.6;
+            ctx.strokeStyle = `rgba(241,245,249,${Math.sin(p / 1.1 * Math.PI) * 0.72})`;
+            ctx.lineWidth = Math.max(1.5, r * 0.08); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(0, 0, r * 1.24, ang, ang + 0.52); ctx.stroke();
+        }
+        drawFourPointStar(ctx, Math.cos(t * 2.2) * r * 1.18, Math.sin(t * 2.2) * r * 1.18, r * (0.14 + Math.abs(Math.sin(t * 4)) * 0.08), 'rgba(255,255,255,0.85)');
+    } else if (fx === 'gold') {
+        ctx.save(); ctx.rotate(t * 0.55); ctx.strokeStyle = 'rgba(253,224,71,0.52)'; ctx.lineWidth = Math.max(1.5, r * 0.065);
+        ctx.setLineDash([r * 0.42, r * 0.28]); ctx.beginPath(); ctx.arc(0, 0, r * 1.3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 3; i++) {
+            const a = t * 1.35 + i * (Math.PI * 2 / 3), pulse = 0.7 + 0.3 * Math.sin(t * 4.5 + i * 2);
+            drawFourPointStar(ctx, Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3, r * 0.18 * pulse, '#fde68a');
+        }
+    } else if (fx === 'poison') {
+        const pulse = 0.92 + Math.sin(t * 3.1) * 0.1;
+        ctx.strokeStyle = 'rgba(132,204,22,0.42)'; ctx.lineWidth = Math.max(2, r * 0.09);
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.25 * pulse, 0, Math.PI * 2); ctx.stroke();
+        const count = small ? 3 : 4;
+        for (let i = 0; i < count; i++) {
+            const p = (t * 0.75 + i / count) % 1;
+            const ang = i * 1.57 + Math.sin(t * 2 + i) * 0.4;
+            const d = r * (0.88 + p * 0.55);
+            ctx.fillStyle = `rgba(163,230,53,${(1 - p) * 0.65})`;
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * d, Math.sin(ang) * d - p * r * 0.35, r * (0.09 + (1 - p) * 0.07), 0, Math.PI * 2); ctx.fill();
+        }
+    } else if (fx === 'blood') {
+        ctx.strokeStyle = 'rgba(220,38,38,0.38)'; ctx.lineWidth = Math.max(2, r * 0.08);
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.28, t * 0.8, t * 0.8 + 1.8); ctx.stroke();
+        const count = small ? 3 : 5;
+        for (let i = 0; i < count; i++) {
+            const p = (t * 1.15 + i / count) % 1;
+            const ang = i * (Math.PI * 2 / count) + Math.sin(i * 3) * 0.3;
+            const d = r * (0.82 + p * 0.68);
+            ctx.fillStyle = `rgba(220,38,38,${(1 - p) * 0.8})`;
+            ctx.beginPath(); ctx.ellipse(Math.cos(ang) * d, Math.sin(ang) * d, r * 0.13 * (1 - p * 0.4), r * 0.075 * (1 - p * 0.4), ang, 0, Math.PI * 2); ctx.fill();
+        }
+    } else if (fx === 'shadow') {
+        for (let ring = 0; ring < 2; ring++) {
+            ctx.save(); ctx.rotate(t * (ring === 0 ? 0.9 : -1.25) + ring * 1.4);
+            ctx.strokeStyle = ring === 0 ? 'rgba(30,27,75,0.5)' : 'rgba(109,40,217,0.45)';
+            ctx.lineWidth = Math.max(3, r * 0.16); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(0, 0, r * (1.18 + ring * 0.18), 0, Math.PI * 1.15); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r * (1.18 + ring * 0.18), Math.PI * 1.35, Math.PI * 1.85); ctx.stroke();
+            ctx.restore();
+        }
+    } else if (fx === 'fire') {
+        const g = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.55);
+        g.addColorStop(0, 'rgba(255,107,0,0.42)'); g.addColorStop(1, 'rgba(255,69,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+        const count = small ? 4 : 5;
+        for (let i = 0; i < count; i++) {
+            const p = (t * 1.5 + i / count) % 1;
+            const ang = i * 1.25 + t * 0.9 + Math.sin(t * 3 + i) * 0.3;
+            const d = r * (0.85 + p * 0.65);
+            const sz = r * (0.16 - p * 0.08);
+            ctx.fillStyle = p < 0.45 ? `rgba(255,209,102,${(1 - p) * 0.9})` : `rgba(255,85,0,${(1 - p) * 0.85})`;
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * d, Math.sin(ang) * d, Math.max(1.2, sz), 0, Math.PI * 2); ctx.fill();
+        }
+    } else if (fx === 'ice') {
+        const g = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, r * 1.5);
+        g.addColorStop(0, 'rgba(56,189,248,0.34)'); g.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+        const count = small ? 4 : 6;
+        for (let i = 0; i < count; i++) {
+            const a = t * 1.1 + i * (Math.PI * 2 / count);
+            const d = r * (1.22 + Math.sin(t * 2.5 + i) * 0.08);
+            ctx.save(); ctx.translate(Math.cos(a) * d, Math.sin(a) * d); ctx.rotate(a + Math.PI / 4);
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(186,230,253,0.9)' : 'rgba(56,189,248,0.85)';
+            ctx.beginPath(); ctx.moveTo(0, -r * 0.17); ctx.lineTo(r * 0.09, 0); ctx.lineTo(0, r * 0.17); ctx.lineTo(-r * 0.09, 0); ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+    } else if (fx === 'lightning') {
+        ctx.globalCompositeOperation = 'lighter';
+        const step = Math.floor(t * 10);
+        const bolts = small ? 2 : 3;
+        for (let b = 0; b < bolts; b++) {
+            const baseA = ((step * 1.7 + b * 2.2) % (Math.PI * 2));
+            ctx.beginPath();
+            for (let s = 0; s <= 4; s++) {
+                const a = baseA + s * 0.34;
+                const jitter = s === 0 || s === 4 ? 0 : Math.sin(step * 13.7 + b * 5.3 + s * 9.1) * r * 0.24;
+                const px = Math.cos(a) * (r * 1.26 + jitter), py = Math.sin(a) * (r * 1.26 + jitter);
+                if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = 'rgba(56,189,248,0.6)'; ctx.lineWidth = Math.max(2.5, r * 0.14); ctx.lineCap = 'round'; ctx.stroke();
+            ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = Math.max(1.1, r * 0.055); ctx.stroke();
+        }
+    } else if (fx === 'holy') {
+        const g = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.62);
+        g.addColorStop(0, 'rgba(254,240,138,0.45)'); g.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.62, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.rotate(t * 0.4); ctx.strokeStyle = 'rgba(254,240,138,0.82)'; ctx.lineWidth = Math.max(1.6, r * 0.07);
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.28, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.setLineDash([r * 0.24, r * 0.2]);
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.44, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2;
+            drawFourPointStar(ctx, Math.cos(a) * r * 1.44, Math.sin(a) * r * 1.44, r * 0.22, '#fef08a');
+        }
+        ctx.restore();
+    } else if (fx === 'cyber') {
+        ctx.save(); ctx.rotate(t * 1.2); ctx.strokeStyle = 'rgba(34,211,238,0.75)'; ctx.lineWidth = Math.max(1.6, r * 0.065);
+        for (let i = 0; i < 3; i++) {
+            const a = i * (Math.PI * 2 / 3);
+            ctx.beginPath(); ctx.arc(0, 0, r * 1.32, a, a + 0.85); ctx.stroke();
+        }
+        ctx.restore();
+        const blink = Math.sin(t * 9) > 0 ? 0.95 : 0.35;
+        ctx.fillStyle = `rgba(103,232,249,${blink})`;
+        for (const s of [-1, 1]) {
+            const a = t * -1.4 + (s === 1 ? 0 : Math.PI);
+            ctx.fillRect(Math.cos(a) * r * 1.36 - r * 0.08, Math.sin(a) * r * 1.36 - r * 0.08, r * 0.16, r * 0.16);
+        }
+    } else if (fx === 'cosmic') {
+        const g = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.55);
+        g.addColorStop(0, 'rgba(99,102,241,0.34)'); g.addColorStop(1, 'rgba(30,27,75,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(167,139,250,0.45)'; ctx.lineWidth = Math.max(1.2, r * 0.045);
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.48, r * 0.68, -0.45, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalCompositeOperation = 'lighter';
+        const count = small ? 4 : 5;
+        for (let i = 0; i < count; i++) {
+            const a = t * 1.15 + i * (Math.PI * 2 / count);
+            const ox = Math.cos(a) * r * 1.42, oy = Math.sin(a) * r * 0.72;
+            const c = Math.cos(-0.45), s = Math.sin(-0.45);
+            const px = ox * c - oy * s, py = ox * s + oy * c;
+            drawFourPointStar(ctx, px, py, r * (0.14 + 0.06 * Math.sin(t * 5 + i)), i % 2 === 0 ? '#ffffff' : '#7dd3fc');
+        }
+    } else if (fx === 'phoenix') {
+        const g = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, r * 1.68);
+        g.addColorStop(0, 'rgba(255,140,0,0.46)'); g.addColorStop(0.6, 'rgba(255,69,0,0.22)'); g.addColorStop(1, 'rgba(255,69,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.68, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+        const flap = Math.sin(t * 4.2) * r * 0.14;
+        for (const s of [-1, 1]) {
+            ctx.strokeStyle = 'rgba(251,146,60,0.72)'; ctx.lineWidth = Math.max(2.5, r * 0.14); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(-r * 0.1, s * (r * 0.25 + flap * 0.4), r * 1.38, s > 0 ? 0.45 : -2.65, s > 0 ? 2.65 : -0.45); ctx.stroke();
+        }
+        for (let i = 0; i < 3; i++) {
+            const p = (t * 1.6 + i / 3) % 1;
+            const ang = i * 2.1 + t * 0.7;
+            ctx.fillStyle = `rgba(253,224,71,${(1 - p) * 0.9})`;
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * r * (0.9 + p * 0.7), Math.sin(ang) * r * (0.9 + p * 0.7), r * 0.11 * (1 - p * 0.5), 0, Math.PI * 2); ctx.fill();
+        }
+    } else if (fx === 'void') {
+        for (let ring = 0; ring < 2; ring++) {
+            ctx.save(); ctx.rotate(t * (ring === 0 ? -1.1 : 1.55) + ring);
+            ctx.strokeStyle = ring === 0 ? 'rgba(88,28,135,0.72)' : 'rgba(232,121,249,0.68)';
+            ctx.lineWidth = Math.max(2.2, r * (ring === 0 ? 0.14 : 0.08));
+            ctx.setLineDash([r * 0.6, r * 0.28]); ctx.beginPath(); ctx.arc(0, 0, r * (1.28 + ring * 0.16), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+            ctx.restore();
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        const count = small ? 3 : 4;
+        for (let i = 0; i < count; i++) {
+            const p = (t * 1.3 + i / count) % 1;
+            const a = i * (Math.PI * 2 / count) + t * 0.6;
+            const d = r * (1.55 - p * 0.62);
+            ctx.fillStyle = `rgba(240,171,252,${Math.sin(p * Math.PI) * 0.9})`;
+            ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, r * 0.1, 0, Math.PI * 2); ctx.fill();
+        }
+    } else if (fx === 'god') {
+        const g = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.78);
+        g.addColorStop(0, 'rgba(255,255,255,0.52)'); g.addColorStop(0.42, 'rgba(253,224,71,0.44)'); g.addColorStop(0.75, 'rgba(255,69,0,0.28)'); g.addColorStop(1, 'rgba(255,69,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.78, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.rotate(t * 0.75);
+        ctx.strokeStyle = 'rgba(253,224,71,0.85)'; ctx.lineWidth = Math.max(1.8, r * 0.075);
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4, rr = i % 2 === 0 ? r * 1.56 : r * 1.18;
+            if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath(); ctx.stroke(); ctx.restore();
+        ctx.globalCompositeOperation = 'lighter';
+        const count = small ? 4 : 6;
+        for (let i = 0; i < count; i++) {
+            const a = -t * 1.45 + i * (Math.PI * 2 / count);
+            drawFourPointStar(ctx, Math.cos(a) * r * 1.46, Math.sin(a) * r * 1.46, r * 0.19, i % 2 === 0 ? '#fde047' : '#e0f2fe');
+        }
+    }
+    ctx.restore();
+}
+
 function drawWeapon(ctx, evo, len) {
     ctx.save();
     const w = Math.max(4.5, evo.radius * 0.18);
-    const ol = Math.max(2, evo.radius * 0.07);
+    const ol = Math.max(2, evo.radius * 0.072);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#0d0f14'; ctx.lineWidth = ol;
+    ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
 
     switch (evo.weapon) {
         case 'club':
-            ctx.fillStyle = '#9a5b25';
-            ctx.beginPath(); ctx.moveTo(0, -w * 0.5); ctx.lineTo(len * 0.9, -w * 1.45); ctx.arc(len * 0.9, 0, w * 1.45, -Math.PI / 2, Math.PI / 2); ctx.lineTo(0, w * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#d4a373'; ctx.beginPath(); ctx.ellipse(len * 0.72, -w * 0.45, len * 0.16, w * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-            // Wooden spikes
+            ctx.fillStyle = '#8b4d1d';
+            ctx.beginPath(); ctx.moveTo(0, -w * 0.48); ctx.lineTo(len * 0.9, -w * 1.48); ctx.arc(len * 0.9, 0, w * 1.48, -Math.PI / 2, Math.PI / 2); ctx.lineTo(0, w * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#c88c55'; ctx.beginPath(); ctx.ellipse(len * 0.72, -w * 0.48, len * 0.18, w * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#5c3111'; ctx.fillRect(len * 0.16, -w * 0.56, len * 0.1, w * 1.12);
             ctx.fillStyle = '#e5e7eb';
             for (const [sx, sy] of [[0.72, -1.35], [0.92, -1.55], [0.82, 1.42]]) {
-                ctx.beginPath(); ctx.moveTo(len * sx - 3, w * sy); ctx.lineTo(len * sx, w * sy * 1.42); ctx.lineTo(len * sx + 4, w * sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(len * sx - 3, w * sy); ctx.lineTo(len * sx, w * sy * 1.46); ctx.lineTo(len * sx + 4, w * sy); ctx.closePath(); ctx.fill(); ctx.stroke();
             }
             break;
-        case 'stone_axe': case 'axe': case 'battleaxe': case 'thunderaxe':
-            ctx.fillStyle = '#6b3e1f'; ctx.fillRect(0, -w * 0.4, len * 0.96, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.96, w * 0.8);
+        case 'stone_axe': case 'axe': case 'battleaxe': case 'thunderaxe': {
+            const dbl = evo.weapon === 'battleaxe' || evo.weapon === 'thunderaxe';
+            ctx.fillStyle = evo.weapon === 'thunderaxe' ? '#334155' : '#6b3e1f';
+            ctx.fillRect(0, -w * 0.4, len * 0.96, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.96, w * 0.8);
             ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.62, -w * 0.4); ctx.quadraticCurveTo(len * 0.82, -w * 3.1, len * 1.08, -w * 2.0); ctx.lineTo(len * 0.98, 0);
-            if (evo.weapon === 'battleaxe' || evo.weapon === 'thunderaxe') { ctx.lineTo(len * 1.08, w * 2.0); ctx.quadraticCurveTo(len * 0.82, w * 3.1, len * 0.62, w * 0.4); }
+            ctx.beginPath(); ctx.moveTo(len * 0.62, -w * 0.4); ctx.quadraticCurveTo(len * 0.82, -w * 3.2, len * 1.1, -w * 2.05); ctx.lineTo(len * 0.98, 0);
+            if (dbl) { ctx.lineTo(len * 1.1, w * 2.05); ctx.quadraticCurveTo(len * 0.82, w * 3.2, len * 0.62, w * 0.4); }
             else ctx.lineTo(len * 0.62, w * 0.4);
             ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.2, w * 0.25);
-            ctx.beginPath(); ctx.moveTo(len * 0.72, -w * 2.35); ctx.quadraticCurveTo(len * 1.03, -w * 1.35, len * 0.95, 0); ctx.stroke();
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.76, 0, w * 0.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.moveTo(len * 0.64, 0); ctx.lineTo(len * 0.98, 0); ctx.lineTo(len * (dbl ? 1.06 : 0.64), w * (dbl ? 1.9 : 0.35)); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = evo.weapon === 'thunderaxe' ? '#fef08a' : '#fff'; ctx.lineWidth = Math.max(1.2, w * 0.25);
+            ctx.beginPath(); ctx.moveTo(len * 0.72, -w * 2.45); ctx.quadraticCurveTo(len * 1.04, -w * 1.4, len * 0.95, 0); ctx.stroke();
+            ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
+            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.76, 0, w * 0.54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             break;
+        }
         case 'spear': case 'halberd': case 'staff':
-            ctx.fillStyle = evo.weapon === 'staff' ? '#3730a3' : '#6b3e1f';
+            ctx.fillStyle = evo.weapon === 'staff' ? '#312e81' : '#6b3e1f';
             ctx.fillRect(0, -w * 0.36, len * 0.88, w * 0.72); ctx.strokeRect(0, -w * 0.36, len * 0.88, w * 0.72);
             if (evo.weapon === 'staff') {
-                ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.88, 0, w * 1.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(len * 0.86, -w * 0.35, w * 0.7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(len * 0.88, 0, w * 1.75, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(1.4, ol * 0.7);
+                ctx.beginPath(); ctx.arc(len * 0.88, 0, w * 2.2, -1.1, 1.1); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(len * 0.84, -w * 0.4, w * 0.68, 0, Math.PI * 2); ctx.fill();
             } else {
                 if (evo.weapon === 'halberd') {
                     ctx.fillStyle = evo.wColor;
-                    ctx.beginPath(); ctx.moveTo(len * 0.6, -w * 0.3); ctx.quadraticCurveTo(len * 0.78, -w * 2.5, len * 0.92, -w * 1.3); ctx.lineTo(len * 0.82, -w * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(len * 0.58, -w * 0.3); ctx.quadraticCurveTo(len * 0.78, -w * 2.7, len * 0.94, -w * 1.35); ctx.lineTo(len * 0.82, -w * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.moveTo(len * 0.64, w * 0.3); ctx.lineTo(len * 0.74, w * 1.25); ctx.lineTo(len * 0.82, w * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
                 }
                 ctx.fillStyle = evo.wColor;
-                ctx.beginPath(); ctx.moveTo(len * 0.74, -w * 1.1); ctx.lineTo(len * 1.16, 0); ctx.lineTo(len * 0.74, w * 1.1); ctx.lineTo(len * 0.84, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(len * 0.72, -w * 1.15); ctx.lineTo(len * 1.18, 0); ctx.lineTo(len * 0.72, w * 1.15); ctx.lineTo(len * 0.84, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.moveTo(len * 0.76, -w * 0.8); ctx.lineTo(len * 1.12, 0); ctx.lineTo(len * 0.84, 0); ctx.closePath(); ctx.fill();
             }
             break;
         case 'hammer':
-            ctx.fillStyle = '#6b3e1f'; ctx.fillRect(0, -w * 0.42, len * 0.88, w * 0.84); ctx.strokeRect(0, -w * 0.42, len * 0.88, w * 0.84);
-            ctx.fillStyle = evo.wColor; ctx.beginPath(); ctx.roundRect(len * 0.65, -w * 2.35, len * 0.38, w * 4.7, w * 0.4); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = evo.accent; ctx.fillRect(len * 0.65, -w * 0.45, len * 0.38, w * 0.9);
-            ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(len * 0.71, -w * 2.0, len * 0.26, w * 0.75);
+            ctx.fillStyle = '#5c3111'; ctx.fillRect(0, -w * 0.42, len * 0.88, w * 0.84); ctx.strokeRect(0, -w * 0.42, len * 0.88, w * 0.84);
+            ctx.fillStyle = evo.wColor; ctx.beginPath(); ctx.roundRect(len * 0.64, -w * 2.45, len * 0.4, w * 4.9, w * 0.4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = evo.accent; ctx.fillRect(len * 0.64, -w * 0.48, len * 0.4, w * 0.96); ctx.strokeRect(len * 0.64, -w * 0.48, len * 0.4, w * 0.96);
+            ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.fillRect(len * 0.7, -w * 2.1, len * 0.28, w * 0.78);
+            ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(len * 0.7, w * 1.25, len * 0.28, w * 0.85);
             break;
         case 'scythe':
-            ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -w * 0.36, len * 0.94, w * 0.72); ctx.strokeRect(0, -w * 0.36, len * 0.94, w * 0.72);
+            ctx.fillStyle = '#18181b'; ctx.fillRect(0, -w * 0.36, len * 0.94, w * 0.72); ctx.strokeRect(0, -w * 0.36, len * 0.94, w * 0.72);
             ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.82, -w * 0.35); ctx.quadraticCurveTo(len * 1.2, -w * 4.0, len * 0.25, -w * 3.3); ctx.quadraticCurveTo(len * 0.82, -w * 1.9, len * 0.74, w * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(len * 0.82, -w * 0.35); ctx.quadraticCurveTo(len * 1.24, -w * 4.2, len * 0.22, -w * 3.4); ctx.quadraticCurveTo(len * 0.82, -w * 1.95, len * 0.74, w * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.2, w * 0.22);
+            ctx.beginPath(); ctx.moveTo(len * 0.84, -w * 0.8); ctx.quadraticCurveTo(len * 1.12, -w * 3.3, len * 0.35, -w * 3.25); ctx.stroke();
             break;
         case 'katana': case 'cutlass':
-            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, -w * 0.4, len * 0.22, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.22, w * 0.8);
-            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.roundRect(len * 0.19, -w * 1.25, w * 0.55, w * 2.5, w * 0.2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, -w * 0.4, len * 0.22, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.22, w * 0.8);
+            ctx.fillStyle = evo.weapon === 'katana' ? '#fbbf24' : evo.accent;
+            ctx.beginPath(); ctx.roundRect(len * 0.19, -w * 1.3, w * 0.55, w * 2.6, w * 0.2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.22, -w * 0.52); ctx.quadraticCurveTo(len * 0.74, -w * 0.95, len * 1.1, -w * 0.12); ctx.lineTo(len * 1.0, w * 0.44); ctx.lineTo(len * 0.22, w * 0.52); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(len * 0.22, -w * 0.5); ctx.quadraticCurveTo(len * 0.74, -w * 0.98, len * 1.12, -w * 0.12); ctx.lineTo(len * 1.0, w * 0.44); ctx.lineTo(len * 0.22, w * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, w * 0.2);
+            ctx.beginPath(); ctx.moveTo(len * 0.26, -w * 0.32); ctx.quadraticCurveTo(len * 0.74, -w * 0.72, len * 1.04, -w * 0.08); ctx.stroke();
+            break;
+        case 'dagger_lg':
+            ctx.fillStyle = '#18181b'; ctx.fillRect(0, -w * 0.4, len * 0.26, w * 0.8); ctx.strokeRect(0, -w * 0.4, len * 0.26, w * 0.8);
+            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.moveTo(len * 0.22, -w * 1.5); ctx.lineTo(len * 0.34, 0); ctx.lineTo(len * 0.22, w * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = evo.wColor;
+            ctx.beginPath(); ctx.moveTo(len * 0.28, -w * 0.8); ctx.quadraticCurveTo(len * 0.65, -w * 0.45, len * 1.04, -w * 0.15); ctx.quadraticCurveTo(len * 0.75, w * 0.45, len * 0.28, w * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
             break;
         default: {
-            const big = evo.level >= 17;
-            ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -w * 0.44, len * 0.22, w * 0.88); ctx.strokeRect(0, -w * 0.44, len * 0.22, w * 0.88);
-            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(0, 0, w * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            const big = evo.level >= 17, special = ['dragonblade', 'iceblade', 'demonblade', 'laserblade', 'godblade'].includes(evo.weapon);
+            ctx.fillStyle = '#18181b'; ctx.fillRect(0, -w * 0.44, len * 0.22, w * 0.88); ctx.strokeRect(0, -w * 0.44, len * 0.22, w * 0.88);
+            ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.arc(0, 0, w * 0.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = evo.accent;
-            ctx.beginPath(); ctx.moveTo(len * 0.17, -w * (big ? 2.3 : 1.7)); ctx.lineTo(len * 0.31, -w * (big ? 1.4 : 1.05)); ctx.lineTo(len * 0.31, w * (big ? 1.4 : 1.05)); ctx.lineTo(len * 0.17, w * (big ? 2.3 : 1.7)); ctx.closePath(); ctx.fill(); ctx.stroke();
-            if (!isMobilePerf && evo.level >= 20) { ctx.shadowColor = evo.wColor; ctx.shadowBlur = 12; }
+            ctx.beginPath(); ctx.moveTo(len * 0.16, -w * (big ? 2.45 : 1.75)); ctx.lineTo(len * 0.32, -w * (big ? 1.45 : 1.05)); ctx.lineTo(len * 0.32, w * (big ? 1.45 : 1.05)); ctx.lineTo(len * 0.16, w * (big ? 2.45 : 1.75)); ctx.closePath(); ctx.fill(); ctx.stroke();
+            if (!isMobilePerf && evo.level >= 20) { ctx.shadowColor = evo.wColor; ctx.shadowBlur = 10; }
             ctx.fillStyle = evo.wColor;
-            ctx.beginPath(); ctx.moveTo(len * 0.24, -w * (big ? 1.15 : 0.92)); ctx.lineTo(len * 0.86, -w * (big ? 0.85 : 0.68)); ctx.lineTo(len * 1.12, 0); ctx.lineTo(len * 0.86, w * (big ? 0.85 : 0.68)); ctx.lineTo(len * 0.24, w * (big ? 1.15 : 0.92)); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(len * 0.24, -w * (big ? 1.18 : 0.94));
+            ctx.lineTo(len * 0.86, -w * (big ? 0.88 : 0.68));
+            ctx.lineTo(len * (evo.weapon === 'godblade' ? 1.22 : 1.14), 0);
+            ctx.lineTo(len * 0.86, w * (big ? 0.88 : 0.68));
+            ctx.lineTo(len * 0.24, w * (big ? 1.18 : 0.94));
+            ctx.closePath(); ctx.fill(); ctx.stroke();
             ctx.shadowBlur = 0;
-            ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.moveTo(len * 0.24, 0); ctx.lineTo(len * 1.1, 0); ctx.lineTo(len * 0.86, w * (big ? 0.82 : 0.65)); ctx.lineTo(len * 0.24, w * (big ? 1.1 : 0.88)); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.moveTo(len * 0.28, -w * 0.22); ctx.lineTo(len * 0.94, -w * 0.08); ctx.lineTo(len * 0.94, w * 0.06); ctx.lineTo(len * 0.28, w * 0.16); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.moveTo(len * 0.24, 0); ctx.lineTo(len * 1.12, 0); ctx.lineTo(len * 0.86, w * (big ? 0.84 : 0.65)); ctx.lineTo(len * 0.24, w * (big ? 1.12 : 0.88)); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = special ? evo.accent : 'rgba(255,255,255,0.72)';
+            ctx.beginPath(); ctx.moveTo(len * 0.28, -w * 0.24); ctx.lineTo(len * 0.95, -w * 0.08); ctx.lineTo(len * 0.95, w * 0.08); ctx.lineTo(len * 0.28, w * 0.2); ctx.closePath(); ctx.fill();
             break;
         }
     }
@@ -604,14 +845,20 @@ function drawWeapon(ctx, evo, len) {
 }
 
 function drawShield(ctx, r, type, accent) {
-    const map = { wood: '#92400e', bronze: '#b45309', iron: '#64748b', silver: '#cbd5e1', gold: '#eab308', dark: '#27272a', ice: '#38bdf8', cyber: '#06b6d4' };
+    const map = { wood: '#92400e', bronze: '#b45309', iron: '#64748b', silver: '#cbd5e1', gold: '#eab308', dark: '#1f2937', ice: '#38bdf8', cyber: '#06b6d4' };
     const fill = map[type] || '#94a3b8';
     ctx.save();
-    ctx.translate(r * 0.65, -r * 0.78);
-    ctx.rotate(-0.4);
+    ctx.translate(r * 0.66, -r * 0.8);
+    ctx.rotate(-0.42);
     ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.ellipse(0, 0, r * 0.56, r * 0.24, 0, 0, Math.PI * 2);
+    if (type === 'ice' || type === 'cyber') {
+        ctx.moveTo(-r * 0.58, 0); ctx.lineTo(-r * 0.28, -r * 0.28); ctx.lineTo(r * 0.28, -r * 0.28); ctx.lineTo(r * 0.58, 0); ctx.lineTo(r * 0.28, r * 0.28); ctx.lineTo(-r * 0.28, r * 0.28); ctx.closePath();
+    } else if (type === 'dark' || type === 'gold') {
+        ctx.moveTo(-r * 0.62, -r * 0.14); ctx.lineTo(0, -r * 0.3); ctx.lineTo(r * 0.62, -r * 0.14); ctx.lineTo(r * 0.48, r * 0.24); ctx.lineTo(-r * 0.48, r * 0.24); ctx.closePath();
+    } else {
+        ctx.ellipse(0, 0, r * 0.58, r * 0.25, 0, 0, Math.PI * 2);
+    }
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = accent;
     ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
@@ -622,19 +869,20 @@ function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
     const evo = EVOLUTIONS[Math.min(EVOLUTIONS.length - 1, Math.max(0, evoIndex))];
     const scale = options.scale || 1, r = evo.radius * scale, wLen = evo.weaponLength * scale;
     const swingOffset = options.swingOffset || 0, invincible = options.invincible || false, isFull36 = options.isFull36 || false;
-    const ol = Math.max(2.2, r * 0.095);
-    const t = Date.now() * 0.005;
+    const ol = Math.max(2.1, r * 0.095);
+    const t = options.t !== undefined ? options.t : Date.now() * 0.005;
+    const hideFx = Boolean(options.hideFx), fxMode = options.fxMode || 'game';
 
     ctx.save(); ctx.translate(x, y);
-    // Ground contact shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.36)';
-    ctx.beginPath(); ctx.ellipse(0, r * 0.28, r * 1.12, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath(); ctx.ellipse(0, r * 0.28, r * 1.14, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (evo.aura || isFull36) {
-        const pulse = 1 + Math.sin(t * 1.6) * 0.07;
+    if (!hideFx && (evo.aura || isFull36)) {
+        const pulse = 1 + Math.sin(t * 1.8) * 0.07;
         ctx.beginPath(); ctx.arc(0, 0, r * 1.44 * pulse, 0, Math.PI * 2);
         ctx.fillStyle = isFull36 ? 'rgba(255,69,0,0.44)' : evo.aura; ctx.fill();
     }
+    if (!hideFx) drawCharacterFx(ctx, evo, r, t, fxMode);
     if (invincible) {
         ctx.beginPath(); ctx.arc(0, 0, r * 1.56, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(56,189,248,0.92)'; ctx.lineWidth = 3.5 * scale;
@@ -642,19 +890,18 @@ function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
     }
 
     ctx.rotate(angle);
-    ctx.strokeStyle = '#0d0f14'; ctx.lineWidth = ol; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol; ctx.lineJoin = 'round';
 
-    // 1. Broad EvoWars.io Back Wings / Cape
-    const flutter = Math.sin(t * 2.1) * r * 0.12;
+    const flutter = Math.sin(t * 2.3) * r * 0.12;
     if (['dragon', 'demon', 'phoenix', 'god'].includes(evo.helmet) || (evo.level >= 29 && evo.helmet === 'halo')) {
         const wc = evo.helmet === 'phoenix' ? '#fb923c' : evo.helmet === 'god' ? '#ff4500' : evo.helmet === 'halo' ? '#fef9c3' : evo.accent;
         for (const s of [-1, 1]) {
             ctx.fillStyle = wc;
             ctx.beginPath();
             ctx.moveTo(-r * 0.1, s * r * 0.45);
-            ctx.quadraticCurveTo(-r * 0.95, s * (r * 1.65 + flutter * 0.4), -r * 1.55, s * r * 1.25);
-            ctx.lineTo(-r * 0.95, s * r * 0.72);
-            ctx.lineTo(-r * 1.3, s * r * 0.48);
+            ctx.quadraticCurveTo(-r * 0.98, s * (r * 1.68 + flutter * 0.4), -r * 1.58, s * r * 1.28);
+            ctx.lineTo(-r * 0.96, s * r * 0.72);
+            ctx.lineTo(-r * 1.32, s * r * 0.48);
             ctx.lineTo(-r * 0.42, s * r * 0.25);
             ctx.closePath(); ctx.fill(); ctx.stroke();
         }
@@ -662,13 +909,12 @@ function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
         ctx.fillStyle = evo.accent;
         ctx.beginPath();
         ctx.moveTo(-r * 0.18, -r * 0.85);
-        ctx.quadraticCurveTo(-r * 1.22, -r * 0.92 + flutter * 0.5, -r * 1.42, -r * 0.44 + flutter);
+        ctx.quadraticCurveTo(-r * 1.22, -r * 0.94 + flutter * 0.5, -r * 1.44, -r * 0.44 + flutter);
         ctx.lineTo(-r * 1.26, r * 0.44 + flutter);
         ctx.quadraticCurveTo(-r * 1.18, r * 0.9 + flutter * 0.5, -r * 0.18, r * 0.85);
         ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // 2. Right Weapon Hand & Weapon (extended EvoWars.io stance!)
     ctx.save();
     ctx.rotate(0.62 + swingOffset);
     ctx.translate(r * 0.6, r * 0.42);
@@ -676,28 +922,27 @@ function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
     ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // 3. Left Off-hand & Shield (EvoWars.io signature!)
     if (evo.shield) drawShield(ctx, r, evo.shield, evo.accent);
     ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.68, r * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // 4. Broad Armored Shoulders (wide heroic silhouette!)
     ctx.fillStyle = evo.armor;
-    ctx.beginPath(); ctx.ellipse(-r * 0.08, 0, r * 0.72, r * 1.14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Shoulder pauldrons
+    ctx.beginPath(); ctx.ellipse(-r * 0.08, 0, r * 0.74, r * 1.16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     for (const s of [-1, 1]) {
         ctx.fillStyle = evo.accent;
-        ctx.beginPath(); ctx.ellipse(-r * 0.04, s * r * 0.96, r * 0.4, r * 0.3, s * 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-r * 0.04, s * r * 0.98, r * (evo.level >= 20 ? 0.45 : 0.4), r * (evo.level >= 20 ? 0.34 : 0.3), s * 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (evo.level >= 20) {
+            ctx.fillStyle = '#e5e7eb';
+            ctx.beginPath(); ctx.moveTo(-r * 0.04, s * r * 1.24); ctx.lineTo(r * 0.1, s * r * 1.48); ctx.lineTo(-r * 0.2, s * r * 1.24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
     }
 
-    // 5. Round Top-Down Head with Cel-Shading
     ctx.fillStyle = evo.body; ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.82, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.8, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.arc(-r * 0.2, r * 0.1, r * 0.8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.ellipse(r * 0.34, -r * 0.28, r * 0.4, r * 0.22, -0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.24)'; ctx.beginPath(); ctx.ellipse(r * 0.34, -r * 0.28, r * 0.4, r * 0.22, -0.35, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.82, 0, Math.PI * 2); ctx.stroke();
 
-    // 6. Iconic Headgear / Helmet
     const h = evo.helmet;
     if (h === 'hair') {
         ctx.fillStyle = evo.accent;
@@ -705,40 +950,50 @@ function drawCharacter(ctx, x, y, angle, evoIndex, options = {}) {
     } else if (h === 'bandana' || h === 'feather') {
         ctx.fillStyle = evo.accent; ctx.fillRect(-r * 0.42, -r * 0.76, r * 0.34, r * 1.52); ctx.strokeRect(-r * 0.42, -r * 0.76, r * 0.34, r * 1.52);
         if (h === 'feather') { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.ellipse(-r * 0.52, -r * 0.82, r * 0.44, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-    } else if (h === 'spartan') {
-        ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.roundRect(-r * 0.82, -r * 0.22, r * 1.12, r * 0.44, r * 0.2); ctx.fill(); ctx.stroke();
+    } else if (h === 'spartan' || h === 'paladin') {
+        ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.7, Math.PI * 0.38, Math.PI * 1.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = h === 'paladin' ? '#fde047' : evo.accent;
+        ctx.beginPath(); ctx.roundRect(-r * 0.84, -r * 0.22, r * 1.16, r * 0.44, r * 0.2); ctx.fill(); ctx.stroke();
     } else if (h === 'viking' || h === 'horned' || h === 'demon' || h === 'dragon' || h === 'god') {
         ctx.fillStyle = h === 'god' || h === 'dragon' ? '#fde047' : '#f8fafc';
         for (const s of [-1, 1]) {
-            ctx.beginPath(); ctx.moveTo(r * 0.12, s * r * 0.62); ctx.quadraticCurveTo(r * 0.42, s * r * 1.48, -r * 0.38, s * r * 1.42); ctx.quadraticCurveTo(-r * 0.08, s * r * 0.96, -r * 0.18, s * r * 0.66); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(r * 0.12, s * r * 0.62); ctx.quadraticCurveTo(r * 0.42, s * r * 1.5, -r * 0.4, s * r * 1.44); ctx.quadraticCurveTo(-r * 0.08, s * r * 0.96, -r * 0.18, s * r * 0.66); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
         ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.68, Math.PI * 0.38, Math.PI * 1.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (h === 'god') {
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2, r * 0.12);
+            ctx.beginPath(); ctx.arc(r * 0.06, 0, r * 0.92, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
+        }
     } else if (h === 'samurai') {
         ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.08, 0, r * 0.72, Math.PI * 0.42, Math.PI * 1.58); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(2, r * 0.13);
-        ctx.beginPath(); ctx.moveTo(r * 0.24, -r * 0.68); ctx.quadraticCurveTo(r * 0.42, 0, r * 0.24, r * 0.68); ctx.stroke();
-        ctx.strokeStyle = '#0d0f14'; ctx.lineWidth = ol;
+        ctx.beginPath(); ctx.moveTo(r * 0.24, -r * 0.7); ctx.quadraticCurveTo(r * 0.45, 0, r * 0.24, r * 0.7); ctx.stroke();
+        ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
     } else if (h === 'pirate') {
         ctx.fillStyle = '#18181b';
         ctx.beginPath(); ctx.moveTo(-r * 0.78, -r * 0.72); ctx.quadraticCurveTo(r * 0.16, -r * 0.95, r * 0.28, 0); ctx.quadraticCurveTo(r * 0.16, r * 0.95, -r * 0.78, r * 0.72); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (h === 'cyber') {
         ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.04, 0, r * 0.72, Math.PI * 0.36, Math.PI * 1.64); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.roundRect(r * 0.32, -r * 0.44, r * 0.24, r * 0.88, r * 0.12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = evo.accent; ctx.beginPath(); ctx.roundRect(r * 0.32, -r * 0.46, r * 0.24, r * 0.92, r * 0.12); ctx.fill(); ctx.stroke();
     } else if (h === 'crown' || h === 'halo') {
         ctx.strokeStyle = evo.accent; ctx.lineWidth = Math.max(2.6, r * 0.14);
-        ctx.beginPath(); ctx.arc(r * 0.06, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#0d0f14'; ctx.lineWidth = ol;
+        ctx.beginPath(); ctx.arc(r * 0.06, 0, r * 0.64, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#090d14'; ctx.lineWidth = ol;
+    } else if (h === 'phoenix') {
+        ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.68, Math.PI * 0.4, Math.PI * 1.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.moveTo(-r * 0.2, 0); ctx.lineTo(-r * 0.98, -r * 0.32); ctx.lineTo(-r * 0.68, 0); ctx.lineTo(-r * 0.98, r * 0.32); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else {
         ctx.fillStyle = evo.armor; ctx.beginPath(); ctx.arc(-r * 0.06, 0, r * 0.68, Math.PI * 0.4, Math.PI * 1.6); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // 7. Expressive Fierce Eyes
     if (h !== 'cyber') {
         for (const s of [-1, 1]) {
             ctx.fillStyle = evo.level >= 24 ? '#fef08a' : '#fff';
             ctx.beginPath(); ctx.ellipse(r * 0.48, s * r * 0.24, r * 0.17, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#0d0f14'; ctx.lineWidth = Math.max(1.2, ol * 0.55); ctx.stroke();
-            ctx.fillStyle = evo.level >= 32 ? '#ef4444' : '#0d0f14';
+            ctx.strokeStyle = '#090d14'; ctx.lineWidth = Math.max(1.2, ol * 0.55); ctx.stroke();
+            ctx.fillStyle = evo.level >= 32 ? '#ef4444' : '#090d14';
             ctx.beginPath(); ctx.arc(r * 0.54, s * r * 0.24, r * 0.08, 0, Math.PI * 2); ctx.fill();
         }
     }
@@ -762,7 +1017,7 @@ function createFighter(isPlayer, name, startLevel = 1, startScore = 0) {
         x: m + Math.random() * (WORLD_SIZE - m * 2), y: m + Math.random() * (WORLD_SIZE - m * 2),
         angle: Math.random() * Math.PI * 2, level: startLevel, score: startScore, xpInLevel: 0, kills: 0, alive: true,
         attacking: false, attackTimer: 0, attackDuration: 0.24, attackCooldown: 0, hitTargets: new Set(),
-        stamina: 100, isDashing: false, invincibleTimer: 0, full36Reached: false, lvl36Timer: 600, serverRankActive: false, serverRankScore: 0,
+        stamina: 100, isDashing: false, dashTrail: [], dashTrailTimer: 0, invincibleTimer: 0, full36Reached: false, lvl36Timer: 600, serverRankActive: false, serverRankScore: 0,
         aiTargetAngle: Math.random() * Math.PI * 2, aiChangeTimer: 0
     };
 }
@@ -811,7 +1066,8 @@ function spawnBot() {
 function triggerAttack(f) {
     if (!f.alive || f.attacking || f.attackCooldown > 0) return;
     f.attacking = true; f.attackTimer = f.attackDuration; f.attackCooldown = 0.42; f.hitTargets.clear();
-    slashEffects.push({ x: f.x, y: f.y, angle: f.angle, range: EVOLUTIONS[f.level - 1].attackRange, color: EVOLUTIONS[f.level - 1].wColor, life: 0.22, maxLife: 0.22 });
+    const atkEvo = EVOLUTIONS[f.level - 1];
+    slashEffects.push({ x: f.x, y: f.y, angle: f.angle, range: atkEvo.attackRange, color: atkEvo.wColor, accent: atkEvo.accent, fx: atkEvo.fx, life: 0.22, maxLife: 0.22 });
     if (f.isPlayer) playSound('slash');
 }
 function spawnExplosion(x, y, color, count = 20) {
@@ -943,8 +1199,19 @@ function updateFighter(f, dt) {
         if (f.attackTimer <= 0) f.attacking = false;
     }
     let baseSpeed = Math.max(175, 270 - f.level * 2.1);
-    if (f.isDashing && f.stamina > 0) { baseSpeed *= 1.65; f.stamina = Math.max(0, f.stamina - 45 * dt); if (f.stamina <= 0) f.isDashing = false; }
-    else f.stamina = Math.min(100, f.stamina + 22 * dt);
+    if (f.isDashing && f.stamina > 0) {
+        baseSpeed *= 1.65; f.stamina = Math.max(0, f.stamina - 45 * dt); if (f.stamina <= 0) f.isDashing = false;
+        f.dashTrailTimer -= dt;
+        if (f.dashTrailTimer <= 0) {
+            f.dashTrail.push({ x: f.x, y: f.y, angle: f.angle, r: evo.radius, color: evo.accent, alpha: 0.42 });
+            if (f.dashTrail.length > (isMobilePerf ? 3 : 5)) f.dashTrail.shift();
+            f.dashTrailTimer = 0.032;
+        }
+    } else f.stamina = Math.min(100, f.stamina + 22 * dt);
+    for (let i = f.dashTrail.length - 1; i >= 0; i--) {
+        f.dashTrail[i].alpha -= dt * 1.9;
+        if (f.dashTrail[i].alpha <= 0.02) f.dashTrail.splice(i, 1);
+    }
 
     if (f.isPlayer) {
         if (joy.active && (Math.abs(joy.dx) > 0.08 || Math.abs(joy.dy) > 0.08)) {
@@ -1066,15 +1333,37 @@ function renderGame() {
     }
     for (const s of slashEffects) {
         const a = s.life / s.maxLife;
-        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle); ctx.beginPath(); ctx.arc(0, 0, s.range, -1.05, 1.05);
-        ctx.strokeStyle = s.color; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 16 * a; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+        const innerR = s.range * 0.56;
+        const startA = -1.12, endA = 1.12;
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle); ctx.globalAlpha = Math.min(1, a * 0.92);
+        const grad = ctx.createLinearGradient(0, -s.range, s.range, s.range);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, s.accent || s.color);
+        grad.addColorStop(1, s.color);
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, s.range, startA, endA); ctx.arc(0, 0, innerR, endA, startA, true); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = Math.min(1, a * 0.95); ctx.lineWidth = Math.max(2, 6 * a); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, s.range * 0.97, startA + 0.12, endA - 0.05); ctx.stroke();
+        ctx.restore();
     }
     const fighters = [...bots]; if (player && player.alive) fighters.push(player);
+    for (const f of fighters) {
+        if (!f.alive || !f.dashTrail.length) continue;
+        for (const g of f.dashTrail) {
+            ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.angle); ctx.globalAlpha = g.alpha;
+            ctx.fillStyle = g.color; ctx.beginPath(); ctx.ellipse(0, 0, g.r * 0.95, g.r * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, g.r * 0.09); ctx.lineCap = 'round';
+            for (const s of [-1, 1]) {
+                ctx.beginPath(); ctx.moveTo(-g.r * 0.7, s * g.r * 0.55); ctx.lineTo(-g.r * 1.9, s * g.r * 0.55); ctx.stroke();
+            }
+            ctx.restore();
+        }
+    }
     for (const f of fighters) {
         if (!f.alive) continue;
         const evo = EVOLUTIONS[f.level - 1];
         const swingOffset = f.attacking ? -1.6 * Math.sin((1 - (f.attackTimer / f.attackDuration)) * Math.PI) : 0;
-        drawCharacter(ctx, f.x, f.y, f.angle, f.level - 1, { swingOffset, invincible: f.invincibleTimer > 0, isFull36: f.level === 36 && f.full36Reached });
+        drawCharacter(ctx, f.x, f.y, f.angle, f.level - 1, { swingOffset, invincible: f.invincibleTimer > 0, isFull36: f.level === 36 && f.full36Reached, t: now * 1.25, fxMode: 'game' });
         ctx.fillStyle = f.isPlayer ? '#fbbf24' : '#e2e8f0';
         ctx.font = `700 ${Math.max(13, Math.floor(evo.radius * 0.4))}px Inter, sans-serif`; ctx.textAlign = 'center';
         ctx.fillText(`[C${f.level}] ${f.name}`, f.x, f.y - evo.radius - 14);
@@ -1100,15 +1389,39 @@ function gameLoop(ts) {
     renderGame(); requestAnimationFrame(gameLoop);
 }
 
+let vaultAnimId = null, vaultLastDraw = 0, vaultUnlockedCards = [];
+function stopVaultAnimLoop() { if (vaultAnimId) { cancelAnimationFrame(vaultAnimId); vaultAnimId = null; } }
+function startVaultAnimLoop() {
+    stopVaultAnimLoop();
+    const minInterval = isMobilePerf ? 55 : 33;
+    const tick = (ts) => {
+        const modal = document.getElementById('vaultModal');
+        if (!modal || modal.classList.contains('hidden')) { vaultAnimId = null; return; }
+        if (ts - vaultLastDraw >= minInterval) {
+            vaultLastDraw = ts;
+            const t = ts * 0.004;
+            for (const c of vaultUnlockedCards) {
+                c.ctx.clearRect(0, 0, c.w, c.h);
+                drawCharacter(c.ctx, 48, 44, -0.25, c.idx, { scale: c.scale, t, fxMode: 'vault' });
+            }
+        }
+        vaultAnimId = requestAnimationFrame(tick);
+    };
+    vaultAnimId = requestAnimationFrame(tick);
+}
 function openModal(id) {
     document.getElementById(id).classList.remove('hidden');
     if (id === 'vaultModal') renderVaultGrid();
     if (id === 'leaderboardModal') renderServerLeaderboard();
 }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+    if (id === 'vaultModal') stopVaultAnimLoop();
+}
 
 function renderVaultGrid() {
     const grid = document.getElementById('vaultGrid'); grid.innerHTML = '';
+    vaultUnlockedCards = [];
     EVOLUTIONS.forEach((evo, idx) => {
         const ok = evo.level <= saveData.maxUnlockedLevel, req = getXpRequiredForLevel(evo.level);
         const card = document.createElement('div');
@@ -1122,10 +1435,17 @@ function renderVaultGrid() {
             <div class="font-display" style="font-size:11.5px;font-weight:700;color:${ok ? '#fff' : '#94a3b8'};width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${evo.name}</div>
             <div style="font-size:10px;color:#94a3b8;">XP: <b style="color:#fbbf24;">${formatNumber(req)}</b></div>`;
         grid.appendChild(card);
-        const pCtx = card.querySelector('canvas').getContext('2d');
-        if (!ok) pCtx.filter = 'grayscale(90%) brightness(0.55)';
-        drawCharacter(pCtx, 48, 44, -0.25, idx, { scale: Math.min(0.62, 30 / evo.radius) });
+        const cvs = card.querySelector('canvas'), pCtx = cvs.getContext('2d');
+        const scale = Math.min(0.62, 30 / evo.radius);
+        if (!ok) {
+            pCtx.filter = 'grayscale(95%) brightness(0.5)';
+            drawCharacter(pCtx, 48, 44, -0.25, idx, { scale, hideFx: true });
+        } else {
+            drawCharacter(pCtx, 48, 44, -0.25, idx, { scale, t: performance.now() * 0.004, fxMode: 'vault' });
+            vaultUnlockedCards.push({ ctx: pCtx, w: cvs.width, h: cvs.height, idx, scale });
+        }
     });
+    if (vaultUnlockedCards.length) startVaultAnimLoop();
 }
 
 function renderServerLeaderboard() {
