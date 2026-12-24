@@ -12,11 +12,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 50% 34%, #1e2530 0%, #10141a 56%, #07090d 100%); color: #f1f5f9; overflow: hidden; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: #0f0906; color: #f1f5f9; overflow: hidden; user-select: none; }
     .forge-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; }
-    .arena-shell { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
-    /* Subtle Forge Blueprint Grid */
-    .arena-shell::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(148,163,184,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.04) 1px, transparent 1px); background-size: 48px 48px; }
+    .arena-shell {
+      position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(217,119,6,0.22) 0%, rgba(120,53,15,0.16) 24%, rgba(28,16,10,0.4) 56%, rgba(10,6,4,0.92) 100%),
+        repeating-linear-gradient(90deg, rgba(255,214,165,0.018) 0px, rgba(255,214,165,0.018) 1px, transparent 1px, transparent 78px, rgba(0,0,0,0.24) 78px, rgba(0,0,0,0.24) 80px),
+        linear-gradient(180deg, #2a1b12 0%, #1c110b 48%, #100906 100%);
+    }
+    /* Warm Dojo Lantern Glow & Soft Target Vignette */
+    .arena-shell::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 34%, transparent 0%, transparent 150px, rgba(245,158,11,0.05) 151px, rgba(245,158,11,0.05) 153px, transparent 154px),
+        radial-gradient(circle at 50% 34%, transparent 0%, transparent 215px, rgba(245,158,11,0.03) 216px, rgba(245,158,11,0.03) 218px, transparent 219px),
+        radial-gradient(ellipse 85% 45% at 50% 100%, rgba(217,119,6,0.14) 0%, transparent 72%);
+    }
     .hud-chip { background: rgba(15, 20, 28, 0.78); border: 1px solid rgba(148, 163, 184, 0.24); backdrop-filter: blur(10px); border-radius: 14px; color: #f1f5f9; }
     .nav-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 20, 28, 0.85); color: #e2e8f0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all .15s ease; backdrop-filter: blur(8px); }
     .nav-btn:hover { background: rgba(30, 41, 59, 0.92); border-color: #f59e0b; }
