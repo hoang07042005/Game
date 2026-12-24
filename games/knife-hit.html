@@ -1069,33 +1069,34 @@
         game.score = 0; setupStage(game.baseStage || 1);
       }
 
-      function updatePhysics() {
+      function updatePhysics(dtScale = 1) {
         if (game.phase === 'playing') {
           if (game.patterns.length > 1) {
-            game.speedTimer += 1;
+            game.speedTimer += dtScale;
             if (game.speedTimer >= game.patternDur) {
               game.speedTimer = 0;
               game.patternIdx = (game.patternIdx + 1) % game.patterns.length;
               applyPatternStep(false);
             }
           }
-          const lerpRate = game.patternMode === 'brake' ? 0.28 : game.patternMode === 'burst' ? 0.14 : game.patternMode === 'jitter' ? 0.22 : 0.06;
+          const baseLerp = game.patternMode === 'brake' ? 0.28 : game.patternMode === 'burst' ? 0.14 : game.patternMode === 'jitter' ? 0.22 : 0.06;
+          const lerpRate = 1 - Math.pow(1 - baseLerp, dtScale);
           game.logSpeed += (game.targetSpeed - game.logSpeed) * lerpRate;
-          game.logAngle += game.logSpeed;
-          if (game.brakeFlash > 0) game.brakeFlash = Math.max(0, game.brakeFlash - 0.04);
+          game.logAngle += game.logSpeed * dtScale;
+          if (game.brakeFlash > 0) game.brakeFlash = Math.max(0, game.brakeFlash - 0.04 * dtScale);
         }
         if (game.phase === 'cracking') {
-          game.crackProgress = Math.min(1, game.crackProgress + 0.048);
-          game.logAngle += game.logSpeed * 0.15;
+          game.crackProgress = Math.min(1, game.crackProgress + 0.048 * dtScale);
+          game.logAngle += game.logSpeed * 0.15 * dtScale;
           game.shake = 5 + game.crackProgress * 5;
-          if (Math.random() < 0.45) spawnWoodChips(game.cx + (Math.random() - 0.5) * game.logRadius, game.logY + (Math.random() - 0.5) * game.logRadius, 1, 0.7);
+          if (Math.random() < 0.45 * dtScale) spawnWoodChips(game.cx + (Math.random() - 0.5) * game.logRadius, game.logY + (Math.random() - 0.5) * game.logRadius, 1, 0.7);
           if (game.crackProgress >= 1) executeLogShatter();
         }
-        game.logRecoil = game.logRecoil > 0.1 ? game.logRecoil * 0.78 : 0;
-        game.shake = game.shake > 0.2 ? game.shake * 0.82 : 0;
+        game.logRecoil = game.logRecoil > 0.1 ? game.logRecoil * Math.pow(0.78, dtScale) : 0;
+        game.shake = game.shake > 0.2 ? game.shake * Math.pow(0.82, dtScale) : 0;
 
         if (game.flyingKnife && game.phase === 'playing') {
-          game.flyingKnife.y += game.flyingKnife.vy;
+          game.flyingKnife.y += game.flyingKnife.vy * dtScale;
           const fSkin = getSkinById(game.flyingKnife.skinId);
           game.trail.push({ x: game.cx, y: game.flyingKnife.y + 8, life: 1, color: fSkin.accent || fSkin.bladeMain || '#fff', glow: fSkin.glow || 'rgba(255,255,255,0.4)' });
           if (game.trail.length > 18) game.trail.shift();
@@ -1124,15 +1125,15 @@
             }
           }
         }
-        if (game.bouncingKnife) { game.bouncingKnife.x += game.bouncingKnife.vx; game.bouncingKnife.y += game.bouncingKnife.vy; game.bouncingKnife.vy += 0.55; game.bouncingKnife.rot += game.bouncingKnife.vrot; }
-        for (const p of game.shatterPieces) { p.x += p.vx; p.y += p.vy; p.vy += 0.38; p.rot += p.vrot; p.alpha = Math.max(0, p.alpha - 0.012); }
+        if (game.bouncingKnife) { game.bouncingKnife.x += game.bouncingKnife.vx * dtScale; game.bouncingKnife.y += game.bouncingKnife.vy * dtScale; game.bouncingKnife.vy += 0.55 * dtScale; game.bouncingKnife.rot += game.bouncingKnife.vrot * dtScale; }
+        for (const p of game.shatterPieces) { p.x += p.vx * dtScale; p.y += p.vy * dtScale; p.vy += 0.38 * dtScale; p.rot += p.vrot * dtScale; p.alpha = Math.max(0, p.alpha - 0.012 * dtScale); }
         for (let i = game.chips.length - 1; i >= 0; i--) {
-          const ch = game.chips[i]; ch.x += ch.vx; ch.y += ch.vy; ch.vy += 0.34; ch.rot += ch.vrot; ch.life -= 0.018;
+          const ch = game.chips[i]; ch.x += ch.vx * dtScale; ch.y += ch.vy * dtScale; ch.vy += 0.34 * dtScale; ch.rot += ch.vrot * dtScale; ch.life -= 0.018 * dtScale;
           if (ch.life <= 0) game.chips.splice(i, 1);
         }
-        for (let i = game.trail.length - 1; i >= 0; i--) { game.trail[i].life -= 0.08; if (game.trail[i].life <= 0) game.trail.splice(i, 1); }
+        for (let i = game.trail.length - 1; i >= 0; i--) { game.trail[i].life -= 0.08 * dtScale; if (game.trail[i].life <= 0) game.trail.splice(i, 1); }
         for (let i = game.particles.length - 1; i >= 0; i--) {
-          const p = game.particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.032;
+          const p = game.particles[i]; p.x += p.vx * dtScale; p.y += p.vy * dtScale; p.vy += 0.18 * dtScale; p.life -= 0.032 * dtScale;
           if (p.life <= 0) game.particles.splice(i, 1);
         }
       }
@@ -1414,8 +1415,12 @@
         ctx.globalAlpha = 1; ctx.restore();
       }
 
-      function loop() {
-        updatePhysics();
+      let lastPhysicsTs = 0;
+      function loop(ts) {
+        const now = ts || performance.now();
+        const dtScale = lastPhysicsTs ? Math.min(2.5, Math.max(0.1, (now - lastPhysicsTs) / (1000 / 60))) : 1;
+        lastPhysicsTs = now;
+        updatePhysics(dtScale);
         if (game.activeView === "play") renderFrame();
         else if (game.activeView === "armory" && game.armoryAnimItems.length) {
           const nowT = performance.now();
