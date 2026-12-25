@@ -39,7 +39,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site/styles
-          cp index.html room.html _site/
+          cp index.html room.html game-health.html _site/
           cp -r games js images _site/
           cp styles/tailwind.css _site/styles/
 
