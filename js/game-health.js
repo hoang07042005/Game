@@ -47,9 +47,9 @@
     let latPts = 0, latSev = "error", latDetail = "Chưa đo được";
     if (httpOk && latencyMs !== null) {
       latDetail = `${Math.round(latencyMs)} ms`;
-      if (latencyMs < 250) { latPts = 15; latSev = "ok"; }
-      else if (latencyMs < 700) { latPts = 10; latSev = "warn"; issues.push(`Tốc độ tải trung bình (${latDetail})`); }
-      else if (latencyMs < 1500) { latPts = 5; latSev = "warn"; issues.push(`Tốc độ tải chậm (${latDetail})`); }
+      if (latencyMs < 500) { latPts = 15; latSev = "ok"; }
+      else if (latencyMs < 1000) { latPts = 10; latSev = "warn"; issues.push(`Tốc độ tải trung bình (${latDetail})`); }
+      else if (latencyMs < 1800) { latPts = 5; latSev = "warn"; issues.push(`Tốc độ tải chậm (${latDetail})`); }
       else { latPts = 2; latSev = "error"; issues.push(`Tốc độ tải rất chậm (${latDetail})`); }
     }
     checks.push({ key: "latency", label: "Tốc độ tải", passed: latPts >= 10, points: latPts, maxPoints: 15, detail: latDetail, severity: latSev });
@@ -58,9 +58,9 @@
     let sizePts = 0, sizeSev = "error", sizeDetail = "Chưa đo được";
     if (httpOk && sizeKB !== null) {
       sizeDetail = `${round(sizeKB, 1)} KB`;
-      if (sizeKB < 150) { sizePts = 10; sizeSev = "ok"; }
-      else if (sizeKB < 350) { sizePts = 7; sizeSev = "warn"; issues.push(`Dung lượng HTML hơi lớn (${sizeDetail})`); }
-      else if (sizeKB < 700) { sizePts = 4; sizeSev = "warn"; issues.push(`Dung lượng HTML lớn (${sizeDetail})`); }
+      if (sizeKB < 250) { sizePts = 10; sizeSev = "ok"; }
+      else if (sizeKB < 450) { sizePts = 7; sizeSev = "warn"; issues.push(`Dung lượng HTML hơi lớn (${sizeDetail})`); }
+      else if (sizeKB < 750) { sizePts = 4; sizeSev = "warn"; issues.push(`Dung lượng HTML lớn (${sizeDetail})`); }
       else { sizePts = 1; sizeSev = "error"; issues.push(`Dung lượng HTML rất lớn (${sizeDetail})`); }
     }
     checks.push({ key: "size", label: "Dung lượng HTML", passed: sizePts >= 7, points: sizePts, maxPoints: 10, detail: sizeDetail, severity: sizeSev });
@@ -138,12 +138,12 @@
   async function probeAsset(url, fetchFn) {
     if (!url || !fetchFn) return null;
     try {
-      const res = await fetchFn(url, { method: "HEAD", cache: "no-store" });
+      const res = await fetchFn(url, { method: "HEAD", cache: "no-cache" });
       if (res && res.ok) return true;
       if (res && res.status !== 405 && res.status !== 501) return false;
     } catch (_) { /* fallback to GET */ }
     try {
-      const res = await fetchFn(url, { method: "GET", cache: "no-store" });
+      const res = await fetchFn(url, { method: "GET", cache: "no-cache" });
       return Boolean(res && res.ok);
     } catch (_) { return false; }
   }
@@ -154,7 +154,7 @@
     if (!game?.url || !fn) return { ...base, error: !game?.url ? "Thiếu URL game" : "Không có fetch" };
     const start = nowMs();
     try {
-      const res = await fn(game.url, { method: "GET", cache: "no-store" });
+      const res = await fn(game.url, { method: "GET", cache: "no-cache" });
       const latencyMs = round(nowMs() - start, 0);
       const statusCode = Number(res?.status) || 0;
       const httpOk = Boolean(res?.ok || (statusCode >= 200 && statusCode < 400));
