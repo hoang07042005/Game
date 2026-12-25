@@ -3,56 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Mở Khóa Bãi Đỗ Xe - Parking Jam 3D Top-Down 50 màn chơi với 12 loại xe 3D, cột trụ, người đi bộ, Gợi ý và Cần cẩu.">
+    <meta name="description" content="Mở Khóa Bãi Đỗ Xe - Parking Jam 3D 50 màn chơi với bãi đỗ co dãn 6×6 đến 10×10 và 15 mẫu xe 3D chi tiết.">
     <link rel="icon" type="image/svg+xml" href="../images/hub/logo-parking-jam.svg">
     <title>Parking Jam 3D — Mở Khóa Bãi Đỗ Xe</title>
     <link rel="stylesheet" href="../styles/tailwind.css" />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --road-bg: #2b3445;
-            --road-lane: rgba(250, 204, 21, 0.32);
+            --road-bg: #242d3d;
+            --road-lane: rgba(250, 204, 21, 0.30);
             --sign-bg: linear-gradient(180deg, #059669 0%, #047857 100%);
-            --card-bg: rgba(255, 255, 255, 0.94);
+            --card-bg: rgba(255, 255, 255, 0.96);
             --card-text: #0f172a;
             --card-muted: #475569;
-            --card-line: rgba(15, 23, 42, 0.1);
+            --card-line: rgba(15, 23, 42, 0.12);
             --asphalt: #334155;
-            --asphalt-line: rgba(255, 255, 255, 0.16);
+            --asphalt-line: rgba(255, 255, 255, 0.14);
             --road-outer: #1e293b;
+            --beam-alpha: 0.35;
         }
         .night-road {
-            --road-bg: #0b1120;
+            --road-bg: #090e1a;
             --road-lane: rgba(250, 204, 21, 0.18);
             --sign-bg: linear-gradient(180deg, #065f46 0%, #064e3b 100%);
-            --card-bg: rgba(15, 23, 42, 0.94);
+            --card-bg: rgba(15, 23, 42, 0.96);
             --card-text: #f8fafc;
             --card-muted: #94a3b8;
             --card-line: rgba(148, 163, 184, 0.18);
             --asphalt: #1e293b;
-            --asphalt-line: rgba(255, 255, 255, 0.1);
+            --asphalt-line: rgba(255, 255, 255, 0.09);
             --road-outer: #0f172a;
+            --beam-alpha: 0.85;
         }
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: 'Inter', system-ui, sans-serif; }
         .font-sign { font-family: 'Space Grotesk', 'Inter', sans-serif; }
         button, a { touch-action: manipulation; }
         html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; background: var(--road-bg); color: #f8fafc; transition: background-color 0.2s ease; }
 
-        /* City Road Stripes Backdrop */
         .city-road-bg {
             background-color: var(--road-bg);
             background-image:
                 repeating-linear-gradient(180deg, var(--road-lane) 0 28px, transparent 28px 56px),
-                linear-gradient(90deg, rgba(255,255,255,0.06) 0 3px, transparent 3px),
-                linear-gradient(270deg, rgba(255,255,255,0.06) 0 3px, transparent 3px);
+                linear-gradient(90deg, rgba(255,255,255,0.05) 0 3px, transparent 3px),
+                linear-gradient(270deg, rgba(255,255,255,0.05) 0 3px, transparent 3px);
             background-size: 6px 100%, 100% 100%, 100% 100%;
-            background-position: center top, 14px 0, calc(100% - 14px) 0;
+            background-position: center top, 12px 0, calc(100% - 12px) 0;
             background-repeat: repeat-y, no-repeat, no-repeat;
         }
         .highway-sign {
             background: var(--sign-bg);
             border: 3px solid rgba(255, 255, 255, 0.92);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
         }
         .sheet-surface { background: var(--card-bg); color: var(--card-text); border: 1.5px solid var(--card-line); }
         .hazard-strip { background: repeating-linear-gradient(-45deg, #facc15, #facc15 10px, #111827 10px, #111827 20px); }
@@ -60,11 +61,46 @@
             background: repeating-linear-gradient(45deg, #fbbf24, #fbbf24 7px, #1e293b 7px, #1e293b 14px);
             box-shadow: inset 0 2px 2px rgba(255,255,255,0.45), 0 3px 0 #78350f, 0 5px 7px rgba(0,0,0,0.42);
         }
+
+        /* Responsive Arena Sizing */
+        #lot-outer-frame {
+            width: min(100%, calc(100dvh - 205px), 560px);
+            aspect-ratio: 1 / 1;
+        }
+        #parking-lot-box {
+            --grid-n: 6;
+            --s: calc(6 / var(--grid-n));
+        }
+
+        /* 4-Layer 3D Vehicle Modeling */
         .car-entity { position: absolute; transition: transform 0.22s cubic-bezier(0.25, 0.9, 0.3, 1); will-change: transform, left, top; cursor: pointer; z-index: 20; }
-        .car-3d-body { position: relative; width: 100%; height: 100%; border-radius: 13px; box-shadow: 0 5px 0 var(--car-edge), 0 10px 14px rgba(2, 6, 23, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.42); }
-        .car-glass { background: linear-gradient(135deg, #7dd3fc 0%, #1e293b 38%, #020617 100%); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.35); }
-        .car-roof { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7); }
-        .car-tire { position: absolute; background: #0f172a; border-radius: 3px; box-shadow: 0 2px 3px rgba(0,0,0,0.5); }
+        .car-3d-body {
+            position: relative; width: 100%; height: 100%;
+            border-radius: calc(12px * var(--s));
+            box-shadow:
+                0 calc(5px * var(--s)) 0 var(--car-edge),
+                0 calc(9px * var(--s)) calc(12px * var(--s)) rgba(2, 6, 23, 0.52),
+                inset 0 calc(2px * var(--s)) calc(2px * var(--s)) rgba(255, 255, 255, 0.55);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+        }
+        .car-glass {
+            background: linear-gradient(135deg, #7dd3fc 0%, #1e293b 42%, #020617 100%);
+            box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.4), 0 calc(2px * var(--s)) calc(3px * var(--s)) rgba(0, 0, 0, 0.35);
+            transform: translateY(calc(-1.2px * var(--s)));
+        }
+        .car-roof {
+            box-shadow: 0 calc(2px * var(--s)) calc(4px * var(--s)) rgba(0, 0, 0, 0.38), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.78);
+            transform: translateY(calc(-1.5px * var(--s)));
+        }
+        .car-tire {
+            position: absolute; background: #090d14; border-radius: 3px;
+            border: 1px solid #475569;
+            box-shadow: 0 2px 3px rgba(0,0,0,0.6);
+        }
+        .car-headlight {
+            background: #fef08a;
+            box-shadow: 0 0 calc(8px * var(--s)) rgba(254, 240, 138, var(--beam-alpha));
+        }
         .car-entity.exiting { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.36s ease; z-index: 35; pointer-events: none; }
         @keyframes carBumpShake {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -102,46 +138,51 @@
 <body class="city-road-bg h-[100dvh] flex flex-col overflow-hidden">
 
     <!-- FLOATING STREET TOP BAR -->
-    <header class="w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
-        <div class="flex items-center gap-2">
-            <a href="../index.html" class="h-9 px-3.5 rounded-full bg-slate-950/65 hover:bg-slate-950/85 border border-white/15 text-white text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
-            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 shadow cursor-pointer" title="Về cổng bãi đỗ">🅿️ Cổng chính</button>
-            <div class="h-9 px-3.5 rounded-full bg-amber-400 text-slate-950 font-sign font-bold text-xs flex items-center gap-1.5 shadow">
+    <header class="w-full max-w-4xl mx-auto px-3 sm:px-6 pt-2.5 pb-1 h-12 flex items-center justify-between gap-2 shrink-0 z-30">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <a href="../index.html" class="h-9 px-3 rounded-full bg-slate-950/70 hover:bg-slate-950/90 border border-white/15 text-white text-xs font-extrabold flex items-center transition" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 shadow cursor-pointer" title="Về cổng bãi đỗ">🅿️ Cổng</button>
+            <div class="h-9 px-3 rounded-full bg-amber-400 text-slate-950 font-sign font-bold text-xs flex items-center gap-1 shadow">
                 <span>🪙</span><span id="coin-display" class="tabular-nums">250</span>
             </div>
+            <div id="hud-grid-badge" class="h-9 px-2.5 rounded-full bg-slate-950/70 border border-white/15 text-emerald-300 font-sign font-bold text-xs flex items-center tabular-nums">6×6</div>
         </div>
         <div class="flex items-center gap-1.5">
-            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-950/65 border border-white/15 flex items-center justify-center cursor-pointer" title="Đổi ngày / đêm">
+            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-950/70 border border-white/15 flex items-center justify-center cursor-pointer" title="Đổi ngày / đêm">
                 <span id="icon-sun" class="hidden text-sm">☀️</span>
                 <span id="icon-moon" class="text-sm">🌙</span>
             </button>
-            <button onclick="toggleSound()" class="w-9 h-9 rounded-full bg-slate-950/65 border border-white/15 flex items-center justify-center cursor-pointer" title="Âm thanh">
+            <button onclick="toggleSound()" class="w-9 h-9 rounded-full bg-slate-950/70 border border-white/15 flex items-center justify-center cursor-pointer" title="Âm thanh">
                 <span id="icon-sound-on" class="text-sm">🔊</span>
                 <span id="icon-sound-off" class="hidden text-sm">🔇</span>
             </button>
         </div>
     </header>
 
-    <!-- ==================== VIEW 1: HIGHWAY BILLBOARD POSTER HOME (ZERO INLINE GRID) ==================== -->
+    <!-- ==================== VIEW 1: HIGHWAY BILLBOARD POSTER HOME ==================== -->
     <main id="screen-home" class="flex-1 min-h-0 w-full max-w-md lg:max-w-lg mx-auto px-4 py-3 flex flex-col justify-between overflow-hidden">
-        <!-- Overhead Highway Gantry Signboard -->
-        <section class="my-auto flex flex-col items-center gap-4 w-full">
-            <div class="highway-sign w-full rounded-[26px] p-5 sm:p-6 relative overflow-hidden">
+        <section class="my-auto flex flex-col items-center gap-3.5 w-full">
+            <div class="highway-sign w-full rounded-[26px] p-5 relative overflow-hidden">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-sign font-bold text-[11px] uppercase tracking-wider">EXIT <span id="home-exit-num">01</span></span>
-                    <span class="text-[11px] font-extrabold text-emerald-100 uppercase tracking-widest">50 BÃI ĐỖ 3D</span>
+                    <span id="home-grid-tier" class="px-2.5 py-0.5 rounded-md bg-black/25 text-emerald-100 font-sign font-bold text-[11px] uppercase tracking-wider">Bãi 6×6 → 10×10</span>
                 </div>
                 <div class="flex items-center gap-3.5">
                     <img src="../images/hub/logo-parking-jam.svg" alt="Parking Jam" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-lg border-2 border-white/60 shrink-0" />
-                    <div class="min-w-0">
-                        <h1 class="font-sign text-2xl sm:text-3xl font-bold tracking-tight leading-none text-white">PARKING JAM</h1>
+                    <div class="min-w-0 flex-1">
+                        <h1 class="font-sign text-2xl sm:text-3xl font-bold tracking-tight leading-none text-white">PARKING JAM 3D</h1>
                         <p id="btn-continue-title" class="text-xs sm:text-sm font-bold text-amber-300 mt-1">Bãi Đỗ Màn 1 đang chờ giải tỏa</p>
-                        <p class="text-[11px] text-emerald-100/85 mt-0.5">12 mẫu xe 3D • Cột trụ • Người đi bộ</p>
+                        <p class="text-[11px] text-emerald-100/85 mt-0.5">15 mẫu xe 3D • Bãi co dãn • Cột trụ &amp; Người đi bộ</p>
                     </div>
+                </div>
+                <div class="mt-3.5 pt-3 border-t border-white/20 flex items-center gap-3">
+                    <div class="flex-1 h-2 rounded-full bg-black/30 overflow-hidden">
+                        <div id="home-star-bar" class="h-full bg-amber-400 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                    <span id="total-stars-badge" class="font-sign text-xs font-bold text-amber-300 tabular-nums">0/150 ★</span>
                 </div>
             </div>
 
-            <!-- Tactile Yellow Taxi-Cab Play CTA -->
             <button onclick="playLatestLevel()" class="w-full rounded-[22px] bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 border-b-[6px] border-amber-700 hover:brightness-105 active:translate-y-0.5 px-6 py-4 flex items-center justify-between text-slate-950 shadow-xl transition cursor-pointer">
                 <div class="flex items-center gap-3 text-left">
                     <span class="w-11 h-11 rounded-xl bg-slate-950/15 flex items-center justify-center text-2xl">🚦</span>
@@ -153,36 +194,34 @@
                 <span class="w-10 h-10 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center font-black text-base shadow">▶</span>
             </button>
 
-            <!-- 2 Highway Action Tiles (Map Drawer & Fleet Preview) -->
             <div class="w-full grid grid-cols-2 gap-3">
-                <button onclick="openLevelsModal()" class="rounded-2xl bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 p-4 text-left flex flex-col justify-between gap-2 shadow-lg active:scale-95 transition cursor-pointer">
+                <button onclick="openLevelsModal()" class="rounded-2xl bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 p-3.5 text-left flex flex-col justify-between gap-2 shadow-lg active:scale-95 transition cursor-pointer">
                     <div class="flex items-center justify-between w-full">
                         <span class="text-xl">🗺️</span>
                         <span id="home-progress-text" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-sign text-xs font-bold">1/50</span>
                     </div>
                     <div>
                         <div class="font-sign text-sm font-bold text-white">BẢN ĐỒ 50 BÃI</div>
-                        <div class="text-[11px] text-slate-300">Chọn khu A–E</div>
+                        <div class="text-[11px] text-slate-300">Khu A–E (6×6 → 10×10)</div>
                     </div>
                 </button>
 
-                <button onclick="openLevelsModal()" class="rounded-2xl bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 p-4 text-left flex flex-col justify-between gap-2 shadow-lg active:scale-95 transition cursor-pointer">
+                <button onclick="openFleetModal()" class="rounded-2xl bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 p-3.5 text-left flex flex-col justify-between gap-2 shadow-lg active:scale-95 transition cursor-pointer">
                     <div class="flex items-center justify-between w-full">
-                        <span class="text-xl">⭐</span>
-                        <span id="total-stars-badge" class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 font-sign text-xs font-bold">0/150</span>
+                        <span class="text-xl">🚘</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 font-sign text-xs font-bold">15 MẪU</span>
                     </div>
                     <div>
-                        <div class="font-sign text-sm font-bold text-white">THÀNH TÍCH</div>
-                        <div class="text-[11px] text-slate-300">12 loại xe 3D</div>
+                        <div class="font-sign text-sm font-bold text-white">BỘ XE 3D</div>
+                        <div class="text-[11px] text-slate-300">Xe máy → Container</div>
                     </div>
                 </button>
             </div>
         </section>
 
-        <!-- Bottom Road Hazard Strip Caption -->
-        <div class="shrink-0 w-full rounded-xl overflow-hidden bg-slate-950/70 border border-white/10">
+        <div class="shrink-0 w-full rounded-xl overflow-hidden bg-slate-950/75 border border-white/10">
             <div class="h-1.5 w-full hazard-strip"></div>
-            <div class="px-4 py-2 text-center text-[11px] font-bold text-slate-300">Chạm hoặc vuốt xe theo mũi tên • Tránh va chạm quá 3 lần</div>
+            <div class="px-4 py-2 text-center text-[11px] font-bold text-slate-300">Chạm hoặc vuốt xe theo mũi tên • Bãi tự co dãn mở rộng theo cấp</div>
         </div>
     </main>
 
@@ -204,24 +243,42 @@
         </div>
     </div>
 
-    <!-- ==================== VIEW 2: FULL-FOCUS OVERHEAD ROAD ARENA ==================== -->
-    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-xl mx-auto px-3.5 pb-4 pt-1 flex flex-col justify-between gap-2.5 overflow-hidden">
-        <!-- Highway Sign Compact HUD -->
-        <div class="highway-sign rounded-2xl px-4 py-2 flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2.5">
-                <span id="game-level-label" class="font-sign text-base sm:text-lg font-bold text-amber-300">Bãi 1</span>
-                <div id="hearts-container" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/25"></div>
+    <!-- ==================== MODAL: 3D FLEET PREVIEW ==================== -->
+    <div id="modal-fleet" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="sheet-surface w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl flex flex-col max-h-[84vh]">
+            <div class="h-1.5 w-full hazard-strip shrink-0"></div>
+            <div class="p-5 flex flex-col gap-3 min-h-0 flex-1">
+                <div class="flex items-center justify-between shrink-0">
+                    <div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-amber-500">ĐỘI XE 3D ĐẦY ĐỦ</div>
+                        <h2 class="font-sign text-xl font-bold">15 Mẫu Phương Tiện 3D</h2>
+                    </div>
+                    <button onclick="closeFleetModal()" class="w-9 h-9 rounded-full bg-slate-500/15 font-black text-sm cursor-pointer">✕</button>
+                </div>
+                <div id="fleet-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto no-scrollbar pb-1"></div>
             </div>
-            <div class="flex items-center gap-3 text-xs font-extrabold tabular-nums">
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: FULL-FOCUS OVERHEAD ROAD ARENA ==================== -->
+    <main id="screen-game" class="hidden flex-1 min-h-0 w-full max-w-2xl mx-auto px-3 pb-3 pt-1 flex flex-col justify-between gap-2 overflow-hidden">
+        <!-- Highway Sign Compact HUD -->
+        <div class="highway-sign rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+                <span id="game-level-label" class="font-sign text-sm sm:text-base font-bold text-amber-300">Bãi 1</span>
+                <span id="hud-lot-tier" class="px-2 py-0.5 rounded-md bg-black/30 text-emerald-200 font-sign text-[11px] font-bold tabular-nums">6×6</span>
+                <div id="hearts-container" class="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-black/25"></div>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs font-extrabold tabular-nums">
                 <span>Bước: <strong id="moves-display" class="text-amber-300">0</strong></span>
                 <span>Còn: <strong id="cars-left-display" class="text-emerald-200">0</strong> xe</span>
             </div>
         </div>
 
-        <!-- Center 3D Asphalt Parking Lot -->
+        <!-- Center Scalable 3D Asphalt Parking Lot -->
         <div class="flex-1 min-h-0 w-full flex items-center justify-center relative">
-            <div id="lot-outer-frame" class="relative aspect-square w-full max-w-[430px] max-h-full rounded-3xl bg-[var(--road-outer)] p-5 sm:p-6 flex items-center justify-center shadow-2xl border-2 border-white/15 overflow-hidden">
-                <div class="absolute inset-2.5 rounded-2xl border-2 border-dashed border-amber-300/25 pointer-events-none"></div>
+            <div id="lot-outer-frame" class="relative rounded-3xl bg-[var(--road-outer)] p-4 sm:p-6 flex items-center justify-center shadow-2xl border-2 border-white/15 overflow-hidden">
+                <div class="absolute inset-2 rounded-2xl border-2 border-dashed border-amber-300/25 pointer-events-none"></div>
                 <div id="pedestrian-layer" class="absolute inset-0 pointer-events-none z-30"></div>
                 <div id="parking-lot-box" class="relative w-full h-full rounded-xl bg-[var(--asphalt)] shadow-inner">
                     <div id="parking-grid-lines" class="w-full h-full grid"></div>
@@ -234,17 +291,21 @@
             </div>
         </div>
 
-        <!-- Bottom Tactile 3-Button Street Lever Dock -->
-        <div class="grid grid-cols-3 gap-2.5 shrink-0">
-            <button id="btn-hint" onclick="useHintBooster()" class="py-2.5 px-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 active:translate-y-0.5 text-white font-extrabold text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
+        <!-- Bottom Tactile 4-Button Street Lever Dock -->
+        <div class="grid grid-cols-4 gap-2 shrink-0">
+            <button id="btn-hint" onclick="useHintBooster()" class="py-2 px-1.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 active:translate-y-0.5 text-white font-extrabold text-[11px] sm:text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
                 <span>💡 Gợi ý</span>
                 <span class="text-[10px] text-emerald-100">100🪙</span>
             </button>
-            <button id="btn-crane" onclick="toggleCraneBooster()" class="py-2.5 px-2 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 active:translate-y-0.5 text-slate-950 font-black text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
+            <button id="btn-crane" onclick="toggleCraneBooster()" class="py-2 px-1.5 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 active:translate-y-0.5 text-slate-950 font-black text-[11px] sm:text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
                 <span>🏗️ Cần cẩu</span>
                 <span class="text-[10px] text-amber-950/80">150🪙</span>
             </button>
-            <button onclick="restartLevel()" class="py-2.5 px-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 active:translate-y-0.5 text-white font-extrabold text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
+            <button id="btn-expand" onclick="expandParkingLot()" class="py-2 px-1.5 rounded-2xl bg-sky-500 hover:bg-sky-400 border-b-4 border-sky-700 active:translate-y-0.5 text-white font-extrabold text-[11px] sm:text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
+                <span>📐 Co dãn</span>
+                <span id="expand-sub-label" class="text-[10px] text-sky-100">+1 làn xe</span>
+            </button>
+            <button onclick="restartLevel()" class="py-2 px-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 active:translate-y-0.5 text-white font-extrabold text-[11px] sm:text-xs flex flex-col items-center justify-center shadow transition cursor-pointer">
                 <span>↻ Xếp lại</span>
                 <span class="text-[10px] text-slate-300">Miễn phí</span>
             </button>
@@ -252,7 +313,7 @@
     </main>
 
     <!-- TOAST -->
-    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-xs font-black shadow-xl z-50 whitespace-nowrap"></div>
+    <div id="toast-box" class="hidden fixed top-14 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-xs font-black shadow-xl z-50 whitespace-nowrap"></div>
 
     <!-- END MODAL -->
     <div id="modal-end" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40 flex items-center justify-center p-5">
@@ -328,32 +389,47 @@
         ];
 
         const CAR_STYLES = [
-            { kind: 'taxi',      len: 2, name: 'Taxi Vàng',     hi: '#fef08a', body: '#f59e0b', lo: '#b45309', roof: '#fef3c7', border: '#92400e' },
-            { kind: 'police',    len: 2, name: 'Xe Cảnh Sát',   hi: '#f8fafc', body: '#1e293b', lo: '#0f172a', roof: '#ffffff', border: '#020617' },
-            { kind: 'ambulance', len: 2, name: 'Xe Cứu Thương', hi: '#ffffff', body: '#f1f5f9', lo: '#cbd5e1', roof: '#ffffff', border: '#94a3b8' },
-            { kind: 'sports',    len: 2, name: 'Xe Thể Thao',   hi: '#fca5a5', body: '#ef4444', lo: '#991b1b', roof: '#fee2e2', border: '#7f1d1d' },
-            { kind: 'sedan',     len: 2, name: 'Sedan Xanh',    hi: '#93c5fd', body: '#3b82f6', lo: '#1d4ed8', roof: '#dbeafe', border: '#1e3a8a' },
-            { kind: 'pickup',    len: 2, name: 'Xe Bán Tải',    hi: '#6ee7b7', body: '#10b981', lo: '#047857', roof: '#d1fae5', border: '#064e3b' },
-            { kind: 'suv',       len: 2, name: 'SUV Cam',       hi: '#fdba74', body: '#f97316', lo: '#c2410c', roof: '#ffedd5', border: '#7c2d12' },
-            { kind: 'van',       len: 2, name: 'Xe Van Bạc Hà', hi: '#67e8f9', body: '#06b6d4', lo: '#0e7490', roof: '#cffafe', border: '#164e63' },
-            { kind: 'firetruck', len: 3, name: 'Xe Cứu Hỏa',    hi: '#fca5a5', body: '#dc2626', lo: '#7f1d1d', roof: '#fecaca', border: '#450a0a' },
-            { kind: 'bus',       len: 3, name: 'Xe Buýt',       hi: '#d8b4fe', body: '#8b5cf6', lo: '#5b21b6', roof: '#ede9fe', border: '#4c1d95' },
-            { kind: 'truck',     len: 3, name: 'Xe Tải Hàng',   hi: '#e2e8f0', body: '#94a3b8', lo: '#475569', roof: '#f8fafc', border: '#334155' },
-            { kind: 'limo',      len: 3, name: 'Limousine Đen', hi: '#475569', body: '#1e293b', lo: '#020617', roof: '#334155', border: '#000000' }
+            { kind: 'motorbike', len: 1, name: 'Xe Mô Tô',        hi: '#fb923c', body: '#ea580c', lo: '#9a3412', roof: '#fed7aa', border: '#7c2d12' },
+            { kind: 'scooter',   len: 1, name: 'Xe Giao Hàng',    hi: '#67e8f9', body: '#0891b2', lo: '#155e75', roof: '#cffafe', border: '#164e63' },
+            { kind: 'taxi',      len: 2, name: 'Taxi Vàng',       hi: '#fef08a', body: '#f59e0b', lo: '#b45309', roof: '#fef3c7', border: '#92400e' },
+            { kind: 'police',    len: 2, name: 'Xe Cảnh Sát',     hi: '#f8fafc', body: '#1e293b', lo: '#0f172a', roof: '#ffffff', border: '#020617' },
+            { kind: 'ambulance', len: 2, name: 'Xe Cứu Thương',   hi: '#ffffff', body: '#f1f5f9', lo: '#cbd5e1', roof: '#ffffff', border: '#94a3b8' },
+            { kind: 'sports',    len: 2, name: 'Siêu Xe Đỏ',      hi: '#fca5a5', body: '#ef4444', lo: '#991b1b', roof: '#fee2e2', border: '#7f1d1d' },
+            { kind: 'sedan',     len: 2, name: 'Sedan Xanh',      hi: '#93c5fd', body: '#3b82f6', lo: '#1d4ed8', roof: '#dbeafe', border: '#1e3a8a' },
+            { kind: 'pickup',    len: 2, name: 'Xe Bán Tải',      hi: '#6ee7b7', body: '#10b981', lo: '#047857', roof: '#d1fae5', border: '#064e3b' },
+            { kind: 'suv',       len: 2, name: 'SUV Địa Hình',    hi: '#fdba74', body: '#f97316', lo: '#c2410c', roof: '#ffedd5', border: '#7c2d12' },
+            { kind: 'van',       len: 2, name: 'Food Truck Van',  hi: '#a5f3fc', body: '#06b6d4', lo: '#0e7490', roof: '#ecfeff', border: '#164e63' },
+            { kind: 'firetruck', len: 3, name: 'Xe Cứu Hỏa',      hi: '#fca5a5', body: '#dc2626', lo: '#7f1d1d', roof: '#fecaca', border: '#450a0a' },
+            { kind: 'bus',       len: 3, name: 'Xe Buýt Đô Thị',  hi: '#d8b4fe', body: '#8b5cf6', lo: '#5b21b6', roof: '#ede9fe', border: '#4c1d95' },
+            { kind: 'truck',     len: 3, name: 'Xe Tải Hàng',     hi: '#e2e8f0', body: '#94a3b8', lo: '#475569', roof: '#f8fafc', border: '#334155' },
+            { kind: 'limo',      len: 3, name: 'Limousine Đen',   hi: '#475569', body: '#1e293b', lo: '#020617', roof: '#334155', border: '#000000' },
+            { kind: 'container', len: 4, name: 'Đầu Kéo Container', hi: '#86efac', body: '#16a34a', lo: '#14532d', roof: '#dcfce7', border: '#052e16' }
         ];
-        const STYLES_LEN2 = CAR_STYLES.map((s, i) => s.len === 2 ? i : -1).filter(i => i >= 0);
-        const STYLES_LEN3 = CAR_STYLES.map((s, i) => s.len === 3 ? i : -1).filter(i => i >= 0);
+        const STYLES_BY_LEN = {
+            1: CAR_STYLES.map((s, i) => s.len === 1 ? i : -1).filter(i => i >= 0),
+            2: CAR_STYLES.map((s, i) => s.len === 2 ? i : -1).filter(i => i >= 0),
+            3: CAR_STYLES.map((s, i) => s.len === 3 ? i : -1).filter(i => i >= 0),
+            4: CAR_STYLES.map((s, i) => s.len === 4 ? i : -1).filter(i => i >= 0)
+        };
 
         const STORAGE_KEY = 'parking_jam_hub_save_v1';
         let saveData = { coins: 250, unlockedLevel: 1, levelStars: {}, darkMode: false, soundOn: true };
         let activeChapter = 0;
 
         let game = {
-            level: 1, gridSize: 6, exits: [], initialCars: [], initialPillars: [], initialPedestrians: [],
+            level: 1, gridSize: 6, baseGridSize: 6, exits: [], initialCars: [], initialPillars: [], initialPedestrians: [],
             cars: [], pillars: [], pedestrians: [], lives: 3, crashes: 0, moves: 0, parMoves: 5,
             hintCarId: null, craneMode: false, isOver: false, animatingCarIds: new Set()
         };
         let pedAnimFrame = null, lastPedTime = 0;
+
+        function getGridSizeForLevel(levelNum) {
+            if (levelNum <= 10) return 6;
+            if (levelNum <= 20) return 7;
+            if (levelNum <= 35) return 8;
+            if (levelNum <= 47) return 9;
+            return 10;
+        }
 
         function loadSave() {
             try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...saveData, ...JSON.parse(raw) }; } catch {}
@@ -386,65 +462,116 @@
             return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
         }
 
+        function isPathClearOnOcc(occ, gridSize, exits, car) {
+            const hasExit = (side, index) => exits.some(e => e.side === side && e.index === index);
+            if (car.dir === 'U') {
+                if (!hasExit('TOP', car.c)) return false;
+                for (let rr = car.r - 1; rr >= 0; rr--) if (occ[rr][car.c] !== null) return false;
+            } else if (car.dir === 'D') {
+                if (!hasExit('BOTTOM', car.c)) return false;
+                for (let rr = car.r + car.len; rr < gridSize; rr++) if (occ[rr][car.c] !== null) return false;
+            } else if (car.dir === 'L') {
+                if (!hasExit('LEFT', car.r)) return false;
+                for (let cc = car.c - 1; cc >= 0; cc--) if (occ[car.r][cc] !== null) return false;
+            } else {
+                if (!hasExit('RIGHT', car.r)) return false;
+                for (let cc = car.c + car.len; cc < gridSize; cc++) if (occ[car.r][cc] !== null) return false;
+            }
+            return true;
+        }
+
+        function verifySolvable(gridSize, exits, pillars, cars) {
+            const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+            pillars.forEach(p => { occ[p.r][p.c] = 'PILLAR'; });
+            cars.forEach(car => {
+                for (let k = 0; k < car.len; k++) {
+                    const rr = (car.dir === 'U' || car.dir === 'D') ? car.r + k : car.r;
+                    const cc = (car.dir === 'L' || car.dir === 'R') ? car.c + k : car.c;
+                    occ[rr][cc] = car.id;
+                }
+            });
+            const remaining = new Set(cars.map(c => c.id));
+            let progress = true;
+            while (progress && remaining.size > 0) {
+                progress = false;
+                for (const car of cars) {
+                    if (!remaining.has(car.id)) continue;
+                    if (isPathClearOnOcc(occ, gridSize, exits, car)) {
+                        remaining.delete(car.id);
+                        for (let k = 0; k < car.len; k++) {
+                            const rr = (car.dir === 'U' || car.dir === 'D') ? car.r + k : car.r;
+                            const cc = (car.dir === 'L' || car.dir === 'R') ? car.c + k : car.c;
+                            occ[rr][cc] = null;
+                        }
+                        progress = true;
+                    }
+                }
+            }
+            return remaining;
+        }
+
         function generateSolvableLevel(levelNum) {
             const rand = seededRandom(levelNum * 7919 + 104729);
-            const gridSize = levelNum <= 15 ? 6 : 7;
-            const targetCars = Math.min(4 + Math.floor(levelNum * 0.36), gridSize === 6 ? 13 : 18);
-            const pillarCount = levelNum >= 8 ? Math.min(Math.floor((levelNum - 4) / 7), 4) : 0;
-            const exits = [], numExitsPerSide = gridSize === 6 ? 3 : 4;
+            const gridSize = getGridSizeForLevel(levelNum);
+            const targetByGrid = { 6: Math.min(5 + Math.floor(levelNum * 0.7), 12), 7: Math.min(12 + Math.floor((levelNum - 10) * 0.6), 18), 8: Math.min(18 + Math.floor((levelNum - 20) * 0.55), 26), 9: Math.min(24 + Math.floor((levelNum - 35) * 0.8), 34), 10: Math.min(30 + (levelNum - 47) * 3, 40) };
+            const targetCars = targetByGrid[gridSize] || 12;
+            const pillarCount = levelNum >= 8 ? Math.min(Math.floor((levelNum - 4) / 7), gridSize >= 8 ? 6 : 4) : 0;
+            const exits = [], numExitsPerSide = Math.max(3, Math.ceil(gridSize * 0.55));
             const candidateIndices = Array.from({ length: gridSize }, (_, i) => i);
             ['TOP', 'BOTTOM', 'LEFT', 'RIGHT'].forEach(side => {
                 const shuffled = [...candidateIndices].sort(() => rand() - 0.5);
                 for (let i = 0; i < numExitsPerSide; i++) exits.push({ side, index: shuffled[i] });
             });
-            const hasExit = (side, index) => exits.some(e => e.side === side && e.index === index);
             const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
             const pillars = [];
             let pAttempts = 0;
-            while (pillars.length < pillarCount && pAttempts < 60) {
+            while (pillars.length < pillarCount && pAttempts < 90) {
                 pAttempts++;
                 const r = 1 + Math.floor(rand() * (gridSize - 2)), c = 1 + Math.floor(rand() * (gridSize - 2));
                 if (occ[r][c] === null) { occ[r][c] = 'PILLAR'; pillars.push({ r, c }); }
             }
             const generatedCars = [];
             let carId = 1, attempts = 0;
-            while (generatedCars.length < targetCars && attempts < 350) {
+            const maxAttempts = gridSize >= 8 ? 950 : 480;
+            while (generatedCars.length < targetCars && attempts < maxAttempts) {
                 attempts++;
-                const len = rand() < 0.72 ? 2 : 3;
+                const roll = rand();
+                let len = 2;
+                if (gridSize >= 8 && roll > 0.90) len = 4;
+                else if (roll > 0.68) len = 3;
+                else if (roll < 0.16 && levelNum >= 3) len = 1;
+
                 const dir = ['U', 'D', 'L', 'R'][Math.floor(rand() * 4)];
-                let r, c;
-                if (dir === 'U' || dir === 'D') {
-                    r = Math.floor(rand() * (gridSize - len + 1)); c = Math.floor(rand() * gridSize);
-                    if ((dir === 'U' && !hasExit('TOP', c)) || (dir === 'D' && !hasExit('BOTTOM', c))) continue;
-                } else {
-                    r = Math.floor(rand() * gridSize); c = Math.floor(rand() * (gridSize - len + 1));
-                    if ((dir === 'L' && !hasExit('LEFT', r)) || (dir === 'R' && !hasExit('RIGHT', r))) continue;
-                }
+                const isVert = dir === 'U' || dir === 'D';
+                const r = isVert ? Math.floor(rand() * (gridSize - len + 1)) : Math.floor(rand() * gridSize);
+                const c = isVert ? Math.floor(rand() * gridSize) : Math.floor(rand() * (gridSize - len + 1));
+
                 let bodyFree = true;
                 for (let k = 0; k < len; k++) {
-                    const rr = (dir === 'U' || dir === 'D') ? r + k : r, cc = (dir === 'L' || dir === 'R') ? c + k : c;
+                    const rr = isVert ? r + k : r, cc = isVert ? c : c + k;
                     if (occ[rr][cc] !== null) { bodyFree = false; break; }
                 }
                 if (!bodyFree) continue;
-                let pathClear = true;
-                if (dir === 'U') { for (let rr = r - 1; rr >= 0; rr--) if (occ[rr][c] !== null) pathClear = false; }
-                else if (dir === 'D') { for (let rr = r + len; rr < gridSize; rr++) if (occ[rr][c] !== null) pathClear = false; }
-                else if (dir === 'L') { for (let cc = c - 1; cc >= 0; cc--) if (occ[r][cc] !== null) pathClear = false; }
-                else { for (let cc = c + len; cc < gridSize; cc++) if (occ[r][cc] !== null) pathClear = false; }
-                if (!pathClear) continue;
+                const cand = { id: carId, r, c, len, dir };
+                if (!isPathClearOnOcc(occ, gridSize, exits, cand)) continue;
+
                 for (let k = 0; k < len; k++) {
-                    const rr = (dir === 'U' || dir === 'D') ? r + k : r, cc = (dir === 'L' || dir === 'R') ? c + k : c;
+                    const rr = isVert ? r + k : r, cc = isVert ? c : c + k;
                     occ[rr][cc] = carId;
                 }
-                const pool = len === 3 ? STYLES_LEN3 : STYLES_LEN2;
+                const pool = STYLES_BY_LEN[len];
                 generatedCars.push({ id: carId++, r, c, len, dir, styleIdx: pool[Math.floor(rand() * pool.length)], exited: false });
             }
-            const pedestrians = [], pedCount = levelNum >= 6 ? Math.min(1 + Math.floor((levelNum - 5) / 12), 3) : 0;
+
+            const stuck = verifySolvable(gridSize, exits, pillars, generatedCars);
+            const solvableCars = stuck.size > 0 ? generatedCars.filter(c => !stuck.has(c.id)) : generatedCars;
+
+            const pedestrians = [], pedCount = levelNum >= 6 ? Math.min(1 + Math.floor((levelNum - 5) / 10), 4) : 0;
             const sides = ['TOP', 'BOTTOM', 'LEFT', 'RIGHT'];
             for (let i = 0; i < pedCount; i++) {
-                pedestrians.push({ id: i + 1, side: sides[i % 4], pos: (i * 0.35 + 0.15) % 0.85, speed: 0.16 + (levelNum % 5) * 0.02, dir: i % 2 === 0 ? 1 : -1, icon: i % 2 === 0 ? '🚶' : '🏃' });
+                pedestrians.push({ id: i + 1, side: sides[i % 4], pos: (i * 0.29 + 0.15) % 0.85, speed: 0.15 + (levelNum % 5) * 0.02, dir: i % 2 === 0 ? 1 : -1, icon: i % 2 === 0 ? '🚶' : '🏃' });
             }
-            return { gridSize, exits, pillars, cars: generatedCars, pedestrians, parMoves: generatedCars.length };
+            return { gridSize, exits, pillars, cars: solvableCars, pedestrians, parMoves: solvableCars.length };
         }
 
         function goHome() {
@@ -452,6 +579,7 @@
             game.craneMode = false;
             document.getElementById('modal-end').classList.add('hidden');
             document.getElementById('modal-levels').classList.add('hidden');
+            document.getElementById('modal-fleet').classList.add('hidden');
             document.getElementById('screen-game').classList.add('hidden');
             document.getElementById('screen-home').classList.remove('hidden');
             document.getElementById('btn-home').classList.add('hidden');
@@ -459,14 +587,105 @@
         }
         function openLevelsModal() { renderHome(); document.getElementById('modal-levels').classList.remove('hidden'); }
         function closeLevelsModal() { document.getElementById('modal-levels').classList.add('hidden'); }
+        function openFleetModal() { renderFleetModal(); document.getElementById('modal-fleet').classList.remove('hidden'); }
+        function closeFleetModal() { document.getElementById('modal-fleet').classList.add('hidden'); }
+
+        function buildVehicleInnerHtml(style, dir, isPreview = false) {
+            const isVert = dir === 'U' || dir === 'D';
+            const arrowDeg = { U: 0, R: 90, D: 180, L: 270 }[dir], gradDir = isVert ? '180deg' : '90deg';
+            const frontPos = { U: 'top-1 left-2 right-2 flex-row justify-between', D: 'bottom-1 left-2 right-2 flex-row justify-between', L: 'left-1 top-1.5 bottom-1.5 flex-col justify-between', R: 'right-1 top-1.5 bottom-1.5 flex-col justify-between' }[dir];
+            const rearPos = { U: 'bottom-1 left-2.5 right-2.5 flex-row justify-between', D: 'top-1 left-2.5 right-2.5 flex-row justify-between', L: 'right-1 top-2 bottom-2 flex-col justify-between', R: 'left-1 top-2 bottom-2 flex-col justify-between' }[dir];
+
+            let tiresHtml = '';
+            if (style.len === 1) {
+                tiresHtml = isVert
+                    ? `<span class="car-tire left-1/2 -translate-x-1/2 -top-[3px] w-[26%] h-[5px]"></span><span class="car-tire left-1/2 -translate-x-1/2 -bottom-[3px] w-[26%] h-[5px]"></span>`
+                    : `<span class="car-tire top-1/2 -translate-y-1/2 -left-[3px] h-[26%] w-[5px]"></span><span class="car-tire top-1/2 -translate-y-1/2 -right-[3px] h-[26%] w-[5px]"></span>`;
+            } else {
+                const axlePositions = style.len === 4 ? ['9%', '32%', '62%', '85%'] : style.len === 3 ? ['10%', '44%', '78%'] : ['14%', '66%'];
+                const tireLen = style.len === 4 ? '11%' : style.len === 3 ? '14%' : '20%';
+                tiresHtml = axlePositions.map(pos => isVert
+                    ? `<span class="car-tire -left-[3px] w-[4px]" style="top:${pos};height:${tireLen}"></span><span class="car-tire -right-[3px] w-[4px]" style="top:${pos};height:${tireLen}"></span>`
+                    : `<span class="car-tire -top-[3px] h-[4px]" style="left:${pos};width:${tireLen}"></span><span class="car-tire -bottom-[3px] h-[4px]" style="left:${pos};width:${tireLen}"></span>`
+                ).join('');
+            }
+
+            const glassBox = style.len === 1 ? 'w-[68%] h-[68%]' : (isVert ? 'w-[78%] h-[62%]' : 'w-[62%] h-[78%]');
+            const roofBox = style.len === 1 ? 'w-[72%] h-[72%]' : (isVert ? 'w-[80%] h-[58%]' : 'w-[58%] h-[80%]');
+            const arrowColor = style.kind === 'limo' ? '#fbbf24' : style.kind === 'ambulance' ? '#dc2626' : style.border;
+
+            let extraDetail = '';
+            if (style.kind === 'motorbike') {
+                extraDetail = isVert
+                    ? `<div class="absolute top-[16%] left-1/2 -translate-x-1/2 w-[78%] h-[3px] rounded-full bg-slate-200 pointer-events-none z-10"></div><div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-[45%] h-[28%] rounded-full bg-slate-900/75 pointer-events-none z-10"></div>`
+                    : `<div class="absolute left-[16%] top-1/2 -translate-y-1/2 h-[78%] w-[3px] rounded-full bg-slate-200 pointer-events-none z-10"></div><div class="absolute right-[18%] top-1/2 -translate-y-1/2 h-[45%] w-[28%] rounded-full bg-slate-900/75 pointer-events-none z-10"></div>`;
+            } else if (style.kind === 'scooter') {
+                const boxPos = { U: 'bottom-1.5 inset-x-[22%] h-[34%]', D: 'top-1.5 inset-x-[22%] h-[34%]', L: 'right-1.5 inset-y-[22%] w-[34%]', R: 'left-1.5 inset-y-[22%] w-[34%]' }[dir];
+                extraDetail = `<div class="absolute ${boxPos} rounded-sm bg-amber-400 border border-amber-700 shadow-sm pointer-events-none z-10"></div>`;
+            } else if (style.kind === 'police') {
+                extraDetail = `<div class="absolute ${isVert ? 'top-[22%] left-1/2 -translate-x-1/2 flex-row' : 'left-[22%] top-1/2 -translate-y-1/2 flex-col'} flex gap-0.5 z-10 pointer-events-none"><span class="w-2.5 h-1.5 rounded-xs bg-red-500 shadow-[0_0_6px_#ef4444]"></span><span class="w-2.5 h-1.5 rounded-xs bg-blue-500 shadow-[0_0_6px_#3b82f6]"></span></div>`;
+            } else if (style.kind === 'taxi') {
+                extraDetail = `<div class="absolute ${isVert ? 'top-[18%] left-1/2 -translate-x-1/2 w-5 h-2' : 'left-[18%] top-1/2 -translate-y-1/2 w-2 h-5'} rounded-xs bg-slate-900 border border-amber-300 z-10 pointer-events-none"></div>`;
+            } else if (style.kind === 'ambulance') {
+                extraDetail = `<span class="absolute ${isVert ? 'bottom-[14%]' : 'right-[14%]'} text-[10px] font-black text-red-600 leading-none z-10 pointer-events-none">✚</span>`;
+            } else if (style.kind === 'sports') {
+                extraDetail = isVert
+                    ? `<div class="absolute inset-y-1 left-1/2 -translate-x-1/2 flex gap-1 opacity-60 pointer-events-none"><span class="w-[2px] h-full bg-white"></span><span class="w-[2px] h-full bg-white"></span></div><div class="absolute bottom-1 inset-x-1.5 h-[3px] rounded-full bg-slate-950/75 pointer-events-none"></div>`
+                    : `<div class="absolute inset-x-1 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-60 pointer-events-none"><span class="h-[2px] w-full bg-white"></span><span class="h-[2px] w-full bg-white"></span></div><div class="absolute left-1 inset-y-1.5 w-[3px] rounded-full bg-slate-950/75 pointer-events-none"></div>`;
+            } else if (style.kind === 'pickup') {
+                const bedPos = { U: 'bottom-1.5 inset-x-2 h-[32%]', D: 'top-1.5 inset-x-2 h-[32%]', L: 'right-1.5 inset-y-2 w-[32%]', R: 'left-1.5 inset-y-2 w-[32%]' }[dir];
+                extraDetail = `<div class="absolute ${bedPos} rounded-md bg-slate-900/75 border border-emerald-200/35 shadow-inner pointer-events-none"></div>`;
+            } else if (style.kind === 'suv') {
+                extraDetail = isVert
+                    ? `<div class="absolute inset-y-[22%] left-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-y-[22%] right-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`
+                    : `<div class="absolute inset-x-[22%] top-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-x-[22%] bottom-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`;
+            } else if (style.kind === 'van') {
+                extraDetail = `<div class="absolute ${isVert ? 'top-[28%] left-1.5 h-[40%] w-[3px]' : 'left-[28%] top-1.5 w-[40%] h-[3px]'} rounded-full bg-amber-300 pointer-events-none z-10"></div>`;
+            } else if (style.kind === 'firetruck') {
+                extraDetail = isVert
+                    ? `<div class="absolute inset-y-[14%] left-1/2 -translate-x-1/2 w-2.5 border-x-2 border-slate-200 opacity-90 pointer-events-none" style="background:repeating-linear-gradient(180deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`
+                    : `<div class="absolute inset-x-[14%] top-1/2 -translate-y-1/2 h-2.5 border-y-2 border-slate-200 opacity-90 pointer-events-none" style="background:repeating-linear-gradient(90deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`;
+            } else if (style.kind === 'truck') {
+                const trailerPos = { U: 'bottom-1.5 inset-x-1.5 h-[68%]', D: 'top-1.5 inset-x-1.5 h-[68%]', L: 'right-1.5 inset-y-1.5 w-[68%]', R: 'left-1.5 inset-y-1.5 w-[68%]' }[dir];
+                extraDetail = `<div class="absolute ${trailerPos} rounded-lg bg-gradient-to-br from-white to-slate-200 border border-slate-300 shadow-inner pointer-events-none"></div>`;
+            } else if (style.kind === 'bus') {
+                extraDetail = isVert
+                    ? `<div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/55 pointer-events-none"></div><div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/55 pointer-events-none"></div>`
+                    : `<div class="absolute left-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/55 pointer-events-none"></div><div class="absolute right-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/55 pointer-events-none"></div>`;
+            } else if (style.kind === 'limo') {
+                extraDetail = `<div class="absolute inset-1 rounded-[10px] border border-amber-400/55 pointer-events-none"></div>`;
+            } else if (style.kind === 'container') {
+                const boxPos = { U: 'bottom-1 inset-x-1.5 h-[72%]', D: 'top-1 inset-x-1.5 h-[72%]', L: 'right-1 inset-y-1.5 w-[72%]', R: 'left-1 inset-y-1.5 w-[72%]' }[dir];
+                const ribs = isVert ? 'repeating-linear-gradient(180deg,#15803d 0 4px,#166534 4px 7px)' : 'repeating-linear-gradient(90deg,#15803d 0 4px,#166534 4px 7px)';
+                extraDetail = `<div class="absolute ${boxPos} rounded-md border border-emerald-200/40 shadow-inner pointer-events-none" style="background:${ribs}"></div>`;
+            }
+
+            const arrowSvg = isPreview ? '' : `<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="${arrowColor}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${arrowDeg}deg)"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>`;
+            const lightsHtml = style.len === 1
+                ? `<div class="absolute ${frontPos} flex pointer-events-none z-10"><span class="car-headlight w-2 h-1.5 rounded-full mx-auto"></span></div>`
+                : `<div class="absolute ${frontPos} flex pointer-events-none z-10"><span class="car-headlight w-2 h-1.5 rounded-full"></span><span class="car-headlight w-2 h-1.5 rounded-full"></span></div><div class="absolute ${rearPos} flex pointer-events-none z-10"><span class="w-1.5 h-1 rounded-full bg-rose-500"></span><span class="w-1.5 h-1 rounded-full bg-rose-500"></span></div>`;
+
+            return `${tiresHtml}<div class="car-3d-body flex items-center justify-center overflow-hidden" style="--car-edge:${style.border};background:linear-gradient(${gradDir},${style.hi} 0%,${style.body} 48%,${style.lo} 100%);">${lightsHtml}${extraDetail}<div class="car-glass ${glassBox} rounded-lg flex items-center justify-center relative overflow-hidden"><div class="car-roof ${roofBox} rounded-md flex items-center justify-center" style="background:linear-gradient(145deg,${style.kind === 'limo' ? '#475569' : '#ffffff'} 0%,${style.roof} 100%);">${arrowSvg}</div></div></div>`;
+        }
+
+        function renderFleetModal() {
+            const grid = document.getElementById('fleet-grid');
+            grid.innerHTML = CAR_STYLES.map(style => {
+                const w = style.len === 1 ? 'w-10 h-10' : style.len === 2 ? 'w-20 h-10' : style.len === 3 ? 'w-24 h-10' : 'w-28 h-10';
+                return `<div class="rounded-2xl bg-slate-500/10 border border-slate-500/20 p-3 flex flex-col items-center gap-2"><div class="h-12 flex items-center justify-center"><div class="relative ${w}" style="--s:0.85">${buildVehicleInnerHtml(style, 'R', true)}</div></div><div class="text-center"><div class="font-sign text-xs font-bold leading-tight">${style.name}</div><div class="text-[10px] opacity-70 font-semibold">${style.len}×1 ô</div></div></div>`;
+            }).join('');
+        }
 
         function renderHome() {
+            const latestGrid = getGridSizeForLevel(saveData.unlockedLevel);
             document.getElementById('home-exit-num').textContent = String(saveData.unlockedLevel).padStart(2, '0');
+            document.getElementById('hud-grid-badge').textContent = `${latestGrid}×${latestGrid}`;
             document.getElementById('home-progress-text').textContent = `${saveData.unlockedLevel}/50`;
-            document.getElementById('btn-continue-title').textContent = `Bãi Đỗ Màn ${saveData.unlockedLevel} đang chờ giải tỏa`;
+            document.getElementById('btn-continue-title').textContent = `Bãi Đỗ Màn ${saveData.unlockedLevel} (${latestGrid}×${latestGrid}) đang chờ`;
             document.getElementById('home-cta-sub').textContent = `Vào thẳng Bãi ${saveData.unlockedLevel}`;
             const totalStars = Object.values(saveData.levelStars).reduce((a, b) => a + b, 0);
-            document.getElementById('total-stars-badge').textContent = `${totalStars}/150`;
+            document.getElementById('total-stars-badge').textContent = `${totalStars}/150 ★`;
+            document.getElementById('home-star-bar').style.width = `${Math.round((totalStars / 150) * 100)}%`;
 
             document.getElementById('chapter-tabs').innerHTML = CHAPTERS.map(ch => {
                 const active = ch.id === activeChapter;
@@ -477,6 +696,7 @@
             grid.innerHTML = '';
             for (let lvl = ch.start; lvl <= ch.end; lvl++) {
                 const unlocked = lvl <= saveData.unlockedLevel, isCurrent = lvl === saveData.unlockedLevel, stars = saveData.levelStars[lvl] || 0;
+                const n = getGridSizeForLevel(lvl);
                 const btn = document.createElement('button');
                 btn.className = `rounded-2xl p-3 border-2 flex items-center justify-between sm:flex-col sm:justify-center gap-1 transition active:scale-95 ${
                     isCurrent
@@ -487,7 +707,7 @@
                 }`;
                 if (unlocked) {
                     btn.onclick = () => { closeLevelsModal(); startLevel(lvl); };
-                    const tag = lvl >= 16 ? '7×7 🚶' : lvl >= 6 ? '6×6 🚶' : '6×6';
+                    const tag = `${n}×${n}${lvl >= 6 ? ' 🚶' : ''}`;
                     let starsHtml = '<div class="flex gap-0.5 text-xs">';
                     for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= stars ? (isCurrent ? 'text-slate-950' : 'text-amber-500') : 'opacity-30'}">★</span>`;
                     starsHtml += '</div>';
@@ -505,7 +725,7 @@
             sfx.hint();
             const data = generateSolvableLevel(levelNum);
             game = {
-                level: levelNum, gridSize: data.gridSize, exits: data.exits,
+                level: levelNum, gridSize: data.gridSize, baseGridSize: data.gridSize, exits: data.exits,
                 initialCars: data.cars.map(c => ({ ...c })),
                 initialPillars: data.pillars.map(p => ({ ...p })),
                 initialPedestrians: data.pedestrians.map(p => ({ ...p })),
@@ -526,6 +746,7 @@
 
         function restartLevel() {
             document.getElementById('modal-end').classList.add('hidden');
+            game.gridSize = game.baseGridSize;
             game.cars = game.initialCars.map(c => ({ ...c, exited: false }));
             game.pillars = game.initialPillars.map(p => ({ ...p }));
             game.pedestrians = game.initialPedestrians.map(p => ({ ...p }));
@@ -534,20 +755,71 @@
             game.animatingCarIds.clear();
             document.getElementById('crane-banner').classList.add('hidden');
             document.getElementById('lot-outer-frame').classList.remove('crane-active-board');
-            renderVehicles(); renderPedestrians(); updateGameHeader();
+            buildParkingGridAndBarriers(); renderVehicles(); renderPedestrians(); updateGameHeader();
+        }
+
+        function expandParkingLot() {
+            if (game.isOver) return;
+            if (game.gridSize >= 10) { showToast('Bãi đã đạt kích thước tối đa 10×10!'); return; }
+            const newN = game.gridSize + 1;
+            game.gridSize = newN;
+            game.exits.push({ side: 'BOTTOM', index: newN - 1 }, { side: 'RIGHT', index: newN - 1 });
+            if (newN % 2 === 0) game.exits.push({ side: 'TOP', index: newN - 1 }, { side: 'LEFT', index: newN - 1 });
+
+            // Add 1-2 extra solvable vehicles in the newly expanded perimeter lane
+            const occ = Array.from({ length: newN }, () => Array(newN).fill(null));
+            game.pillars.forEach(p => { occ[p.r][p.c] = 'PILLAR'; });
+            game.cars.forEach(car => {
+                if (car.exited) return;
+                for (let k = 0; k < car.len; k++) {
+                    const rr = (car.dir === 'U' || car.dir === 'D') ? car.r + k : car.r;
+                    const cc = (car.dir === 'L' || car.dir === 'R') ? car.c + k : car.c;
+                    occ[rr][cc] = car.id;
+                }
+            });
+            let nextId = game.cars.reduce((m, c) => Math.max(m, c.id), 0) + 1;
+            const candidates = [
+                { r: newN - 1, c: Math.max(0, newN - 3), len: 2, dir: 'R' },
+                { r: Math.max(0, newN - 3), c: newN - 1, len: 2, dir: 'D' }
+            ];
+            let added = 0;
+            candidates.forEach(cand => {
+                const isVert = cand.dir === 'U' || cand.dir === 'D';
+                let free = true;
+                for (let k = 0; k < cand.len; k++) {
+                    const rr = isVert ? cand.r + k : cand.r, cc = isVert ? cand.c : cand.c + k;
+                    if (occ[rr][cc] !== null) { free = false; break; }
+                }
+                if (free && isPathClearOnOcc(occ, newN, game.exits, cand)) {
+                    const pool = STYLES_BY_LEN[cand.len];
+                    const styleIdx = pool[(nextId + newN) % pool.length];
+                    game.cars.push({ id: nextId++, ...cand, styleIdx, exited: false });
+                    for (let k = 0; k < cand.len; k++) occ[isVert ? cand.r + k : cand.r][isVert ? cand.c : cand.c + k] = nextId;
+                    added++;
+                }
+            });
+
+            sfx.hint();
+            buildParkingGridAndBarriers(); renderVehicles(); updateGameHeader();
+            showToast(`Đã co dãn bãi lên ${newN}×${newN}${added ? ` (+${added} xe)` : ''}!`);
         }
 
         function updateGameHeader() {
+            const tierText = `${game.gridSize}×${game.gridSize}`;
             document.getElementById('game-level-label').textContent = `Bãi ${game.level}`;
+            document.getElementById('hud-lot-tier').textContent = tierText;
+            document.getElementById('hud-grid-badge').textContent = tierText;
             document.getElementById('moves-display').textContent = game.moves;
             document.getElementById('cars-left-display').textContent = game.cars.filter(c => !c.exited).length;
+            document.getElementById('expand-sub-label').textContent = game.gridSize >= 10 ? 'Tối đa 10×10' : `Mở rộng ${game.gridSize + 1}×${game.gridSize + 1}`;
             const heartsBox = document.getElementById('hearts-container');
             heartsBox.innerHTML = '';
             for (let i = 1; i <= 3; i++) heartsBox.innerHTML += `<span class="text-sm ${i <= game.lives ? 'text-rose-400' : 'text-white/25'}">♥</span>`;
         }
 
         function buildParkingGridAndBarriers() {
-            const N = game.gridSize, gridLines = document.getElementById('parking-grid-lines');
+            const N = game.gridSize, lotBox = document.getElementById('parking-lot-box'), gridLines = document.getElementById('parking-grid-lines');
+            lotBox.style.setProperty('--grid-n', N);
             gridLines.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
             gridLines.style.gridTemplateRows = `repeat(${N}, 1fr)`;
             gridLines.innerHTML = '';
@@ -574,37 +846,15 @@
         function renderVehicles() {
             const layer = document.getElementById('vehicles-layer');
             layer.innerHTML = '';
-            const N = game.gridSize, cellPct = 100 / N, padPct = 1.1;
+            const N = game.gridSize, cellPct = 100 / N, padPct = Math.max(0.45, 5.4 / N);
             game.cars.forEach(car => {
                 if (car.exited) return;
-                const isVert = car.dir === 'U' || car.dir === 'D', style = CAR_STYLES[car.styleIdx];
+                const isVert = car.dir === 'U' || car.dir === 'D', style = CAR_STYLES[car.styleIdx] || CAR_STYLES[0];
                 const el = document.createElement('div');
                 el.id = `car-${car.id}`;
                 el.style.cssText = `left:${car.c * cellPct + padPct}%;top:${car.r * cellPct + padPct}%;width:${(isVert ? 1 : car.len) * cellPct - padPct * 2}%;height:${(isVert ? car.len : 1) * cellPct - padPct * 2}%;`;
                 el.className = `car-entity ${game.hintCarId === car.id ? 'car-hinted rounded-[14px]' : ''}`;
-                const arrowDeg = { U: 0, R: 90, D: 180, L: 270 }[car.dir], gradDir = isVert ? '180deg' : '90deg';
-                const frontPos = { U: 'top-1 left-2 right-2 flex-row justify-between', D: 'bottom-1 left-2 right-2 flex-row justify-between', L: 'left-1 top-2 bottom-2 flex-col justify-between', R: 'right-1 top-2 bottom-2 flex-col justify-between' }[car.dir];
-                const rearPos = { U: 'bottom-1 left-2.5 right-2.5 flex-row justify-between', D: 'top-1 left-2.5 right-2.5 flex-row justify-between', L: 'right-1 top-2.5 bottom-2.5 flex-col justify-between', R: 'left-1 top-2.5 bottom-2.5 flex-col justify-between' }[car.dir];
-                const tiresHtml = isVert
-                    ? (car.len === 3 ? `<span class="car-tire -left-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[10%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] top-[44%] w-[4px] h-[14%]"></span><span class="car-tire -left-[3px] bottom-[10%] w-[4px] h-[14%]"></span><span class="car-tire -right-[3px] bottom-[10%] w-[4px] h-[14%]"></span>` : `<span class="car-tire -left-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] top-[14%] w-[4px] h-[20%]"></span><span class="car-tire -left-[3px] bottom-[14%] w-[4px] h-[20%]"></span><span class="car-tire -right-[3px] bottom-[14%] w-[4px] h-[20%]"></span>`)
-                    : (car.len === 3 ? `<span class="car-tire -top-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[10%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] left-[44%] h-[4px] w-[14%]"></span><span class="car-tire -top-[3px] right-[10%] h-[4px] w-[14%]"></span><span class="car-tire -bottom-[3px] right-[10%] h-[4px] w-[14%]"></span>` : `<span class="car-tire -top-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] left-[14%] h-[4px] w-[20%]"></span><span class="car-tire -top-[3px] right-[14%] h-[4px] w-[20%]"></span><span class="car-tire -bottom-[3px] right-[14%] h-[4px] w-[20%]"></span>`);
-                const glassBox = isVert ? 'w-[78%] h-[62%]' : 'w-[62%] h-[78%]', roofBox = isVert ? 'w-[80%] h-[58%]' : 'w-[58%] h-[80%]';
-                const arrowColor = style.kind === 'limo' ? '#fbbf24' : style.kind === 'ambulance' ? '#dc2626' : style.border;
-
-                let extraDetail = '';
-                if (style.kind === 'police') extraDetail = `<div class="absolute ${isVert ? 'top-[22%] left-1/2 -translate-x-1/2 flex-row' : 'left-[22%] top-1/2 -translate-y-1/2 flex-col'} flex gap-0.5 z-10 pointer-events-none"><span class="w-2.5 h-1.5 rounded-xs bg-red-500 shadow-[0_0_6px_#ef4444]"></span><span class="w-2.5 h-1.5 rounded-xs bg-blue-500 shadow-[0_0_6px_#3b82f6]"></span></div>`;
-                else if (style.kind === 'taxi') extraDetail = `<div class="absolute ${isVert ? 'top-[18%] left-1/2 -translate-x-1/2 w-5 h-2' : 'left-[18%] top-1/2 -translate-y-1/2 w-2 h-5'} rounded-xs bg-slate-900 border border-amber-300 z-10 pointer-events-none"></div>`;
-                else if (style.kind === 'ambulance') extraDetail = `<span class="absolute ${isVert ? 'bottom-[15%]' : 'right-[15%]'} text-[10px] font-black text-red-600 leading-none z-10 pointer-events-none">✚</span>`;
-                else if (style.kind === 'sports') extraDetail = isVert ? `<div class="absolute inset-y-1 left-1/2 -translate-x-1/2 flex gap-1 opacity-55 pointer-events-none"><span class="w-[2px] h-full bg-white"></span><span class="w-[2px] h-full bg-white"></span></div>` : `<div class="absolute inset-x-1 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-55 pointer-events-none"><span class="h-[2px] w-full bg-white"></span><span class="h-[2px] w-full bg-white"></span></div>`;
-                else if (style.kind === 'pickup') { const bedPos = { U: 'bottom-1.5 inset-x-2 h-[32%]', D: 'top-1.5 inset-x-2 h-[32%]', L: 'right-1.5 inset-y-2 w-[32%]', R: 'left-1.5 inset-y-2 w-[32%]' }[car.dir]; extraDetail = `<div class="absolute ${bedPos} rounded-md bg-slate-900/75 border border-emerald-200/35 shadow-inner pointer-events-none"></div>`; }
-                else if (style.kind === 'suv') extraDetail = isVert ? `<div class="absolute inset-y-[22%] left-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-y-[22%] right-[18%] w-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>` : `<div class="absolute inset-x-[22%] top-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div><div class="absolute inset-x-[22%] bottom-[18%] h-[2px] bg-slate-900/45 rounded-full pointer-events-none"></div>`;
-                else if (style.kind === 'firetruck') extraDetail = isVert ? `<div class="absolute inset-y-[14%] left-1/2 -translate-x-1/2 w-2.5 border-x-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(180deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>` : `<div class="absolute inset-x-[14%] top-1/2 -translate-y-1/2 h-2.5 border-y-2 border-slate-200 opacity-85 pointer-events-none" style="background:repeating-linear-gradient(90deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 6px)"></div>`;
-                else if (style.kind === 'truck') { const trailerPos = { U: 'bottom-1.5 inset-x-1.5 h-[68%]', D: 'top-1.5 inset-x-1.5 h-[68%]', L: 'right-1.5 inset-y-1.5 w-[68%]', R: 'left-1.5 inset-y-1.5 w-[68%]' }[car.dir]; extraDetail = `<div class="absolute ${trailerPos} rounded-lg bg-gradient-to-br from-white to-slate-200 border border-slate-300 shadow-inner pointer-events-none"></div>`; }
-                else if (style.kind === 'bus') extraDetail = isVert ? `<div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-3.5 h-3 rounded-xs bg-white/50 pointer-events-none"></div>` : `<div class="absolute left-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div><div class="absolute right-[18%] top-1/2 -translate-y-1/2 h-3.5 w-3 rounded-xs bg-white/50 pointer-events-none"></div>`;
-                else if (style.kind === 'limo') extraDetail = `<div class="absolute inset-1 rounded-[10px] border border-amber-400/55 pointer-events-none"></div>`;
-
-                const arrowSvg = `<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="${arrowColor}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${arrowDeg}deg)"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>`;
-                el.innerHTML = `${tiresHtml}<div class="car-3d-body flex items-center justify-center overflow-hidden" style="--car-edge:${style.border};background:linear-gradient(${gradDir},${style.hi} 0%,${style.body} 48%,${style.lo} 100%);"><div class="absolute ${frontPos} flex pointer-events-none z-10"><span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span><span class="w-2 h-1.5 rounded-full bg-yellow-100 shadow-[0_0_6px_#fef08a]"></span></div><div class="absolute ${rearPos} flex pointer-events-none z-10"><span class="w-1.5 h-1 rounded-full bg-rose-400"></span><span class="w-1.5 h-1 rounded-full bg-rose-400"></span></div>${extraDetail}<div class="car-glass ${glassBox} rounded-lg flex items-center justify-center relative overflow-hidden"><div class="car-roof ${roofBox} rounded-md flex items-center justify-center" style="background:linear-gradient(145deg,${style.kind === 'limo' ? '#475569' : '#ffffff'} 0%,${style.roof} 100%);">${arrowSvg}</div></div></div>`;
+                el.innerHTML = buildVehicleInnerHtml(style, car.dir, false);
                 attachCarInteraction(el, car);
                 layer.appendChild(el);
             });
@@ -706,7 +956,7 @@
             if (res.clear) {
                 sfx.carExit(); game.animatingCarIds.add(car.id);
                 carEl.classList.remove('car-hinted'); carEl.classList.add('exiting');
-                const flyDist = 340;
+                const flyDist = 360;
                 carEl.style.transform = `translate(${car.dir === 'L' ? -flyDist : car.dir === 'R' ? flyDist : 0}px, ${car.dir === 'U' ? -flyDist : car.dir === 'D' ? flyDist : 0}px)`;
                 carEl.style.opacity = '0';
                 setTimeout(() => { car.exited = true; game.animatingCarIds.delete(car.id); renderVehicles(); updateGameHeader(); checkWinCondition(); }, 340);
@@ -774,7 +1024,7 @@
             saveData.coins += 10; updateCoinDisplay(); persistSave();
 
             const modal = document.getElementById('modal-end');
-            document.getElementById('end-badge').textContent = `BÃI ${game.level}`;
+            document.getElementById('end-badge').textContent = `BÃI ${game.level} (${game.gridSize}×${game.gridSize})`;
             document.getElementById('end-badge').className = 'inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-2 bg-emerald-500/20 text-emerald-500';
             document.getElementById('end-title').textContent = 'GIẢI TỎA XONG!';
             document.getElementById('end-subtitle').textContent = 'Toàn bộ phương tiện đã rời bãi an toàn';
@@ -807,10 +1057,10 @@
         function handleNextLevel() { if (game.level < 50) startLevel(game.level + 1); }
 
         window.addEventListener('DOMContentLoaded', () => {
-    loadSave(); renderHome();
-    const _ep = new URLSearchParams(location.search);
-    if (_ep.get('embed') === '1') { const _d = _ep.get('difficulty'); startLevel(_d === 'extreme' ? 50 : _d === 'hard' ? 35 : 1); }
-});
+            loadSave(); renderHome();
+            const _ep = new URLSearchParams(location.search);
+            if (_ep.get('embed') === '1') { const _d = _ep.get('difficulty'); startLevel(_d === 'extreme' ? 50 : _d === 'hard' ? 35 : 1); }
+        });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/cloud-save.js"></script>
