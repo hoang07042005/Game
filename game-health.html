@@ -123,20 +123,62 @@
     .toolbar-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     .online-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: #16a34a; margin-right: 4px; }
     .issue-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .dbg-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .dbg-head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .dbg-actions { display: flex; align-items: center; gap: 6px; }
+    .dbg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--play-surface); color: var(--play-text); border: 1px solid var(--play-border); cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease; }
+    .dbg-btn:hover { background: var(--play-surface-hover); }
+    .dbg-subtitle { display: none; font-size: 11px; color: var(--play-muted); font-weight: 600; }
+    @media (min-width: 640px) {
+      .dbg-head { flex-direction: row; align-items: center; justify-content: space-between; }
+      .dbg-head-top { justify-content: flex-start; }
+      .dbg-subtitle { display: inline; }
+    }
     .dbg-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .dbg-kpi { background: var(--play-bg); border: 1px solid var(--play-border); border-radius: 10px; padding: 7px 6px; text-align: center; min-width: 0; }
-    .dbg-kpi-label { font-size: 10px; color: var(--play-muted); font-weight: 600; line-height: 1.2; }
-    .dbg-kpi-val { font-size: 15px; font-weight: 800; margin-top: 2px; line-height: 1.15; }
-    .dbg-log-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--play-border); border-radius: 12px; background: var(--play-bg); padding: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.45; }
-    .dbg-log-row { display: flex; align-items: flex-start; gap: 6px; padding: 3px 6px; border-radius: 6px; }
+    .dbg-kpi { background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 12px; padding: 8px 4px; text-align: center; min-width: 0; transition: background-color 0.2s ease, border-color 0.2s ease; }
+    .dbg-kpi.has-issue { background: var(--crit-bg); border-color: transparent; }
+    .dbg-kpi-label { font-size: 10px; color: var(--play-muted); font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dbg-kpi.has-issue .dbg-kpi-label { color: var(--crit-fg); opacity: 0.9; }
+    .dbg-kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--play-text); }
+    .dbg-kpi.has-issue .dbg-kpi-val { color: var(--crit-fg); }
+    @media (min-width: 640px) { .dbg-kpi-grid { gap: 8px; } .dbg-kpi { padding: 10px 8px; } .dbg-kpi-label { font-size: 11px; } .dbg-kpi-val { font-size: 20px; } }
+    .dbg-filters { display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-wrap: nowrap; -ms-overflow-style: none; scrollbar-width: none; padding-bottom: 2px; }
+    .dbg-filters::-webkit-scrollbar { display: none; }
+    .dbg-pill { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--play-border); background: var(--play-bg); color: var(--play-text); cursor: pointer; white-space: nowrap; flex: 0 0 auto; transition: all 0.15s ease; }
+    .dbg-pill:hover { background: var(--play-surface); }
+    .dbg-pill.active { background: var(--play-green); border-color: var(--play-green); color: #fff; }
+    .dbg-pill-cnt { font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 999px; background: var(--play-surface); color: var(--play-muted); font-variant-numeric: tabular-nums; }
+    .dbg-pill.active .dbg-pill-cnt { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .dbg-log-list { max-height: 220px; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--play-border); border-radius: 12px; background: var(--play-bg); }
+    @media (min-width: 640px) { .dbg-log-list { max-height: 260px; } }
+    .dbg-log-row { padding: 8px 10px; border-bottom: 1px solid var(--play-border); display: flex; flex-direction: column; gap: 3px; transition: background-color 0.12s ease; }
+    .dbg-log-row:last-child { border-bottom: 0; }
     .dbg-log-row:hover { background: var(--play-surface); }
-    .dbg-tag { flex: 0 0 auto; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; }
+    .dbg-log-meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .dbg-log-dot { width: 6px; height: 6px; border-radius: 999px; flex: 0 0 6px; }
+    .dbg-dot-ok { background: var(--ok-bar); }
+    .dbg-dot-warn { background: var(--warn-bar); }
+    .dbg-dot-error { background: var(--crit-bar); }
+    .dbg-dot-info { background: var(--info-fg); }
+    .dbg-tag { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; letter-spacing: 0.03em; text-transform: uppercase; }
     .dbg-tag-ok { background: var(--ok-bg); color: var(--ok-fg); }
     .dbg-tag-warn { background: var(--warn-bg); color: var(--warn-fg); }
     .dbg-tag-error { background: var(--crit-bg); color: var(--crit-fg); }
     .dbg-tag-info { background: var(--info-bg); color: var(--info-fg); }
-    .dbg-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--play-border); background: var(--play-bg); color: var(--play-text); cursor: pointer; white-space: nowrap; }
-    .dbg-pill.active { background: var(--play-green); border-color: var(--play-green); color: #fff; }
+    .dbg-log-game { font-size: 12px; font-weight: 700; color: var(--play-text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dbg-log-time { margin-left: auto; flex: 0 0 auto; font-size: 10.5px; color: var(--play-muted); font-variant-numeric: tabular-nums; }
+    .dbg-log-msg { font-size: 12px; line-height: 1.4; color: var(--play-muted); word-break: break-word; overflow-wrap: anywhere; padding-left: 12px; }
+    .dbg-log-row.is-error .dbg-log-msg { color: var(--crit-fg); }
+    .dbg-log-row.is-warn .dbg-log-msg { color: var(--warn-fg); }
+    @media (min-width: 640px) {
+      .dbg-log-row { flex-direction: row; align-items: baseline; gap: 8px; padding: 7px 12px; }
+      .dbg-log-meta { flex: 0 0 auto; }
+      .dbg-log-msg { padding-left: 0; flex: 1 1 auto; min-width: 0; }
+      .dbg-log-time-desktop { display: inline; margin-left: auto; flex: 0 0 auto; font-size: 10.5px; color: var(--play-muted); font-variant-numeric: tabular-nums; }
+      .dbg-log-meta .dbg-log-time { display: none; }
+    }
+    .dbg-log-time-desktop { display: none; }
+    .dbg-empty { padding: 18px 12px; text-align: center; font-size: 12px; color: var(--play-muted); }
     .dbg-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     @media (min-width: 640px) { .dbg-check-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   </style>
@@ -272,37 +314,6 @@
         <div id="issuesSummaryBody" class="text-xs play-muted">Đang chờ kết quả kiểm tra sức khỏe...</div>
       </section>
 
-      <!-- Live Background Debug Panel -->
-      <section id="debugPanel" class="gh-card p-3.5 sm:p-4 mb-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <h2 class="text-sm font-extrabold">Debug ngầm (HTML / JS / DOM)</h2>
-            <span id="debugStatusBadge" class="issue-chip" style="background:var(--info-bg);color:var(--info-fg);">Đang chờ...</span>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="debugCopyBtn" type="button" class="ghost-btn rounded-full px-2.5 h-7 text-[11px] font-bold">Sao chép log</button>
-            <button id="debugToggleBtn" type="button" class="ghost-btn rounded-full px-2.5 h-7 text-[11px] font-bold" aria-expanded="true">Thu gọn</button>
-          </div>
-        </div>
-        <div class="dbg-kpi-grid mb-2.5">
-          <div class="dbg-kpi"><div class="dbg-kpi-label">Lỗi cú pháp JS</div><div id="dbgSyntaxCount" class="dbg-kpi-val">—</div></div>
-          <div class="dbg-kpi"><div class="dbg-kpi-label">ID trùng</div><div id="dbgDupIdCount" class="dbg-kpi-val">—</div></div>
-          <div class="dbg-kpi"><div class="dbg-kpi-label">DOM ID thiếu</div><div id="dbgMissingIdCount" class="dbg-kpi-val">—</div></div>
-          <div class="dbg-kpi"><div class="dbg-kpi-label">Tài nguyên lỗi</div><div id="dbgAssetErrCount" class="dbg-kpi-val">—</div></div>
-        </div>
-        <div id="debugBody">
-          <div id="debugFilterGroup" class="flex flex-wrap items-center gap-1.5 mb-2">
-            <button type="button" class="dbg-pill active" data-dbg-filter="all">Tất cả</button>
-            <button type="button" class="dbg-pill" data-dbg-filter="error">Lỗi</button>
-            <button type="button" class="dbg-pill" data-dbg-filter="warn">Cảnh báo</button>
-            <button type="button" class="dbg-pill" data-dbg-filter="ok">OK</button>
-          </div>
-          <div id="debugLogList" class="dbg-log-list">
-            <div class="play-muted px-2 py-2">Chưa có log chẩn đoán. Hệ thống sẽ tự động quét ngay khi xác thực Admin.</div>
-          </div>
-        </div>
-      </section>
-
       <!-- Toolbar: Search, Status Filter, Sort, Export, Re-check -->
       <div class="gh-card p-3.5 sm:p-4 mb-5">
         <div class="toolbar-grid">
@@ -353,6 +364,43 @@
           </table>
         </div>
       </div>
+
+      <!-- Live Background Debug Panel -->
+      <section id="debugPanel" class="gh-card p-3.5 sm:p-4 mt-5">
+        <div class="dbg-head">
+          <div class="dbg-head-top">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-sm font-extrabold whitespace-nowrap">Debug ngầm</h2>
+              <span class="dbg-subtitle">HTML · JS · DOM</span>
+            </div>
+            <span id="debugStatusBadge" class="issue-chip shrink-0" style="background:var(--info-bg);color:var(--info-fg);">Đang chờ...</span>
+          </div>
+          <div class="dbg-actions">
+            <button id="debugCopyBtn" type="button" class="dbg-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Sao chép log</span>
+            </button>
+            <button id="debugToggleBtn" type="button" class="dbg-btn" aria-expanded="true">Thu gọn</button>
+          </div>
+        </div>
+        <div class="dbg-kpi-grid mb-3">
+          <div id="dbgCardSyntax" class="dbg-kpi"><div class="dbg-kpi-label">Lỗi cú pháp</div><div id="dbgSyntaxCount" class="dbg-kpi-val">—</div></div>
+          <div id="dbgCardDup" class="dbg-kpi"><div class="dbg-kpi-label">ID trùng</div><div id="dbgDupIdCount" class="dbg-kpi-val">—</div></div>
+          <div id="dbgCardMissing" class="dbg-kpi"><div class="dbg-kpi-label">DOM thiếu</div><div id="dbgMissingIdCount" class="dbg-kpi-val">—</div></div>
+          <div id="dbgCardAsset" class="dbg-kpi"><div class="dbg-kpi-label">Tài nguyên</div><div id="dbgAssetErrCount" class="dbg-kpi-val">—</div></div>
+        </div>
+        <div id="debugBody">
+          <div id="debugFilterGroup" class="dbg-filters mb-2">
+            <button type="button" class="dbg-pill active" data-dbg-filter="all">Tất cả <span id="dbgCntAll" class="dbg-pill-cnt">0</span></button>
+            <button type="button" class="dbg-pill" data-dbg-filter="error">Lỗi <span id="dbgCntErr" class="dbg-pill-cnt">0</span></button>
+            <button type="button" class="dbg-pill" data-dbg-filter="warn">Cảnh báo <span id="dbgCntWarn" class="dbg-pill-cnt">0</span></button>
+            <button type="button" class="dbg-pill" data-dbg-filter="ok">OK <span id="dbgCntOk" class="dbg-pill-cnt">0</span></button>
+          </div>
+          <div id="debugLogList" class="dbg-log-list">
+            <div class="dbg-empty">Chưa có log chẩn đoán. Hệ thống sẽ tự động quét ngay khi xác thực Admin.</div>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -447,7 +495,7 @@
       return Number.isNaN(d.getTime()) ? "--:--:--" : d.toLocaleTimeString("vi-VN", { hour12: false });
     }
     function debugLevelLabel(lv) {
-      return lv === "error" ? "LỖI" : lv === "warn" ? "CẢNH BÁO" : lv === "ok" ? "OK" : "INFO";
+      return lv === "error" ? "ERR" : lv === "warn" ? "WARN" : lv === "ok" ? "OK" : "INFO";
     }
     function pushDebugLog(entry) {
       if (!entry) return;
@@ -477,16 +525,16 @@
         if (m.iconOk === false) assetErr++;
         if (m.bannerOk === false) assetErr++;
       }
-      const setVal = (id, v) => {
-        const el = $(id);
-        if (!el) return;
-        el.textContent = hasData ? fmtNum(v) : "—";
-        el.style.color = !hasData ? "" : v > 0 ? "var(--crit-fg)" : "var(--ok-fg)";
+      const setVal = (cardId, valId, v) => {
+        const el = $(valId);
+        const card = $(cardId);
+        if (el) el.textContent = hasData ? fmtNum(v) : "—";
+        if (card) card.classList.toggle("has-issue", hasData && v > 0);
       };
-      setVal("dbgSyntaxCount", syntaxErr);
-      setVal("dbgDupIdCount", dupIds);
-      setVal("dbgMissingIdCount", missingIds);
-      setVal("dbgAssetErrCount", assetErr);
+      setVal("dbgCardSyntax", "dbgSyntaxCount", syntaxErr);
+      setVal("dbgCardDup", "dbgDupIdCount", dupIds);
+      setVal("dbgCardMissing", "dbgMissingIdCount", missingIds);
+      setVal("dbgCardAsset", "dbgAssetErrCount", assetErr);
     }
     function renderDebugPanel() {
       const badge = $("debugStatusBadge");
@@ -494,15 +542,19 @@
       const errN = debugLogs.filter((l) => l.level === "error").length;
       const warnN = debugLogs.filter((l) => l.level === "warn").length;
       const okN = debugLogs.filter((l) => l.level === "ok").length;
+      $("dbgCntAll").textContent = debugLogs.length;
+      $("dbgCntErr").textContent = errN;
+      $("dbgCntWarn").textContent = warnN;
+      $("dbgCntOk").textContent = okN;
       if (badge) {
         if (isProbing) {
-          badge.textContent = `Đang quét... (${debugLogs.length})`;
+          badge.textContent = `Đang quét · ${debugLogs.length}`;
           badge.style.background = "var(--info-bg)"; badge.style.color = "var(--info-fg)";
         } else if (!debugLogs.length) {
           badge.textContent = "Đang chờ...";
           badge.style.background = "var(--play-surface)"; badge.style.color = "var(--play-muted)";
         } else {
-          badge.textContent = `${errN} lỗi · ${warnN} cảnh báo · ${okN} OK`;
+          badge.textContent = errN ? `${errN} lỗi · ${warnN} cảnh báo` : warnN ? `${warnN} cảnh báo · ${okN} OK` : `${okN} OK · 0 lỗi`;
           badge.style.background = errN ? "var(--crit-bg)" : warnN ? "var(--warn-bg)" : "var(--ok-bg)";
           badge.style.color = errN ? "var(--crit-fg)" : warnN ? "var(--warn-fg)" : "var(--ok-fg)";
         }
@@ -510,15 +562,24 @@
       if (!listEl) return;
       const filtered = debugFilter === "all" ? debugLogs : debugLogs.filter((l) => l.level === debugFilter);
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="play-muted px-2 py-2">${debugLogs.length ? "Không có log khớp bộ lọc này." : "Chưa có log chẩn đoán."}</div>`;
+        const msg = isProbing ? "Đang quét dữ liệu chẩn đoán..." : debugLogs.length ? "Không có log khớp bộ lọc này." : "Chưa có log chẩn đoán.";
+        listEl.innerHTML = `<div class="dbg-empty">${esc(msg)}</div>`;
         return;
       }
-      listEl.innerHTML = filtered.slice(-MAX_DEBUG_LOGS).map((l) => `<div class="dbg-log-row">
-        <span class="play-muted shrink-0">[${esc(formatLogTime(l.ts))}]</span>
-        <span class="dbg-tag dbg-tag-${esc(l.level)}">${esc(debugLevelLabel(l.level))}</span>
-        <span class="font-bold shrink-0">${esc(l.gameTitle)}:</span>
-        <span class="min-w-0" style="word-break:break-word;">${esc(l.message)}</span>
-      </div>`).join("");
+      listEl.innerHTML = filtered.slice(-MAX_DEBUG_LOGS).map((l) => {
+        const t = esc(formatLogTime(l.ts));
+        const lv = esc(l.level);
+        return `<div class="dbg-log-row is-${lv}">
+          <div class="dbg-log-meta">
+            <span class="dbg-log-dot dbg-dot-${lv}"></span>
+            <span class="dbg-tag dbg-tag-${lv}">${esc(debugLevelLabel(l.level))}</span>
+            <span class="dbg-log-game">${esc(l.gameTitle)}</span>
+            <span class="dbg-log-time">${t}</span>
+          </div>
+          <div class="dbg-log-msg">${esc(l.message)}</div>
+          <span class="dbg-log-time-desktop">${t}</span>
+        </div>`;
+      }).join("");
       listEl.scrollTop = listEl.scrollHeight;
     }
     function setDebugExpanded(expanded) {
@@ -785,7 +846,10 @@
         }
         const gameLogs = Array.isArray(dbg.logs) ? dbg.logs : [];
         const logsHtml = gameLogs.length
-          ? `<div class="dbg-log-list mt-2" style="max-height:140px;">${gameLogs.map((l) => `<div class="dbg-log-row"><span class="dbg-tag dbg-tag-${esc(l.level || "info")}">${esc(debugLevelLabel(l.level))}</span><span class="min-w-0">${esc(l.message || "")}</span></div>`).join("")}</div>`
+          ? `<div class="dbg-log-list mt-2" style="max-height:160px;">${gameLogs.map((l) => {
+              const lv = esc(l.level || "info");
+              return `<div class="dbg-log-row is-${lv}"><div class="dbg-log-meta"><span class="dbg-log-dot dbg-dot-${lv}"></span><span class="dbg-tag dbg-tag-${lv}">${esc(debugLevelLabel(l.level))}</span></div><div class="dbg-log-msg" style="padding-left:0;">${esc(l.message || "")}</div></div>`;
+            }).join("")}</div>`
           : "";
         debugModalHtml = `<div>
           <div class="flex items-center justify-between gap-2 mb-2">
