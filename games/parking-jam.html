@@ -500,8 +500,8 @@
 
         /* ==================== PRE-RENDERED 3D ISOMETRIC ENGINE & SPRITE EXTRACTOR ==================== */
         const SHEET_LAYOUTS = [
-            { se: '../images/parking-jam/vehicles-sheet1-se.png', ne: '../images/parking-jam/vehicles-sheet1-ne.png', kinds: ['sports', 'sedan', 'suv', 'pickup', 'bus', 'ambulance', 'firetruck', 'truck'] },
-            { se: '../images/parking-jam/vehicles-sheet2-se.png', ne: '../images/parking-jam/vehicles-sheet2-ne.png', kinds: ['container', 'police', 'taxi', 'limo', 'motorbike', 'scooter', 'van', 'pickup2'] }
+            { se: '../images/parking-jam/vehicles-sheet1-se.webp?v=20261225', ne: '../images/parking-jam/vehicles-sheet1-ne.webp?v=20261225', kinds: ['sports', 'sedan', 'suv', 'pickup', 'bus', 'ambulance', 'firetruck', 'truck'] },
+            { se: '../images/parking-jam/vehicles-sheet2-se.webp?v=20261225', ne: '../images/parking-jam/vehicles-sheet2-ne.webp?v=20261225', kinds: ['container', 'police', 'taxi', 'limo', 'motorbike', 'scooter', 'van', 'pickup2'] }
         ];
         const ISO_TOP = { x: 0.50, y: 0.325 };
         const ISO_RIGHT = { x: 0.805, y: 0.505 };
@@ -526,18 +526,24 @@
             if (!document.getElementById('modal-fleet').classList.contains('hidden')) renderFleetModal();
         }
 
+        function loadImgWithRetry(src, onOk, retries = 2) {
+            const im = new Image();
+            im.onload = () => onOk(im);
+            im.onerror = () => {
+                if (retries > 0) setTimeout(() => loadImgWithRetry(src + (src.includes('?') ? '&' : '?') + 'r=' + retries, onOk, retries - 1), 900);
+            };
+            im.src = src;
+            if (im.complete && im.naturalWidth > 0) onOk(im);
+            return im;
+        }
+
         function preloadArtAssets() {
             if (assetsStarted) return;
             assetsStarted = true;
-            bgImg = new Image();
-            bgImg.onload = () => { bgReady = true; };
-            bgImg.src = '../images/parking-jam/harbor-lot-bg.jpg';
-
+            bgImg = loadImgWithRetry('../images/parking-jam/harbor-lot-bg.webp?v=20261225', (im) => { bgImg = im; bgReady = true; });
             SHEET_LAYOUTS.forEach(sheet => {
                 ['se', 'ne'].forEach(vk => {
-                    const im = new Image();
-                    im.onload = () => registerVehicleSheet(im, sheet[vk], sheet.kinds, vk);
-                    im.src = sheet[vk];
+                    loadImgWithRetry(sheet[vk], (im) => registerVehicleSheet(im, sheet[vk], sheet.kinds, vk));
                 });
             });
         }
