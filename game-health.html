@@ -56,12 +56,27 @@
     .ghost-btn:hover { background: var(--play-surface-hover); }
     .gh-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 16px; }
     .gh-pill-admin { background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.01em; white-space: nowrap; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .kpi-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 14px; padding: 14px 16px; }
-    .kpi-label { font-size: 12px; color: var(--play-muted); font-weight: 600; margin-bottom: 6px; }
-    .kpi-value { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-    .kpi-sub { font-size: 11px; color: var(--play-muted); margin-top: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .kpi-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 12px; padding: 8px 6px; text-align: center; min-width: 0; }
+    .kpi-label { font-size: 10px; color: var(--play-muted); font-weight: 600; margin-bottom: 3px; line-height: 1.25; }
+    .kpi-value { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .kpi-sub { font-size: 11px; color: var(--play-muted); margin-top: 4px; display: none; }
+    .kpi-range { display: none; }
+    .gh-header-meta { text-align: left; }
+    @media (max-width: 640px) {
+      .gh-pill-admin { display: none; }
+      #headerRecheckBtn, #headerBackBtn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+      #themeToggleBtn { width: 36px; height: 36px; }
+    }
+    @media (min-width: 640px) {
+      .kpi-grid { gap: 12px; }
+      .kpi-card { border-radius: 14px; padding: 14px 16px; text-align: left; }
+      .kpi-label { font-size: 12px; margin-bottom: 6px; }
+      .kpi-value { font-size: 24px; }
+      .kpi-sub { display: block; }
+      .kpi-range { display: inline; }
+      .gh-header-meta { text-align: right; }
+    }
     .status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
     .status-healthy { background: var(--ok-bg); color: var(--ok-fg); }
     .status-warning { background: var(--warn-bg); color: var(--warn-fg); }
@@ -78,11 +93,21 @@
     .gh-input { background: var(--play-surface); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 10px; padding: 8px 12px; font-size: 13px; outline: none; }
     .gh-input:focus { border-color: var(--play-green); }
     .gh-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .gh-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    .gh-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 820px; }
     .gh-table th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--play-muted); padding: 11px 14px; border-bottom: 1px solid var(--play-border); white-space: nowrap; }
     .gh-table td { padding: 12px 14px; border-bottom: 1px solid var(--play-border); font-size: 13px; vertical-align: middle; }
+    .gh-table th:first-child, .gh-table td:first-child { position: sticky; left: 0; background: var(--card-bg); z-index: 2; border-right: 1px solid var(--play-border); }
+    .gh-table th:first-child { z-index: 3; }
     .gh-table tbody tr:last-child td { border-bottom: 0; }
-    .gh-table tbody tr:hover { background: var(--play-surface); }
+    .gh-table tbody tr:hover, .gh-table tbody tr:hover td:first-child { background: var(--play-surface); }
+    @media (max-width: 640px) {
+      .gh-table { min-width: 720px; }
+      .gh-table th:first-child, .gh-table td:first-child { width: 62px; min-width: 62px; max-width: 62px; padding: 10px 8px; text-align: center; box-shadow: 4px 0 10px rgba(0, 0, 0, 0.16); }
+      .gh-table th:first-child { font-size: 10px; }
+      .gh-game-cell { justify-content: center; }
+      .gh-game-meta { display: none; }
+      .gh-icon { width: 38px; height: 38px; flex: 0 0 38px; }
+    }
     .gh-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: 0 0 40px; display: block; border: 1px solid var(--play-border); }
     .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--play-surface-hover); overflow: hidden; }
     .progress-fill { height: 100%; background: var(--play-green); border-radius: 999px; transition: width 0.25s ease; }
@@ -117,7 +142,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
           <span class="hidden sm:inline">Kiểm tra lại</span>
         </button>
-        <a href="index.html" class="ghost-btn rounded-full px-3.5 h-9 text-xs font-bold flex items-center gap-1.5" title="Quay lại GameHub">
+        <a id="headerBackBtn" href="index.html" class="ghost-btn rounded-full px-3.5 h-9 text-xs font-bold flex items-center gap-1.5" title="Quay lại GameHub">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           <span class="hidden sm:inline">Quay lại GameHub</span>
         </a>
@@ -157,7 +182,7 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Báo cáo sức khỏe GameHub</h1>
           <p class="text-sm play-muted mt-1">Kiểm tra khả dụng, tốc độ tải, dung lượng, tích hợp Cloud Save và thống kê trực tiếp cho từng trò chơi.</p>
         </div>
-        <div class="text-right">
+        <div class="gh-header-meta">
           <div id="lastCheckedLabel" class="text-xs font-semibold play-muted">Chưa chạy kiểm tra</div>
           <div id="statsStatusNote" class="text-xs mt-0.5 play-muted"></div>
         </div>
@@ -182,17 +207,17 @@
           <div class="kpi-sub">Trong danh mục GameHub</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Khỏe mạnh (≥80)</div>
+          <div class="kpi-label">Khỏe mạnh<span class="kpi-range"> (≥80)</span></div>
           <div id="kpiHealthy" class="kpi-value" style="color: var(--ok-fg);">—</div>
           <div class="kpi-sub">Hoạt động ổn định</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Cần chú ý (50–79)</div>
+          <div class="kpi-label">Cần chú ý<span class="kpi-range"> (50–79)</span></div>
           <div id="kpiWarning" class="kpi-value" style="color: var(--warn-fg);">—</div>
           <div class="kpi-sub">Có mục cần tối ưu</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Cảnh báo (&lt;50)</div>
+          <div class="kpi-label">Cảnh báo<span class="kpi-range"> (&lt;50)</span></div>
           <div id="kpiCritical" class="kpi-value" style="color: var(--crit-fg);">—</div>
           <div class="kpi-sub">Cần kiểm tra sớm</div>
         </div>
@@ -251,7 +276,7 @@
           <table class="gh-table">
             <thead>
               <tr>
-                <th>Trò chơi</th>
+                <th>Game</th>
                 <th>Điểm sức khỏe</th>
                 <th>HTTP / Tốc độ</th>
                 <th>Dung lượng</th>
@@ -419,9 +444,9 @@
           : `<span class="issue-chip" style="background:var(--ok-bg);color:var(--ok-fg);">Ổn</span>`;
         return `<tr>
           <td>
-            <div class="flex items-center gap-2.5">
-              <img src="${esc(gameIcon(r))}" alt="${esc(r.title)}" class="gh-icon" onerror="this.src='images/hub/logo-gamehub.svg'" />
-              <div class="min-w-0">
+            <div class="gh-game-cell flex items-center gap-2.5">
+              <img src="${esc(gameIcon(r))}" alt="${esc(r.title)}" title="${esc(r.title)}" class="gh-icon" onerror="this.src='images/hub/logo-gamehub.svg'" />
+              <div class="gh-game-meta min-w-0">
                 <div class="font-bold truncate">${esc(r.title)}</div>
                 <div class="text-xs play-muted truncate">${esc(r.category || r.id)}</div>
               </div>
