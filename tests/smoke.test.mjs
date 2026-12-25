@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 
+const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'room.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html'];
+const HTML_FILES = ['index.html', 'room.html', 'game-health.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -209,4 +211,59 @@ test('classic-animal-matching-game.html: 1000-level grid config, timer pause, an
     assert.equal(cfg.rows * cfg.cols, cfg.totalTiles, `Level ${lvl}: rows * cols must equal totalTiles`);
     assert.ok(cfg.totalTime > 0 && cfg.totalTime <= 400 && cfg.speciesCount >= 14, `Level ${lvl}: invalid time/species`);
   }
+});
+
+test('index.html: #adminHealthBtn starts hidden and links to game-health.html', () => {
+  const html = readHtml('index.html');
+  assert.match(html, /<a\b[^>]*id="adminHealthBtn"[^>]*href="game-health\.html"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'Missing hidden #adminHealthBtn link to game-health.html');
+  assert.match(html, /classList\.toggle\("hidden",\s*isAdmin\s*!==\s*true\)/, 'adminHealthBtn must toggle strictly on isAdmin === true');
+});
+
+test('js/game-health.js: 12 matching games, computeHealth, summarize, and probeAll', async () => {
+  const gh = require(path.join(ROOT, 'js/game-health.js'));
+  const indexIds = [...readHtml('index.html').matchAll(/^\s*id:\s*"([a-z0-9-]+)",/gm)].map(m => m[1]);
+  assert.equal(gh.GAMES.length, 12, 'Expected 12 games in GameHealth.GAMES');
+  assert.deepEqual(gh.GAMES.map(g => g.id), indexIds, 'GameHealth.GAMES IDs must match index.html');
+
+  const healthy = gh.computeHealth({ statusCode: 200, httpOk: true, latencyMs: 50, sizeKB: 80, iconOk: true, hasCloudSave: true, hasResponsiveViewport: true, plays: 500, online: 2, ratingAvg: 4.8, ratingCount: 10, statsAvailable: true });
+  assert.equal(healthy.status, 'healthy');
+  assert.equal(healthy.score, 100);
+
+  const warning = gh.computeHealth({ statusCode: 200, httpOk: true, latencyMs: 900, sizeKB: 400, iconOk: false, hasCloudSave: false, hasResponsiveViewport: true, statsAvailable: false });
+  assert.equal(warning.status, 'warning');
+  assert.ok(warning.score >= 50 && warning.score < 80, `Expected warning score 50-79, got ${warning.score}`);
+
+  const critical = gh.computeHealth({ statusCode: 500, httpOk: false, iconOk: false, hasCloudSave: false, hasResponsiveViewport: false, statsAvailable: true, plays: 0, online: 0, ratingAvg: 2, ratingCount: 5 });
+  assert.equal(critical.status, 'critical');
+  assert.ok(critical.score < 50, `Expected critical score <50, got ${critical.score}`);
+
+  const summary = gh.summarize([
+    { metrics: { plays: 100, online: 2, ratingAvg: 5, ratingCount: 2 }, health: healthy },
+    { metrics: { plays: 50, online: 1, ratingAvg: 4, ratingCount: 2 }, health: warning },
+    { metrics: { plays: 0, online: 0, ratingAvg: 0, ratingCount: 0 }, health: critical },
+  ]);
+  assert.deepEqual(summary, { total: 3, healthy: 1, warning: 1, critical: 1, avgScore: Math.round((healthy.score + warning.score + critical.score) / 3), totalPlays: 150, totalOnline: 3, avgRating: 4.5 });
+
+  const progressCalls = [];
+  const sample = gh.GAMES.slice(0, 2);
+  const mockFetch = async (url) => {
+    if (url === sample[1].url) throw new Error('network fail');
+    if (url.endsWith('.html')) return { ok: true, status: 200, text: async () => '<meta name="viewport"><script src="../js/cloud-save.js"></script>' };
+    return { ok: true, status: 200 };
+  };
+  const results = await gh.probeAll(sample, {
+    fetchFn: mockFetch,
+    statsMap: { [sample[0].id]: { playCount: 600, avgRating: 4.6, ratingCount: 5 } },
+    onlineMap: { [sample[0].id]: 3 },
+    onProgress: (done, total) => progressCalls.push([done, total]),
+    concurrency: 2,
+  });
+  assert.equal(results.length, 2);
+  assert.equal(results[0].health.status, 'healthy');
+  assert.equal(results[0].metrics.plays, 600);
+  assert.equal(results[0].metrics.online, 3);
+  assert.equal(results[1].health.status, 'critical');
+  assert.equal(results[1].metrics.error, 'network fail');
+  assert.equal(progressCalls.length, 2);
+  assert.deepEqual(progressCalls[1], [2, 2]);
 });

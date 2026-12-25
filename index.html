@@ -91,6 +91,9 @@
           <span id="themeIconSun" class="text-base hidden">☀️</span>
           <span id="themeIconMoon" class="text-base">🌙</span>
         </button>
+        <a id="adminHealthBtn" href="game-health.html" class="hidden w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" style="color:var(--play-green);text-decoration:none;" title="Kiểm tra sức khỏe game (Admin)" aria-label="Kiểm tra sức khỏe game (Admin)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+        </a>
       </div>
     </div>
 
@@ -852,7 +855,12 @@
       renderStore();
       if (currentDetailId) renderDetailMetrics(currentDetailId);
     }
+    const adminHealthBtn = document.getElementById("adminHealthBtn");
+    const syncAdminHealthBtn = (isAdmin) => {
+      if (adminHealthBtn) adminHealthBtn.classList.toggle("hidden", isAdmin !== true);
+    };
     if (window.CloudSave) {
+      syncAdminHealthBtn(window.CloudSave.isAdmin?.());
       CloudSave.init({
         gameId: "hub",
         storageKeys: [],
@@ -861,10 +869,14 @@
           renderStore();
           if (currentDetailId) renderDetailMetrics(currentDetailId);
         },
-        onAuthChange: () => {
+        onAuthChange: (_user, isAdmin) => {
+          syncAdminHealthBtn(isAdmin);
           if (currentDetailId) refreshMyRatingUI(currentDetailId);
         },
-      }).then(() => loadHubStats());
+      }).then(() => {
+        syncAdminHealthBtn(window.CloudSave.isAdmin?.());
+        return loadHubStats();
+      });
     }
   </script>
 </body>

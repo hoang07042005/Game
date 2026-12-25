@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sức khỏe Game (Admin) — GameHub</title>
+  <meta name="description" content="Trang quản trị kiểm tra sức khỏe, hiệu năng và thống kê trực tiếp cho 12 trò chơi trên GameHub." />
+  <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
+  <link rel="stylesheet" href="styles/tailwind.css?v=20261217" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --play-bg: #ffffff;
+      --play-surface: #f0f4f9;
+      --play-surface-hover: #e4eaf2;
+      --play-border: #e0e3e7;
+      --play-text: #202124;
+      --play-muted: #5f6368;
+      --play-green: #01875f;
+      --play-green-hover: #01704f;
+      --play-green-soft: #e6f4ea;
+      --ok-bg: #e6f4ea; --ok-fg: #0d652d; --ok-bar: #01875f;
+      --warn-bg: #fef7e0; --warn-fg: #b06000; --warn-bar: #f9ab00;
+      --crit-bg: #fce8e6; --crit-fg: #c5221f; --crit-bar: #d93025;
+      --info-bg: #e8f0fe; --info-fg: #1967d2;
+      --card-bg: #ffffff;
+      --modal-bg: rgba(15, 23, 42, 0.55);
+    }
+    .dark {
+      --play-bg: #131314;
+      --play-surface: #1e1f20;
+      --play-surface-hover: #282a2c;
+      --play-border: #2f3134;
+      --play-text: #e3e3e3;
+      --play-muted: #9aa0a6;
+      --play-green: #00a173;
+      --play-green-hover: #00b884;
+      --play-green-soft: rgba(0, 161, 115, 0.16);
+      --ok-bg: rgba(0, 161, 115, 0.16); --ok-fg: #5fd6a8; --ok-bar: #00b884;
+      --warn-bg: rgba(249, 171, 0, 0.16); --warn-fg: #fdd663; --warn-bar: #f9ab00;
+      --crit-bg: rgba(217, 48, 37, 0.18); --crit-fg: #f28b82; --crit-bar: #ea4335;
+      --info-bg: rgba(138, 180, 248, 0.16); --info-fg: #8ab4f8;
+      --card-bg: #1a1b1d;
+      --modal-bg: rgba(0, 0, 0, 0.72);
+    }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif; }
+    body { margin: 0; background: var(--play-bg); color: var(--play-text); transition: background-color 0.2s ease, color 0.2s ease; }
+    .play-surface { background: var(--play-surface); }
+    .play-border { border-color: var(--play-border); }
+    .play-muted { color: var(--play-muted); }
+    .play-btn { background: var(--play-green); color: #fff; border: 0; transition: background-color 0.15s ease, transform 0.12s ease; cursor: pointer; }
+    .play-btn:hover { background: var(--play-green-hover); }
+    .play-btn:active { transform: scale(0.98); }
+    .play-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ghost-btn { background: var(--play-surface); color: var(--play-text); border: 1px solid var(--play-border); transition: background-color 0.15s ease; cursor: pointer; text-decoration: none; }
+    .ghost-btn:hover { background: var(--play-surface-hover); }
+    .gh-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 16px; }
+    .gh-pill-admin { background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.01em; white-space: nowrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 14px; padding: 14px 16px; }
+    .kpi-label { font-size: 12px; color: var(--play-muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-value { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .kpi-sub { font-size: 11px; color: var(--play-muted); margin-top: 4px; }
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .status-healthy { background: var(--ok-bg); color: var(--ok-fg); }
+    .status-warning { background: var(--warn-bg); color: var(--warn-fg); }
+    .status-critical { background: var(--crit-bg); color: var(--crit-fg); }
+    .status-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+    .status-healthy .status-dot { background: var(--ok-bar); }
+    .status-warning .status-dot { background: var(--warn-bar); }
+    .status-critical .status-dot { background: var(--crit-bar); }
+    .score-track { width: 86px; height: 7px; border-radius: 999px; background: var(--play-surface-hover); overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .filter-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--play-border); background: var(--card-bg); color: var(--play-text); cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
+    .filter-pill:hover { background: var(--play-surface); }
+    .filter-pill.active { background: var(--play-green); border-color: var(--play-green); color: #fff; }
+    .gh-input { background: var(--play-surface); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 10px; padding: 8px 12px; font-size: 13px; outline: none; }
+    .gh-input:focus { border-color: var(--play-green); }
+    .gh-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .gh-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    .gh-table th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--play-muted); padding: 11px 14px; border-bottom: 1px solid var(--play-border); white-space: nowrap; }
+    .gh-table td { padding: 12px 14px; border-bottom: 1px solid var(--play-border); font-size: 13px; vertical-align: middle; }
+    .gh-table tbody tr:last-child td { border-bottom: 0; }
+    .gh-table tbody tr:hover { background: var(--play-surface); }
+    .gh-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: 0 0 40px; display: block; border: 1px solid var(--play-border); }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--play-surface-hover); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--play-green); border-radius: 999px; transition: width 0.25s ease; }
+    .gh-modal-backdrop { position: fixed; inset: 0; background: var(--modal-bg); backdrop-filter: blur(3px); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .gh-modal-backdrop.hidden { display: none; }
+    .gh-modal-panel { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 20px; width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28); }
+    .check-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--play-border); border-radius: 12px; background: var(--play-bg); }
+    .spinner { width: 32px; height: 32px; border-radius: 999px; border: 3px solid var(--play-border); border-top-color: var(--play-green); animation: spin 0.8s linear infinite; margin: 0 auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .view-fade { animation: fadeIn 0.2s ease-out; }
+    .toolbar-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .online-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: #16a34a; margin-right: 4px; }
+    .issue-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 border-b play-border" style="background: var(--play-bg);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" class="flex items-center gap-2.5 shrink-0" style="text-decoration:none;color:inherit;">
+          <img src="images/hub/logo-gamehub.svg" alt="GameHub" class="w-9 h-9 rounded-xl object-cover shadow-xs" />
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight">Game<span style="color: var(--play-green);">Hub</span></span>
+        </a>
+        <span class="gh-pill-admin">Sức khỏe Game (Admin)</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerRecheckBtn" type="button" class="hidden play-btn rounded-full px-3.5 h-9 text-xs font-bold flex items-center gap-1.5" title="Kiểm tra lại toàn bộ 12 game">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          <span class="hidden sm:inline">Kiểm tra lại</span>
+        </button>
+        <a href="index.html" class="ghost-btn rounded-full px-3.5 h-9 text-xs font-bold flex items-center gap-1.5" title="Quay lại GameHub">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span class="hidden sm:inline">Quay lại GameHub</span>
+        </a>
+        <button id="themeToggleBtn" type="button" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+          <span id="themeIconSun" class="text-base hidden">☀️</span>
+          <span id="themeIconMoon" class="text-base">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== STATE 1: AUTH CHECKING ==================== -->
+    <section id="authChecking" class="gh-card p-8 sm:p-12 text-center view-fade" style="max-width: 520px; margin: 40px auto;">
+      <div class="spinner"></div>
+      <h1 class="text-lg font-extrabold mt-4">Đang kiểm tra quyền Admin...</h1>
+      <p class="text-sm play-muted mt-1.5">Hệ thống chỉ tải dữ liệu kiểm tra khi xác nhận tài khoản quản trị viên.</p>
+    </section>
+
+    <!-- ==================== STATE 2: ACCESS DENIED ==================== -->
+    <section id="accessDenied" class="hidden gh-card p-8 sm:p-10 text-center view-fade" style="max-width: 540px; margin: 40px auto;">
+      <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl" style="background: var(--crit-bg); color: var(--crit-fg);">🔒</div>
+      <h1 class="text-xl font-extrabold mt-4">Trang này chỉ dành cho tài khoản Admin</h1>
+      <p id="accessDeniedReason" class="text-sm play-muted mt-2">Vui lòng đăng nhập bằng tài khoản quản trị viên qua tiện ích Cloud Save ở góc màn hình để truy cập bảng kiểm tra sức khỏe game.</p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
+        <button id="openLoginBtn" type="button" class="play-btn rounded-full px-5 h-10 text-sm font-bold">Mở đăng nhập Cloud Save</button>
+        <a href="index.html" class="ghost-btn rounded-full px-5 h-10 text-sm font-bold inline-flex items-center">Quay lại GameHub</a>
+      </div>
+    </section>
+
+    <!-- ==================== STATE 3: ADMIN DASHBOARD ==================== -->
+    <section id="healthDashboard" class="hidden view-fade">
+      <!-- Page Title & Last Checked -->
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Báo cáo sức khỏe GameHub</h1>
+          <p class="text-sm play-muted mt-1">Kiểm tra khả dụng, tốc độ tải, dung lượng, tích hợp Cloud Save và thống kê trực tiếp cho từng trò chơi.</p>
+        </div>
+        <div class="text-right">
+          <div id="lastCheckedLabel" class="text-xs font-semibold play-muted">Chưa chạy kiểm tra</div>
+          <div id="statsStatusNote" class="text-xs mt-0.5 play-muted"></div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="probeProgressWrap" class="hidden gh-card p-4 mb-5">
+        <div class="flex items-center justify-between text-xs font-bold mb-2">
+          <span id="probeProgressText">Đang kiểm tra các trò chơi...</span>
+          <span id="probeProgressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="probeProgressBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid mb-5">
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng số game</div>
+          <div id="kpiTotal" class="kpi-value">—</div>
+          <div class="kpi-sub">Trong danh mục GameHub</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Khỏe mạnh (≥80)</div>
+          <div id="kpiHealthy" class="kpi-value" style="color: var(--ok-fg);">—</div>
+          <div class="kpi-sub">Hoạt động ổn định</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cần chú ý (50–79)</div>
+          <div id="kpiWarning" class="kpi-value" style="color: var(--warn-fg);">—</div>
+          <div class="kpi-sub">Có mục cần tối ưu</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cảnh báo (&lt;50)</div>
+          <div id="kpiCritical" class="kpi-value" style="color: var(--crit-fg);">—</div>
+          <div class="kpi-sub">Cần kiểm tra sớm</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Điểm TB</div>
+          <div id="kpiAvgScore" class="kpi-value">—</div>
+          <div class="kpi-sub">Thang điểm 0–100</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng lượt chơi</div>
+          <div id="kpiTotalPlays" class="kpi-value">—</div>
+          <div class="kpi-sub">Dữ liệu từ Supabase</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Đang online</div>
+          <div id="kpiTotalOnline" class="kpi-value" style="color: var(--play-green);">—</div>
+          <div class="kpi-sub">Người chơi trực tuyến</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Đánh giá TB</div>
+          <div id="kpiAvgRating" class="kpi-value">—</div>
+          <div class="kpi-sub">Trung bình số sao</div>
+        </div>
+      </div>
+
+      <!-- Toolbar: Search, Status Filter, Sort, Export, Re-check -->
+      <div class="gh-card p-3.5 sm:p-4 mb-5">
+        <div class="toolbar-grid">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="searchInput" type="search" class="gh-input" placeholder="Tìm theo tên hoặc thể loại..." autocomplete="off" style="min-width: 210px;" />
+            <div id="statusFilterGroup" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="filter-pill active" data-filter="all">Tất cả</button>
+              <button type="button" class="filter-pill" data-filter="healthy">Khỏe mạnh</button>
+              <button type="button" class="filter-pill" data-filter="warning">Cần chú ý</button>
+              <button type="button" class="filter-pill" data-filter="critical">Cảnh báo</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sortSelect" class="gh-input" aria-label="Sắp xếp danh sách">
+              <option value="score">Sắp xếp: Điểm sức khỏe</option>
+              <option value="plays">Sắp xếp: Lượt chơi</option>
+              <option value="online">Sắp xếp: Đang online</option>
+              <option value="rating">Sắp xếp: Đánh giá</option>
+              <option value="latency">Sắp xếp: Tốc độ tải</option>
+              <option value="title">Sắp xếp: Tên A–Z</option>
+            </select>
+            <button id="exportJsonBtn" type="button" class="ghost-btn rounded-xl px-3.5 h-9 text-xs font-bold">Xuất JSON</button>
+            <button id="toolbarRecheckBtn" type="button" class="play-btn rounded-xl px-3.5 h-9 text-xs font-bold">Kiểm tra lại</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Table -->
+      <div class="gh-card overflow-hidden">
+        <div class="gh-table-wrap">
+          <table class="gh-table">
+            <thead>
+              <tr>
+                <th>Trò chơi</th>
+                <th>Điểm sức khỏe</th>
+                <th>HTTP / Tốc độ</th>
+                <th>Dung lượng</th>
+                <th>Lượt chơi</th>
+                <th>Online</th>
+                <th>Đánh giá</th>
+                <th>Vấn đề</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+              <tr><td colspan="9" class="text-center play-muted py-10">Đang chuẩn bị dữ liệu kiểm tra...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== DETAIL MODAL ==================== -->
+  <div id="detailModal" class="gh-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="gh-modal-panel p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b play-border">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="detailModalIcon" src="images/hub/logo-gamehub.svg" alt="" class="gh-icon" style="width: 48px; height: 48px; border-radius: 12px;" />
+          <div class="min-w-0">
+            <h2 id="detailModalTitle" class="text-lg font-extrabold truncate">Chi tiết trò chơi</h2>
+            <div id="detailModalMeta" class="text-xs play-muted mt-0.5"></div>
+          </div>
+        </div>
+        <button id="detailModalClose" type="button" class="w-9 h-9 rounded-full play-surface flex items-center justify-center cursor-pointer shrink-0 font-bold" aria-label="Đóng">✕</button>
+      </div>
+
+      <div id="detailModalBody" class="mt-4 space-y-4"></div>
+
+      <div class="flex items-center justify-end gap-2 mt-5 pt-4 border-t play-border">
+        <a id="detailOpenGameLink" href="index.html" target="_blank" rel="noopener noreferrer" class="play-btn rounded-full px-5 h-9 text-xs font-bold inline-flex items-center">Mở game</a>
+        <button id="detailModalDone" type="button" class="ghost-btn rounded-full px-5 h-9 text-xs font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/cloud-save.js"></script>
+  <script src="js/game-health.js"></script>
+  <script>
+    /* ==================== THEME ==================== */
+    function updateThemeIcon(isDark) {
+      document.getElementById("themeIconSun").classList.toggle("hidden", !isDark);
+      document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
+    }
+    (function initTheme() {
+      const isDark = localStorage.getItem("gamehub_theme") === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      updateThemeIcon(isDark);
+    })();
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const isDark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", isDark);
+      localStorage.setItem("gamehub_theme", isDark ? "dark" : "light");
+      updateThemeIcon(isDark);
+    });
+
+    /* ==================== STATE & HELPERS ==================== */
+    let allResults = [];
+    let currentFilter = "all";
+    let isProbing = false;
+    let lastCheckedAt = null;
+    let authResolved = false;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmtNum = (n) => (Number.isFinite(n) ? n.toLocaleString("vi-VN") : "—");
+    const fmtMs = (n) => (Number.isFinite(n) && n >= 0 ? `${Math.round(n)} ms` : "—");
+    const fmtKB = (n) => (Number.isFinite(n) && n >= 0 ? `${n.toFixed(1)} KB` : "—");
+    const gameIcon = (g) => g.icon || g.image || "images/hub/logo-gamehub.svg";
+    const statusColor = (st) => (st === "healthy" ? "var(--ok-bar)" : st === "warning" ? "var(--warn-bar)" : "var(--crit-bar)");
+    const issueText = (it) => (typeof it === "string" ? it : it?.message || it?.label || it?.detail || JSON.stringify(it));
+
+    function setRecheckDisabled(disabled) {
+      const b1 = $("headerRecheckBtn");
+      const b2 = $("toolbarRecheckBtn");
+      if (b1) b1.disabled = disabled;
+      if (b2) b2.disabled = disabled;
+    }
+
+    function showGate(state, reason) {
+      $("authChecking").classList.toggle("hidden", state !== "checking");
+      $("accessDenied").classList.toggle("hidden", state !== "denied");
+      $("healthDashboard").classList.toggle("hidden", state !== "admin");
+      $("headerRecheckBtn").classList.toggle("hidden", state !== "admin");
+      if (state === "denied" && reason) $("accessDeniedReason").textContent = reason;
+      if (state !== "admin") {
+        allResults = [];
+        closeDetailModal();
+      }
+    }
+
+    /* ==================== RENDERING ==================== */
+    function renderSummary(list) {
+      const s = window.GameHealth?.summarize ? window.GameHealth.summarize(list) : {
+        total: list.length,
+        healthy: list.filter((r) => r.health?.status === "healthy").length,
+        warning: list.filter((r) => r.health?.status === "warning").length,
+        critical: list.filter((r) => r.health?.status === "critical").length,
+        avgScore: list.length ? Math.round(list.reduce((a, r) => a + (r.health?.score || 0), 0) / list.length) : 0,
+        totalPlays: list.reduce((a, r) => a + (r.metrics?.plays || 0), 0),
+        totalOnline: list.reduce((a, r) => a + (r.metrics?.online || 0), 0),
+        avgRating: null,
+      };
+      $("kpiTotal").textContent = fmtNum(s.total);
+      $("kpiHealthy").textContent = fmtNum(s.healthy);
+      $("kpiWarning").textContent = fmtNum(s.warning);
+      $("kpiCritical").textContent = fmtNum(s.critical);
+      $("kpiAvgScore").textContent = list.length ? `${s.avgScore}` : "—";
+      $("kpiTotalPlays").textContent = list.length ? fmtNum(s.totalPlays) : "—";
+      $("kpiTotalOnline").textContent = list.length ? fmtNum(s.totalOnline) : "—";
+      $("kpiAvgRating").textContent = Number.isFinite(s.avgRating) && s.avgRating > 0 ? `★ ${s.avgRating.toFixed(1)}` : "—";
+    }
+
+    function getFilteredSorted() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const sortBy = $("sortSelect").value;
+      let list = allResults.filter((r) => {
+        if (currentFilter !== "all" && r.health?.status !== currentFilter) return false;
+        if (!q) return true;
+        return `${r.title || ""} ${r.category || ""} ${r.id || ""}`.toLowerCase().includes(q);
+      });
+      list.sort((a, b) => {
+        if (sortBy === "plays") return (b.metrics?.plays || 0) - (a.metrics?.plays || 0);
+        if (sortBy === "online") return (b.metrics?.online || 0) - (a.metrics?.online || 0);
+        if (sortBy === "rating") return (b.metrics?.ratingAvg || 0) - (a.metrics?.ratingAvg || 0);
+        if (sortBy === "latency") return (a.metrics?.latencyMs ?? 1e9) - (b.metrics?.latencyMs ?? 1e9);
+        if (sortBy === "title") return String(a.title || "").localeCompare(String(b.title || ""), "vi");
+        return (a.health?.score ?? 0) - (b.health?.score ?? 0);
+      });
+      return list;
+    }
+
+    function renderTable() {
+      const tbody = $("resultsTableBody");
+      const list = getFilteredSorted();
+      if (!allResults.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center play-muted py-10">Đang chạy kiểm tra sức khỏe cho các trò chơi...</td></tr>';
+        return;
+      }
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center play-muted py-10">Không tìm thấy trò chơi phù hợp bộ lọc.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((r) => {
+        const m = r.metrics || {};
+        const h = r.health || { score: 0, status: "critical", label: "Lỗi", issues: [] };
+        const st = h.status || "critical";
+        const issueCount = Array.isArray(h.issues) ? h.issues.length : 0;
+        const httpLabel = m.statusCode ? `HTTP ${m.statusCode}` : (m.httpOk ? "OK" : "Lỗi");
+        const httpColor = m.httpOk ? "var(--ok-fg)" : "var(--crit-fg)";
+        const playsCell = Number.isFinite(m.plays) ? fmtNum(m.plays) : "—";
+        const onlineCell = Number.isFinite(m.online) && m.online > 0 ? `<span class="online-dot"></span>${fmtNum(m.online)}` : (Number.isFinite(m.online) ? "0" : "—");
+        const ratingCell = Number.isFinite(m.ratingAvg) && (m.ratingCount || 0) > 0
+          ? `<span style="color:#d97706;font-weight:700;">★ ${m.ratingAvg.toFixed(1)}</span> <span class="play-muted text-xs">(${fmtNum(m.ratingCount)})</span>`
+          : `<span class="play-muted">—</span>`;
+        const issueBadge = issueCount > 0
+          ? `<span class="issue-chip" style="background:var(--warn-bg);color:var(--warn-fg);">${issueCount} mục</span>`
+          : `<span class="issue-chip" style="background:var(--ok-bg);color:var(--ok-fg);">Ổn</span>`;
+        return `<tr>
+          <td>
+            <div class="flex items-center gap-2.5">
+              <img src="${esc(gameIcon(r))}" alt="${esc(r.title)}" class="gh-icon" onerror="this.src='images/hub/logo-gamehub.svg'" />
+              <div class="min-w-0">
+                <div class="font-bold truncate">${esc(r.title)}</div>
+                <div class="text-xs play-muted truncate">${esc(r.category || r.id)}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-extrabold text-sm">${h.score ?? 0}</span>
+              <span class="status-badge status-${esc(st)}"><span class="status-dot"></span>${esc(h.label || st)}</span>
+            </div>
+            <div class="score-track"><div class="score-fill" style="width:${Math.max(0, Math.min(100, h.score || 0))}%;background:${statusColor(st)};"></div></div>
+          </td>
+          <td>
+            <div class="font-bold text-xs" style="color:${httpColor};">${esc(httpLabel)}</div>
+            <div class="text-xs play-muted">${fmtMs(m.latencyMs)}</div>
+          </td>
+          <td class="whitespace-nowrap">${fmtKB(m.sizeKB)}</td>
+          <td class="font-semibold whitespace-nowrap">${playsCell}</td>
+          <td class="font-semibold whitespace-nowrap">${onlineCell}</td>
+          <td class="whitespace-nowrap">${ratingCell}</td>
+          <td class="whitespace-nowrap">${issueBadge}</td>
+          <td class="text-right whitespace-nowrap">
+            <button type="button" class="ghost-btn rounded-lg px-3 h-8 text-xs font-bold" data-detail-id="${esc(r.id)}">Chi tiết</button>
+          </td>
+        </tr>`;
+      }).join("");
+      tbody.querySelectorAll("[data-detail-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openDetailModal(btn.getAttribute("data-detail-id")));
+      });
+    }
+
+    /* ==================== DETAIL MODAL ==================== */
+    function openDetailModal(id) {
+      const r = allResults.find((x) => x.id === id);
+      if (!r) return;
+      const m = r.metrics || {};
+      const h = r.health || { score: 0, status: "critical", label: "Lỗi", issues: [], checks: [] };
+      $("detailModalIcon").src = gameIcon(r);
+      $("detailModalTitle").textContent = r.title || r.id;
+      $("detailModalMeta").textContent = `${r.category || "Trò chơi"} • ${r.url || ""} • Điểm ${h.score ?? 0}/100 (${h.label || h.status})`;
+      $("detailOpenGameLink").href = r.url || "index.html";
+
+      const checksHtml = (h.checks || []).map((c) => {
+        const ok = c.passed ?? c.ok;
+        const label = c.name || c.label || c.key || "Kiểm tra";
+        const pts = Number.isFinite(c.points) ? c.points : (Number.isFinite(c.score) ? c.score : null);
+        const max = Number.isFinite(c.maxPoints) ? c.maxPoints : (Number.isFinite(c.max) ? c.max : null);
+        const scoreStr = pts !== null ? (max !== null ? `${pts}/${max} đ` : `${pts} đ`) : "";
+        const detail = c.detail || c.note || c.message || "";
+        return `<div class="check-row">
+          <div class="min-w-0">
+            <div class="text-sm font-bold flex items-center gap-2">
+              <span style="color:${ok ? "var(--ok-fg)" : "var(--crit-fg)"};">${ok ? "✔" : "✖"}</span>
+              <span>${esc(label)}</span>
+            </div>
+            ${detail ? `<div class="text-xs play-muted mt-0.5">${esc(detail)}</div>` : ""}
+          </div>
+          ${scoreStr ? `<span class="text-xs font-extrabold whitespace-nowrap" style="color:${ok ? "var(--ok-fg)" : "var(--warn-fg)"};">${esc(scoreStr)}</span>` : ""}
+        </div>`;
+      }).join("");
+
+      const issuesHtml = (h.issues || []).length
+        ? `<ul class="space-y-1.5 text-sm" style="margin:0;padding-left:18px;">${h.issues.map((it) => `<li style="color:var(--warn-fg);">${esc(issueText(it))}</li>`).join("")}</ul>`
+        : `<div class="text-sm font-semibold" style="color:var(--ok-fg);">Không phát hiện vấn đề nào.</div>`;
+
+      const rawPairs = [
+        ["HTTP status", m.statusCode ?? (m.httpOk ? "OK" : "Lỗi")],
+        ["Tốc độ tải", fmtMs(m.latencyMs)],
+        ["Dung lượng HTML", fmtKB(m.sizeKB)],
+        ["Ảnh đại diện", m.iconOk === true ? "Tải được" : m.iconOk === false ? "Lỗi" : "—"],
+        ["Cloud Save", m.hasCloudSave === true ? "Có tích hợp" : m.hasCloudSave === false ? "Không thấy" : "—"],
+        ["Viewport di động", m.hasResponsiveViewport === true ? "Có hỗ trợ" : m.hasResponsiveViewport === false ? "Thiếu" : "—"],
+        ["Lượt chơi", Number.isFinite(m.plays) ? fmtNum(m.plays) : "—"],
+        ["Đang online", Number.isFinite(m.online) ? fmtNum(m.online) : "—"],
+        ["Đánh giá", Number.isFinite(m.ratingAvg) && (m.ratingCount || 0) > 0 ? `${m.ratingAvg.toFixed(2)} / 5 (${m.ratingCount})` : "—"],
+      ];
+
+      $("detailModalBody").innerHTML = `
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider play-muted mb-2">Hạng mục kiểm tra</div>
+          <div class="space-y-2">${checksHtml || '<div class="text-sm play-muted">Không có dữ liệu chi tiết.</div>'}</div>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider play-muted mb-2">Vấn đề / Lưu ý</div>
+          <div class="p-3 rounded-xl border play-border play-surface">${issuesHtml}</div>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider play-muted mb-2">Thông số thô</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+            ${rawPairs.map(([k, v]) => `<div class="p-2.5 rounded-xl border play-border"><div class="text-xs play-muted">${esc(k)}</div><div class="text-sm font-bold mt-0.5">${esc(v)}</div></div>`).join("")}
+          </div>
+        </div>
+      `;
+      $("detailModal").classList.remove("hidden");
+    }
+
+    function closeDetailModal() {
+      $("detailModal").classList.add("hidden");
+    }
+
+    /* ==================== PROBE RUNNER (READ-ONLY) ==================== */
+    async function runHealthChecks() {
+      if (isProbing || !window.CloudSave?.isAdmin?.()) return;
+      if (!window.GameHealth?.probeAll || !Array.isArray(window.GameHealth?.GAMES)) {
+        $("resultsTableBody").innerHTML = '<tr><td colspan="9" class="text-center py-10" style="color:var(--crit-fg);">Không tải được mô-đun js/game-health.js.</td></tr>';
+        return;
+      }
+      isProbing = true;
+      setRecheckDisabled(true);
+      const progWrap = $("probeProgressWrap");
+      progWrap.classList.remove("hidden");
+      $("probeProgressBar").style.width = "0%";
+      $("probeProgressPct").textContent = "0%";
+      $("probeProgressText").textContent = `Đang tải thống kê và kiểm tra ${GameHealth.GAMES.length} trò chơi...`;
+
+      let statsMap = {};
+      let onlineMap = {};
+      let statsMissing = false;
+      try {
+        if (window.CloudSave?.fetchHubStats) statsMap = (await window.CloudSave.fetchHubStats()) || {};
+        if (!Object.keys(statsMap).length) statsMissing = true;
+      } catch (_e) { statsMissing = true; statsMap = {}; }
+      try {
+        if (window.CloudSave?.getOnlineCounts) onlineMap = (await window.CloudSave.getOnlineCounts()) || {};
+      } catch (_e) { onlineMap = {}; }
+
+      $("statsStatusNote").textContent = statsMissing
+        ? "Chưa có dữ liệu Supabase (hiển thị — cho thống kê)"
+        : "Đã đồng bộ thống kê từ Supabase";
+
+      try {
+        const total = GameHealth.GAMES.length;
+        const results = await GameHealth.probeAll(GameHealth.GAMES, {
+          statsMap,
+          onlineMap,
+          onProgress: (a, b) => {
+            const done = typeof a === "object" && a !== null ? (a.done ?? a.completed ?? 0) : Number(a) || 0;
+            const tot = typeof a === "object" && a !== null ? (a.total ?? total) : (Number(b) || total);
+            const pct = tot > 0 ? Math.round((done / tot) * 100) : 100;
+            $("probeProgressBar").style.width = `${pct}%`;
+            $("probeProgressPct").textContent = `${pct}%`;
+            $("probeProgressText").textContent = `Đang kiểm tra ${done}/${tot} trò chơi...`;
+          },
+        });
+        allResults = Array.isArray(results) ? results : [];
+        lastCheckedAt = new Date();
+        $("lastCheckedLabel").textContent = `Cập nhật lúc ${lastCheckedAt.toLocaleTimeString("vi-VN")}`;
+        renderSummary(allResults);
+        renderTable();
+      } catch (err) {
+        $("resultsTableBody").innerHTML = `<tr><td colspan="9" class="text-center py-10" style="color:var(--crit-fg);">Lỗi khi kiểm tra: ${esc(err?.message || err)}</td></tr>`;
+      } finally {
+        isProbing = false;
+        setRecheckDisabled(false);
+        setTimeout(() => progWrap.classList.add("hidden"), 500);
+      }
+    }
+
+    function exportJsonReport() {
+      if (!allResults.length) return;
+      const summary = window.GameHealth?.summarize ? window.GameHealth.summarize(allResults) : null;
+      const payload = { exportedAt: new Date().toISOString(), lastCheckedAt: lastCheckedAt?.toISOString() || null, summary, games: allResults };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gamehub-health-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ==================== EVENT WIRING ==================== */
+    $("searchInput").addEventListener("input", renderTable);
+    $("sortSelect").addEventListener("change", renderTable);
+    $("exportJsonBtn").addEventListener("click", exportJsonReport);
+    $("headerRecheckBtn").addEventListener("click", runHealthChecks);
+    $("toolbarRecheckBtn").addEventListener("click", runHealthChecks);
+    $("detailModalClose").addEventListener("click", closeDetailModal);
+    $("detailModalDone").addEventListener("click", closeDetailModal);
+    $("detailModal").addEventListener("click", (e) => { if (e.target === $("detailModal")) closeDetailModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDetailModal(); });
+    $("statusFilterGroup").querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.getAttribute("data-filter") || "all";
+        $("statusFilterGroup").querySelectorAll(".filter-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        renderTable();
+      });
+    });
+    $("openLoginBtn").addEventListener("click", () => {
+      const tog = document.getElementById("csToggleBtn");
+      if (tog) tog.click();
+    });
+
+    /* ==================== STRICT ADMIN GATE ==================== */
+    function handleAuthState(user, isAdmin) {
+      authResolved = true;
+      if (user && isAdmin === true) {
+        showGate("admin");
+        if (!allResults.length && !isProbing) runHealthChecks();
+      } else if (user) {
+        showGate("denied", "Tài khoản hiện tại không có quyền Admin. Vui lòng đăng nhập bằng tài khoản quản trị viên.");
+      } else {
+        showGate("denied", "Bạn chưa đăng nhập. Vui lòng đăng nhập bằng tài khoản Admin qua tiện ích Cloud Save để xem báo cáo.");
+      }
+    }
+
+    if (!window.CloudSave || (typeof CloudSave.isConfigured === "function" && !CloudSave.isConfigured())) {
+      showGate("denied", "Chưa cấu hình Cloud Save / Supabase nên không thể xác thực quyền Admin.");
+    } else {
+      CloudSave.init({
+        gameId: "hub",
+        storageKeys: [],
+        onAuthChange: (user, isAdmin) => handleAuthState(user, isAdmin),
+        onPresenceChange: () => {
+          if (!allResults.length || !window.CloudSave?.isAdmin?.()) return;
+          const counts = window.CloudSave.getOnlineCounts?.() || {};
+          allResults = allResults.map((r) => {
+            const nextMetrics = { ...(r.metrics || {}), online: counts[r.id] ?? 0 };
+            const nextHealth = window.GameHealth?.computeHealth ? window.GameHealth.computeHealth(nextMetrics) : r.health;
+            return { ...r, metrics: nextMetrics, health: nextHealth };
+          });
+          renderSummary(allResults);
+          renderTable();
+        },
+      });
+      setTimeout(() => {
+        if (!authResolved) handleAuthState(window.CloudSave.getUser?.() || null, Boolean(window.CloudSave.isAdmin?.()));
+      }, 6000);
+    }
+  </script>
+</body>
+</html>
