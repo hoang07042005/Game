@@ -242,7 +242,12 @@ test('js/game-health.js: 12 matching games, computeHealth, summarize, and probeA
     { metrics: { plays: 50, online: 1, ratingAvg: 4, ratingCount: 2 }, health: warning },
     { metrics: { plays: 0, online: 0, ratingAvg: 0, ratingCount: 0 }, health: critical },
   ]);
-  assert.deepEqual(summary, { total: 3, healthy: 1, warning: 1, critical: 1, avgScore: Math.round((healthy.score + warning.score + critical.score) / 3), totalPlays: 150, totalOnline: 3, avgRating: 4.5 });
+  assert.deepEqual(summary, {
+    total: 3, healthy: 1, warning: 1, critical: 1,
+    avgScore: Math.round((healthy.score + warning.score + critical.score) / 3),
+    totalPlays: 150, totalOnline: 3, avgRating: 4.5,
+    gamesWithIssues: 2, totalIssues: 10, errorIssues: 6, warnIssues: 3, infoIssues: 1,
+  });
 
   const progressCalls = [];
   const sample = gh.GAMES.slice(0, 2);

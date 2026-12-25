@@ -206,11 +206,19 @@
     return { score, status, label, issues, checks };
   }
 
+  const classifyIssue = (text) => {
+    const s = String(text || "").trim();
+    if (/^thông tin:/i.test(s)) return "info";
+    if (/^lỗi|không tải được|lỗi|rất chậm|rất lớn|http\s*[45]|thiếu|cú pháp|không cân bằng/i.test(s)) return "error";
+    return "warn";
+  };
+
   function summarize(results = []) {
     const list = Array.isArray(results) ? results : [];
     const total = list.length;
     let healthy = 0, warning = 0, critical = 0, scoreSum = 0, totalPlays = 0, totalOnline = 0;
     let ratingWeighted = 0, ratingTotalCount = 0;
+    let gamesWithIssues = 0, totalIssues = 0, errorIssues = 0, infoIssues = 0;
     for (const item of list) {
       const h = item?.health || computeHealth(item?.metrics || item || {});
       const m = item?.metrics || item || {};
@@ -223,12 +231,23 @@
       const rc = Math.max(0, Number(m.ratingCount) || 0);
       const ra = Number(m.ratingAvg) || 0;
       if (rc > 0 && ra > 0) { ratingWeighted += ra * rc; ratingTotalCount += rc; }
+      const itemIssues = Array.isArray(h.issues) ? h.issues : [];
+      if (itemIssues.length > 0) gamesWithIssues++;
+      totalIssues += itemIssues.length;
+      for (const issue of itemIssues) {
+        const sev = classifyIssue(issue);
+        if (sev === "info") infoIssues++;
+        else if (sev === "error") errorIssues++;
+      }
     }
     return {
       total, healthy, warning, critical,
       avgScore: total ? Math.round(scoreSum / total) : 0,
       totalPlays, totalOnline,
       avgRating: ratingTotalCount ? round(ratingWeighted / ratingTotalCount, 2) : 0,
+      gamesWithIssues, totalIssues, errorIssues,
+      warnIssues: totalIssues - errorIssues - infoIssues,
+      infoIssues,
     };
   }
 

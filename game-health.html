@@ -260,7 +260,7 @@
       </div>
 
       <!-- KPI Summary Cards -->
-      <div class="kpi-grid mb-5">
+      <div class="kpi-grid mb-2">
         <div class="kpi-card">
           <div class="kpi-label">Tổng số game</div>
           <div id="kpiTotal" class="kpi-value">—</div>
@@ -302,6 +302,7 @@
           <div class="kpi-sub">Trung bình số sao</div>
         </div>
       </div>
+      <p class="text-[11px] play-muted mb-5" style="line-height:1.4;">KPI đếm theo điểm tổng (Khỏe mạnh ≥80 · Cần chú ý 50–79 · Cảnh báo &lt;50). Lưu ý bên dưới liệt kê mọi mục cần để ý, kể cả game ≥80đ.</p>
 
       <!-- Issues & Notes Summary -->
       <section id="issuesSummaryCard" class="gh-card p-3.5 sm:p-4 mb-5">
@@ -642,22 +643,32 @@
       }
       const groups = new Map();
       let totalIssues = 0;
+      let errorIssues = 0;
+      let warnIssues = 0;
+      let infoIssues = 0;
       let affectedGames = 0;
       for (const r of list) {
         const issues = Array.isArray(r.health?.issues) ? r.health.issues : [];
+        const status = r.health?.status || "healthy";
+        const score = Number.isFinite(r.health?.score) ? r.health.score : null;
         if (issues.length) affectedGames++;
         for (const raw of issues) {
           const text = issueText(raw).trim();
           if (!text) continue;
           totalIssues++;
-          const key = text.replace(/\s*\([^)]*\)\s*$/, "").trim() || text;
+          const mParen = text.match(/\s*\(([^)]+)\)\s*$/);
+          const snippet = mParen ? mParen[1].trim() : "";
+          const key = (mParen ? text.slice(0, mParen.index) : text).trim() || text;
           const isInfo = /^thông tin:/i.test(text);
-          const isCrit = /không tải được|lỗi|rất chậm|rất lớn|http\s*[45]|thiếu/i.test(text);
+          const isCrit = !isInfo && /không tải được|lỗi|rất chậm|rất lớn|http\s*[45]|thiếu|cú pháp|không cân bằng/i.test(text);
+          if (isInfo) infoIssues++;
+          else if (isCrit) errorIssues++;
+          else warnIssues++;
           if (!groups.has(key)) groups.set(key, { label: key, items: [], severity: isInfo ? "info" : isCrit ? "error" : "warn" });
           const g = groups.get(key);
           if (isCrit) g.severity = "error";
           else if (!isInfo && g.severity === "info") g.severity = "warn";
-          g.items.push({ id: r.id, title: r.title, detail: text });
+          g.items.push({ id: r.id, title: r.title, detail: text, snippet, status, score });
         }
       }
       if (!totalIssues) {
@@ -670,15 +681,27 @@
       }
       const order = { error: 0, warn: 1, info: 2 };
       const sorted = [...groups.values()].sort((a, b) => (order[a.severity] - order[b.severity]) || (b.items.length - a.items.length));
-      const hasError = sorted.some((g) => g.severity === "error");
-      badge.textContent = `${totalIssues} mục`;
-      badge.style.background = hasError ? "var(--crit-bg)" : "var(--warn-bg)";
-      badge.style.color = hasError ? "var(--crit-fg)" : "var(--warn-fg)";
+      const badgeParts = [];
+      if (errorIssues) badgeParts.push(`${errorIssues} lỗi`);
+      if (warnIssues) badgeParts.push(`${warnIssues} lưu ý`);
+      if (infoIssues && !errorIssues && !warnIssues) badgeParts.push(`${infoIssues} thông tin`);
+      else if (infoIssues) badgeParts.push(`${infoIssues} ghi chú`);
+      badge.textContent = badgeParts.join(" · ") || `${totalIssues} mục`;
+      badge.style.background = errorIssues ? "var(--crit-bg)" : warnIssues ? "var(--warn-bg)" : "var(--play-surface)";
+      badge.style.color = errorIssues ? "var(--crit-fg)" : warnIssues ? "var(--warn-fg)" : "var(--play-muted)";
       affectedEl.textContent = `${affectedGames}/${list.length} game có lưu ý`;
       body.innerHTML = `<div class="space-y-2">${sorted.map((g) => {
         const bg = g.severity === "error" ? "var(--crit-bg)" : g.severity === "warn" ? "var(--warn-bg)" : "var(--play-surface)";
         const fg = g.severity === "error" ? "var(--crit-fg)" : g.severity === "warn" ? "var(--warn-fg)" : "var(--play-muted)";
-        const chips = g.items.map((it) => `<button type="button" class="ghost-btn rounded-full px-2.5 py-0.5 text-[11px] font-semibold" data-issue-game="${esc(it.id)}" title="${esc(it.detail)}">${esc(it.title)}</button>`).join("");
+        const chips = g.items.map((it) => {
+          const dotColor = statusColor(it.status);
+          const metaParts = [];
+          if (it.snippet) metaParts.push(it.snippet);
+          if (it.score !== null) metaParts.push(`${it.score}đ`);
+          const metaHtml = metaParts.length ? `<span class="play-muted" style="font-weight:600;font-variant-numeric:tabular-nums;">(${esc(metaParts.join(" · "))})</span>` : "";
+          const tip = it.score !== null ? `${it.detail} — Điểm: ${it.score}/100` : it.detail;
+          return `<button type="button" class="ghost-btn rounded-full px-2.5 py-0.5 text-[11px] font-semibold inline-flex items-center gap-1.5" style="line-height:1.4;max-width:100%;" data-issue-game="${esc(it.id)}" title="${esc(tip)}"><span style="width:6px;height:6px;border-radius:999px;background:${dotColor};flex:0 0 6px;"></span><span>${esc(it.title)}</span>${metaHtml}</button>`;
+        }).join("");
         return `<div class="p-2.5 rounded-xl border play-border" style="background:var(--play-bg);">
           <div class="flex flex-wrap items-center gap-2 mb-1.5">
             <span class="issue-chip" style="background:${bg};color:${fg};">${g.items.length} game</span>
