@@ -149,8 +149,9 @@
     .dbg-pill.active { background: var(--play-green); border-color: var(--play-green); color: #fff; }
     .dbg-pill-cnt { font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 999px; background: var(--play-surface); color: var(--play-muted); font-variant-numeric: tabular-nums; }
     .dbg-pill.active .dbg-pill-cnt { background: rgba(255, 255, 255, 0.22); color: #fff; }
-    .dbg-log-list { max-height: 220px; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--play-border); border-radius: 12px; background: var(--play-bg); }
-    @media (min-width: 640px) { .dbg-log-list { max-height: 260px; } }
+    #debugPanel { margin-top: 20px; }
+    .dbg-log-list { min-height: 240px; max-height: 380px; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--play-border); border-radius: 12px; background: var(--play-bg); }
+    @media (min-width: 640px) { .dbg-log-list { min-height: 280px; max-height: 460px; } }
     .dbg-log-row { padding: 8px 10px; border-bottom: 1px solid var(--play-border); display: flex; flex-direction: column; gap: 3px; transition: background-color 0.12s ease; }
     .dbg-log-row:last-child { border-bottom: 0; }
     .dbg-log-row:hover { background: var(--play-surface); }
@@ -366,7 +367,7 @@
       </div>
 
       <!-- Live Background Debug Panel -->
-      <section id="debugPanel" class="gh-card p-3.5 sm:p-4 mt-5">
+      <section id="debugPanel" class="gh-card p-3.5 sm:p-4">
         <div class="dbg-head">
           <div class="dbg-head-top">
             <div class="flex items-center gap-2 min-w-0">

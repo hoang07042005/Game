@@ -314,6 +314,14 @@
         const online = onlineMap && Object.prototype.hasOwnProperty.call(onlineMap, game.id) ? Math.max(0, Number(onlineMap[game.id]) || 0) : (statsAvailable ? 0 : null);
         const metrics = { ...probed, plays, online, ratingAvg, ratingCount, statsAvailable };
         const health = computeHealth(metrics);
+        if (typeof onDebugLog === "function" && Array.isArray(health.checks)) {
+          for (const c of health.checks) {
+            if (c.key === "deepDebug" || c.key === "http" || c.key === "icon") continue;
+            if (c.severity === "warn" || c.severity === "error") {
+              onDebugLog({ gameId: game.id, gameTitle: game.title || game.id, level: c.severity, phase: c.key, message: `${c.label}: ${c.detail}`, ts: Date.now() });
+            }
+          }
+        }
         const record = { ...game, metrics, health };
         results[idx] = record;
         done++;
@@ -325,7 +333,9 @@
     await Promise.all(workers);
     if (typeof onDebugLog === "function") {
       const ddIssues = results.reduce((sum, r) => sum + (r?.metrics?.deepDebug?.issueCount || 0), 0);
-      onDebugLog({ gameId: "hub", gameTitle: "Tổng kết", level: ddIssues ? "warn" : "ok", phase: "summary", message: `Hoàn tất debug ngầm ${list.length} game · ${ddIssues} vấn đề HTML/JS/DOM`, ts: Date.now() });
+      const totalHealthIssues = results.reduce((sum, r) => sum + (Array.isArray(r?.health?.issues) ? r.health.issues.length : 0), 0);
+      const hasAnyWarn = ddIssues > 0 || totalHealthIssues > 0;
+      onDebugLog({ gameId: "hub", gameTitle: "Tổng kết", level: hasAnyWarn ? "warn" : "ok", phase: "summary", message: `Hoàn tất debug ngầm ${list.length} game · ${ddIssues} lỗi HTML/JS/DOM · ${totalHealthIssues} lưu ý sức khỏe`, ts: Date.now() });
     }
     return results;
   }
