@@ -102,11 +102,12 @@
     .gh-table tbody tr:hover, .gh-table tbody tr:hover td:first-child { background: var(--play-surface); }
     @media (max-width: 640px) {
       .gh-table { min-width: 720px; }
-      .gh-table th:first-child, .gh-table td:first-child { width: 62px; min-width: 62px; max-width: 62px; padding: 10px 8px; text-align: center; box-shadow: 4px 0 10px rgba(0, 0, 0, 0.16); }
+      .gh-table th:first-child, .gh-table td:first-child { width: 128px; min-width: 128px; max-width: 128px; padding: 10px 8px; }
       .gh-table th:first-child { font-size: 10px; }
-      .gh-game-cell { justify-content: center; }
-      .gh-game-meta { display: none; }
-      .gh-icon { width: 38px; height: 38px; flex: 0 0 38px; }
+      .gh-game-cell { gap: 8px; }
+      .gh-game-title { font-size: 11px; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .gh-game-cat { display: none; }
+      .gh-icon { width: 32px; height: 32px; flex: 0 0 32px; }
     }
     .gh-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: 0 0 40px; display: block; border: 1px solid var(--play-border); }
     .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--play-surface-hover); overflow: hidden; }
@@ -447,8 +448,8 @@
             <div class="gh-game-cell flex items-center gap-2.5">
               <img src="${esc(gameIcon(r))}" alt="${esc(r.title)}" title="${esc(r.title)}" class="gh-icon" onerror="this.src='images/hub/logo-gamehub.svg'" />
               <div class="gh-game-meta min-w-0">
-                <div class="font-bold truncate">${esc(r.title)}</div>
-                <div class="text-xs play-muted truncate">${esc(r.category || r.id)}</div>
+                <div class="gh-game-title font-bold truncate">${esc(r.title)}</div>
+                <div class="gh-game-cat text-xs play-muted truncate">${esc(r.category || r.id)}</div>
               </div>
             </div>
           </td>
