@@ -244,6 +244,18 @@
         </div>
       </div>
 
+      <!-- Issues & Notes Summary -->
+      <section id="issuesSummaryCard" class="gh-card p-3.5 sm:p-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-extrabold">Tổng hợp vấn đề &amp; lưu ý</h2>
+            <span id="issuesSummaryBadge" class="issue-chip" style="background:var(--play-surface);color:var(--play-muted);">Chưa kiểm tra</span>
+          </div>
+          <span id="issuesAffectedGames" class="text-xs play-muted"></span>
+        </div>
+        <div id="issuesSummaryBody" class="text-xs play-muted">Đang chờ kết quả kiểm tra sức khỏe...</div>
+      </section>
+
       <!-- Toolbar: Search, Status Filter, Sort, Export, Re-check -->
       <div class="gh-card p-3.5 sm:p-4 mb-5">
         <div class="toolbar-grid">
@@ -396,6 +408,72 @@
       $("kpiTotalPlays").textContent = list.length ? fmtNum(s.totalPlays) : "—";
       $("kpiTotalOnline").textContent = list.length ? fmtNum(s.totalOnline) : "—";
       $("kpiAvgRating").textContent = Number.isFinite(s.avgRating) && s.avgRating > 0 ? `★ ${s.avgRating.toFixed(1)}` : "—";
+      renderIssuesSummary(list);
+    }
+
+    function renderIssuesSummary(list) {
+      const badge = $("issuesSummaryBadge");
+      const affectedEl = $("issuesAffectedGames");
+      const body = $("issuesSummaryBody");
+      if (!badge || !affectedEl || !body) return;
+      if (!list.length) {
+        badge.textContent = "Chưa kiểm tra";
+        badge.style.background = "var(--play-surface)";
+        badge.style.color = "var(--play-muted)";
+        affectedEl.textContent = "";
+        body.innerHTML = "Đang chờ kết quả kiểm tra sức khỏe...";
+        return;
+      }
+      const groups = new Map();
+      let totalIssues = 0;
+      let affectedGames = 0;
+      for (const r of list) {
+        const issues = Array.isArray(r.health?.issues) ? r.health.issues : [];
+        if (issues.length) affectedGames++;
+        for (const raw of issues) {
+          const text = issueText(raw).trim();
+          if (!text) continue;
+          totalIssues++;
+          const key = text.replace(/\s*\([^)]*\)\s*$/, "").trim() || text;
+          const isInfo = /^thông tin:/i.test(text);
+          const isCrit = /không tải được|lỗi|rất chậm|rất lớn|http\s*[45]|thiếu/i.test(text);
+          if (!groups.has(key)) groups.set(key, { label: key, items: [], severity: isInfo ? "info" : isCrit ? "error" : "warn" });
+          const g = groups.get(key);
+          if (isCrit) g.severity = "error";
+          else if (!isInfo && g.severity === "info") g.severity = "warn";
+          g.items.push({ id: r.id, title: r.title, detail: text });
+        }
+      }
+      if (!totalIssues) {
+        badge.textContent = "0 vấn đề";
+        badge.style.background = "var(--ok-bg)";
+        badge.style.color = "var(--ok-fg)";
+        affectedEl.textContent = `${list.length}/${list.length} game ổn định`;
+        body.innerHTML = '<div class="text-xs font-semibold" style="color:var(--ok-fg);">Tất cả trò chơi đều không có vấn đề hay lưu ý nào.</div>';
+        return;
+      }
+      const order = { error: 0, warn: 1, info: 2 };
+      const sorted = [...groups.values()].sort((a, b) => (order[a.severity] - order[b.severity]) || (b.items.length - a.items.length));
+      const hasError = sorted.some((g) => g.severity === "error");
+      badge.textContent = `${totalIssues} mục`;
+      badge.style.background = hasError ? "var(--crit-bg)" : "var(--warn-bg)";
+      badge.style.color = hasError ? "var(--crit-fg)" : "var(--warn-fg)";
+      affectedEl.textContent = `${affectedGames}/${list.length} game có lưu ý`;
+      body.innerHTML = `<div class="space-y-2">${sorted.map((g) => {
+        const bg = g.severity === "error" ? "var(--crit-bg)" : g.severity === "warn" ? "var(--warn-bg)" : "var(--play-surface)";
+        const fg = g.severity === "error" ? "var(--crit-fg)" : g.severity === "warn" ? "var(--warn-fg)" : "var(--play-muted)";
+        const chips = g.items.map((it) => `<button type="button" class="ghost-btn rounded-full px-2.5 py-0.5 text-[11px] font-semibold" data-issue-game="${esc(it.id)}" title="${esc(it.detail)}">${esc(it.title)}</button>`).join("");
+        return `<div class="p-2.5 rounded-xl border play-border" style="background:var(--play-bg);">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="issue-chip" style="background:${bg};color:${fg};">${g.items.length} game</span>
+            <span class="text-xs font-bold" style="color:var(--play-text);">${esc(g.label)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${chips}</div>
+        </div>`;
+      }).join("")}</div>`;
+      body.querySelectorAll("[data-issue-game]").forEach((btn) => {
+        btn.addEventListener("click", () => openDetailModal(btn.getAttribute("data-issue-game")));
+      });
     }
 
     function getFilteredSorted() {
