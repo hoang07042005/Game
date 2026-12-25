@@ -30,6 +30,77 @@
     return s.length;
   };
 
+  function runDeepDebug(html, game) {
+    const src = String(html || "");
+    const ts = Date.now();
+    const logs = [];
+    const pushLog = (level, phase, message) => logs.push({ level, phase, message, ts });
+    try {
+      const openCount = (src.match(/<script\b/gi) || []).length;
+      const closeCount = (src.match(/<\/script\s*>/gi) || []).length;
+      const scriptTagBalanced = openCount === closeCount;
+      let inlineScriptCount = 0;
+      const syntaxErrors = [];
+      const inlineBodies = [];
+      const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+      let m;
+      while ((m = scriptRe.exec(src)) !== null) {
+        const attrs = m[1] || "";
+        if (/\bsrc\s*=/i.test(attrs) || /type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue;
+        inlineScriptCount++;
+        const code = m[2] || "";
+        inlineBodies.push(code);
+        if (code.trim() && !/type\s*=\s*["']module["']/i.test(attrs)) {
+          try { new Function(code); }
+          catch (err) { syntaxErrors.push({ scriptIndex: inlineScriptCount, message: err?.message || "SyntaxError" }); }
+        }
+      }
+      const stripped = src.replace(/<script\b[\s\S]*?<\/script\s*>/gi, "").replace(/<style\b[\s\S]*?<\/style\s*>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
+      const idCounts = Object.create(null);
+      const idRe = /\bid\s*=\s*["']([^"']+)["']/gi;
+      while ((m = idRe.exec(stripped)) !== null) {
+        const id = m[1];
+        idCounts[id] = (idCounts[id] || 0) + 1;
+      }
+      const duplicateIds = Object.keys(idCounts).filter((id) => idCounts[id] > 1);
+      const missingSet = Object.create(null);
+      const getByIdRe = /document\.getElementById\(\s*["']([^"']+)["']\s*\)\s*\./g;
+      for (const body of inlineBodies) {
+        while ((m = getByIdRe.exec(body)) !== null) {
+          const id = m[1];
+          if (!idCounts[id]) missingSet[id] = true;
+        }
+      }
+      const missingElementIds = Object.keys(missingSet);
+      const hasDoctype = /<!doctype\s+html/i.test(src);
+      const hasTitle = /<title[^>]*>[\s\S]*?<\/title>/i.test(src);
+      const hasDescription = /<meta[^>]+name=["']description["']/i.test(src);
+      const hasFavicon = /<link[^>]+rel=["'][^"']*icon[^"']*["']/i.test(src);
+      const hasTailwindCss = /tailwind\.css/i.test(src);
+      const hasBackLink = /index\.html/i.test(src);
+      const hasLegacyTailwindCdn = /cdn\.tailwindcss\.com/i.test(src);
+      const missingMeta = [
+        !hasDoctype && "DOCTYPE", !hasTitle && "<title>", !hasDescription && "meta description",
+        !hasFavicon && "favicon", !hasTailwindCss && "tailwind.css", !hasBackLink && "liên kết index.html",
+      ].filter(Boolean);
+      const issueCount = syntaxErrors.length + (scriptTagBalanced ? 0 : 1) + duplicateIds.length + missingElementIds.length + (hasLegacyTailwindCdn ? 1 : 0) + missingMeta.length;
+
+      if (!scriptTagBalanced) pushLog("error", "script", `Thẻ <script> không cân bằng (${openCount} mở / ${closeCount} đóng)`);
+      if (syntaxErrors.length) syntaxErrors.forEach((e) => pushLog("error", "js", `Lỗi cú pháp script #${e.scriptIndex}: ${e.message}`));
+      else pushLog("ok", "js", `Đã kiểm tra ${inlineScriptCount} inline script, không lỗi cú pháp`);
+      if (duplicateIds.length) pushLog("warn", "dom", `Trùng DOM ID: ${duplicateIds.join(", ")}`);
+      if (missingElementIds.length) pushLog("error", "dom", `getElementById thiếu phần tử: ${missingElementIds.join(", ")}`);
+      if (hasLegacyTailwindCdn) pushLog("warn", "asset", "Đang dùng cdn.tailwindcss.com (nên dùng styles/tailwind.css)");
+      if (missingMeta.length) pushLog("warn", "meta", `Thiếu: ${missingMeta.join(", ")}`);
+      if (!issueCount) pushLog("ok", "deep", `${game?.id || "game"}: HTML/JS/DOM sạch`);
+
+      return { scriptTagBalanced, inlineScriptCount, syntaxErrors, duplicateIds, missingElementIds, hasDoctype, hasTitle, hasDescription, hasFavicon, hasTailwindCss, hasBackLink, hasLegacyTailwindCdn, issueCount, logs };
+    } catch (err) {
+      pushLog("error", "deep", `Lỗi phân tích sâu: ${err?.message || "unknown"}`);
+      return { scriptTagBalanced: false, inlineScriptCount: 0, syntaxErrors: [{ scriptIndex: 0, message: err?.message || "unknown" }], duplicateIds: [], missingElementIds: [], hasDoctype: false, hasTitle: false, hasDescription: false, hasFavicon: false, hasTailwindCss: false, hasBackLink: false, hasLegacyTailwindCdn: false, issueCount: 1, logs };
+    }
+  }
+
   function computeHealth(metrics = {}) {
     const issues = [];
     const checks = [];
@@ -103,7 +174,33 @@
     }
     checks.push({ key: "engagement", label: "Tương tác & Đánh giá", passed: engPts >= 12, points: engPts, maxPoints: 20, detail: engDetail, severity: engSev });
 
-    const score = Math.max(0, Math.min(100, Math.round(httpPts + latPts + sizePts + iconPts + csPts + vpPts + engPts)));
+    let penalty = 0;
+    const dd = metrics.deepDebug;
+    if (dd && typeof dd === "object") {
+      const ddIssues = [];
+      const synCount = Array.isArray(dd.syntaxErrors) ? dd.syntaxErrors.length : 0;
+      if (synCount > 0) { penalty += synCount * 15; ddIssues.push(`Lỗi cú pháp JS (${synCount} script)`); }
+      if (dd.scriptTagBalanced === false) { penalty += 8; ddIssues.push("Thẻ <script> không cân bằng"); }
+      const dupIds = Array.isArray(dd.duplicateIds) ? dd.duplicateIds : [];
+      if (dupIds.length > 0) { penalty += Math.min(15, dupIds.length * 5); ddIssues.push(`Trùng DOM ID (${dupIds.slice(0, 4).join(", ")}${dupIds.length > 4 ? "…" : ""})`); }
+      const missIds = Array.isArray(dd.missingElementIds) ? dd.missingElementIds : [];
+      if (missIds.length > 0) { penalty += Math.min(15, missIds.length * 5); ddIssues.push(`getElementById thiếu phần tử (${missIds.slice(0, 4).join(", ")}${missIds.length > 4 ? "…" : ""})`); }
+      if (dd.hasLegacyTailwindCdn) { penalty += 5; ddIssues.push("Đang dùng cdn.tailwindcss.com cũ"); }
+      const missTags = [
+        dd.hasDoctype === false && "DOCTYPE", dd.hasTitle === false && "<title>", dd.hasDescription === false && "description",
+        dd.hasFavicon === false && "favicon", dd.hasTailwindCss === false && "tailwind.css", dd.hasBackLink === false && "index.html",
+      ].filter(Boolean);
+      if (missTags.length > 0) { penalty += Math.min(10, missTags.length * 3); ddIssues.push(`Thiếu thẻ/liên kết (${missTags.join(", ")})`); }
+      ddIssues.forEach((msg) => issues.push(msg));
+      const ddOk = penalty === 0;
+      checks.push({
+        key: "deepDebug", label: "Debug ngầm (HTML/JS/DOM)", passed: ddOk, points: -penalty, maxPoints: 0,
+        detail: ddOk ? `Sạch (${dd.inlineScriptCount || 0} inline script)` : `${ddIssues.length} vấn đề (-${penalty}đ)`,
+        severity: synCount > 0 || dd.scriptTagBalanced === false || missIds.length > 0 ? "error" : (ddOk ? "ok" : "warn"),
+      });
+    }
+
+    const score = Math.max(0, Math.min(100, Math.round(httpPts + latPts + sizePts + iconPts + csPts + vpPts + engPts - penalty)));
     const status = score >= 80 ? "healthy" : score >= 50 ? "warning" : "critical";
     const label = status === "healthy" ? "Khỏe mạnh" : status === "warning" ? "Cần chú ý" : "Cảnh báo";
     return { score, status, label, issues, checks };
@@ -148,10 +245,21 @@
     } catch (_) { return false; }
   }
 
-  async function probeGame(game, fetchFn) {
+  async function probeGame(game, fetchFn, onDebugLog) {
     const fn = typeof fetchFn === "function" ? fetchFn : (typeof fetch === "function" ? fetch : null);
-    const base = { statusCode: 0, httpOk: false, latencyMs: null, sizeKB: null, iconOk: null, hasCloudSave: false, hasResponsiveViewport: false, error: null };
-    if (!game?.url || !fn) return { ...base, error: !game?.url ? "Thiếu URL game" : "Không có fetch" };
+    const debugLogs = [];
+    const emit = (level, phase, message) => {
+      const entry = { gameId: game?.id || "", gameTitle: game?.title || game?.id || "", level, phase, message, ts: Date.now() };
+      debugLogs.push(entry);
+      if (typeof onDebugLog === "function") onDebugLog(entry);
+    };
+    const base = { statusCode: 0, httpOk: false, latencyMs: null, sizeKB: null, iconOk: null, bannerOk: null, hasCloudSave: false, hasResponsiveViewport: false, error: null, deepDebug: null, debugLogs };
+    if (!game?.url || !fn) {
+      const msg = !game?.url ? "Thiếu URL game" : "Không có fetch";
+      emit("error", "probe", msg);
+      return { ...base, error: msg };
+    }
+    emit("info", "http", `Đang quét ${game.url}`);
     const start = nowMs();
     try {
       const res = await fn(game.url, { method: "GET", cache: "no-cache" });
@@ -163,22 +271,32 @@
         html = await res.text();
         sizeKB = round(byteSize(html) / 1024, 1);
       }
+      emit(httpOk ? "ok" : "error", "http", `HTTP ${statusCode || "ERR"} · ${Math.round(latencyMs)}ms · ${sizeKB ?? "?"}KB`);
       const assetUrl = game.logo || game.icon || game.banner || game.image || "";
       const iconOk = assetUrl ? await probeAsset(assetUrl, fn) : null;
+      if (iconOk === false) emit("error", "asset", `Lỗi tải logo: ${assetUrl}`);
+      const bannerUrl = game.banner || game.image || "";
+      const bannerOk = bannerUrl ? (bannerUrl === assetUrl ? iconOk : await probeAsset(bannerUrl, fn)) : null;
+      if (bannerOk === false && bannerUrl !== assetUrl) emit("warn", "asset", `Lỗi tải banner: ${bannerUrl}`);
+      const deepDebug = httpOk && html ? runDeepDebug(html, game) : null;
+      if (deepDebug) deepDebug.logs.forEach((l) => emit(l.level, l.phase, l.message));
       return {
-        statusCode, httpOk, latencyMs, sizeKB, iconOk,
+        statusCode, httpOk, latencyMs, sizeKB, iconOk, bannerOk,
         hasCloudSave: /cloud-save\.js/i.test(html),
         hasResponsiveViewport: /<meta[^>]+name=["']viewport["']/i.test(html),
         error: httpOk ? null : `HTTP ${statusCode || "ERR"}`,
+        deepDebug, debugLogs,
       };
     } catch (err) {
-      return { ...base, latencyMs: round(nowMs() - start, 0), error: err?.message || "Lỗi mạng" };
+      const msg = err?.message || "Lỗi mạng";
+      emit("error", "http", `Lỗi kết nối: ${msg}`);
+      return { ...base, latencyMs: round(nowMs() - start, 0), error: msg };
     }
   }
 
   async function probeAll(games = GAMES, options = {}) {
     const list = Array.isArray(games) ? games : GAMES;
-    const { statsMap = {}, onlineMap = {}, onProgress, fetchFn, concurrency = 4 } = options || {};
+    const { statsMap = {}, onlineMap = {}, onProgress, onDebugLog, fetchFn, concurrency = 4 } = options || {};
     const results = new Array(list.length);
     const hasStatsMap = statsMap && typeof statsMap === "object" && Object.keys(statsMap).length > 0;
     let nextIdx = 0, done = 0;
@@ -187,7 +305,7 @@
       while (nextIdx < list.length) {
         const idx = nextIdx++;
         const game = list[idx];
-        const probed = await probeGame(game, fetchFn);
+        const probed = await probeGame(game, fetchFn, onDebugLog);
         const rawStat = statsMap?.[game.id];
         const statsAvailable = Boolean(rawStat) || hasStatsMap;
         const plays = rawStat ? Number(rawStat.playCount ?? rawStat.plays ?? 0) : (statsAvailable ? 0 : null);
@@ -205,8 +323,12 @@
 
     const workers = Array.from({ length: Math.max(1, Math.min(concurrency, list.length)) }, () => worker());
     await Promise.all(workers);
+    if (typeof onDebugLog === "function") {
+      const ddIssues = results.reduce((sum, r) => sum + (r?.metrics?.deepDebug?.issueCount || 0), 0);
+      onDebugLog({ gameId: "hub", gameTitle: "Tổng kết", level: ddIssues ? "warn" : "ok", phase: "summary", message: `Hoàn tất debug ngầm ${list.length} game · ${ddIssues} vấn đề HTML/JS/DOM`, ts: Date.now() });
+    }
     return results;
   }
 
-  return { GAMES, computeHealth, summarize, probeGame, probeAll };
+  return { GAMES, runDeepDebug, computeHealth, summarize, probeGame, probeAll };
 });

@@ -123,6 +123,22 @@
     .toolbar-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     .online-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: #16a34a; margin-right: 4px; }
     .issue-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .dbg-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .dbg-kpi { background: var(--play-bg); border: 1px solid var(--play-border); border-radius: 10px; padding: 7px 6px; text-align: center; min-width: 0; }
+    .dbg-kpi-label { font-size: 10px; color: var(--play-muted); font-weight: 600; line-height: 1.2; }
+    .dbg-kpi-val { font-size: 15px; font-weight: 800; margin-top: 2px; line-height: 1.15; }
+    .dbg-log-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--play-border); border-radius: 12px; background: var(--play-bg); padding: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.45; }
+    .dbg-log-row { display: flex; align-items: flex-start; gap: 6px; padding: 3px 6px; border-radius: 6px; }
+    .dbg-log-row:hover { background: var(--play-surface); }
+    .dbg-tag { flex: 0 0 auto; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; }
+    .dbg-tag-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .dbg-tag-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .dbg-tag-error { background: var(--crit-bg); color: var(--crit-fg); }
+    .dbg-tag-info { background: var(--info-bg); color: var(--info-fg); }
+    .dbg-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--play-border); background: var(--play-bg); color: var(--play-text); cursor: pointer; white-space: nowrap; }
+    .dbg-pill.active { background: var(--play-green); border-color: var(--play-green); color: #fff; }
+    .dbg-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 640px) { .dbg-check-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -256,6 +272,37 @@
         <div id="issuesSummaryBody" class="text-xs play-muted">Đang chờ kết quả kiểm tra sức khỏe...</div>
       </section>
 
+      <!-- Live Background Debug Panel -->
+      <section id="debugPanel" class="gh-card p-3.5 sm:p-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 class="text-sm font-extrabold">Debug ngầm (HTML / JS / DOM)</h2>
+            <span id="debugStatusBadge" class="issue-chip" style="background:var(--info-bg);color:var(--info-fg);">Đang chờ...</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="debugCopyBtn" type="button" class="ghost-btn rounded-full px-2.5 h-7 text-[11px] font-bold">Sao chép log</button>
+            <button id="debugToggleBtn" type="button" class="ghost-btn rounded-full px-2.5 h-7 text-[11px] font-bold" aria-expanded="true">Thu gọn</button>
+          </div>
+        </div>
+        <div class="dbg-kpi-grid mb-2.5">
+          <div class="dbg-kpi"><div class="dbg-kpi-label">Lỗi cú pháp JS</div><div id="dbgSyntaxCount" class="dbg-kpi-val">—</div></div>
+          <div class="dbg-kpi"><div class="dbg-kpi-label">ID trùng</div><div id="dbgDupIdCount" class="dbg-kpi-val">—</div></div>
+          <div class="dbg-kpi"><div class="dbg-kpi-label">DOM ID thiếu</div><div id="dbgMissingIdCount" class="dbg-kpi-val">—</div></div>
+          <div class="dbg-kpi"><div class="dbg-kpi-label">Tài nguyên lỗi</div><div id="dbgAssetErrCount" class="dbg-kpi-val">—</div></div>
+        </div>
+        <div id="debugBody">
+          <div id="debugFilterGroup" class="flex flex-wrap items-center gap-1.5 mb-2">
+            <button type="button" class="dbg-pill active" data-dbg-filter="all">Tất cả</button>
+            <button type="button" class="dbg-pill" data-dbg-filter="error">Lỗi</button>
+            <button type="button" class="dbg-pill" data-dbg-filter="warn">Cảnh báo</button>
+            <button type="button" class="dbg-pill" data-dbg-filter="ok">OK</button>
+          </div>
+          <div id="debugLogList" class="dbg-log-list">
+            <div class="play-muted px-2 py-2">Chưa có log chẩn đoán. Hệ thống sẽ tự động quét ngay khi xác thực Admin.</div>
+          </div>
+        </div>
+      </section>
+
       <!-- Toolbar: Search, Status Filter, Sort, Export, Re-check -->
       <div class="gh-card p-3.5 sm:p-4 mb-5">
         <div class="toolbar-grid">
@@ -359,6 +406,10 @@
     let isProbing = false;
     let lastCheckedAt = null;
     let authResolved = false;
+    let debugLogs = [];
+    let debugFilter = "all";
+    let debugExpanded = true;
+    const MAX_DEBUG_LOGS = 300;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -384,7 +435,109 @@
       if (state === "denied" && reason) $("accessDeniedReason").textContent = reason;
       if (state !== "admin") {
         allResults = [];
+        debugLogs = [];
+        renderDebugPanel();
         closeDetailModal();
+      }
+    }
+
+    /* ==================== LIVE BACKGROUND DEBUG ==================== */
+    function formatLogTime(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      return Number.isNaN(d.getTime()) ? "--:--:--" : d.toLocaleTimeString("vi-VN", { hour12: false });
+    }
+    function debugLevelLabel(lv) {
+      return lv === "error" ? "LỖI" : lv === "warn" ? "CẢNH BÁO" : lv === "ok" ? "OK" : "INFO";
+    }
+    function pushDebugLog(entry) {
+      if (!entry) return;
+      const item = {
+        ts: entry.ts || Date.now(),
+        level: ["ok", "warn", "error", "info"].includes(entry.level) ? entry.level : "info",
+        gameId: entry.gameId || "",
+        gameTitle: entry.gameTitle || entry.gameId || "Hub",
+        phase: entry.phase || "probe",
+        message: entry.message || "",
+      };
+      debugLogs.push(item);
+      if (debugLogs.length > MAX_DEBUG_LOGS) debugLogs = debugLogs.slice(-MAX_DEBUG_LOGS);
+      renderDebugPanel();
+    }
+    function renderDebugCounters(list) {
+      const hasData = list.length > 0;
+      let syntaxErr = 0, dupIds = 0, missingIds = 0, assetErr = 0;
+      for (const r of list) {
+        const m = r.metrics || {};
+        const d = m.deepDebug;
+        if (d) {
+          syntaxErr += Array.isArray(d.syntaxErrors) ? d.syntaxErrors.length : 0;
+          dupIds += Array.isArray(d.duplicateIds) ? d.duplicateIds.length : 0;
+          missingIds += Array.isArray(d.missingElementIds) ? d.missingElementIds.length : 0;
+        }
+        if (m.iconOk === false) assetErr++;
+        if (m.bannerOk === false) assetErr++;
+      }
+      const setVal = (id, v) => {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = hasData ? fmtNum(v) : "—";
+        el.style.color = !hasData ? "" : v > 0 ? "var(--crit-fg)" : "var(--ok-fg)";
+      };
+      setVal("dbgSyntaxCount", syntaxErr);
+      setVal("dbgDupIdCount", dupIds);
+      setVal("dbgMissingIdCount", missingIds);
+      setVal("dbgAssetErrCount", assetErr);
+    }
+    function renderDebugPanel() {
+      const badge = $("debugStatusBadge");
+      const listEl = $("debugLogList");
+      const errN = debugLogs.filter((l) => l.level === "error").length;
+      const warnN = debugLogs.filter((l) => l.level === "warn").length;
+      const okN = debugLogs.filter((l) => l.level === "ok").length;
+      if (badge) {
+        if (isProbing) {
+          badge.textContent = `Đang quét... (${debugLogs.length})`;
+          badge.style.background = "var(--info-bg)"; badge.style.color = "var(--info-fg)";
+        } else if (!debugLogs.length) {
+          badge.textContent = "Đang chờ...";
+          badge.style.background = "var(--play-surface)"; badge.style.color = "var(--play-muted)";
+        } else {
+          badge.textContent = `${errN} lỗi · ${warnN} cảnh báo · ${okN} OK`;
+          badge.style.background = errN ? "var(--crit-bg)" : warnN ? "var(--warn-bg)" : "var(--ok-bg)";
+          badge.style.color = errN ? "var(--crit-fg)" : warnN ? "var(--warn-fg)" : "var(--ok-fg)";
+        }
+      }
+      if (!listEl) return;
+      const filtered = debugFilter === "all" ? debugLogs : debugLogs.filter((l) => l.level === debugFilter);
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="play-muted px-2 py-2">${debugLogs.length ? "Không có log khớp bộ lọc này." : "Chưa có log chẩn đoán."}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.slice(-MAX_DEBUG_LOGS).map((l) => `<div class="dbg-log-row">
+        <span class="play-muted shrink-0">[${esc(formatLogTime(l.ts))}]</span>
+        <span class="dbg-tag dbg-tag-${esc(l.level)}">${esc(debugLevelLabel(l.level))}</span>
+        <span class="font-bold shrink-0">${esc(l.gameTitle)}:</span>
+        <span class="min-w-0" style="word-break:break-word;">${esc(l.message)}</span>
+      </div>`).join("");
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+    function setDebugExpanded(expanded) {
+      debugExpanded = expanded;
+      $("debugBody").classList.toggle("hidden", !expanded);
+      $("debugToggleBtn").textContent = expanded ? "Thu gọn" : "Mở rộng";
+      $("debugToggleBtn").setAttribute("aria-expanded", String(expanded));
+    }
+    function copyDebugLogs() {
+      const text = debugLogs.map((l) => `[${formatLogTime(l.ts)}] [${debugLevelLabel(l.level)}] ${l.gameTitle} (${l.phase}): ${l.message}`).join("\n");
+      if (!text) return;
+      const btn = $("debugCopyBtn");
+      const done = () => { const prev = btn.textContent; btn.textContent = "Đã chép!"; setTimeout(() => { btn.textContent = prev; }, 1200); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(() => {});
+      else {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (_e) {}
+        ta.remove();
       }
     }
 
@@ -409,6 +562,7 @@
       $("kpiTotalOnline").textContent = list.length ? fmtNum(s.totalOnline) : "—";
       $("kpiAvgRating").textContent = Number.isFinite(s.avgRating) && s.avgRating > 0 ? `★ ${s.avgRating.toFixed(1)}` : "—";
       renderIssuesSummary(list);
+      renderDebugCounters(list);
     }
 
     function renderIssuesSummary(list) {
@@ -596,6 +750,7 @@
         ["Tốc độ tải", fmtMs(m.latencyMs)],
         ["Dung lượng HTML", fmtKB(m.sizeKB)],
         ["Ảnh đại diện", m.iconOk === true ? "Tải được" : m.iconOk === false ? "Lỗi" : "—"],
+        ["Ảnh banner", m.bannerOk === true ? "Tải được" : m.bannerOk === false ? "Lỗi" : "—"],
         ["Cloud Save", m.hasCloudSave === true ? "Có tích hợp" : m.hasCloudSave === false ? "Không thấy" : "—"],
         ["Viewport di động", m.hasResponsiveViewport === true ? "Có hỗ trợ" : m.hasResponsiveViewport === false ? "Thiếu" : "—"],
         ["Lượt chơi", Number.isFinite(m.plays) ? fmtNum(m.plays) : "—"],
@@ -603,11 +758,52 @@
         ["Đánh giá", Number.isFinite(m.ratingAvg) && (m.ratingCount || 0) > 0 ? `${m.ratingAvg.toFixed(2)} / 5 (${m.ratingCount})` : "—"],
       ];
 
+      const dbg = m.deepDebug;
+      let debugModalHtml = "";
+      if (dbg) {
+        const tagItems = [
+          ["DOCTYPE", dbg.hasDoctype], ["title", dbg.hasTitle], ["description", dbg.hasDescription],
+          ["favicon", dbg.hasFavicon], ["tailwind.css", dbg.hasTailwindCss], ["Back-link index.html", dbg.hasBackLink],
+          ["Không CDN cũ", !dbg.hasLegacyTailwindCdn],
+          ["Thẻ script cân bằng", dbg.scriptTagBalanced],
+          ["Ảnh banner", m.bannerOk === null ? null : m.bannerOk === true],
+        ];
+        const tagGrid = tagItems.map(([label, ok]) => {
+          const sym = ok === null ? "—" : ok ? "✔" : "✖";
+          const col = ok === null ? "var(--play-muted)" : ok ? "var(--ok-fg)" : "var(--crit-fg)";
+          return `<div class="p-2 rounded-lg border play-border flex items-center justify-between gap-2 text-xs"><span class="truncate">${esc(label)}</span><span class="font-extrabold shrink-0" style="color:${col};">${sym}</span></div>`;
+        }).join("");
+        const errBlocks = [];
+        if (Array.isArray(dbg.syntaxErrors) && dbg.syntaxErrors.length) {
+          errBlocks.push(`<div class="text-xs font-bold mb-1" style="color:var(--crit-fg);">Lỗi cú pháp JS (${dbg.syntaxErrors.length}):</div><ul class="text-xs space-y-1 mb-2" style="margin:0;padding-left:16px;color:var(--crit-fg);">${dbg.syntaxErrors.map((e) => `<li>Script #${esc(e.scriptIndex ?? "?")}: ${esc(e.message || e)}</li>`).join("")}</ul>`);
+        }
+        if (Array.isArray(dbg.duplicateIds) && dbg.duplicateIds.length) {
+          errBlocks.push(`<div class="text-xs mb-1.5" style="color:var(--warn-fg);"><strong>ID trùng (${dbg.duplicateIds.length}):</strong> ${esc(dbg.duplicateIds.join(", "))}</div>`);
+        }
+        if (Array.isArray(dbg.missingElementIds) && dbg.missingElementIds.length) {
+          errBlocks.push(`<div class="text-xs mb-1.5" style="color:var(--crit-fg);"><strong>DOM ID thiếu (${dbg.missingElementIds.length}):</strong> ${esc(dbg.missingElementIds.join(", "))}</div>`);
+        }
+        const gameLogs = Array.isArray(dbg.logs) ? dbg.logs : [];
+        const logsHtml = gameLogs.length
+          ? `<div class="dbg-log-list mt-2" style="max-height:140px;">${gameLogs.map((l) => `<div class="dbg-log-row"><span class="dbg-tag dbg-tag-${esc(l.level || "info")}">${esc(debugLevelLabel(l.level))}</span><span class="min-w-0">${esc(l.message || "")}</span></div>`).join("")}</div>`
+          : "";
+        debugModalHtml = `<div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="text-xs font-bold uppercase tracking-wider play-muted">Kết quả Debug ngầm</div>
+            <span class="text-xs font-semibold play-muted">${dbg.inlineScriptCount ?? 0} script inline · ${dbg.issueCount ?? 0} vấn đề</span>
+          </div>
+          <div class="dbg-check-grid mb-2">${tagGrid}</div>
+          ${errBlocks.length ? `<div class="p-2.5 rounded-xl border play-border play-surface">${errBlocks.join("")}</div>` : `<div class="text-xs font-semibold" style="color:var(--ok-fg);">Không phát hiện lỗi HTML / JS / DOM nào.</div>`}
+          ${logsHtml}
+        </div>`;
+      }
+
       $("detailModalBody").innerHTML = `
         <div>
           <div class="text-xs font-bold uppercase tracking-wider play-muted mb-2">Hạng mục kiểm tra</div>
           <div class="space-y-2">${checksHtml || '<div class="text-sm play-muted">Không có dữ liệu chi tiết.</div>'}</div>
         </div>
+        ${debugModalHtml}
         <div>
           <div class="text-xs font-bold uppercase tracking-wider play-muted mb-2">Vấn đề / Lưu ý</div>
           <div class="p-3 rounded-xl border play-border play-surface">${issuesHtml}</div>
@@ -635,6 +831,9 @@
       }
       isProbing = true;
       setRecheckDisabled(true);
+      debugLogs = [];
+      setDebugExpanded(true);
+      pushDebugLog({ level: "info", gameTitle: "Hệ thống", phase: "start", message: `Bắt đầu quét sức khỏe & debug ngầm cho ${GameHealth.GAMES.length} trò chơi...` });
       const progWrap = $("probeProgressWrap");
       progWrap.classList.remove("hidden");
       $("probeProgressBar").style.width = "0%";
@@ -669,17 +868,22 @@
             $("probeProgressPct").textContent = `${pct}%`;
             $("probeProgressText").textContent = `Đang kiểm tra ${done}/${tot} trò chơi...`;
           },
+          onDebugLog: (entry) => pushDebugLog(entry),
         });
         allResults = Array.isArray(results) ? results : [];
         lastCheckedAt = new Date();
         $("lastCheckedLabel").textContent = `Cập nhật lúc ${lastCheckedAt.toLocaleTimeString("vi-VN")}`;
+        isProbing = false;
         renderSummary(allResults);
         renderTable();
+        renderDebugPanel();
       } catch (err) {
+        pushDebugLog({ level: "error", gameTitle: "Hệ thống", phase: "error", message: `Lỗi khi kiểm tra: ${err?.message || err}` });
         $("resultsTableBody").innerHTML = `<tr><td colspan="9" class="text-center py-10" style="color:var(--crit-fg);">Lỗi khi kiểm tra: ${esc(err?.message || err)}</td></tr>`;
       } finally {
         isProbing = false;
         setRecheckDisabled(false);
+        renderDebugPanel();
         setTimeout(() => progWrap.classList.add("hidden"), 500);
       }
     }
@@ -719,6 +923,15 @@
     $("openLoginBtn").addEventListener("click", () => {
       const tog = document.getElementById("csToggleBtn");
       if (tog) tog.click();
+    });
+    $("debugToggleBtn").addEventListener("click", () => setDebugExpanded(!debugExpanded));
+    $("debugCopyBtn").addEventListener("click", copyDebugLogs);
+    $("debugFilterGroup").querySelectorAll(".dbg-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        debugFilter = btn.getAttribute("data-dbg-filter") || "all";
+        $("debugFilterGroup").querySelectorAll(".dbg-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        renderDebugPanel();
+      });
     });
 
     /* ==================== STRICT ADMIN GATE ==================== */

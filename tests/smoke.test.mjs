@@ -267,3 +267,32 @@ test('js/game-health.js: 12 matching games, computeHealth, summarize, and probeA
   assert.equal(progressCalls.length, 2);
   assert.deepEqual(progressCalls[1], [2, 2]);
 });
+
+test('js/game-health.js: runDeepDebug clean/buggy HTML and computeHealth penalty/compat', () => {
+  const gh = require(path.join(ROOT, 'js/game-health.js'));
+  const cleanHtml = '<!DOCTYPE html><html><head><title>T</title><meta name="description" content="D"><link rel="icon" href="f.svg"><link rel="stylesheet" href="styles/tailwind.css"></head><body><a href="index.html">Back</a><div id="ok"></div><script>document.getElementById("ok").textContent="hi";</script></body></html>';
+  const clean = gh.runDeepDebug(cleanHtml, { id: 'demo' });
+  assert.equal(clean.scriptTagBalanced, true);
+  assert.equal(clean.inlineScriptCount, 1);
+  assert.deepEqual(clean.syntaxErrors, []);
+  assert.deepEqual(clean.duplicateIds, []);
+  assert.deepEqual(clean.missingElementIds, []);
+  assert.equal(clean.issueCount, 0);
+
+  const buggyHtml = '<!DOCTYPE html><html><head><title>T</title></head><body><div id="dup"></div><div id="dup"></div><script>const x = (;</script><script>document.getElementById("ghost").click();</script><script></body></html>';
+  const buggy = gh.runDeepDebug(buggyHtml, { id: 'bad' });
+  assert.equal(buggy.scriptTagBalanced, false);
+  assert.equal(buggy.syntaxErrors.length, 1);
+  assert.deepEqual(buggy.duplicateIds, ['dup']);
+  assert.deepEqual(buggy.missingElementIds, ['ghost']);
+  assert.ok(buggy.issueCount >= 4);
+
+  const baseMetrics = { statusCode: 200, httpOk: true, latencyMs: 50, sizeKB: 80, iconOk: true, hasCloudSave: true, hasResponsiveViewport: true, statsAvailable: false };
+  const withoutDd = gh.computeHealth(baseMetrics);
+  const withCleanDd = gh.computeHealth({ ...baseMetrics, deepDebug: clean });
+  const withBuggyDd = gh.computeHealth({ ...baseMetrics, deepDebug: buggy });
+  assert.equal(withoutDd.score, withCleanDd.score, 'Clean deepDebug must match omitted score');
+  assert.ok(!withoutDd.checks.some(c => c.key === 'deepDebug'), 'Omitted deepDebug must not add check');
+  assert.ok(withBuggyDd.checks.some(c => c.key === 'deepDebug' && !c.passed), 'Buggy deepDebug must add failed check');
+  assert.ok(withBuggyDd.score < withoutDd.score, 'Buggy deepDebug must penalize score');
+});
