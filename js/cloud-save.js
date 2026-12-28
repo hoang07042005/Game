@@ -1325,4 +1325,23 @@
         : { error: { message: "Chưa cấu hình Supabase" } };
     },
   };
+  function syncNativeTheme(fromObserver) {
+    try {
+      const isDark = fromObserver
+        ? document.documentElement.classList.contains("dark")
+        : document.documentElement.classList.contains("dark") || localStorage.getItem("gamehub_theme") === "dark";
+      if (window.GameHubNative && typeof window.GameHubNative.setDarkMode === "function")
+        window.GameHubNative.setDarkMode(Boolean(isDark));
+    } catch {}
+  }
+
+  syncNativeTheme(false);
+  try {
+    if (typeof MutationObserver !== "undefined" && document.documentElement) {
+      new MutationObserver(() => syncNativeTheme(true)).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    }
+  } catch {}
 })();

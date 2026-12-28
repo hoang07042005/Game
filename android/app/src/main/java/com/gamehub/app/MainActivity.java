@@ -1,13 +1,13 @@
 package com.gamehub.app;
 
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
-import androidx.activity.EdgeToEdge;
-import androidx.activity.SystemBarStyle;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -15,16 +15,30 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        int darkBg = Color.parseColor("#131314");
-        EdgeToEdge.enable(this, SystemBarStyle.dark(darkBg), SystemBarStyle.dark(darkBg));
-        getWindow().getDecorView().setBackgroundColor(darkBg);
-        View content = findViewById(android.R.id.content);
-        if (content != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
-                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsetsCompat.CONSUMED;
-            });
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        boolean initialDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        applySystemBarTheme(initialDark);
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public void setDarkMode(boolean isDark) { applySystemBarTheme(isDark); }
+            }, "GameHubNative");
         }
+    }
+
+    private void applySystemBarTheme(boolean isDark) {
+        runOnUiThread(() -> {
+            Window window = getWindow();
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            int bg = Color.parseColor(isDark ? "#131314" : "#FFFFFF");
+            window.setStatusBarColor(bg);
+            window.setNavigationBarColor(bg);
+            window.getDecorView().setBackgroundColor(bg);
+            WindowInsetsControllerCompat ctl = WindowCompat.getInsetsController(window, window.getDecorView());
+            if (ctl != null) {
+                ctl.setAppearanceLightStatusBars(!isDark);
+                ctl.setAppearanceLightNavigationBars(!isDark);
+            }
+        });
     }
 }
