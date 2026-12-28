@@ -5,6 +5,14 @@
   "description": "GameHub — Kho 8 trò chơi web tĩnh & phòng chơi trực tiếp",
   "scripts": {
     "test": "node --test tests/smoke.test.mjs",
-    "build:css": "tailwindcss -i styles/input.css -o styles/tailwind.css --minify"
+    "build:css": "tailwindcss -i styles/input.css -o styles/tailwind.css --minify",
+    "cap:prepare": "node scripts/prepare-www.mjs",
+    "cap:sync": "npm run cap:prepare && npx cap sync android",
+    "apk:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
   }
 }

@@ -1,0 +1,8 @@
+{
+  "appId": "com.gamehub.app",
+  "appName": "GameHub",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
