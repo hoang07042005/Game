@@ -1034,7 +1034,7 @@
           if (submitBtn) submitBtn.disabled = true;
           const res = await window.CloudSave.addGameComment?.(currentDetailId, text, form.dataset.replyForm);
           if (submitBtn) submitBtn.disabled = false;
-          if (res?.error) { alert(res.error); return; }
+          if (res?.error) { alert(res.error?.message || String(res.error)); return; }
           openReplyParentId = null;
           loadGameComments(currentDetailId);
         });
@@ -1045,7 +1045,7 @@
           btn.disabled = true;
           const res = await window.CloudSave.deleteGameComment?.(id);
           btn.disabled = false;
-          if (res?.error) { alert(res.error); return; }
+          if (res?.error) { alert(res.error?.message || String(res.error)); return; }
           if (openReplyParentId === id) openReplyParentId = null;
           if (currentDetailId) loadGameComments(currentDetailId);
         });
@@ -1080,7 +1080,7 @@
       if (msg) msg.textContent = "Đang gửi...";
       const res = await window.CloudSave.addGameComment?.(currentDetailId, text, null);
       if (btn) btn.disabled = false;
-      if (res?.error) { if (msg) msg.textContent = res.error; return; }
+      if (res?.error) { if (msg) msg.textContent = res.error?.message || String(res.error); return; }
       if (input) input.value = "";
       if (msg) msg.textContent = "";
       loadGameComments(currentDetailId);
