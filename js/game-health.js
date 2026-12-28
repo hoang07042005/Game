@@ -166,7 +166,7 @@
       const onlinePts = online >= 1 ? 2 : 0;
       const ratePts = ratingCount === 0 ? 6 : (ratingAvg >= 4.5 ? 10 : ratingAvg >= 4 ? 8 : ratingAvg >= 3.5 ? 6 : ratingAvg >= 3 ? 4 : 2);
       engPts = Math.min(20, playPts + onlinePts + ratePts);
-      engSev = engPts >= 14 ? "ok" : engPts >= 9 ? "warn" : "error";
+      engSev = (ratingCount > 0 && ratingAvg < 3.5) ? "warn" : (engPts >= 12 ? "ok" : "info");
       engDetail = `${plays} lượt chơi · ${online} online · ${ratingCount > 0 ? `${round(ratingAvg, 1)}★ (${ratingCount})` : "chưa có đánh giá"}`;
       if (ratingCount > 0 && ratingAvg < 3.5) issues.push(`Đánh giá thấp (${round(ratingAvg, 1)}★ / ${ratingCount} lượt)`);
     } else {
@@ -201,7 +201,9 @@
     }
 
     const score = Math.max(0, Math.min(100, Math.round(httpPts + latPts + sizePts + iconPts + csPts + vpPts + engPts - penalty)));
-    const status = score >= 80 ? "healthy" : score >= 50 ? "warning" : "critical";
+    const hasCriticalError = checks.some((c) => c.severity === "error");
+    const hasWarning = issues.some((it) => !/^thông tin:/i.test(String(it || "").trim())) || checks.some((c) => c.severity === "warn");
+    const status = (score < 50 || hasCriticalError) ? "critical" : (score < 80 || hasWarning) ? "warning" : "healthy";
     const label = status === "healthy" ? "Khỏe mạnh" : status === "warning" ? "Cần chú ý" : "Cảnh báo";
     return { score, status, label, issues, checks };
   }

@@ -229,7 +229,7 @@ test('js/game-health.js: 12 matching games, computeHealth, summarize, and probeA
   assert.equal(healthy.status, 'healthy');
   assert.equal(healthy.score, 100);
 
-  const warning = gh.computeHealth({ statusCode: 200, httpOk: true, latencyMs: 900, sizeKB: 400, iconOk: false, hasCloudSave: false, hasResponsiveViewport: true, statsAvailable: false });
+  const warning = gh.computeHealth({ statusCode: 200, httpOk: true, latencyMs: 900, sizeKB: 400, iconOk: true, hasCloudSave: false, hasResponsiveViewport: true, statsAvailable: false });
   assert.equal(warning.status, 'warning');
   assert.ok(warning.score >= 50 && warning.score < 80, `Expected warning score 50-79, got ${warning.score}`);
 
@@ -246,14 +246,14 @@ test('js/game-health.js: 12 matching games, computeHealth, summarize, and probeA
     total: 3, healthy: 1, warning: 1, critical: 1,
     avgScore: Math.round((healthy.score + warning.score + critical.score) / 3),
     totalPlays: 150, totalOnline: 3, avgRating: 4.5,
-    gamesWithIssues: 2, totalIssues: 10, errorIssues: 6, warnIssues: 3, infoIssues: 1,
+    gamesWithIssues: 2, totalIssues: 9, errorIssues: 5, warnIssues: 3, infoIssues: 1,
   });
 
   const progressCalls = [];
   const sample = gh.GAMES.slice(0, 2);
   const mockFetch = async (url) => {
     if (url === sample[1].url) throw new Error('network fail');
-    if (url.endsWith('.html')) return { ok: true, status: 200, text: async () => '<meta name="viewport"><script src="../js/cloud-save.js"></script>' };
+    if (url.endsWith('.html')) return { ok: true, status: 200, text: async () => '<!DOCTYPE html><html><head><title>G</title><meta name="description" content="D"><meta name="viewport" content="width=device-width"><link rel="icon" href="f.svg"><link rel="stylesheet" href="styles/tailwind.css"></head><body><a href="index.html">Back</a><script src="../js/cloud-save.js"></script></body></html>' };
     return { ok: true, status: 200 };
   };
   const results = await gh.probeAll(sample, {
@@ -299,5 +299,6 @@ test('js/game-health.js: runDeepDebug clean/buggy HTML and computeHealth penalty
   assert.equal(withoutDd.score, withCleanDd.score, 'Clean deepDebug must match omitted score');
   assert.ok(!withoutDd.checks.some(c => c.key === 'deepDebug'), 'Omitted deepDebug must not add check');
   assert.ok(withBuggyDd.checks.some(c => c.key === 'deepDebug' && !c.passed), 'Buggy deepDebug must add failed check');
+  assert.equal(withBuggyDd.status, 'critical', 'Buggy deepDebug with syntax/DOM errors must be flagged critical regardless of score');
   assert.ok(withBuggyDd.score < withoutDd.score, 'Buggy deepDebug must penalize score');
 });

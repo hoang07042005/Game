@@ -302,7 +302,7 @@
           <div class="kpi-sub">Trung bình số sao</div>
         </div>
       </div>
-      <p class="text-[11px] play-muted mb-5" style="line-height:1.4;">KPI đếm theo điểm tổng (Khỏe mạnh ≥80 · Cần chú ý 50–79 · Cảnh báo &lt;50). Lưu ý bên dưới liệt kê mọi mục cần để ý, kể cả game ≥80đ.</p>
+      <p class="text-[11px] play-muted mb-5" style="line-height:1.4;">Cảnh báo: điểm &lt;50 hoặc có lỗi HTTP/ảnh/JS/DOM · Cần chú ý: điểm 50–79 hoặc có lưu ý cần tối ưu · Khỏe mạnh: ≥80đ và không có lỗi.</p>
 
       <!-- Issues & Notes Summary -->
       <section id="issuesSummaryCard" class="gh-card p-3.5 sm:p-4 mb-5">
@@ -623,7 +623,7 @@
       $("kpiAvgScore").textContent = list.length ? `${s.avgScore}` : "—";
       $("kpiTotalPlays").textContent = list.length ? fmtNum(s.totalPlays) : "—";
       $("kpiTotalOnline").textContent = list.length ? fmtNum(s.totalOnline) : "—";
-      $("kpiAvgRating").textContent = Number.isFinite(s.avgRating) && s.avgRating > 0 ? `★ ${s.avgRating.toFixed(1)}` : "—";
+      $("kpiAvgRating").innerHTML = Number.isFinite(s.avgRating) && s.avgRating > 0 ? `<span style="color:#f59e0b;">★</span> ${s.avgRating.toFixed(1)}` : "—";
       renderIssuesSummary(list);
       renderDebugCounters(list);
     }
