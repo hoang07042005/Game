@@ -902,12 +902,27 @@
       if (sec < 2592000) return `${Math.floor(sec / 86400)} ngày trước`;
       return new Date(t).toLocaleDateString("vi-VN");
     };
-    const renderAvatar = (name, avatarUrl, size = 28) => {
+    const AVATAR_PALETTE = [
+      ["rgba(16,185,129,0.18)", "#10b981"], ["rgba(59,130,246,0.18)", "#3b82f6"],
+      ["rgba(168,85,247,0.18)", "#a855f7"], ["rgba(245,158,11,0.18)", "#f59e0b"],
+      ["rgba(244,63,94,0.18)", "#f43f5e"], ["rgba(6,182,212,0.18)", "#06b6d4"],
+      ["rgba(99,102,241,0.18)", "#6366f1"], ["rgba(249,115,22,0.18)", "#f97316"],
+    ];
+    const avatarPalette = (seed) => {
+      const s = String(seed || "N").trim().toLowerCase();
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return AVATAR_PALETTE[(h >>> 0) % AVATAR_PALETTE.length];
+    };
+    const renderAvatar = (name, avatarUrl, size = 28, seed = "") => {
       const initial = escHtml((String(name || "N").trim()[0] || "N").toUpperCase());
       const safeUrl = typeof avatarUrl === "string" && /^https?:\/\//i.test(avatarUrl) ? escHtml(avatarUrl) : "";
       if (safeUrl) return `<img src="${safeUrl}" alt="${escHtml(name || "Người chơi")}" class="rounded-full shrink-0" style="width:${size}px;height:${size}px;object-fit:cover;" loading="lazy" />`;
-      return `<span class="rounded-full font-bold flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px;background:var(--play-green-soft);color:var(--play-green);">${initial}</span>`;
+      const [bg, fg] = avatarPalette(seed || name);
+      return `<span class="rounded-full font-bold flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px;background:${bg};color:${fg};">${initial}</span>`;
     };
+    const starSvg = (filled) => `<svg width="13" height="13" viewBox="0 0 24 24" fill="${filled ? "#f59e0b" : "none"}" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+    const renderStarsSvg = (rating) => Array.from({ length: 5 }, (_, i) => starSvg(i < rating)).join("");
     async function loadRecentTopRatings() {
       const listEl = document.getElementById("recentTopRatingsList");
       if (!listEl) return;
@@ -928,7 +943,7 @@
           return `<article class="play-review-item">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                ${renderAvatar(reviewer, item.avatar_url, 30)}
+                ${renderAvatar(reviewer, item.avatar_url, 30, item.user_id || reviewer)}
                 <span class="text-[13.5px] font-bold truncate">${escHtml(reviewer)}</span>
               </div>
               <button type="button" data-open-rating="${escHtml(item.game_id)}" class="play-game-chip shrink-0" title="Mở ${escHtml(g ? g.title : item.game_id)}">
@@ -938,7 +953,7 @@
               </button>
             </div>
             <div class="flex items-center gap-2" style="margin-top:6px;">
-              <span class="text-xs tracking-tight leading-none" style="color:var(--play-green);" aria-label="${rating} sao">${stars}</span>
+              <span class="inline-flex items-center gap-0.5" aria-label="${rating} sao">${renderStarsSvg(rating)}</span>
               <span class="text-[11px] play-muted tabular-nums">${escHtml(rel)}</span>
             </div>
             <p class="${rawComment ? "" : "play-muted italic"}" style="margin-top:6px;font-size:13.5px;line-height:1.45;word-break:break-word;">${escHtml(rawComment || `Đánh giá ${rating} sao`)}</p>
@@ -969,7 +984,8 @@
       const rel = escHtml(fmtRelTime(c.created_at));
       if (isReply) {
         return `<div class="play-cmt-reply">
-          <div class="flex items-center gap-1.5 min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
+            ${renderAvatar(name, c.avatar_url, 22, c.user_id || name)}
             <span class="text-xs font-bold truncate">${escHtml(name)}</span>
             <span class="text-[11px] play-muted shrink-0 tabular-nums">· ${rel}</span>
           </div>
@@ -981,7 +997,7 @@
         </div>`;
       }
       return `<div class="flex items-start gap-2.5">
-        ${renderAvatar(name, c.avatar_url, 32)}
+        ${renderAvatar(name, c.avatar_url, 32, c.user_id || name)}
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-[13.5px] font-bold truncate">${escHtml(name)}</span>
