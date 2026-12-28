@@ -9,6 +9,7 @@
   let sb = null;
   let currentUser = null;
   let currentAccessToken = null;
+  let currentDisplayName = "";
   let isAdminUser = false;
   let storageWrapped = false;
   let cfg = {
@@ -141,9 +142,39 @@
     return isAdminUser;
   }
 
+  function formatAuthError(err) {
+    const raw = (err?.message || String(err || "")).trim();
+    const low = raw.toLowerCase();
+    if (low.includes("invalid login credentials")) return "Email hoặc mật khẩu không đúng.";
+    if (low.includes("email not confirmed")) return "Email chưa được xác nhận. Vui lòng kiểm tra hộp thư.";
+    if (low.includes("already registered") || low.includes("already been registered"))
+      return "Email này đã được đăng ký.";
+    if (low.includes("password should be at least") || low.includes("weak password"))
+      return "Mật khẩu quá ngắn hoặc chưa đủ mạnh.";
+    if (low.includes("rate limit") || low.includes("too many requests") || low.includes("for security purposes"))
+      return "Thao tác quá nhanh, vui lòng thử lại sau ít phút.";
+    if (low.includes("unable to validate email") || low.includes("invalid email"))
+      return "Địa chỉ email không hợp lệ.";
+    if (low.includes("signup is disabled")) return "Tính năng đăng ký tạm thời bị tắt.";
+    if (low.includes("failed to fetch") || low.includes("network"))
+      return "Lỗi kết nối mạng. Vui lòng thử lại.";
+    return raw || "Đã có lỗi xảy ra. Vui lòng thử lại.";
+  }
+
+  async function syncProfileOnLogin() {
+    if (!sb || !currentUser) { currentDisplayName = ""; return; }
+    const fallback = (currentUser.user_metadata?.display_name || "").trim() || (currentUser.email || "").split("@")[0] || "Cloud";
+    currentDisplayName = fallback;
+    try { await sb.rpc("touch_last_login"); } catch {}
+    try {
+      const { data, error } = await sb.from("profiles").select("display_name").eq("user_id", currentUser.id).maybeSingle();
+      if (!error && data?.display_name && data.display_name.trim()) currentDisplayName = data.display_name.trim();
+    } catch {}
+  }
+
   async function syncFromCloudOnLogin() {
     if (!sb || !currentUser) return;
-    const tag = (currentUser.email || "").split("@")[0] || "Cloud";
+    const tag = currentDisplayName || currentUser.user_metadata?.display_name || (currentUser.email || "").split("@")[0] || "Cloud";
     if (!shouldSyncGame()) {
       setStatus(`☁️ ${tag}`, "ok");
       return;
@@ -316,13 +347,27 @@
           <button id="csCloseModal" type="button" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
         </div>
         <p id="csConfigWarn" style="display:none;font-size:12px;color:#fbbf24;background:rgba(245,158,11,0.12);padding:8px 10px;border-radius:10px;margin-bottom:10px;">Chưa điền SUPABASE_URL và SUPABASE_ANON_KEY trong cloud-save.js.</p>
+        <div style="display:flex;gap:6px;margin-bottom:12px;background:#1e293b;padding:4px;border-radius:12px;">
+          <button id="csLoginTabBtn" type="button" style="flex:1;padding:7px;border-radius:9px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">Đăng nhập</button>
+          <button id="csSignupBtn" type="button" style="flex:1;padding:7px;border-radius:9px;border:none;background:transparent;color:#94a3b8;font-weight:700;font-size:13px;cursor:pointer;">Đăng ký</button>
+        </div>
         <form id="csEmailForm" style="display:flex;flex-direction:column;gap:8px;">
-          <input id="csEmailInput" type="email" required placeholder="Email..." style="padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
-          <input id="csPassInput" type="password" required minlength="6" placeholder="Mật khẩu (tối thiểu 6 ký tự)..." style="padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
-          <div style="display:flex;gap:8px;">
-            <button type="submit" data-mode="login" style="flex:1;padding:9px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">Đăng nhập</button>
-            <button id="csSignupBtn" type="button" style="flex:1;padding:9px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;">Đăng ký</button>
+          <div id="csDisplayNameWrap" style="display:none;">
+            <input id="csDisplayNameInput" type="text" maxlength="40" placeholder="Tên hiển thị (tùy chọn, tối đa 40 ký tự)..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
           </div>
+          <input id="csEmailInput" type="email" required placeholder="Email..." style="padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
+          <div style="position:relative;display:flex;align-items:center;">
+            <input id="csPassInput" type="password" required placeholder="Mật khẩu..." style="width:100%;box-sizing:border-box;padding:9px 36px 9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
+            <button id="csTogglePassBtn" type="button" aria-label="Hiện/ẩn mật khẩu" style="position:absolute;right:8px;background:transparent;border:none;color:#94a3b8;font-size:14px;cursor:pointer;padding:2px 4px;">👁️</button>
+          </div>
+          <p id="csPassHint" style="display:none;margin:0;font-size:11px;color:#94a3b8;">Tối thiểu 8 ký tự, gồm ít nhất 1 chữ cái và 1 chữ số.</p>
+          <div id="csPassConfirmWrap" style="display:none;">
+            <input id="csPassConfirmInput" type="password" placeholder="Xác nhận mật khẩu..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button id="csForgotPassBtn" type="button" style="background:transparent;border:none;color:#38bdf8;font-size:12px;cursor:pointer;padding:0;">Quên mật khẩu?</button>
+          </div>
+          <button id="csAuthSubmitBtn" type="submit" style="width:100%;padding:9px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">Đăng nhập</button>
         </form>
         <button id="csGoogleBtn" type="button" style="margin-top:10px;width:100%;padding:9px;border-radius:10px;border:1px solid #334155;background:#fff;color:#0f172a;font-weight:800;font-size:13px;cursor:pointer;">G Đăng nhập bằng Google</button>
         <p id="csModalMsg" style="margin-top:10px;font-size:12px;color:#cbd5e1;min-height:16px;"></p>
@@ -332,6 +377,57 @@
 
     const authBtn = document.getElementById("csAuthBtn");
     const msgEl = document.getElementById("csModalMsg");
+    const loginTabBtn = document.getElementById("csLoginTabBtn");
+    const signupTabBtn = document.getElementById("csSignupBtn");
+    const displayNameWrap = document.getElementById("csDisplayNameWrap");
+    const displayNameInput = document.getElementById("csDisplayNameInput");
+    const emailInput = document.getElementById("csEmailInput");
+    const passInput = document.getElementById("csPassInput");
+    const passHint = document.getElementById("csPassHint");
+    const passConfirmWrap = document.getElementById("csPassConfirmWrap");
+    const passConfirmInput = document.getElementById("csPassConfirmInput");
+    const forgotPassBtn = document.getElementById("csForgotPassBtn");
+    const submitBtn = document.getElementById("csAuthSubmitBtn");
+    const googleBtn = document.getElementById("csGoogleBtn");
+    let authMode = "login";
+    let isSubmitting = false;
+
+    const setModalMsg = (text, kind) => {
+      msgEl.textContent = text || "";
+      msgEl.style.color = kind === "err" ? "#fca5a5" : kind === "ok" ? "#86efac" : "#cbd5e1";
+    };
+    const setAuthBusy = (busy, label) => {
+      isSubmitting = busy;
+      submitBtn.disabled = busy;
+      forgotPassBtn.disabled = busy;
+      googleBtn.disabled = busy;
+      submitBtn.style.opacity = busy ? "0.65" : "1";
+      submitBtn.textContent = busy ? (label || "Đang xử lý...") : (authMode === "login" ? "Đăng nhập" : "Đăng ký");
+    };
+    const setAuthMode = (mode) => {
+      authMode = mode === "register" ? "register" : "login";
+      const isReg = authMode === "register";
+      loginTabBtn.style.background = isReg ? "transparent" : "#10b981";
+      loginTabBtn.style.color = isReg ? "#94a3b8" : "#fff";
+      signupTabBtn.style.background = isReg ? "#10b981" : "transparent";
+      signupTabBtn.style.color = isReg ? "#fff" : "#94a3b8";
+      displayNameWrap.style.display = isReg ? "block" : "none";
+      passHint.style.display = isReg ? "block" : "none";
+      passConfirmWrap.style.display = isReg ? "block" : "none";
+      passConfirmInput.required = isReg;
+      forgotPassBtn.style.display = isReg ? "none" : "inline-block";
+      submitBtn.textContent = isReg ? "Đăng ký" : "Đăng nhập";
+      setModalMsg("", "info");
+    };
+
+    loginTabBtn.onclick = () => { if (!isSubmitting) setAuthMode("login"); };
+    signupTabBtn.onclick = () => { if (!isSubmitting) setAuthMode("register"); };
+    document.getElementById("csTogglePassBtn").onclick = () => {
+      const show = passInput.type === "password";
+      passInput.type = show ? "text" : "password";
+      passConfirmInput.type = show ? "text" : "password";
+    };
+
     authBtn.onclick = async () => {
       if (currentUser && sb) {
         await sb.auth.signOut();
@@ -340,7 +436,7 @@
       document.getElementById("csConfigWarn").style.display = isConfigured()
         ? "none"
         : "block";
-      msgEl.textContent = "";
+      setAuthMode("login");
       modal.style.display = "flex";
     };
     document.getElementById("csCloseModal").onclick = () => {
@@ -352,39 +448,96 @@
 
     document.getElementById("csEmailForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!sb) return;
-      msgEl.textContent = "Đang đăng nhập...";
-      const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById("csEmailInput").value.trim(),
-        password: document.getElementById("csPassInput").value,
-      });
-      if (error) {
-        msgEl.textContent = error.message;
+      if (!sb || isSubmitting) return;
+      const email = emailInput.value.trim();
+      const password = passInput.value;
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setModalMsg("Vui lòng nhập email hợp lệ.", "err");
         return;
       }
-      modal.style.display = "none";
+      if (authMode === "register") {
+        if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+          setModalMsg("Mật khẩu phải có ít nhất 8 ký tự, gồm chữ cái và chữ số.", "err");
+          return;
+        }
+        if (password !== passConfirmInput.value) {
+          setModalMsg("Mật khẩu xác nhận không khớp.", "err");
+          return;
+        }
+        const displayName = displayNameInput.value.trim().slice(0, 40);
+        setAuthBusy(true, "Đang xử lý...");
+        setModalMsg("Đang tạo tài khoản...", "info");
+        try {
+          const { error } = await sb.auth.signUp({
+            email,
+            password,
+            options: {
+              data: displayName ? { display_name: displayName } : {},
+              emailRedirectTo: window.location.href,
+            },
+          });
+          if (error) setModalMsg(formatAuthError(error), "err");
+          else setModalMsg("Đăng ký thành công! Vui lòng kiểm tra email để xác nhận hoặc đăng nhập.", "ok");
+        } catch (err) {
+          setModalMsg(formatAuthError(err), "err");
+        } finally {
+          setAuthBusy(false);
+        }
+        return;
+      }
+
+      setAuthBusy(true, "Đang xử lý...");
+      setModalMsg("Đang đăng nhập...", "info");
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          setModalMsg(formatAuthError(error), "err");
+          return;
+        }
+        modal.style.display = "none";
+      } catch (err) {
+        setModalMsg(formatAuthError(err), "err");
+      } finally {
+        setAuthBusy(false);
+      }
     };
-    document.getElementById("csSignupBtn").onclick = async () => {
-      if (!sb) return;
-      const form = document.getElementById("csEmailForm");
-      if (form && !form.reportValidity()) return;
-      msgEl.textContent = "Đang tạo tài khoản...";
-      const { error } = await sb.auth.signUp({
-        email: document.getElementById("csEmailInput").value.trim(),
-        password: document.getElementById("csPassInput").value,
-      });
-      msgEl.textContent = error
-        ? error.message
-        : "Đăng ký thành công! Kiểm tra email hoặc đăng nhập ngay.";
+
+    forgotPassBtn.onclick = async () => {
+      if (!sb || isSubmitting) return;
+      const email = emailInput.value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setModalMsg("Vui lòng nhập email hợp lệ để khôi phục mật khẩu.", "err");
+        emailInput.focus();
+        return;
+      }
+      setAuthBusy(true, "Đang xử lý...");
+      setModalMsg("Đang gửi email khôi phục...", "info");
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+        if (error) setModalMsg(formatAuthError(error), "err");
+        else setModalMsg("Đã gửi liên kết đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.", "ok");
+      } catch (err) {
+        setModalMsg(formatAuthError(err), "err");
+      } finally {
+        setAuthBusy(false);
+      }
     };
-    document.getElementById("csGoogleBtn").onclick = async () => {
-      if (!sb) return;
-      msgEl.textContent = "Đang chuyển tới Google...";
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.href },
-      });
-      if (error) msgEl.textContent = error.message;
+
+    googleBtn.onclick = async () => {
+      if (!sb || isSubmitting) return;
+      setAuthBusy(true, "Đang xử lý...");
+      setModalMsg("Đang chuyển tới Google...", "info");
+      try {
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.href },
+        });
+        if (error) setModalMsg(formatAuthError(error), "err");
+      } catch (err) {
+        setModalMsg(formatAuthError(err), "err");
+      } finally {
+        setAuthBusy(false);
+      }
     };
 
     const errModal = document.createElement("div");
@@ -440,7 +593,12 @@
     currentUser = session?.user || null;
     isAdminUser = currentUser ? await checkAdminRole() : false;
     refreshAuthButton();
-    if (currentUser) await syncFromCloudOnLogin();
+    if (currentUser) {
+      await syncProfileOnLogin();
+      await syncFromCloudOnLogin();
+    } else {
+      currentDisplayName = "";
+    }
     if (typeof cfg.onAuthChange === "function")
       cfg.onAuthChange(currentUser, isAdminUser);
   }
