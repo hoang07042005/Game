@@ -426,7 +426,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/cloud-save.js?v=20261228"></script>
+  <script src="js/cloud-save.js?v=20261228b"></script>
   <script src="js/game-health.js"></script>
   <script>
     /* ==================== THEME ==================== */
@@ -935,9 +935,10 @@
         if (window.CloudSave?.getOnlineCounts) onlineMap = (await window.CloudSave.getOnlineCounts()) || {};
       } catch (_e) { onlineMap = {}; }
 
-      $("statsStatusNote").textContent = statsMissing
-        ? "Chưa có dữ liệu Supabase (hiển thị — cho thống kê)"
-        : "Đã đồng bộ thống kê từ Supabase";
+      const isLocal = Boolean(window.CloudSave?.getSyncInfo?.()?.localOnly);
+      $("statsStatusNote").textContent = isLocal
+        ? "Đang dùng thống kê Local (localStorage)"
+        : (statsMissing ? "Chưa có dữ liệu Supabase (hiển thị — cho thống kê)" : "Đã đồng bộ thống kê từ Supabase");
 
       try {
         const total = GameHealth.GAMES.length;
@@ -1031,7 +1032,8 @@
       }
     }
 
-    if (!window.CloudSave || (typeof CloudSave.isConfigured === "function" && !CloudSave.isConfigured())) {
+    const syncInfo = window.CloudSave?.getSyncInfo?.();
+    if (!window.CloudSave || (typeof CloudSave.isConfigured === "function" && !CloudSave.isConfigured() && !syncInfo?.localOnly)) {
       showGate("denied", "Chưa cấu hình Cloud Save / Supabase nên không thể xác thực quyền Admin.");
     } else {
       CloudSave.init({
