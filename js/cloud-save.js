@@ -1,10 +1,35 @@
 (function () {
-  // Điền URL và Anon Key từ Supabase Project Settings -> API
-  const SUPABASE_URL =
-    window.SUPABASE_URL || "https://tbehcuhseqffekgsgmod.supabase.co";
-  const SUPABASE_ANON_KEY =
-    window.SUPABASE_ANON_KEY ||
-    "sb_publishable_HOyUfI181TvBFbq0Iabx_g_cZMaotli";
+  // Supabase disconnected for 100% local-only (localStorage) mode
+  const LOCAL_ONLY_MODE = true;
+  const SUPABASE_URL = "";
+  const SUPABASE_ANON_KEY = "";
+
+  const LOCAL_KEYS = {
+    users: "gamehub_local_users",
+    session: "gamehub_local_session",
+    savesMeta: "gamehub_local_saves_meta",
+    stats: "gamehub_local_stats",
+    ratings: "gamehub_local_ratings",
+    comments: "gamehub_local_comments",
+    commentLikes: "gamehub_local_comment_likes",
+  };
+  const readJsonLS = (k, fallback) => {
+    try { const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  };
+  const writeJsonLS = (k, val) => {
+    try { localStorage.setItem(k, JSON.stringify(val)); } catch {}
+  };
+  const hashLocalPass = (str) => {
+    let h1 = 0x811c9dc5, h2 = 0x811c9dc5;
+    const s = "gh_local_salt:" + String(str || "");
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x01000193) >>> 0;
+    }
+    return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+  };
+  const makeLocalId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `loc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`);
 
   let sb = null;
   let currentUser = null;
@@ -38,7 +63,7 @@
   const ratingSkipKey = (gid) => `gh_rating_skip:${normGameId(gid)}`;
 
   const isConfigured = () =>
-    Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+    Boolean(!LOCAL_ONLY_MODE && SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
 
   const shouldSyncGame = () =>
     Boolean(
@@ -225,6 +250,20 @@
   }
 
   async function pushToCloud(options = {}) {
+    if (LOCAL_ONLY_MODE) {
+      if (!shouldSyncGame()) return;
+      pendingSync = false;
+      clearTimeout(saveTimer);
+      const gid = normGameId(cfg.gameId);
+      const nowIso = new Date().toISOString();
+      const tk = localTsKey();
+      if (tk) localStorage.setItem(tk, String(Date.parse(nowIso)));
+      const meta = readJsonLS(LOCAL_KEYS.savesMeta, {});
+      meta[gid] = nowIso;
+      writeJsonLS(LOCAL_KEYS.savesMeta, meta);
+      setStatus(`💾 ${currentDisplayName || "Local"} • Đã lưu`, "ok");
+      return;
+    }
     if (!sb || !currentUser || !shouldSyncGame()) return;
     pendingSync = false;
     clearTimeout(saveTimer);
@@ -295,6 +334,14 @@
   }
 
   function scheduleSave() {
+    if (LOCAL_ONLY_MODE) {
+      if (!shouldSyncGame()) return;
+      pendingSync = true;
+      setStatus("⏳ Đang lưu...", "warn");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => pushToCloud(), 800);
+      return;
+    }
     if (!sb || !currentUser || !shouldSyncGame()) return;
     pendingSync = true;
     setStatus("⏳ Chờ lưu...", "warn");
@@ -433,15 +480,16 @@
     };
 
     openAuthModalFn = () => {
-      document.getElementById("csConfigWarn").style.display = isConfigured() ? "none" : "block";
+      document.getElementById("csConfigWarn").style.display = (LOCAL_ONLY_MODE || isConfigured()) ? "none" : "block";
       setAuthMode("login");
       modal.style.display = "flex";
     };
 
     if (authBtn) {
       authBtn.onclick = async () => {
-        if (currentUser && sb) {
-          await sb.auth.signOut();
+        if (currentUser) {
+          if (LOCAL_ONLY_MODE) applyLocalSession(null);
+          else if (sb) await sb.auth.signOut();
           return;
         }
         openAuthModalFn();
@@ -456,7 +504,7 @@
 
     document.getElementById("csEmailForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!sb || isSubmitting) return;
+      if ((!LOCAL_ONLY_MODE && !sb) || isSubmitting) return;
       const email = emailInput.value.trim();
       const password = passInput.value;
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -473,6 +521,30 @@
           return;
         }
         const displayName = displayNameInput.value.trim().slice(0, 40);
+        if (LOCAL_ONLY_MODE) {
+          const emailKey = email.toLowerCase();
+          const users = readJsonLS(LOCAL_KEYS.users, []);
+          if (users.some((u) => u.email === emailKey)) {
+            setModalMsg("Email này đã được đăng ký.", "err");
+            return;
+          }
+          const nowIso = new Date().toISOString();
+          const newUser = {
+            id: makeLocalId(),
+            email: emailKey,
+            display_name: displayName || emailKey.split("@")[0],
+            passHash: hashLocalPass(password),
+            role: emailKey.startsWith("admin@") ? "admin" : "user",
+            status: "active",
+            created_at: nowIso,
+            last_login_at: nowIso,
+          };
+          users.push(newUser);
+          writeJsonLS(LOCAL_KEYS.users, users);
+          applyLocalSession(newUser);
+          modal.style.display = "none";
+          return;
+        }
         setAuthBusy(true, "Đang xử lý...");
         setModalMsg("Đang tạo tài khoản...", "info");
         try {
@@ -494,6 +566,21 @@
         return;
       }
 
+      if (LOCAL_ONLY_MODE) {
+        const emailKey = email.toLowerCase();
+        const users = readJsonLS(LOCAL_KEYS.users, []);
+        const found = users.find((u) => u.email === emailKey && u.passHash === hashLocalPass(password));
+        if (!found) {
+          setModalMsg("Email hoặc mật khẩu không đúng.", "err");
+          return;
+        }
+        found.last_login_at = new Date().toISOString();
+        writeJsonLS(LOCAL_KEYS.users, users);
+        applyLocalSession(found);
+        modal.style.display = "none";
+        return;
+      }
+
       setAuthBusy(true, "Đang xử lý...");
       setModalMsg("Đang đăng nhập...", "info");
       try {
@@ -511,7 +598,12 @@
     };
 
     forgotPassBtn.onclick = async () => {
-      if (!sb || isSubmitting) return;
+      if (isSubmitting) return;
+      if (LOCAL_ONLY_MODE) {
+        setModalMsg("Đang ở chế độ Local (không kết nối DB).", "info");
+        return;
+      }
+      if (!sb) return;
       const email = emailInput.value.trim();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         setModalMsg("Vui lòng nhập email hợp lệ để khôi phục mật khẩu.", "err");
@@ -532,7 +624,12 @@
     };
 
     googleBtn.onclick = async () => {
-      if (!sb || isSubmitting) return;
+      if (isSubmitting) return;
+      if (LOCAL_ONLY_MODE) {
+        setModalMsg("Đăng nhập Google cần kết nối DB (hiện đang ở chế độ Local).", "info");
+        return;
+      }
+      if (!sb) return;
       setAuthBusy(true, "Đang xử lý...");
       setModalMsg("Đang chuyển tới Google...", "info");
       try {
@@ -582,6 +679,30 @@
     }
   }
 
+  function applyLocalSession(userRecord) {
+    if (userRecord) {
+      currentUser = {
+        id: userRecord.id,
+        email: userRecord.email,
+        user_metadata: { display_name: userRecord.display_name || "" },
+        app_metadata: { role: userRecord.role || "user" },
+      };
+      currentDisplayName = (userRecord.display_name || "").trim() || (userRecord.email || "").split("@")[0] || "Local";
+      isAdminUser = userRecord.role === "admin";
+      writeJsonLS(LOCAL_KEYS.session, { id: userRecord.id });
+      refreshAuthButton();
+      setStatus(`💾 ${currentDisplayName} • Local`, "ok");
+    } else {
+      currentUser = null;
+      currentDisplayName = "";
+      isAdminUser = false;
+      try { localStorage.removeItem(LOCAL_KEYS.session); } catch {}
+      refreshAuthButton();
+    }
+    if (typeof cfg.onAuthChange === "function")
+      cfg.onAuthChange(currentUser, isAdminUser);
+  }
+
   function refreshAuthButton() {
     const btn = document.getElementById("csAuthBtn");
     if (!btn) return;
@@ -591,7 +712,7 @@
     } else {
       btn.textContent = "Đăng nhập";
       btn.style.background = "#10b981";
-      setStatus(isConfigured() ? "💾 Lưu máy" : "💾 Offline", "slate");
+      setStatus(LOCAL_ONLY_MODE ? "💾 Local" : (isConfigured() ? "💾 Lưu máy" : "💾 Offline"), "slate");
     }
   }
 
@@ -649,11 +770,18 @@
 
   async function trackGamePlay(gameId) {
     const gid = normGameId(gameId || cfg.gameId);
-    if (!sb || !gid || gid === "hub" || gid === "hub-room") return;
+    if (!gid || gid === "hub" || gid === "hub-room") return;
     const dedupeKey = `gh_play_ts:${gid}`;
     const lastTs = Number(sessionStorage.getItem(dedupeKey) || 0);
     if (Date.now() - lastTs < 8000) return;
     sessionStorage.setItem(dedupeKey, String(Date.now()));
+    if (LOCAL_ONLY_MODE) {
+      const stats = readJsonLS(LOCAL_KEYS.stats, {});
+      stats[gid] = (Number(stats[gid]) || 0) + 1;
+      writeJsonLS(LOCAL_KEYS.stats, stats);
+      return;
+    }
+    if (!sb) return;
     try {
       const { error } = await sb.rpc("increment_game_play", { p_game_id: gid });
       if (error) console.warn("[CloudSave] increment_game_play:", error.message);
@@ -661,6 +789,31 @@
   }
 
   async function fetchHubStats() {
+    if (LOCAL_ONLY_MODE) {
+      const stats = readJsonLS(LOCAL_KEYS.stats, {});
+      const ratings = readJsonLS(LOCAL_KEYS.ratings, []);
+      const agg = {};
+      for (const [k, cnt] of Object.entries(stats || {})) {
+        const gid = normGameId(k);
+        if (gid) agg[gid] = { playCount: Number(cnt) || 0, sum: 0, ratingCount: 0 };
+      }
+      for (const r of ratings) {
+        const gid = normGameId(r?.game_id);
+        if (!gid) continue;
+        if (!agg[gid]) agg[gid] = { playCount: 0, sum: 0, ratingCount: 0 };
+        agg[gid].sum += Number(r.rating) || 0;
+        agg[gid].ratingCount += 1;
+      }
+      const map = {};
+      for (const [gid, v] of Object.entries(agg)) {
+        map[gid] = {
+          playCount: v.playCount,
+          avgRating: v.ratingCount ? v.sum / v.ratingCount : 0,
+          ratingCount: v.ratingCount,
+        };
+      }
+      return map;
+    }
     if (!sb) return {};
     try {
       const { data, error } = await sb.rpc("get_game_hub_stats");
@@ -681,7 +834,14 @@
 
   async function fetchMyGameRating(gameId) {
     const gid = normGameId(gameId || cfg.gameId);
-    if (!sb || !currentUser || !gid) return null;
+    if (!currentUser || !gid) return null;
+    if (LOCAL_ONLY_MODE) {
+      const ratings = readJsonLS(LOCAL_KEYS.ratings, []);
+      const found = ratings.find((r) => r.user_id === currentUser.id && normGameId(r.game_id) === gid);
+      if (found?.rating) localStorage.setItem(ratedCacheKey(currentUser.id, gid), String(found.rating));
+      return found ? { rating: found.rating, comment: found.comment || "" } : null;
+    }
+    if (!sb) return null;
     try {
       const { data, error } = await sb.from("game_ratings").select("rating, comment").eq("user_id", currentUser.id).eq("game_id", gid).maybeSingle();
       if (error) { console.warn("[CloudSave] fetchMyGameRating:", error.message); return null; }
@@ -702,8 +862,28 @@
     const gid = normGameId(gameId || cfg.gameId);
     const val = Math.max(1, Math.min(5, Math.round(Number(rating) || 0)));
     if (!gid || !val) return { error: { message: "Vui lòng chọn số sao từ 1 đến 5." } };
-    if (!sb || !currentUser) return { error: { message: "Vui lòng đăng nhập để gửi đánh giá." } };
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser) return { error: { message: "Vui lòng đăng nhập để gửi đánh giá." } };
     const cleanComment = String(comment || "").trim().slice(0, 300);
+    if (LOCAL_ONLY_MODE) {
+      const ratings = readJsonLS(LOCAL_KEYS.ratings, []);
+      const nowIso = new Date().toISOString();
+      const idx = ratings.findIndex((r) => r.user_id === currentUser.id && normGameId(r.game_id) === gid);
+      const row = {
+        id: idx >= 0 ? ratings[idx].id : makeLocalId(),
+        game_id: gid,
+        user_id: currentUser.id,
+        display_name: currentDisplayName || "Người chơi",
+        avatar_url: "",
+        rating: val,
+        comment: cleanComment,
+        updated_at: nowIso,
+      };
+      if (idx >= 0) ratings[idx] = row;
+      else ratings.push(row);
+      writeJsonLS(LOCAL_KEYS.ratings, ratings);
+      localStorage.setItem(ratedCacheKey(currentUser.id, gid), String(val));
+      return { error: null };
+    }
     const { error } = await sb.from("game_ratings").upsert(
       { user_id: currentUser.id, game_id: gid, rating: val, comment: cleanComment, updated_at: new Date().toISOString() },
       { onConflict: "user_id,game_id" }
@@ -731,8 +911,7 @@
     const gid = normGameId(gameId || cfg.gameId);
     if (!gid) return;
     if (!currentUser) {
-      const m = document.getElementById("csModal");
-      if (m) m.style.display = "flex";
+      if (openAuthModalFn) openAuthModalFn();
       showMiniToast("Hãy đăng nhập để đánh giá game!");
       return;
     }
@@ -880,7 +1059,16 @@
     wrapLocalStorage();
     if (isGamePage()) baselineProgressScore = readLocalPayload().progressScore;
 
-    if (isConfigured()) {
+    if (LOCAL_ONLY_MODE) {
+      const sess = readJsonLS(LOCAL_KEYS.session, null);
+      const users = readJsonLS(LOCAL_KEYS.users, []);
+      const found = sess?.id ? users.find((u) => u.id === sess.id) : null;
+      applyLocalSession(found || null);
+      if (isGamePage()) {
+        trackGamePlay(cfg.gameId);
+        setupWinModalObserver();
+      }
+    } else if (isConfigured()) {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
           storageKey: "gamehub_supabase_auth",
@@ -913,7 +1101,18 @@
   }
 
   async function getProfile() {
-    if (!sb || !currentUser) return null;
+    if (!currentUser) return null;
+    if (LOCAL_ONLY_MODE) {
+      const users = readJsonLS(LOCAL_KEYS.users, []);
+      const u = users.find((x) => x.id === currentUser.id);
+      return {
+        display_name: u?.display_name ?? currentDisplayName ?? "",
+        status: u?.status || "active",
+        last_login_at: u?.last_login_at || null,
+        created_at: u?.created_at || null,
+      };
+    }
+    if (!sb) return null;
     try {
       const { data, error } = await sb.from("profiles").select("display_name, status, last_login_at, created_at").eq("user_id", currentUser.id).maybeSingle();
       if (error) return null;
@@ -922,7 +1121,29 @@
   }
 
   async function fetchCloudSavesSummary() {
-    if (!sb || !currentUser) return [];
+    if (!currentUser) return [];
+    if (LOCAL_ONLY_MODE) {
+      const meta = readJsonLS(LOCAL_KEYS.savesMeta, {});
+      const out = {};
+      for (const [k, ts] of Object.entries(meta || {})) {
+        const gid = normGameId(k);
+        if (gid && ts) out[gid] = ts;
+      }
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("gh_ts:")) {
+            const gid = normGameId(k.slice(6));
+            const ms = Number(localStorage.getItem(k) || 0);
+            if (gid && ms > 0 && !out[gid]) out[gid] = new Date(ms).toISOString();
+          }
+        }
+      } catch {}
+      return Object.entries(out)
+        .map(([game_id, updated_at]) => ({ game_id, updated_at }))
+        .sort((a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0));
+    }
+    if (!sb) return [];
     try {
       const { data, error } = await sb.from("game_saves").select("game_id, updated_at").eq("user_id", currentUser.id).order("updated_at", { ascending: false });
       if (error || !Array.isArray(data)) return [];
@@ -931,6 +1152,13 @@
   }
 
   async function fetchRecentTopRatings(limit = 20) {
+    if (LOCAL_ONLY_MODE) {
+      const ratings = readJsonLS(LOCAL_KEYS.ratings, []);
+      return ratings
+        .filter((r) => Number(r?.rating) >= 4)
+        .sort((a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0))
+        .slice(0, limit);
+    }
     if (!sb) return [];
     try {
       const { data, error } = await sb.rpc("get_recent_top_ratings", { p_limit: limit });
@@ -944,9 +1172,24 @@
   }
 
   async function fetchGameComments(gameId) {
-    if (!sb) return { items: [], error: "Chưa cấu hình Supabase" };
     const gid = normGameId(gameId);
     if (!gid) return { items: [], error: "Thiếu gameId" };
+    if (LOCAL_ONLY_MODE) {
+      const comments = readJsonLS(LOCAL_KEYS.comments, []).filter((c) => normGameId(c.game_id) === gid);
+      const likes = readJsonLS(LOCAL_KEYS.commentLikes, []);
+      const items = comments
+        .map((c) => {
+          const cLikes = likes.filter((l) => l.comment_id === c.id);
+          return {
+            ...c,
+            like_count: cLikes.length,
+            liked_by_me: Boolean(currentUser && cLikes.some((l) => l.user_id === currentUser.id)),
+          };
+        })
+        .sort((a, b) => Date.parse(a.created_at || 0) - Date.parse(b.created_at || 0));
+      return { items, error: null };
+    }
+    if (!sb) return { items: [], error: "Chưa cấu hình Supabase" };
     try {
       const { data, error } = await sb.rpc("get_game_comments", { p_game_id: gid });
       return { items: Array.isArray(data) ? data : [], error: error ? error.message : null };
@@ -956,11 +1199,29 @@
   }
 
   async function addGameComment(gameId, content, parentId = null) {
-    if (!sb || !currentUser) return { data: null, error: { message: "Chưa đăng nhập" } };
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser) return { data: null, error: { message: "Chưa đăng nhập" } };
     const gid = normGameId(gameId);
     const text = String(content || "").trim();
     if (!gid || text.length < 1 || text.length > 500)
       return { data: null, error: { message: "Nội dung bình luận phải từ 1 đến 500 ký tự." } };
+    if (LOCAL_ONLY_MODE) {
+      const comments = readJsonLS(LOCAL_KEYS.comments, []);
+      const nowIso = new Date().toISOString();
+      const row = {
+        id: makeLocalId(),
+        game_id: gid,
+        user_id: currentUser.id,
+        parent_id: parentId || null,
+        content: text,
+        display_name: currentDisplayName || "Người chơi",
+        avatar_url: "",
+        created_at: nowIso,
+        updated_at: nowIso,
+      };
+      comments.push(row);
+      writeJsonLS(LOCAL_KEYS.comments, comments);
+      return { data: row, error: null };
+    }
     try {
       const { data, error } = await sb.from("game_comments").insert({
         game_id: gid,
@@ -975,7 +1236,20 @@
   }
 
   async function deleteGameComment(commentId) {
-    if (!sb || !currentUser) return { error: { message: "Chưa đăng nhập" } };
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser) return { error: { message: "Chưa đăng nhập" } };
+    if (LOCAL_ONLY_MODE) {
+      const comments = readJsonLS(LOCAL_KEYS.comments, []);
+      const target = comments.find((c) => c.id === commentId && c.user_id === currentUser.id);
+      if (!target) return { error: null };
+      const removedIds = new Set([commentId]);
+      for (const c of comments) {
+        if (c.parent_id === commentId) removedIds.add(c.id);
+      }
+      writeJsonLS(LOCAL_KEYS.comments, comments.filter((c) => !removedIds.has(c.id)));
+      const likes = readJsonLS(LOCAL_KEYS.commentLikes, []);
+      writeJsonLS(LOCAL_KEYS.commentLikes, likes.filter((l) => !removedIds.has(l.comment_id)));
+      return { error: null };
+    }
     try {
       const { error } = await sb.from("game_comments").delete().eq("id", commentId).eq("user_id", currentUser.id);
       return { error: error || null };
@@ -985,7 +1259,22 @@
   }
 
   async function toggleCommentLike(commentId) {
-    if (!sb || !currentUser) return { liked: false, like_count: 0, error: { message: "Chưa đăng nhập" } };
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser) return { liked: false, like_count: 0, error: { message: "Chưa đăng nhập" } };
+    if (LOCAL_ONLY_MODE) {
+      const likes = readJsonLS(LOCAL_KEYS.commentLikes, []);
+      const idx = likes.findIndex((l) => l.comment_id === commentId && l.user_id === currentUser.id);
+      let liked = false;
+      if (idx >= 0) {
+        likes.splice(idx, 1);
+        liked = false;
+      } else {
+        likes.push({ comment_id: commentId, user_id: currentUser.id, created_at: new Date().toISOString() });
+        liked = true;
+      }
+      writeJsonLS(LOCAL_KEYS.commentLikes, likes);
+      const like_count = likes.filter((l) => l.comment_id === commentId).length;
+      return { liked, like_count, error: null };
+    }
     try {
       const { data, error } = await sb.rpc("toggle_comment_like", { p_comment_id: commentId });
       if (error) return { liked: false, like_count: 0, error };
@@ -1007,8 +1296,8 @@
     submitGameRating,
     openRatingModal,
     openAuthModal: () => { if (openAuthModalFn) openAuthModalFn(); },
-    signOut: async () => (sb ? sb.auth.signOut() : null),
-    getSyncInfo: () => ({ configured: isConfigured(), user: currentUser, isAdmin: isAdminUser, displayName: currentDisplayName, lastSyncError, adminCheckError }),
+    signOut: async () => { if (LOCAL_ONLY_MODE) { applyLocalSession(null); return null; } return sb ? sb.auth.signOut() : null; },
+    getSyncInfo: () => ({ configured: isConfigured(), localOnly: LOCAL_ONLY_MODE, user: currentUser, isAdmin: isAdminUser, displayName: currentDisplayName, lastSyncError: LOCAL_ONLY_MODE ? null : lastSyncError, adminCheckError: LOCAL_ONLY_MODE ? null : adminCheckError }),
     getProfile,
     fetchCloudSavesSummary,
     fetchRecentTopRatings,
@@ -1020,9 +1309,20 @@
     getOnlineCounts: () => ({ ...onlineCounts }),
     getUser: () => currentUser,
     isAdmin: () => isAdminUser,
-    signInWithEmail: async (email, password) =>
-      sb
+    signInWithEmail: async (email, password) => {
+      if (LOCAL_ONLY_MODE) {
+        const emailKey = String(email || "").trim().toLowerCase();
+        const users = readJsonLS(LOCAL_KEYS.users, []);
+        const found = users.find((u) => u.email === emailKey && u.passHash === hashLocalPass(password));
+        if (!found) return { error: { message: "Email hoặc mật khẩu không đúng." } };
+        found.last_login_at = new Date().toISOString();
+        writeJsonLS(LOCAL_KEYS.users, users);
+        applyLocalSession(found);
+        return { data: { user: currentUser }, error: null };
+      }
+      return sb
         ? sb.auth.signInWithPassword({ email, password })
-        : { error: { message: "Chưa cấu hình Supabase" } },
+        : { error: { message: "Chưa cấu hình Supabase" } };
+    },
   };
 })();
