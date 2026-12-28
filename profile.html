@@ -53,26 +53,41 @@
     .play-btn:hover { background: var(--play-green-hover); }
     .play-btn:active { transform: scale(0.98); }
     .play-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .pf-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 16px; }
     .pf-pill { background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.01em; white-space: nowrap; }
     @media (max-width: 640px) { .pf-pill { display: none; } }
-    .pf-avatar { width: 56px; height: 56px; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1.5px solid color-mix(in srgb, var(--play-green) 35%, transparent); }
-    .pf-role-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+
+    /* Account Top Section (no heavy card box) */
+    .pf-account { padding: 24px 0 22px; border-bottom: 1px solid var(--play-border); text-align: center; }
+    .pf-avatar { width: 72px; height: 72px; margin: 0 auto; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 1.5px solid color-mix(in srgb, var(--play-green) 30%, transparent); overflow: hidden; }
+    .pf-avatar-guest { background: var(--play-surface); color: var(--play-muted); border-color: var(--play-border); }
+    .pf-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; display: block; }
+    .pf-name-row { margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pf-name { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.25; }
+    .pf-email { margin: 4px 0 0; font-size: 13px; color: var(--play-muted); line-height: 1.4; word-break: break-word; }
+    .pf-meta { margin-top: 6px; font-size: 12px; color: var(--play-muted); display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pf-role-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
     .pf-role-admin { background: var(--play-green-soft); color: var(--play-green); }
     .pf-role-player { background: var(--info-bg); color: var(--info-fg); }
-    .pf-menu-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: transparent; border: 0; border-bottom: 1px solid var(--play-border); color: var(--play-text); text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.15s ease; }
+
+    /* Menu List (no outer border, no card wrapper, bottom dividers only) */
+    .pf-menu { background: transparent; border: none; border-radius: 0; }
+    .pf-menu-row { width: 100%; padding: 15px 4px; display: flex; align-items: center; justify-content: space-between; gap: 14px; background: transparent; border: 0; border-bottom: 1px solid var(--play-border); color: var(--play-text); text-align: left; cursor: pointer; text-decoration: none; transition: background-color 0.15s ease; }
     .pf-menu-row:hover { background: var(--play-surface); }
-    .pf-menu-row:last-child, .pf-menu-row.pf-last-visible { border-bottom: 0; }
-    .pf-row-icon { width: 38px; height: 38px; border-radius: 12px; background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .pf-row-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .pf-row-text { min-width: 0; flex: 1; }
+    .pf-row-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .pf-row-sub { font-size: 12px; color: var(--play-muted); line-height: 1.35; margin-top: 2px; }
+    .pf-row-admin .pf-row-icon { background: var(--play-green-soft); color: var(--play-green); }
     .pf-row-danger { color: var(--crit-fg); }
     .pf-row-danger .pf-row-icon { background: var(--crit-bg); color: var(--crit-fg); }
-    .pf-row-admin .pf-row-icon { background: var(--play-green-soft); color: var(--play-green); }
     .pf-switch { width: 42px; height: 24px; border-radius: 999px; background: var(--play-border); position: relative; transition: background-color 0.2s ease; flex-shrink: 0; }
     .pf-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.2s ease; }
     .dark .pf-switch { background: var(--play-green); }
     .dark .pf-switch::after { transform: translateX(18px); }
-    .pf-sync-panel { border-bottom: 1px solid var(--play-border); background: var(--play-surface); padding: 12px 16px 14px; }
-    .pf-save-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--play-border); font-size: 12.5px; }
+
+    /* Sync Collapsible Panel */
+    .pf-sync-panel { border-bottom: 1px solid var(--play-border); padding: 4px 4px 16px 54px; }
+    .pf-save-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--play-surface); font-size: 12.5px; }
     .pf-alert { border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 600; }
     .pf-alert-ok { background: var(--ok-bg); color: var(--ok-fg); }
     .pf-alert-warn { background: var(--warn-bg); color: var(--warn-fg); }
@@ -94,63 +109,62 @@
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-4 view-fade">
+  <main class="max-w-2xl mx-auto px-4 sm:px-6 pb-12 view-fade">
 
-    <!-- ==================== ACCOUNT INFO CARD ==================== -->
-    <section class="pf-card p-5 sm:p-6">
-      <div id="accountGuestState" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="pf-avatar" aria-hidden="true">👤</div>
-          <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Chưa đăng nhập</h1>
-            <p class="text-xs sm:text-sm play-muted mt-0.5">Đăng nhập để đồng bộ tiến trình chơi game lên đám mây.</p>
-          </div>
+    <!-- ==================== ACCOUNT INFO (CENTERED, NO CARD BOX) ==================== -->
+    <section class="pf-account">
+      <div id="accountGuestState">
+        <div class="pf-avatar pf-avatar-guest" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </div>
-        <button id="profileLoginBtn" type="button" class="play-btn rounded-full px-5 h-10 text-sm font-bold shrink-0">Đăng nhập / Đăng ký</button>
+        <div class="pf-name-row">
+          <h1 class="pf-name">Chưa đăng nhập</h1>
+        </div>
+        <p class="pf-email">Đăng nhập để đồng bộ tiến trình chơi game lên đám mây.</p>
+        <div class="mt-4">
+          <button id="profileLoginBtn" type="button" class="play-btn rounded-full px-5 h-10 text-sm font-bold">Đăng nhập / Đăng ký</button>
+        </div>
       </div>
 
-      <div id="accountUserState" class="hidden flex flex-col gap-3">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div id="profileAvatar" class="pf-avatar" aria-hidden="true">G</div>
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 id="profileDisplayName" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Người chơi</h1>
-              <span id="profileRoleBadge" class="pf-role-badge pf-role-player">Người chơi</span>
-            </div>
-            <p id="profileEmail" class="text-xs sm:text-sm play-muted truncate mt-0.5"></p>
-          </div>
+      <div id="accountUserState" class="hidden">
+        <div id="profileAvatar" class="pf-avatar" aria-hidden="true">G</div>
+        <div class="pf-name-row">
+          <h1 id="profileDisplayName" class="pf-name">Người chơi</h1>
+          <span id="profileRoleBadge" class="pf-role-badge pf-role-player">Người chơi</span>
         </div>
-        <div id="profileMetaRow" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 border-t play-border text-xs play-muted">
+        <p id="profileEmail" class="pf-email"></p>
+        <div id="profileMetaRow" class="hidden pf-meta">
           <span id="profileLastLogin"></span>
           <span id="profileAccountStatus"></span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== MENU LIST ==================== -->
-    <section class="pf-card overflow-hidden">
+    <!-- ==================== MENU LIST (DIVIDER LINES ONLY) ==================== -->
+    <section class="pf-menu">
       <!-- 1. Theme Toggle -->
       <button id="profileThemeBtn" type="button" class="pf-menu-row" aria-pressed="false">
-        <div class="flex items-center gap-3 min-w-0">
-          <span id="profileThemeIcon" class="pf-row-icon" aria-hidden="true">🌙</span>
-          <div class="min-w-0">
-            <div class="text-sm font-bold">Chế độ Sáng / Tối</div>
-            <div id="profileThemeLabel" class="text-xs play-muted">Đang dùng giao diện Sáng</div>
-          </div>
+        <span class="pf-row-icon" aria-hidden="true">
+          <svg id="profileThemeSvgSun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+          <svg id="profileThemeSvgMoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+        </span>
+        <div class="pf-row-text">
+          <div class="pf-row-title">Chế độ Sáng / Tối</div>
+          <div id="profileThemeLabel" class="pf-row-sub">Đang dùng giao diện Sáng</div>
         </div>
         <span class="pf-switch" aria-hidden="true"></span>
       </button>
 
       <!-- 2. Cloud Sync Info -->
       <button id="profileSyncBtn" type="button" class="pf-menu-row" aria-expanded="false" aria-controls="profileSyncDetails">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="pf-row-icon" aria-hidden="true">☁️</span>
-          <div class="min-w-0">
-            <div class="text-sm font-bold">Thông tin đồng bộ</div>
-            <div id="profileSyncSubtitle" class="text-xs play-muted">Xem trạng thái kết nối &amp; dữ liệu đã lưu</div>
-          </div>
+        <span class="pf-row-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="M12 13v5"></path><path d="m9.5 15.5 2.5-2.5 2.5 2.5"></path></svg>
+        </span>
+        <div class="pf-row-text">
+          <div class="pf-row-title">Thông tin đồng bộ</div>
+          <div id="profileSyncSubtitle" class="pf-row-sub">Xem trạng thái kết nối &amp; dữ liệu đã lưu</div>
         </div>
-        <svg id="profileSyncChevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="play-muted shrink-0 transition-transform"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        <svg id="profileSyncChevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="play-muted shrink-0 transition-transform"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
       <div id="profileSyncDetails" class="hidden pf-sync-panel space-y-2.5">
         <div id="profileSyncStatus" class="pf-alert pf-alert-ok">Đang kiểm tra trạng thái đồng bộ...</div>
@@ -163,24 +177,24 @@
 
       <!-- 3. Admin Game Health (STRICTLY hidden unless isAdmin === true) -->
       <a id="profileHealthItem" href="game-health.html" class="hidden pf-menu-row pf-row-admin">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="pf-row-icon" aria-hidden="true">🩺</span>
-          <div class="min-w-0">
-            <div class="text-sm font-bold">Sức khỏe Game (Admin)</div>
-            <div class="text-xs play-muted">Kiểm tra hiệu năng &amp; thống kê 12 trò chơi</div>
-          </div>
+        <span class="pf-row-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg>
+        </span>
+        <div class="pf-row-text">
+          <div class="pf-row-title">Sức khỏe Game (Admin)</div>
+          <div class="pf-row-sub">Kiểm tra hiệu năng &amp; thống kê 12 trò chơi</div>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="play-muted shrink-0"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="play-muted shrink-0"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </a>
 
       <!-- 4. Sign Out (visible ONLY when logged in) -->
       <button id="profileLogoutBtn" type="button" class="hidden pf-menu-row pf-row-danger">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="pf-row-icon" aria-hidden="true">🚪</span>
-          <div class="min-w-0">
-            <div class="text-sm font-bold">Đăng xuất</div>
-            <div class="text-xs play-muted" style="opacity: 0.85;">Thoát tài khoản Cloud Save trên thiết bị này</div>
-          </div>
+        <span class="pf-row-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </span>
+        <div class="pf-row-text">
+          <div class="pf-row-title">Đăng xuất</div>
+          <div class="pf-row-sub" style="opacity: 0.85;">Thoát tài khoản Cloud Save trên thiết bị này</div>
         </div>
       </button>
     </section>
@@ -188,7 +202,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/cloud-save.js"></script>
+  <script src="js/cloud-save.js?v=20261228"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -213,7 +227,8 @@
     function syncThemeUI(isDark) {
       document.documentElement.classList.toggle("dark", isDark);
       $("profileThemeBtn").setAttribute("aria-pressed", String(isDark));
-      $("profileThemeIcon").textContent = isDark ? "☀️" : "🌙";
+      $("profileThemeSvgSun").classList.toggle("hidden", !isDark);
+      $("profileThemeSvgMoon").classList.toggle("hidden", isDark);
       $("profileThemeLabel").textContent = isDark ? "Đang dùng giao diện Tối" : "Đang dùng giao diện Sáng";
     }
     syncThemeUI(localStorage.getItem("gamehub_theme") === "dark");
@@ -237,11 +252,13 @@
       return new Date(ts).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
     }
 
-    function updateLastVisibleBorder() {
-      const rows = Array.from(document.querySelectorAll(".pf-menu-row"));
-      rows.forEach((r) => r.classList.remove("pf-last-visible"));
-      const visible = rows.filter((r) => !r.classList.contains("hidden"));
-      if (visible.length) visible[visible.length - 1].classList.add("pf-last-visible");
+    function renderAvatar(avatarEl, name, avatarUrl) {
+      const url = typeof avatarUrl === "string" ? avatarUrl.trim() : "";
+      if (url && /^https?:\/\//i.test(url)) {
+        avatarEl.innerHTML = `<img src="${esc(url)}" alt="${esc(name)}" />`;
+        return;
+      }
+      avatarEl.textContent = (name || "G").trim().charAt(0).toUpperCase() || "G";
     }
 
     /* ==================== SYNC DETAILS TOGGLE ==================== */
@@ -265,7 +282,6 @@
       $("accountUserState").classList.toggle("hidden", !loggedIn);
       $("profileHealthItem").classList.toggle("hidden", !admin);
       $("profileLogoutBtn").classList.toggle("hidden", !loggedIn);
-      updateLastVisibleBorder();
 
       const syncInfo = window.CloudSave?.getSyncInfo ? window.CloudSave.getSyncInfo() : null;
 
@@ -276,8 +292,9 @@
       }
 
       const fallbackName = syncInfo?.displayName || user.email?.split("@")[0] || "Người chơi";
+      const metaAvatar = user?.user_metadata?.avatar_url;
       $("profileDisplayName").textContent = fallbackName;
-      $("profileAvatar").textContent = fallbackName.trim().charAt(0).toUpperCase() || "G";
+      renderAvatar($("profileAvatar"), fallbackName, metaAvatar);
       $("profileEmail").textContent = user.email || "";
 
       const badge = $("profileRoleBadge");
@@ -292,7 +309,7 @@
 
       const resolvedName = profile?.display_name || syncInfo?.displayName || fallbackName;
       $("profileDisplayName").textContent = resolvedName;
-      $("profileAvatar").textContent = resolvedName.trim().charAt(0).toUpperCase() || "G";
+      renderAvatar($("profileAvatar"), resolvedName, profile?.avatar_url || metaAvatar);
 
       const lastLoginText = profile?.last_login_at ? `Đăng nhập gần nhất: ${formatRelativeTime(profile.last_login_at)}` : "";
       const statusText = profile?.status ? `Trạng thái: ${profile.status}` : "";
@@ -364,8 +381,6 @@
     });
 
     /* ==================== INIT ==================== */
-    updateLastVisibleBorder();
-
     if (window.CloudSave?.init) {
       CloudSave.init({
         gameId: "hub",
