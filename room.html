@@ -11,323 +11,469 @@
   <style>
     :root {
       --play-bg: #ffffff;
-      --play-surface: #f0f4f9;
-      --play-surface-hover: #e4eaf2;
-      --play-border: #e0e3e7;
-      --play-text: #202124;
-      --play-muted: #5f6368;
+      --play-surface: #f4f6f9;
+      --play-surface-elevated: #ffffff;
+      --play-surface-hover: #e8edf4;
+      --play-border: #e1e5eb;
+      --play-text: #1c1f23;
+      --play-muted: #5f6672;
       --play-green: #01875f;
-      --play-green-hover: #01704f;
-      --play-green-soft: #e6f4ea;
+      --play-green-hover: #016e4d;
+      --play-green-soft: #e6f4ee;
+      --play-blue: #1a73e8;
+      --play-blue-soft: rgba(26, 115, 232, 0.12);
       --play-danger: #d93025;
       --play-danger-soft: #fce8e6;
-      --play-warn: #b06000;
-      --play-warn-soft: #fef7e0;
+      --play-warn: #a65c00;
+      --play-warn-soft: #fef5e0;
+      --play-focus: rgba(1, 135, 95, 0.22);
+      --play-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+      --play-shadow-md: 0 10px 28px rgba(16, 24, 40, 0.10);
     }
     .dark {
-      --play-bg: #131314;
-      --play-surface: #1e1f20;
-      --play-surface-hover: #282a2c;
-      --play-border: #2f3134;
-      --play-text: #e3e3e3;
-      --play-muted: #9aa0a6;
-      --play-green: #00a173;
-      --play-green-hover: #00b884;
-      --play-green-soft: rgba(0, 161, 115, 0.16);
+      --play-bg: #111315;
+      --play-surface: #1a1d21;
+      --play-surface-elevated: #202429;
+      --play-surface-hover: #272c33;
+      --play-border: #2e343c;
+      --play-text: #eceff4;
+      --play-muted: #9aa4b2;
+      --play-green: #00b07c;
+      --play-green-hover: #00c98e;
+      --play-green-soft: rgba(0, 176, 124, 0.16);
+      --play-blue: #60a5fa;
+      --play-blue-soft: rgba(96, 165, 250, 0.16);
       --play-danger: #f28b82;
       --play-danger-soft: rgba(242, 139, 130, 0.16);
       --play-warn: #fdd663;
       --play-warn-soft: rgba(253, 214, 99, 0.16);
+      --play-focus: rgba(0, 176, 124, 0.28);
+      --play-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --play-shadow-md: 0 14px 34px rgba(0, 0, 0, 0.48);
     }
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif; }
-    body { margin: 0; background: var(--play-bg); color: var(--play-text); transition: background-color 0.2s ease, color 0.2s ease; }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, -apple-system, sans-serif; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { margin: 0; min-height: 100vh; background: var(--play-bg); color: var(--play-text); -webkit-font-smoothing: antialiased; transition: background-color 0.2s ease, color 0.2s ease; }
+    .hidden { display: none !important; }
     .play-surface { background: var(--play-surface); }
     .play-border { border-color: var(--play-border); }
     .play-muted { color: var(--play-muted); }
-    .play-btn { background: var(--play-green); color: #fff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: background-color 0.15s ease, transform 0.12s ease; }
-    .play-btn:hover:not(:disabled) { background: var(--play-green-hover); }
-    .play-btn:active:not(:disabled) { transform: scale(0.98); }
-    .play-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .play-btn-outline { background: transparent; color: var(--play-text); border: 1px solid var(--play-border); border-radius: 12px; font-weight: 700; cursor: pointer; transition: background-color 0.15s ease; }
-    .play-btn-outline:hover:not(:disabled) { background: var(--play-surface-hover); }
-    .play-btn-danger { background: var(--play-danger-soft); color: var(--play-danger); border: 1px solid transparent; border-radius: 10px; font-weight: 700; cursor: pointer; transition: opacity 0.15s ease; }
-    .play-btn-danger:hover { opacity: 0.85; }
-    .room-card { background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 18px; padding: 18px; }
-    .room-input { width: 100%; background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; }
-    .room-input:focus { border-color: var(--play-green); }
-    .room-select { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 10px; padding: 5px 8px; font-size: 12px; font-weight: 600; outline: none; cursor: pointer; }
-    .room-code-box { font-family: 'Consolas', 'Courier New', monospace; letter-spacing: 0.18em; font-size: 28px; font-weight: 800; color: var(--play-green); background: var(--play-green-soft); border: 2px dashed var(--play-green); border-radius: 14px; padding: 12px 18px; text-align: center; user-select: all; }
-    .room-shell { width: 100%; padding: 18px 16px 48px; }
-    @media (min-width: 768px) { .room-shell { padding: 20px 28px 56px; } }
-    @media (min-width: 1280px) { .room-shell { padding: 22px 40px 64px; } }
-    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 16px; padding: 5px; gap: 6px; }
-    .role-tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; background: transparent; color: var(--play-muted); font-weight: 700; font-size: 14px; padding: 12px 16px; border-radius: 12px; cursor: pointer; transition: all 0.18s ease; }
+
+    /* Header */
+    .room-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--play-border); background: color-mix(in srgb, var(--play-bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .room-header-inner { max-width: 1360px; margin: 0 auto; padding: 0 14px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    @media (min-width: 768px) { .room-header-inner { padding: 0 24px; height: 64px; } }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .header-brand img { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; flex-shrink: 0; box-shadow: var(--play-shadow-sm); }
+    .header-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+    .header-brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-brand-sub { font-size: 11px; font-weight: 600; color: var(--play-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .header-back { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap; min-height: 36px; padding: 0 11px; font-size: 12px; }
+    @media (min-width: 640px) { .header-back { min-height: 38px; padding: 0 14px; font-size: 13px; } .header-brand-name { font-size: 16px; } }
+    .icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--play-border); background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: background-color 0.15s ease, border-color 0.15s ease; }
+    .icon-btn:hover { background: var(--play-surface-hover); border-color: var(--play-muted); }
+
+    /* Shell & Layout */
+    .room-shell { max-width: 1360px; width: 100%; margin: 0 auto; padding: 14px 12px 48px; display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 640px) { .room-shell { padding: 20px 20px 56px; gap: 18px; } }
+    @media (min-width: 1024px) { .room-shell { padding: 24px 28px 64px; } }
+    .view-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Buttons */
+    .play-btn, .play-btn-outline, .play-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; font-weight: 700; cursor: pointer; min-height: 40px; padding: 0 16px; font-size: 13px; line-height: 1.2; transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease, box-shadow 0.15s ease; white-space: nowrap; }
+    .play-btn { background: var(--play-green); color: #fff; border: 1px solid transparent; box-shadow: 0 2px 8px rgba(1, 135, 95, 0.24); }
+    .play-btn:hover:not(:disabled) { background: var(--play-green-hover); box-shadow: 0 4px 12px rgba(1, 135, 95, 0.30); }
+    .play-btn:active:not(:disabled), .play-btn-outline:active:not(:disabled), .play-btn-danger:active:not(:disabled) { transform: scale(0.98); }
+    .play-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+    .play-btn-lg { width: 100%; min-height: 48px; font-size: 15px; border-radius: 14px; }
+    .play-btn-sm { min-height: 34px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+    .play-btn-outline { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); }
+    .play-btn-outline:hover:not(:disabled) { background: var(--play-surface-hover); border-color: var(--play-muted); }
+    .play-btn-danger { background: var(--play-danger-soft); color: var(--play-danger); border: 1px solid transparent; }
+    .play-btn-danger:hover:not(:disabled) { opacity: 0.88; }
+    /* Compact override for JS-emitted px-3 py-1 text-xs buttons */
+    .play-btn.px-3, .play-btn-outline.px-3 { min-height: 34px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+
+    /* Cards & Sections */
+    .room-card { background: var(--play-surface); border: 1px solid var(--play-border); border-radius: 20px; padding: 16px; box-shadow: var(--play-shadow-sm); }
+    @media (min-width: 640px) { .room-card { padding: 20px; } }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--play-text); }
+    .card-title-lg { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.015em; color: var(--play-text); }
+    .card-subtitle { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--play-muted); }
+    .card-section-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--play-text); }
+
+    .form-section { background: var(--play-surface-elevated); border: 1px solid var(--play-border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .section-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .section-label { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--play-muted); }
+    .step-pill { width: 20px; height: 20px; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .field-stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field-label { font-size: 11.5px; font-weight: 700; color: var(--play-muted); letter-spacing: 0.02em; }
+    .fields-2col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 600px) { .fields-2col { grid-template-columns: 1fr 1fr; align-items: start; } }
+    .section-divider { border: 0; border-top: 1px solid var(--play-border); margin: 2px 0; }
+
+    /* Inputs */
+    .room-input { width: 100%; min-height: 42px; background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 12px; padding: 9px 13px; font-size: 14px; font-weight: 500; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .room-input::placeholder { color: var(--play-muted); opacity: 0.78; }
+    .room-input:focus { border-color: var(--play-green); box-shadow: 0 0 0 3px var(--play-focus); }
+    .room-select { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 10px; padding: 6px 9px; font-size: 12px; font-weight: 600; outline: none; cursor: pointer; min-height: 32px; max-width: 100%; }
+    .room-select:focus { border-color: var(--play-green); box-shadow: 0 0 0 2px var(--play-focus); }
+    .room-range { width: 100%; height: 6px; accent-color: var(--play-green); cursor: pointer; }
+    .range-wrap { display: flex; flex-direction: column; justify-content: center; min-height: 42px; padding: 6px 12px; background: var(--play-bg); border: 1px solid var(--play-border); border-radius: 12px; gap: 4px; }
+    .join-code-input { font-family: 'Consolas', 'Courier New', monospace; font-size: 22px; font-weight: 800; letter-spacing: 0.2em; text-align: center; min-height: 58px; border-width: 2px; border-radius: 14px; }
+    @media (min-width: 640px) { .join-code-input { font-size: 26px; min-height: 62px; } }
+
+    .room-code-box { font-family: 'Consolas', 'Courier New', monospace; letter-spacing: 0.2em; font-size: 24px; font-weight: 800; color: var(--play-green); background: var(--play-green-soft); border: 2px dashed color-mix(in srgb, var(--play-green) 65%, transparent); border-radius: 14px; padding: 12px 16px; text-align: center; user-select: all; line-height: 1.2; }
+    @media (min-width: 640px) { .room-code-box { font-size: 28px; padding: 14px 20px; } }
+    .lobby-code-chip { font-size: 18px; letter-spacing: 0.16em; padding: 8px 14px; border-radius: 12px; }
+
+    /* Landing top bar & Role Switcher */
+    .landing-top-bar { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+    @media (min-width: 860px) { .landing-top-bar { flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 18px; } }
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; background: var(--play-bg); border: 1px solid var(--play-border); border-radius: 14px; padding: 4px; gap: 4px; }
+    @media (min-width: 860px) { .role-tabs { max-width: 460px; } }
+    .role-tab { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: none; background: transparent; color: var(--play-muted); font-weight: 700; font-size: 13px; min-height: 42px; padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; white-space: nowrap; }
+    @media (max-width: 420px) { .role-tab { font-size: 12px; padding: 8px 6px; gap: 5px; } }
     .role-tab:hover:not(.active) { background: var(--play-surface-hover); color: var(--play-text); }
-    .role-tab.active { background: var(--play-bg); color: var(--play-green); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
-    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-    .player-tile { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--play-border); border-radius: 14px; background: var(--play-bg); transition: border-color 0.15s ease; }
-    .player-tile:hover { border-color: var(--play-green); }
-    .landing-top-bar { display: flex; flex-direction: column; gap: 14px; }
-    @media (min-width: 900px) { .landing-top-bar { flex-direction: row; align-items: center; justify-content: space-between; } .landing-top-bar .role-tabs { max-width: 520px; } }
-    .game-pick { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--play-border); background: var(--play-bg); transition: border-color 0.15s ease, background-color 0.15s ease; }
-    .game-pick.selected { border-color: var(--play-green); background: var(--play-green-soft); }
-    .game-pick-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .game-pick img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .role-tab.active { background: var(--play-green); color: #fff; box-shadow: 0 2px 10px rgba(1, 135, 95, 0.28); }
+    .name-chip-field { display: flex; align-items: center; gap: 10px; width: 100%; }
+    @media (min-width: 860px) { .name-chip-field { width: auto; min-width: 280px; max-width: 340px; } }
+    .name-chip-field label { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; color: var(--play-muted); }
+
+    /* Grids */
+    .room-grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    .play-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    .games-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .games-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) {
+      .room-grid-2 { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.6fr); }
+      .lobby-grid { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.7fr); }
+      .play-layout { grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.65fr); }
+    }
+
+    /* Game picker tiles */
+    .game-pick { display: flex; flex-direction: column; gap: 9px; padding: 11px 12px; border-radius: 14px; border: 1.5px solid var(--play-border); background: var(--play-bg); transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; min-width: 0; }
+    .game-pick:hover { border-color: color-mix(in srgb, var(--play-green) 50%, var(--play-border)); }
+    .game-pick.selected { border-color: var(--play-green); background: var(--play-green-soft); box-shadow: 0 0 0 1px var(--play-green); }
+    .game-pick-head { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
+    .game-pick img { width: 44px; height: 44px; border-radius: 11px; object-fit: cover; flex-shrink: 0; background: var(--play-surface); }
+
+    /* Dynamic room & game list items */
+    .row-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    #hostRoomsList, #playerRoomsList, #lobbyGamesList { display: flex; flex-direction: column; gap: 8px; }
+    #hostRoomsList > .row-flex, #playerRoomsList > .row-flex, #lobbyGamesList > .row-flex { transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #hostRoomsList > .row-flex:hover, #playerRoomsList > .row-flex:hover { border-color: var(--play-green) !important; background: var(--play-surface-hover) !important; }
+    #hostRoomsList > .play-muted, #playerRoomsList > .play-muted { padding: 18px 14px; text-align: center; border: 1px dashed var(--play-border); border-radius: 14px; background: var(--play-bg); font-size: 12.5px; }
+    .guide-list { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--play-muted); line-height: 1.45; }
+
+    /* Players grid */
+    .players-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .players-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
+    .player-tile { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border: 1px solid var(--play-border); border-radius: 14px; background: var(--play-bg); transition: border-color 0.15s ease, box-shadow 0.15s ease; min-width: 0; }
+    .player-tile:hover { border-color: var(--play-green); box-shadow: var(--play-shadow-sm); }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; line-height: 1.1; }
     .badge-active { background: var(--play-green-soft); color: var(--play-green); }
     .badge-spectator { background: var(--play-warn-soft); color: var(--play-warn); }
-    .badge-host { background: rgba(59, 130, 246, 0.16); color: #3b82f6; }
+    .badge-host { background: var(--play-blue-soft); color: var(--play-blue); }
     .badge-hard { background: var(--play-danger-soft); color: var(--play-danger); }
-    .room-grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    .play-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    .games-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 640px) { .games-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 960px) {
-      .room-grid-2 { grid-template-columns: 1.35fr 0.65fr; }
-      .lobby-grid { grid-template-columns: 1.55fr 0.65fr; }
-      .play-layout { grid-template-columns: 1.6fr 0.65fr; align-items: start; }
-    }
-    .mode-option { border: 2px solid var(--play-border); border-radius: 14px; padding: 12px 14px; cursor: pointer; background: var(--play-bg); transition: border-color 0.15s ease, background-color 0.15s ease; }
-    .mode-option.selected { border-color: var(--play-green); background: var(--play-green-soft); }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal-panel { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 20px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 20px; }
-    .toast-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #202124; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 90; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
-    .dark .toast-bar { background: #e3e3e3; color: #131314; }
-    .hidden { display: none !important; }
-    .row-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .table-wrap { overflow: visible; }
-    table.room-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.room-table th, table.room-table td { padding: 9px 6px; border-bottom: 1px solid var(--play-border); text-align: left; vertical-align: middle; }
-    table.room-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--play-muted); }
-    .frame-wrap { position: relative; width: 100%; height: 66vh; min-height: 460px; max-height: 760px; border-radius: 16px; overflow: hidden; border: 1px solid var(--play-border); background: #0b1120; }
+
+    /* Lobby & Play headers */
+    .hero-bar { display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 780px) { .hero-bar { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .play-topbar { padding: 12px 14px; gap: 12px; }
+    @media (min-width: 640px) { .play-topbar { padding: 14px 18px; } }
+    .rule-callout { background: var(--play-surface-elevated); border: 1px solid var(--play-border); border-left: 3px solid var(--play-green); border-radius: 12px; padding: 11px 13px; font-size: 12.5px; line-height: 1.45; }
+    .sticky-sidebar { position: static; }
+    @media (min-width: 960px) { .sticky-sidebar { position: sticky; top: 82px; } }
+
+    /* Embedded iframe */
+    .frame-wrap { position: relative; width: 100%; height: 64vh; min-height: 380px; max-height: 760px; border-radius: 18px; overflow: hidden; border: 1px solid var(--play-border); background: #0b1120; box-shadow: var(--play-shadow-sm); }
+    @media (min-width: 768px) { .frame-wrap { height: 70vh; min-height: 480px; } }
     .frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
-    .frame-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.86); color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; z-index: 10; }
-    .timer-pill { display: inline-flex; align-items: center; gap: 6px; font-family: 'Consolas', monospace; font-size: 15px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); }
-    .timer-pill.urgent { background: var(--play-danger-soft); color: var(--play-danger); }
+    .frame-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px); color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; z-index: 10; }
+    .timer-pill { display: inline-flex; align-items: center; gap: 6px; font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; font-weight: 800; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); border: 1px solid color-mix(in srgb, var(--play-green) 25%, transparent); }
+    .timer-pill.urgent { background: var(--play-danger-soft); color: var(--play-danger); border-color: color-mix(in srgb, var(--play-danger) 30%, transparent); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (min-width: 960px) { .play-layout .table-wrap { overflow: visible; } }
+    table.room-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.room-table th, table.room-table td { padding: 10px 7px; border-bottom: 1px solid var(--play-border); text-align: left; vertical-align: middle; }
+    table.room-table tbody tr:last-child td { border-bottom: none; }
+    table.room-table th { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--play-muted); white-space: nowrap; }
+    #resultBody tr:nth-child(1) td { background: rgba(245, 158, 11, 0.12); }
+    #resultBody tr:nth-child(2) td { background: rgba(148, 163, 184, 0.13); }
+    #resultBody tr:nth-child(3) td { background: rgba(217, 119, 6, 0.10); }
+    #resultBody tr:nth-child(1) td:first-child { border-radius: 10px 0 0 10px; }
+    #resultBody tr:nth-child(1) td:last-child { border-radius: 0 10px 10px 0; }
+    #resultBody tr:nth-child(2) td:first-child { border-radius: 10px 0 0 10px; }
+    #resultBody tr:nth-child(2) td:last-child { border-radius: 0 10px 10px 0; }
+    #resultBody tr:nth-child(3) td:first-child { border-radius: 10px 0 0 10px; }
+    #resultBody tr:nth-child(3) td:last-child { border-radius: 0 10px 10px 0; }
+
+    /* Mode cards & Modal */
+    .mode-option { border: 1.5px solid var(--play-border); border-radius: 14px; padding: 14px; cursor: pointer; background: var(--play-surface); transition: border-color 0.15s ease, background-color 0.15s ease; }
+    .mode-option:hover { border-color: color-mix(in srgb, var(--play-green) 50%, var(--play-border)); }
+    .mode-option.selected { border-color: var(--play-green); background: var(--play-green-soft); box-shadow: 0 0 0 1px var(--play-green); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; padding: 0; z-index: 60; }
+    @media (min-width: 560px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-panel { background: var(--play-bg); color: var(--play-text); border: 1px solid var(--play-border); border-radius: 22px 22px 0 0; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; padding: 20px 18px 22px; box-shadow: var(--play-shadow-md); display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 560px) { .modal-panel { border-radius: 22px; padding: 22px 24px; } }
+    .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 12px; border-top: 1px solid var(--play-border); }
+
+    /* Toast */
+    .toast-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1c1f23; color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 90; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3); max-width: calc(100vw - 32px); text-align: center; }
+    .dark .toast-bar { background: #eceff4; color: #111315; }
+
     /* Three-dots action menu */
     .menu-anchor { position: relative; display: inline-block; }
-    .dots-btn { width: 30px; height: 30px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--play-text); font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dots-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--play-text); font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .dots-btn:hover { background: var(--play-surface-hover); border-color: var(--play-border); }
-    .action-menu { position: absolute; right: 0; top: calc(100% + 4px); min-width: 170px; background: var(--play-bg); border: 1px solid var(--play-border); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); padding: 6px; z-index: 50; }
-    .action-menu-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: none; background: transparent; color: var(--play-text); font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; text-align: left; }
+    .action-menu { position: absolute; right: 0; top: calc(100% + 4px); min-width: 190px; background: var(--play-bg); border: 1px solid var(--play-border); border-radius: 14px; box-shadow: var(--play-shadow-md); padding: 6px; z-index: 50; }
+    .action-menu-item { width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: none; background: transparent; color: var(--play-text); font-size: 12.5px; font-weight: 700; border-radius: 9px; cursor: pointer; text-align: left; }
     .action-menu-item:hover { background: var(--play-surface-hover); }
     .action-menu-item.danger { color: var(--play-danger); }
     .action-menu-item.danger:hover { background: var(--play-danger-soft); }
-    .action-menu-desc { display: block; font-size: 10px; font-weight: 500; color: var(--play-muted); }
+    .action-menu-desc { display: block; font-size: 10.5px; font-weight: 500; color: var(--play-muted); }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-  <header class="sticky top-0 z-40 border-b play-border" style="background: var(--play-bg);">
-    <div class="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" class="play-btn-outline px-3 py-2 text-xs sm:text-sm" style="text-decoration:none;">← GameHub</a>
-        <div class="flex items-center gap-2 min-w-0">
-          <img src="images/hub/logo-gamehub.svg" alt="GameHub" class="w-8 h-8 rounded-lg object-cover shrink-0" />
-          <span class="text-base sm:text-lg font-extrabold truncate">Phòng Chơi Game</span>
+<body>
+  <header class="room-header">
+    <div class="room-header-inner">
+      <div class="header-left">
+        <a href="index.html" class="play-btn-outline header-back">← GameHub</a>
+        <div class="header-brand">
+          <img src="images/hub/logo-gamehub.svg" alt="GameHub" />
+          <div class="header-brand-text">
+            <span class="header-brand-name">GameHub</span>
+            <span class="header-brand-sub">Phòng Chơi Game</span>
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="roomSettingsBtn" type="button" class="play-btn-outline px-3 py-2 text-xs sm:text-sm hidden">⚙️ Cài đặt</button>
-        <button id="themeToggleBtn" type="button" class="w-10 h-10 rounded-full play-surface flex items-center justify-center cursor-pointer" title="Đổi giao diện Sáng / Tối">
-          <span id="themeIconSun" class="text-base hidden">☀️</span>
-          <span id="themeIconMoon" class="text-base">🌙</span>
+      <div class="header-right">
+        <button id="roomSettingsBtn" type="button" class="play-btn-outline play-btn-sm hidden">⚙️ Cài đặt</button>
+        <button id="themeToggleBtn" type="button" class="icon-btn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+          <span id="themeIconSun" class="hidden">☀️</span>
+          <span id="themeIconMoon">🌙</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="room-shell space-y-5">
+  <main class="room-shell">
     <!-- ==================== VIEW 1: LANDING (ROLE SEPARATED) ==================== -->
-    <section id="landingView" class="space-y-5">
+    <section id="landingView" class="view-stack">
       <div class="room-card landing-top-bar">
-        <div class="role-tabs" role="tablist">
-          <button id="tabHostBtn" type="button" class="role-tab active">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
-            <span>Tạo phòng (Chủ phòng)</span>
+        <div class="role-tabs" role="tablist" aria-label="Chọn vai trò">
+          <button id="tabHostBtn" type="button" class="role-tab active" role="tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+            <span>Tạo phòng</span>
           </button>
-          <button id="tabPlayerBtn" type="button" class="role-tab">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
-            <span>Vào phòng (Người chơi)</span>
+          <button id="tabPlayerBtn" type="button" class="role-tab" role="tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+            <span>Vào phòng</span>
           </button>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;min-width:260px;">
-          <label for="playerNameInput" style="font-size:11px;font-weight:700;white-space:nowrap;" class="play-muted">TÊN BẠN</label>
+        <div class="name-chip-field">
+          <label for="playerNameInput">TÊN BẠN</label>
           <input id="playerNameInput" type="text" maxlength="24" class="room-input" placeholder="Nhập tên người chơi..." />
         </div>
       </div>
 
       <!-- HOST TAB: CREATE ROOM ONLY (NO JOIN BUTTON) -->
       <div id="hostPanel" class="room-grid-2">
-        <div class="room-card space-y-4">
+        <div class="room-card stack-md">
           <div>
-            <h2 style="margin:0;font-size:18px;font-weight:800;">🎮 Tạo phòng chơi mới</h2>
-            <p class="play-muted" style="margin:2px 0 0;font-size:12px;">Bước 1: Tạo mã 8 ký tự → chọn số người tối đa → chọn trò chơi &amp; mức khó.</p>
+            <h2 class="card-title-lg">🎮 Tạo phòng chơi mới</h2>
+            <p class="card-subtitle">Thiết lập mã phòng, số người chơi, thời lượng mỗi màn và chọn danh sách game thi đấu.</p>
           </div>
 
-          <div class="space-y-2">
-            <div class="row-flex">
-              <span style="font-size:12px;font-weight:700;" class="play-muted">BƯỚC 1: MÃ PHÒNG (8 KÝ TỰ: a-z, A-Z, 0-9)</span>
-              <button id="regenCodeBtn" type="button" class="play-btn-outline px-3 py-1 text-xs">🔄 Tạo mã mới</button>
+          <div class="form-section">
+            <div class="section-label-row">
+              <span class="section-label"><span class="step-pill">1</span> Thông tin phòng &amp; mã mời</span>
+              <button id="regenCodeBtn" type="button" class="play-btn-outline play-btn-sm">🔄 Tạo mã mới</button>
+            </div>
+            <div class="field-stack">
+              <label for="roomNameInput" class="field-label">TÊN PHÒNG (TUỲ CHỌN)</label>
+              <input id="roomNameInput" type="text" maxlength="40" class="room-input" placeholder="VD: Phòng thách đấu màn khó" />
             </div>
             <div id="previewCodeBox" class="room-code-box">--------</div>
           </div>
 
-          <div class="room-grid-2" style="gap:12px;">
-            <div class="space-y-2">
-              <div class="row-flex">
-                <label for="maxPlayersInput" style="font-size:12px;font-weight:700;" class="play-muted">SỐ NGƯỜI TỐI ĐA (2 – 20)</label>
-                <span id="maxPlayersLabel" style="font-size:13px;font-weight:800;color:var(--play-green);">20 người</span>
+          <div class="form-section">
+            <div class="section-label-row">
+              <span class="section-label"><span class="step-pill">2</span> Thiết lập trận đấu</span>
+            </div>
+            <div class="fields-2col">
+              <div class="field-stack">
+                <div class="row-flex">
+                  <label for="maxPlayersInput" class="field-label">SỐ NGƯỜI TỐI ĐA (2 – 20)</label>
+                  <span id="maxPlayersLabel" style="font-size:13px;font-weight:800;color:var(--play-green);">20 người</span>
+                </div>
+                <div class="range-wrap">
+                  <input id="maxPlayersInput" type="range" min="2" max="20" value="20" class="room-range" />
+                </div>
               </div>
-              <input id="maxPlayersInput" type="range" min="2" max="20" value="20" style="width:100%;accent-color:var(--play-green);" />
-            </div>
-            <div class="space-y-1.5">
-              <label for="roundDurationSelect" style="display:block;font-size:12px;font-weight:700;" class="play-muted">THỜI GIAN TỰ CHUYỂN MÀN</label>
-              <select id="roundDurationSelect" class="room-input" style="padding:8px 12px;">
-                <option value="30">30 giây / màn (Nhanh)</option>
-                <option value="60">60 giây / màn</option>
-                <option value="90" selected>90 giây / màn</option>
-                <option value="120">120 giây / màn</option>
-                <option value="180">180 giây / màn</option>
-              </select>
+              <div class="field-stack">
+                <label for="roundDurationSelect" class="field-label">THỜI GIAN TỰ CHUYỂN MÀN</label>
+                <select id="roundDurationSelect" class="room-input">
+                  <option value="30">30 giây / màn (Nhanh)</option>
+                  <option value="60">60 giây / màn</option>
+                  <option value="90" selected>90 giây / màn</option>
+                  <option value="120">120 giây / màn</option>
+                  <option value="180">180 giây / màn</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <label for="roomNameInput" style="display:block;font-size:12px;font-weight:700;" class="play-muted">TÊN PHÒNG (TUỲ CHỌN)</label>
-            <input id="roomNameInput" type="text" maxlength="40" class="room-input" placeholder="VD: Phòng thách đấu màn khó" />
-          </div>
-
-          <div class="space-y-2">
-            <div class="row-flex" style="flex-wrap:wrap;">
-              <span style="font-size:12px;font-weight:700;" class="play-muted">BƯỚC 3: CHỌN GAME &amp; MÀN CHƠI KHÓ</span>
+          <div class="form-section">
+            <div class="section-label-row">
+              <span class="section-label"><span class="step-pill">3</span> Chọn game &amp; mức khó</span>
               <span id="selectedGamesCount" class="badge badge-active">Đã chọn: 0</span>
             </div>
             <div id="createGameList" class="games-grid"></div>
           </div>
 
-          <button id="createRoomBtn" type="button" class="play-btn w-full py-3 text-sm">🚀 Tạo phòng chơi ngay</button>
+          <button id="createRoomBtn" type="button" class="play-btn play-btn-lg">🚀 Tạo phòng chơi ngay</button>
         </div>
 
         <!-- Host's created rooms (Manage / Resume — no Join button) -->
-        <div class="room-card space-y-3" style="align-self:start;">
+        <aside class="room-card stack-md sticky-sidebar">
           <div class="row-flex">
-            <h3 style="margin:0;font-size:15px;font-weight:800;">Phòng bạn đã tạo</h3>
-            <button id="refreshHostRoomsBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs">Làm mới</button>
+            <h3 class="card-section-title">Phòng bạn đã tạo</h3>
+            <button id="refreshHostRoomsBtn" type="button" class="play-btn-outline play-btn-sm">Làm mới</button>
           </div>
-          <div id="hostRoomsList" class="space-y-2 text-xs play-muted">Bạn chưa tạo phòng nào.</div>
-        </div>
+          <div id="hostRoomsList" class="play-muted">Bạn chưa tạo phòng nào.</div>
+        </aside>
       </div>
 
       <!-- PLAYER TAB: JOIN ROOM ONLY -->
       <div id="playerPanel" class="room-grid-2 hidden">
-        <div class="room-card space-y-4">
+        <div class="room-card stack-md">
           <div>
-            <h2 style="margin:0;font-size:18px;font-weight:800;">🔑 Tham gia phòng bằng mã</h2>
-            <p class="play-muted" style="margin:2px 0 0;font-size:12px;">Nhập đúng mã 8 ký tự do chủ phòng cung cấp (phân biệt chữ hoa / thường).</p>
+            <h2 class="card-title-lg">🔑 Tham gia phòng bằng mã</h2>
+            <p class="card-subtitle">Nhập đúng mã 8 ký tự do chủ phòng cung cấp (phân biệt chữ hoa / thường).</p>
           </div>
-          <input id="joinCodeInput" type="text" maxlength="8" class="room-input" placeholder="VD: aB3xK9pQ" style="font-family:Consolas,monospace;font-size:20px;letter-spacing:0.15em;text-align:center;" />
-          <button id="joinRoomBtn" type="button" class="play-btn w-full py-3 text-sm">Vào phòng</button>
+          <div class="form-section">
+            <label for="joinCodeInput" class="field-label">MÃ PHÒNG 8 KÝ TỰ</label>
+            <input id="joinCodeInput" type="text" maxlength="8" class="room-input join-code-input" placeholder="aB3xK9pQ" autocomplete="off" spellcheck="false" />
+          </div>
+          <button id="joinRoomBtn" type="button" class="play-btn play-btn-lg">Vào phòng</button>
+          <hr class="section-divider" />
+          <ul class="guide-list">
+            <li>Điểm và trạng thái qua màn được tự động đồng bộ khi chơi.</li>
+            <li>Nếu rớt mạng hoặc tải lại trang, nhập lại mã để vào tiếp phòng.</li>
+          </ul>
         </div>
 
-        <div class="room-card space-y-3" style="align-self:start;">
+        <aside class="room-card stack-md sticky-sidebar">
           <div class="row-flex">
-            <h3 style="margin:0;font-size:15px;font-weight:800;">Phòng đang mở trên máy này</h3>
-            <button id="refreshPlayerRoomsBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs">Làm mới</button>
+            <h3 class="card-section-title">Phòng đang mở trên máy này</h3>
+            <button id="refreshPlayerRoomsBtn" type="button" class="play-btn-outline play-btn-sm">Làm mới</button>
           </div>
-          <div id="playerRoomsList" class="space-y-2 text-xs play-muted">Chưa có phòng nào để tham gia.</div>
-        </div>
+          <div id="playerRoomsList" class="play-muted">Chưa có phòng nào để tham gia.</div>
+        </aside>
       </div>
     </section>
 
     <!-- ==================== VIEW 2: ROOM LOBBY ==================== -->
-    <section id="lobbyView" class="space-y-4 hidden">
-      <div class="room-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
-        <div>
+    <section id="lobbyView" class="view-stack hidden">
+      <div class="room-card hero-bar">
+        <div style="min-width:0;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2 id="lobbyRoomTitle" style="margin:0;font-size:20px;font-weight:800;">Phòng chơi</h2>
+            <h2 id="lobbyRoomTitle" class="card-title-lg">Phòng chơi</h2>
             <span id="lobbyStatusBadge" class="badge badge-active">Đang chờ</span>
           </div>
-          <p id="lobbyMeta" class="play-muted" style="margin:4px 0 0;font-size:13px;"></p>
+          <p id="lobbyMeta" class="card-subtitle"></p>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div id="lobbyCodeBadge" class="room-code-box" style="font-size:20px;padding:6px 14px;">--------</div>
-          <button id="copyCodeBtn" type="button" class="play-btn-outline px-3 py-2 text-xs">📋 Copy mã</button>
-          <button id="leaveRoomBtn" type="button" class="play-btn-danger px-3 py-2 text-xs">Rời phòng</button>
+        <div class="hero-actions">
+          <div id="lobbyCodeBadge" class="room-code-box lobby-code-chip">--------</div>
+          <button id="copyCodeBtn" type="button" class="play-btn-outline play-btn-sm">📋 Copy mã</button>
+          <button id="leaveRoomBtn" type="button" class="play-btn-danger play-btn-sm">Rời phòng</button>
         </div>
       </div>
 
       <div class="room-grid-2 lobby-grid">
-        <div class="room-card space-y-3">
-          <div class="row-flex">
-            <h3 style="margin:0;font-size:16px;font-weight:800;">Danh sách người chơi (<span id="lobbyPlayerCount">0/20</span>)</h3>
-            <button id="addDemoPlayerBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs hidden">+ Thêm người thử</button>
+        <div class="room-card stack-md">
+          <div class="row-flex" style="flex-wrap:wrap;">
+            <h3 class="card-section-title">Danh sách người chơi (<span id="lobbyPlayerCount">0/20</span>)</h3>
+            <button id="addDemoPlayerBtn" type="button" class="play-btn-outline play-btn-sm hidden">+ Thêm người thử</button>
           </div>
           <div id="lobbyPlayersList" class="players-grid"></div>
         </div>
 
-        <div class="room-card space-y-4">
-          <div class="row-flex">
-            <h3 style="margin:0;font-size:16px;font-weight:800;">Danh sách màn chơi</h3>
-            <button id="lobbySettingsBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs hidden">⚙️ Cài đặt luật</button>
+        <aside class="room-card stack-md sticky-sidebar">
+          <div class="row-flex" style="flex-wrap:wrap;">
+            <h3 class="card-section-title">Danh sách màn chơi</h3>
+            <button id="lobbySettingsBtn" type="button" class="play-btn-outline play-btn-sm hidden">⚙️ Cài đặt luật</button>
           </div>
-          <div id="lobbyGamesList" class="space-y-2"></div>
-          <div class="play-surface" style="border:1px solid var(--play-border);border-radius:12px;padding:10px 12px;font-size:12px;">
-            <div style="font-weight:800;">Luật xét Top &amp; Tự tính điểm:</div>
-            <div id="lobbyModeSummary" class="play-muted" style="margin-top:2px;"></div>
+          <div id="lobbyGamesList"></div>
+          <div class="rule-callout">
+            <div style="font-weight:800;margin-bottom:2px;">Luật xét Top &amp; Tự tính điểm</div>
+            <div id="lobbyModeSummary" class="play-muted"></div>
           </div>
-          <button id="startGameBtn" type="button" class="play-btn w-full py-3 text-sm hidden">▶️ Bắt đầu chơi ngay</button>
-          <p id="waitingHostText" class="play-muted text-xs" style="margin:0;text-align:center;">Đang chờ chủ phòng bắt đầu...</p>
-        </div>
+          <button id="startGameBtn" type="button" class="play-btn play-btn-lg hidden">▶️ Bắt đầu chơi ngay</button>
+          <p id="waitingHostText" class="play-muted" style="margin:0;text-align:center;font-size:12.5px;">Đang chờ chủ phòng bắt đầu...</p>
+        </aside>
       </div>
     </section>
 
     <!-- ==================== VIEW 3: DIRECT EMBEDDED PLAY ==================== -->
-    <section id="playView" class="space-y-4 hidden">
-      <div class="room-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;">
+    <section id="playView" class="view-stack hidden">
+      <div class="room-card hero-bar play-topbar">
         <div style="min-width:0;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span id="playRoundBadge" class="badge badge-active">Màn 1 / 1</span>
             <span id="playDiffBadge" class="badge badge-hard">🔥 Khó</span>
             <span id="playModeBadge" class="badge badge-host">Luật</span>
             <span id="playCodeMini" class="play-muted" style="font-family:Consolas,monospace;font-size:12px;font-weight:700;"></span>
           </div>
-          <h2 id="playGameTitle" style="margin:4px 0 0;font-size:18px;font-weight:800;">Trò chơi</h2>
+          <h2 id="playGameTitle" class="card-title" style="margin-top:6px;">Trò chơi</h2>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="hero-actions">
           <span id="roundTimerPill" class="timer-pill">⏱ 01:30</span>
-          <button id="fullscreenGameBtn" type="button" class="play-btn-outline px-3 py-1.5 text-xs">⛶ Toàn màn hình</button>
-          <button id="openSettingsInlineBtn" type="button" class="play-btn-outline px-3 py-1.5 text-xs hidden">⚙️ Setting</button>
-          <button id="backToLobbyBtn" type="button" class="play-btn-outline px-3 py-1.5 text-xs hidden">← Sảnh</button>
-          <button id="leavePlayBtn" type="button" class="play-btn-danger px-3 py-1.5 text-xs">Rời phòng</button>
+          <button id="fullscreenGameBtn" type="button" class="play-btn-outline play-btn-sm">⛶ Toàn màn hình</button>
+          <button id="openSettingsInlineBtn" type="button" class="play-btn-outline play-btn-sm hidden">⚙️ Setting</button>
+          <button id="backToLobbyBtn" type="button" class="play-btn-outline play-btn-sm hidden">← Sảnh</button>
+          <button id="leavePlayBtn" type="button" class="play-btn-danger play-btn-sm">Rời phòng</button>
         </div>
       </div>
 
       <div class="play-layout">
         <!-- Direct Embedded Game Frame -->
-        <div class="space-y-2">
+        <div class="stack-sm">
           <div id="gameFrameWrap" class="frame-wrap">
             <iframe id="roomGameFrame" title="Trò chơi trong phòng" allow="autoplay; fullscreen"></iframe>
             <div id="spectatorOverlay" class="frame-overlay hidden">
               <div style="font-size:40px;">👀</div>
               <div style="font-size:18px;font-weight:800;">Chế độ Chỉ Xem</div>
-              <div style="font-size:13px;max-width:340px;opacity:0.85;">Bạn nằm ngoài Top ở màn trước nên không thể chơi màn tiếp theo. Theo dõi bảng xếp hạng trực tiếp bên cạnh.</div>
+              <div style="font-size:13px;max-width:340px;opacity:0.88;">Bạn nằm ngoài Top ở màn trước nên không thể chơi màn tiếp theo. Theo dõi bảng xếp hạng trực tiếp bên cạnh.</div>
             </div>
             <div id="transitionOverlay" class="frame-overlay hidden">
               <div style="font-size:36px;">⚡</div>
               <div id="transitionTitle" style="font-size:18px;font-weight:800;">Tự động tổng kết màn...</div>
-              <div id="transitionDesc" style="font-size:13px;max-width:360px;opacity:0.88;"></div>
+              <div id="transitionDesc" style="font-size:13px;max-width:360px;opacity:0.9;"></div>
             </div>
           </div>
-          <div class="row-flex" style="flex-wrap:wrap;font-size:11px;" >
+          <div class="row-flex" style="flex-wrap:wrap;font-size:11.5px;padding:0 2px;">
             <span id="playRuleHint" class="play-muted"></span>
             <span class="badge badge-active">🤖 Tự động tính điểm &amp; chuyển màn</span>
           </div>
         </div>
 
         <!-- Live Auto Scoreboard -->
-        <div class="room-card space-y-3">
+        <aside class="room-card stack-md sticky-sidebar">
           <div class="row-flex" style="flex-wrap:wrap;">
-            <h3 style="margin:0;font-size:15px;font-weight:800;">Bảng điểm tự động</h3>
+            <h3 class="card-section-title">Bảng điểm tự động</h3>
             <span id="myAutoScoreBadge" class="badge badge-active">Điểm bạn: 0</span>
           </div>
           <div class="table-wrap">
@@ -345,24 +491,25 @@
               <tbody id="scoreboardBody"></tbody>
             </table>
           </div>
-        </div>
+        </aside>
       </div>
     </section>
 
     <!-- ==================== VIEW 4: FINAL RESULTS ==================== -->
-    <section id="resultView" class="space-y-4 hidden">
-      <div class="room-card space-y-4">
-        <div class="row-flex" style="flex-wrap:wrap;">
+    <section id="resultView" class="view-stack hidden">
+      <div class="room-card stack-md">
+        <div class="hero-bar">
           <div>
             <span class="badge badge-active">🏆 KẾT THÚC PHÒNG CHƠI</span>
-            <h2 style="margin:6px 0 0;font-size:22px;font-weight:800;">Bảng xếp hạng chung cuộc</h2>
-            <p id="resultSubtitle" class="play-muted" style="margin:2px 0 0;font-size:13px;"></p>
+            <h2 class="card-title-lg" style="margin-top:8px;">Bảng xếp hạng chung cuộc</h2>
+            <p id="resultSubtitle" class="card-subtitle"></p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="playAgainBtn" type="button" class="play-btn px-4 py-2.5 text-sm hidden">🔁 Chơi lại</button>
-            <button id="resultExitBtn" type="button" class="play-btn-outline px-4 py-2.5 text-sm">Về trang phòng</button>
+          <div class="hero-actions">
+            <button id="playAgainBtn" type="button" class="play-btn hidden">🔁 Chơi lại</button>
+            <button id="resultExitBtn" type="button" class="play-btn-outline">Về trang phòng</button>
           </div>
         </div>
+        <hr class="section-divider" />
         <div class="table-wrap">
           <table class="room-table">
             <thead>
@@ -382,40 +529,44 @@
 
   <!-- ==================== SETTINGS MODAL ==================== -->
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="modal-panel space-y-4">
+    <div class="modal-panel">
       <div class="row-flex">
-        <h3 id="settingsModalTitle" style="margin:0;font-size:18px;font-weight:800;">⚙️ Cài đặt phòng &amp; Luật xét Top</h3>
-        <button id="closeSettingsBtn" type="button" class="play-btn-outline px-2.5 py-1 text-xs">Đóng</button>
+        <h3 id="settingsModalTitle" class="card-title">⚙️ Cài đặt phòng &amp; Luật xét Top</h3>
+        <button id="closeSettingsBtn" type="button" class="play-btn-outline play-btn-sm">Đóng</button>
       </div>
 
-      <div class="space-y-2.5">
+      <div class="stack-sm">
         <div class="mode-option" id="modeEliminateCard" data-mode="top_eliminate">
           <div style="font-weight:800;font-size:14px;">🏅 Lấy Top để chơi trò tiếp theo</div>
-          <p class="play-muted" style="margin:4px 0 0;font-size:12px;">Hết giờ màn chơi, chỉ người trong <b>Top N</b> được chơi trò tiếp theo. Người ngoài Top tự động chuyển sang chế độ <b>Chỉ xem</b>.</p>
+          <p class="card-subtitle">Hết giờ màn chơi, chỉ người trong <b>Top N</b> được chơi trò tiếp theo. Người ngoài Top tự động chuyển sang chế độ <b>Chỉ xem</b>.</p>
           <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <label for="topCountInput" style="font-size:12px;font-weight:700;">Số người vào Top:</label>
-            <input id="topCountInput" type="number" min="1" max="19" value="3" class="room-input" style="width:74px;padding:6px 8px;text-align:right;" />
+            <input id="topCountInput" type="number" min="1" max="19" value="3" class="room-input" style="width:76px;min-height:36px;padding:6px 10px;text-align:right;" />
             <span class="play-muted" style="font-size:12px;">người / màn</span>
           </div>
         </div>
 
         <div class="mode-option" id="modeCollectiveCard" data-mode="top_collective">
           <div style="font-weight:800;font-size:14px;">📊 Lấy Top tập thể (Xét tổng điểm các màn)</div>
-          <p class="play-muted" style="margin:4px 0 0;font-size:12px;">Xét <b>điểm tổng thể</b> của người chơi cộng dồn qua tất cả các màn. Mọi người đều được chơi và tích điểm qua các màn.</p>
+          <p class="card-subtitle">Xét <b>điểm tổng thể</b> của người chơi cộng dồn qua tất cả các màn. Mọi người đều được chơi và tích điểm qua các màn.</p>
         </div>
       </div>
 
-      <div class="room-grid-2" style="gap:12px;">
-        <div class="space-y-1.5">
-          <label for="modalMaxPlayersInput" style="font-size:12px;font-weight:700;" class="play-muted">SỐ NGƯỜI TỐI ĐA (≤ 20)</label>
+      <hr class="section-divider" />
+
+      <div class="fields-2col">
+        <div class="field-stack">
           <div class="row-flex">
-            <input id="modalMaxPlayersInput" type="range" min="2" max="20" value="20" style="flex:1;accent-color:var(--play-green);" />
-            <span id="modalMaxPlayersLabel" style="font-weight:800;font-size:12px;min-width:58px;text-align:right;">20 người</span>
+            <label for="modalMaxPlayersInput" class="field-label">SỐ NGƯỜI TỐI ĐA (≤ 20)</label>
+            <span id="modalMaxPlayersLabel" style="font-weight:800;font-size:12px;color:var(--play-green);">20 người</span>
+          </div>
+          <div class="range-wrap">
+            <input id="modalMaxPlayersInput" type="range" min="2" max="20" value="20" class="room-range" />
           </div>
         </div>
-        <div class="space-y-1.5">
-          <label for="modalDurationSelect" style="font-size:12px;font-weight:700;" class="play-muted">THỜI GIAN MỖI MÀN</label>
-          <select id="modalDurationSelect" class="room-input" style="padding:7px 10px;">
+        <div class="field-stack">
+          <label for="modalDurationSelect" class="field-label">THỜI GIAN MỖI MÀN</label>
+          <select id="modalDurationSelect" class="room-input">
             <option value="30">30 giây</option>
             <option value="60">60 giây</option>
             <option value="90">90 giây</option>
@@ -425,9 +576,9 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button id="cancelSettingsBtn" type="button" class="play-btn-outline px-4 py-2 text-sm">Huỷ</button>
-        <button id="saveSettingsBtn" type="button" class="play-btn px-4 py-2 text-sm">Lưu cài đặt</button>
+      <div class="modal-footer">
+        <button id="cancelSettingsBtn" type="button" class="play-btn-outline">Huỷ</button>
+        <button id="saveSettingsBtn" type="button" class="play-btn">Lưu cài đặt</button>
       </div>
     </div>
   </div>
