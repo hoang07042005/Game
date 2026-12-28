@@ -15,7 +15,7 @@
   let cfg = {
     gameId: null,
     storageKeys: [],
-    hideFloatingWidget: false,
+    hideFloatingWidget: true,
     getProgressScore: null,
     onCloudLoaded: null,
     onAuthChange: null,
