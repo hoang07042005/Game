@@ -66,6 +66,20 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .view-fade { animation: fadeIn 0.2s ease-out; }
+    .play-reviews-grid { display: grid; grid-template-columns: 1fr; }
+    .play-review-item { padding: 14px 0; border-bottom: 1px solid var(--play-border); }
+    .play-review-item:last-child { border-bottom: 0; }
+    @media (min-width: 640px) { .play-reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
+    .play-game-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 999px; background: var(--play-surface); max-width: 54%; min-width: 0; cursor: pointer; transition: opacity .15s; }
+    .play-game-chip:hover { opacity: 0.8; }
+    .play-cmt-thread { padding: 14px 0; border-bottom: 1px solid var(--play-border); }
+    .play-cmt-thread:last-child { border-bottom: 0; }
+    .play-cmt-reply { background: var(--play-surface); border-left: 3px solid var(--play-green); border-radius: 10px; padding: 10px 12px; margin: 10px 0 0 12px; }
+    .play-cmt-like { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--play-border); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--play-muted); background: transparent; cursor: pointer; transition: opacity .15s, background .15s, border-color .15s, color .15s; }
+    .play-cmt-like:hover { opacity: 0.85; }
+    .play-cmt-like.is-liked { background: var(--play-green-soft); border-color: var(--play-green); color: var(--play-green); }
+    .play-cmt-del { font-size: 12px; font-weight: 600; color: var(--play-muted); cursor: pointer; transition: color .15s; }
+    .play-cmt-del:hover { color: #dc2626; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -157,7 +171,7 @@
         <h2 class="text-lg font-bold tracking-tight">Đánh giá nổi bật (4–5★)</h2>
         <span class="px-2.5 py-0.5 rounded-full play-surface text-[11px] font-semibold play-muted shrink-0">20 mới nhất</span>
       </div>
-      <div id="recentTopRatingsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div id="recentTopRatingsList" class="play-reviews-grid">
         <div class="text-xs play-muted py-4">Đang tải đánh giá nổi bật...</div>
       </div>
     </section>
@@ -275,7 +289,7 @@
           <button id="commentLoginBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-white transition active:scale-95 cursor-pointer shrink-0" style="background: var(--play-green);">Đăng nhập để bình luận</button>
         </div>
       </div>
-      <div id="detailCommentsList" class="space-y-3">
+      <div id="detailCommentsList">
         <div class="text-xs play-muted py-2">Đang tải bình luận...</div>
       </div>
     </section>
@@ -907,22 +921,27 @@
         listEl.innerHTML = items.slice(0, 20).map(item => {
           const g = GAMES.find(x => x.id === item.game_id);
           const rating = Math.min(5, Math.max(1, Number(item.rating) || 5));
+          const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
           const reviewer = item.display_name || "Người chơi";
-          const comment = (item.comment || "").trim() || `Đã đánh giá ${rating}★ cho trò chơi này`;
+          const rawComment = (item.comment || "").trim();
           const rel = fmtRelTime(item.updated_at);
-          return `<article class="rounded-2xl play-surface p-3.5 flex flex-col gap-2" style="border:1px solid var(--play-border);">
+          return `<article class="play-review-item">
             <div class="flex items-center justify-between gap-2">
-              <button type="button" data-open-rating="${escHtml(item.game_id)}" class="flex items-center gap-2 min-w-0 text-left cursor-pointer hover:opacity-80 transition">
-                ${g ? `<img src="${escHtml(g.logo)}" alt="${escHtml(g.title)}" class="w-8 h-8 rounded-lg shrink-0" style="object-fit:cover;border:1px solid var(--play-border);" loading="lazy" />` : `<span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs shrink-0" style="background:var(--play-green-soft);">🎮</span>`}
-                <span class="text-xs sm:text-sm font-bold truncate">${escHtml(g ? g.title : item.game_id)}</span>
+              <div class="flex items-center gap-2 min-w-0">
+                ${renderAvatar(reviewer, item.avatar_url, 30)}
+                <span class="text-[13.5px] font-bold truncate">${escHtml(reviewer)}</span>
+              </div>
+              <button type="button" data-open-rating="${escHtml(item.game_id)}" class="play-game-chip shrink-0" title="Mở ${escHtml(g ? g.title : item.game_id)}">
+                ${g ? `<img src="${escHtml(g.logo)}" alt="${escHtml(g.title)}" class="w-5 h-5 rounded-md shrink-0" style="width:20px;height:20px;object-fit:cover;border-radius:6px;" loading="lazy" />` : `<span class="text-[11px] shrink-0">🎮</span>`}
+                <span class="text-[11px] font-semibold truncate">${escHtml(g ? g.title : item.game_id)}</span>
+                <span class="text-xs play-muted shrink-0 leading-none">›</span>
               </button>
-              <span class="text-xs font-extrabold shrink-0" style="color:#d97706;">★ ${rating}</span>
             </div>
-            <p class="text-xs sm:text-sm leading-relaxed" style="word-break:break-word;">${escHtml(comment)}</p>
-            <div class="flex items-center justify-between gap-2 text-[11px] play-muted mt-auto pt-1">
-              <span class="flex items-center gap-1.5 min-w-0">${renderAvatar(reviewer, item.avatar_url, 20)}<span class="truncate font-semibold">${escHtml(reviewer)}</span></span>
-              <span class="shrink-0 tabular-nums">${escHtml(rel)}</span>
+            <div class="flex items-center gap-2" style="margin-top:6px;">
+              <span class="text-xs tracking-tight leading-none" style="color:var(--play-green);" aria-label="${rating} sao">${stars}</span>
+              <span class="text-[11px] play-muted tabular-nums">${escHtml(rel)}</span>
             </div>
+            <p class="${rawComment ? "" : "play-muted italic"}" style="margin-top:6px;font-size:13.5px;line-height:1.45;word-break:break-word;">${escHtml(rawComment || `Đánh giá ${rating} sao`)}</p>
           </article>`;
         }).join("");
         listEl.querySelectorAll("[data-open-rating]").forEach(btn => {
@@ -941,26 +960,38 @@
       if (form) form.classList.toggle("hidden", !loggedIn);
       if (prompt) prompt.classList.toggle("hidden", loggedIn);
     }
-    const heartSvg = (filled) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+    const thumbSvg = (filled) => `<svg width="13" height="13" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>`;
     function commentRowHtml(c, isReply, myId) {
       const name = c.display_name || "Người chơi";
       const liked = c.liked_by_me === true;
       const likeCount = Math.max(0, Number(c.like_count) || 0);
       const canDel = Boolean(myId && myId === c.user_id);
-      return `<div class="${isReply ? "py-2.5" : "rounded-2xl play-surface p-3.5"}" style="${isReply ? "border-top:1px solid var(--play-border);" : "border:1px solid var(--play-border);"}">
-        <div class="flex items-start gap-2.5">
-          ${renderAvatar(name, c.avatar_url, isReply ? 26 : 32)}
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-bold truncate">${escHtml(name)}</span>
-              <span class="text-[11px] play-muted shrink-0 tabular-nums">${escHtml(fmtRelTime(c.created_at))}</span>
-            </div>
-            <p class="text-xs sm:text-sm leading-relaxed" style="white-space:pre-wrap;word-break:break-word;">${escHtml(c.content)}</p>
-            <div class="flex items-center gap-3 pt-1">
-              <button type="button" data-like-id="${escHtml(c.id)}" class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer hover:opacity-80 transition ${liked ? "" : "play-muted"}" style="${liked ? "color:#e11d48;" : ""}">${heartSvg(liked)}<span data-like-count="${escHtml(c.id)}" class="tabular-nums">${likeCount}</span></button>
-              ${!isReply ? `<button type="button" data-reply-id="${escHtml(c.id)}" class="text-xs font-semibold play-muted cursor-pointer hover:opacity-80 transition">Trả lời</button>` : ""}
-              ${canDel ? `<button type="button" data-delete-id="${escHtml(c.id)}" class="text-xs font-semibold cursor-pointer hover:opacity-80 transition" style="color:#dc2626;">Xóa</button>` : ""}
-            </div>
+      const rel = escHtml(fmtRelTime(c.created_at));
+      if (isReply) {
+        return `<div class="play-cmt-reply">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-xs font-bold truncate">${escHtml(name)}</span>
+            <span class="text-[11px] play-muted shrink-0 tabular-nums">· ${rel}</span>
+          </div>
+          <p style="margin-top:4px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word;">${escHtml(c.content)}</p>
+          <div class="flex items-center gap-3" style="margin-top:6px;">
+            <button type="button" data-like-id="${escHtml(c.id)}" class="play-cmt-like${liked ? " is-liked" : ""}">${thumbSvg(liked)}<span data-like-count="${escHtml(c.id)}" class="tabular-nums">${likeCount}</span></button>
+            ${canDel ? `<button type="button" data-delete-id="${escHtml(c.id)}" class="play-cmt-del">Xóa</button>` : ""}
+          </div>
+        </div>`;
+      }
+      return `<div class="flex items-start gap-2.5">
+        ${renderAvatar(name, c.avatar_url, 32)}
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[13.5px] font-bold truncate">${escHtml(name)}</span>
+            <span class="text-[11px] play-muted shrink-0 tabular-nums">· ${rel}</span>
+          </div>
+          <p style="margin-top:6px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;">${escHtml(c.content)}</p>
+          <div class="flex items-center gap-3" style="margin-top:8px;">
+            <button type="button" data-like-id="${escHtml(c.id)}" class="play-cmt-like${liked ? " is-liked" : ""}">${thumbSvg(liked)}<span data-like-count="${escHtml(c.id)}" class="tabular-nums">${likeCount}</span></button>
+            <button type="button" data-reply-id="${escHtml(c.id)}" class="text-xs font-semibold play-muted cursor-pointer hover:opacity-80 transition">Trả lời</button>
+            ${canDel ? `<button type="button" data-delete-id="${escHtml(c.id)}" class="play-cmt-del">Xóa</button>` : ""}
           </div>
         </div>
       </div>`;
@@ -987,15 +1018,15 @@
       }
       listEl.innerHTML = roots.map(root => {
         const replies = repliesByParent.get(root.id) || [];
-        const replyBox = openReplyParentId === root.id ? `<form data-reply-form="${escHtml(root.id)}" class="mt-2 space-y-2" style="border-left:2px solid var(--play-green);padding-left:12px;">
+        const replyBox = openReplyParentId === root.id ? `<form data-reply-form="${escHtml(root.id)}" class="play-cmt-reply space-y-2">
           <textarea rows="2" maxlength="500" placeholder="Viết trả lời cho ${escHtml(root.display_name || "Người chơi")}..." class="w-full rounded-xl border play-border bg-transparent px-3 py-2 text-xs focus:outline-none" style="resize:vertical;color:inherit;"></textarea>
           <div class="flex items-center justify-end gap-2">
-            <button type="button" data-reply-cancel="1" class="px-3 py-1 rounded-full play-surface text-xs font-semibold play-muted cursor-pointer">Hủy</button>
+            <button type="button" data-reply-cancel="1" class="px-3 py-1 rounded-full border play-border text-xs font-semibold play-muted cursor-pointer">Hủy</button>
             <button type="submit" class="px-3.5 py-1 rounded-full text-xs font-bold text-white cursor-pointer" style="background:var(--play-green);">Gửi</button>
           </div>
         </form>` : "";
-        const repliesHtml = replies.length ? `<div class="mt-2 space-y-0.5" style="border-left:2px solid var(--play-border);padding-left:12px;">${replies.map(r => commentRowHtml(r, true, myId)).join("")}</div>` : "";
-        return `<div>${commentRowHtml(root, false, myId)}${replyBox}${repliesHtml}</div>`;
+        const repliesHtml = replies.map(r => commentRowHtml(r, true, myId)).join("");
+        return `<div class="play-cmt-thread">${commentRowHtml(root, false, myId)}${replyBox}${repliesHtml}</div>`;
       }).join("");
       listEl.querySelectorAll("[data-like-id]").forEach(btn => {
         btn.addEventListener("click", async () => {
