@@ -15,10 +15,12 @@
   let cfg = {
     gameId: null,
     storageKeys: [],
+    hideFloatingWidget: false,
     getProgressScore: null,
     onCloudLoaded: null,
     onAuthChange: null,
   };
+  let openAuthModalFn = null;
   let saveTimer = null;
   let pendingSync = false;
   let lastSyncError = null;
@@ -301,39 +303,41 @@
   }
 
   function injectUI() {
-    if (document.getElementById("csFloatingBar")) return;
-    const isCompact = cfg.gameId !== "hub";
-    const bar = document.createElement("div");
-    bar.id = "csFloatingBar";
-    if (isCompact) {
-      bar.style.cssText =
-        "position:fixed;bottom:10px;right:10px;z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:system-ui,sans-serif;";
-      bar.innerHTML = `
+    if (document.getElementById("csAuthModal")) return;
+    if (!cfg.hideFloatingWidget && !document.getElementById("csFloatingBar")) {
+      const isCompact = cfg.gameId !== "hub";
+      const bar = document.createElement("div");
+      bar.id = "csFloatingBar";
+      if (isCompact) {
+        bar.style.cssText =
+          "position:fixed;bottom:10px;right:10px;z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:system-ui,sans-serif;";
+        bar.innerHTML = `
         <div id="csPopover" style="display:none;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(15,23,42,0.95);border:1px solid rgba(255,255,255,0.18);box-shadow:0 10px 28px rgba(0,0,0,0.35);">
           <button id="csStatusBadge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60" style="white-space:nowrap;">💾 Lưu máy</button>
           <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;white-space:nowrap;">Đăng nhập</button>
         </div>
         <button id="csToggleBtn" type="button" aria-label="Đồng bộ tài khoản" title="Đồng bộ tài khoản" style="width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.35);box-shadow:0 4px 14px rgba(0,0,0,0.28);font-size:15px;cursor:pointer;padding:0;line-height:1;">💾</button>
       `;
-    } else {
-      bar.style.cssText =
-        "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
-      bar.innerHTML = `
+      } else {
+        bar.style.cssText =
+          "position:fixed;bottom:12px;right:12px;z-index:9990;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 24px rgba(0,0,0,0.28);font-family:system-ui,sans-serif;";
+        bar.innerHTML = `
         <button id="csStatusBadge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-800/85 text-slate-200 border-slate-600/60">💾 Lưu máy</button>
         <button id="csAuthBtn" type="button" style="padding:4px 10px;border-radius:999px;background:#10b981;color:#fff;font-size:11px;font-weight:800;border:none;cursor:pointer;">Đăng nhập</button>
       `;
-    }
-    document.body.appendChild(bar);
-    if (isCompact) {
-      const togBtn = document.getElementById("csToggleBtn");
-      const pop = document.getElementById("csPopover");
-      togBtn.onclick = (e) => {
-        e.stopPropagation();
-        pop.style.display = pop.style.display === "flex" ? "none" : "flex";
-      };
-      document.addEventListener("click", (e) => {
-        if (!bar.contains(e.target)) pop.style.display = "none";
-      });
+      }
+      document.body.appendChild(bar);
+      if (isCompact) {
+        const togBtn = document.getElementById("csToggleBtn");
+        const pop = document.getElementById("csPopover");
+        togBtn.onclick = (e) => {
+          e.stopPropagation();
+          pop.style.display = pop.style.display === "flex" ? "none" : "flex";
+        };
+        document.addEventListener("click", (e) => {
+          if (!bar.contains(e.target)) pop.style.display = "none";
+        });
+      }
     }
 
     const modal = document.createElement("div");
@@ -428,17 +432,21 @@
       passConfirmInput.type = show ? "text" : "password";
     };
 
-    authBtn.onclick = async () => {
-      if (currentUser && sb) {
-        await sb.auth.signOut();
-        return;
-      }
-      document.getElementById("csConfigWarn").style.display = isConfigured()
-        ? "none"
-        : "block";
+    openAuthModalFn = () => {
+      document.getElementById("csConfigWarn").style.display = isConfigured() ? "none" : "block";
       setAuthMode("login");
       modal.style.display = "flex";
     };
+
+    if (authBtn) {
+      authBtn.onclick = async () => {
+        if (currentUser && sb) {
+          await sb.auth.signOut();
+          return;
+        }
+        openAuthModalFn();
+      };
+    }
     document.getElementById("csCloseModal").onclick = () => {
       modal.style.display = "none";
     };
@@ -560,15 +568,18 @@
     errModal.onclick = (e) => {
       if (e.target === errModal) errModal.style.display = "none";
     };
-    document.getElementById("csStatusBadge").onclick = () => {
-      if (!isAdminUser || !(lastSyncError || adminCheckError)) return;
-      document.getElementById("csErrDetailPre").textContent = JSON.stringify(
-        { lastSyncError, adminCheckError },
-        null,
-        2,
-      );
-      errModal.style.display = "flex";
-    };
+    const statusBadge = document.getElementById("csStatusBadge");
+    if (statusBadge) {
+      statusBadge.onclick = () => {
+        if (!isAdminUser || !(lastSyncError || adminCheckError)) return;
+        document.getElementById("csErrDetailPre").textContent = JSON.stringify(
+          { lastSyncError, adminCheckError },
+          null,
+          2,
+        );
+        errModal.style.display = "flex";
+      };
+    }
   }
 
   function refreshAuthButton() {
@@ -901,6 +912,24 @@
     });
   }
 
+  async function getProfile() {
+    if (!sb || !currentUser) return null;
+    try {
+      const { data, error } = await sb.from("profiles").select("display_name, status, last_login_at, created_at").eq("user_id", currentUser.id).maybeSingle();
+      if (error) return null;
+      return data || null;
+    } catch { return null; }
+  }
+
+  async function fetchCloudSavesSummary() {
+    if (!sb || !currentUser) return [];
+    try {
+      const { data, error } = await sb.from("game_saves").select("game_id, updated_at").eq("user_id", currentUser.id).order("updated_at", { ascending: false });
+      if (error || !Array.isArray(data)) return [];
+      return data;
+    } catch { return []; }
+  }
+
   window.CloudSave = {
     init,
     scheduleSave,
@@ -911,6 +940,11 @@
     fetchMyGameRating,
     submitGameRating,
     openRatingModal,
+    openAuthModal: () => { if (openAuthModalFn) openAuthModalFn(); },
+    signOut: async () => (sb ? sb.auth.signOut() : null),
+    getSyncInfo: () => ({ configured: isConfigured(), user: currentUser, isAdmin: isAdminUser, displayName: currentDisplayName, lastSyncError, adminCheckError }),
+    getProfile,
+    fetchCloudSavesSummary,
     notifyStageClear: (gid) => maybePromptRating(gid || cfg.gameId),
     getOnlineCounts: () => ({ ...onlineCounts }),
     getUser: () => currentUser,

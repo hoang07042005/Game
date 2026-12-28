@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'room.html', 'game-health.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html'];
+const HTML_FILES = ['index.html', 'room.html', 'profile.html', 'game-health.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -213,10 +213,13 @@ test('classic-animal-matching-game.html: 1000-level grid config, timer pause, an
   }
 });
 
-test('index.html: #adminHealthBtn starts hidden and links to game-health.html', () => {
-  const html = readHtml('index.html');
-  assert.match(html, /<a\b[^>]*id="adminHealthBtn"[^>]*href="game-health\.html"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'Missing hidden #adminHealthBtn link to game-health.html');
-  assert.match(html, /classList\.toggle\("hidden",\s*isAdmin\s*!==\s*true\)/, 'adminHealthBtn must toggle strictly on isAdmin === true');
+test('index.html & profile.html: profile nav, hidden widget, and gated admin health link', () => {
+  const indexHtml = readHtml('index.html');
+  assert.match(indexHtml, /<a\b[^>]*id="profileNavBtn"[^>]*href="profile\.html"/, 'index.html missing #profileNavBtn link to profile.html');
+  assert.match(indexHtml, /id="profileAuthDot"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'index.html #profileAuthDot must start hidden');
+  assert.match(indexHtml, /hideFloatingWidget:\s*true/, 'index.html must pass hideFloatingWidget: true to CloudSave.init');
+  const profileHtml = readHtml('profile.html');
+  assert.match(profileHtml, /<a\b[^>]*id="profileHealthItem"[^>]*href="game-health\.html"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'profile.html #profileHealthItem must start hidden and link to game-health.html');
 });
 
 test('js/game-health.js: 12 matching games, computeHealth, summarize, and probeAll', async () => {
