@@ -930,6 +930,72 @@
     } catch { return []; }
   }
 
+  async function fetchRecentTopRatings(limit = 20) {
+    if (!sb) return [];
+    try {
+      const { data, error } = await sb.rpc("get_recent_top_ratings", { p_limit: limit });
+      if (!error && Array.isArray(data)) return data;
+    } catch {}
+    try {
+      const { data, error } = await sb.from("game_ratings").select("id, game_id, rating, comment, updated_at").gte("rating", 4).order("updated_at", { ascending: false }).limit(limit);
+      if (error || !Array.isArray(data)) return [];
+      return data;
+    } catch { return []; }
+  }
+
+  async function fetchGameComments(gameId) {
+    if (!sb) return { items: [], error: "Chưa cấu hình Supabase" };
+    const gid = normGameId(gameId);
+    if (!gid) return { items: [], error: "Thiếu gameId" };
+    try {
+      const { data, error } = await sb.rpc("get_game_comments", { p_game_id: gid });
+      return { items: Array.isArray(data) ? data : [], error: error ? error.message : null };
+    } catch (err) {
+      return { items: [], error: err?.message || String(err) };
+    }
+  }
+
+  async function addGameComment(gameId, content, parentId = null) {
+    if (!sb || !currentUser) return { data: null, error: { message: "Chưa đăng nhập" } };
+    const gid = normGameId(gameId);
+    const text = String(content || "").trim();
+    if (!gid || text.length < 1 || text.length > 500)
+      return { data: null, error: { message: "Nội dung bình luận phải từ 1 đến 500 ký tự." } };
+    try {
+      const { data, error } = await sb.from("game_comments").insert({
+        game_id: gid,
+        user_id: currentUser.id,
+        parent_id: parentId || null,
+        content: text,
+      }).select().maybeSingle();
+      return { data: data || null, error: error || null };
+    } catch (err) {
+      return { data: null, error: { message: err?.message || String(err) } };
+    }
+  }
+
+  async function deleteGameComment(commentId) {
+    if (!sb || !currentUser) return { error: { message: "Chưa đăng nhập" } };
+    try {
+      const { error } = await sb.from("game_comments").delete().eq("id", commentId).eq("user_id", currentUser.id);
+      return { error: error || null };
+    } catch (err) {
+      return { error: { message: err?.message || String(err) } };
+    }
+  }
+
+  async function toggleCommentLike(commentId) {
+    if (!sb || !currentUser) return { liked: false, like_count: 0, error: { message: "Chưa đăng nhập" } };
+    try {
+      const { data, error } = await sb.rpc("toggle_comment_like", { p_comment_id: commentId });
+      if (error) return { liked: false, like_count: 0, error };
+      const row = Array.isArray(data) ? data[0] : data;
+      return { liked: Boolean(row?.liked), like_count: Number(row?.like_count ?? 0), error: null };
+    } catch (err) {
+      return { liked: false, like_count: 0, error: { message: err?.message || String(err) } };
+    }
+  }
+
   window.CloudSave = {
     init,
     scheduleSave,
@@ -945,6 +1011,11 @@
     getSyncInfo: () => ({ configured: isConfigured(), user: currentUser, isAdmin: isAdminUser, displayName: currentDisplayName, lastSyncError, adminCheckError }),
     getProfile,
     fetchCloudSavesSummary,
+    fetchRecentTopRatings,
+    fetchGameComments,
+    addGameComment,
+    deleteGameComment,
+    toggleCommentLike,
     notifyStageClear: (gid) => maybePromptRating(gid || cfg.gameId),
     getOnlineCounts: () => ({ ...onlineCounts }),
     getUser: () => currentUser,

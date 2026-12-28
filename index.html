@@ -151,6 +151,17 @@
       <p class="text-xs play-muted mt-1">Thử tìm với từ khóa khác hoặc chọn mục Cho bạn.</p>
     </div>
 
+    <!-- Recent Top Ratings (4-5★) -->
+    <section id="recentTopRatingsSection" class="space-y-3.5 pt-2 border-t play-border">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-bold tracking-tight">Đánh giá nổi bật (4–5★)</h2>
+        <span class="px-2.5 py-0.5 rounded-full play-surface text-[11px] font-semibold play-muted shrink-0">20 mới nhất</span>
+      </div>
+      <div id="recentTopRatingsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="text-xs play-muted py-4">Đang tải đánh giá nổi bật...</div>
+      </div>
+    </section>
+
     <!-- Clean CH Play Footer -->
     <footer class="pt-4 border-t play-border flex flex-wrap items-center justify-between gap-3 text-xs play-muted">
       <div class="flex items-center gap-4">
@@ -242,6 +253,30 @@
       <div class="rounded-2xl play-surface p-4 sm:p-5 space-y-3">
         <h3 class="text-sm font-extrabold uppercase tracking-wider play-muted">Hướng dẫn nhanh</h3>
         <ol id="detailControls" class="space-y-2.5"></ol>
+      </div>
+    </section>
+
+    <!-- Game Comments, Replies & Likes -->
+    <section id="detailCommentsSection" class="space-y-4 pt-2 border-t play-border">
+      <div class="flex items-center gap-2">
+        <h2 class="text-lg font-bold tracking-tight">Bình luận</h2>
+        <span id="detailCommentsCount" class="px-2 py-0.5 rounded-full play-surface text-xs font-bold play-muted">0</span>
+      </div>
+      <div id="commentComposer" class="rounded-2xl play-surface p-3.5 sm:p-4">
+        <form id="commentForm" class="hidden space-y-2.5">
+          <textarea id="commentInput" rows="2" maxlength="500" placeholder="Chia sẻ cảm nhận hoặc mẹo chơi của bạn..." class="w-full rounded-xl border play-border bg-transparent px-3 py-2 text-xs sm:text-sm focus:outline-none" style="resize:vertical;color:inherit;"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="commentFormMsg" class="text-xs play-muted"></span>
+            <button id="commentSubmitBtn" type="submit" class="px-4 py-1.5 rounded-full text-xs font-bold text-white transition active:scale-95 cursor-pointer shrink-0" style="background: var(--play-green);">Gửi bình luận</button>
+          </div>
+        </form>
+        <div id="commentLoginPrompt" class="flex flex-wrap items-center justify-between gap-2.5">
+          <span class="text-xs sm:text-sm play-muted">Đăng nhập để bình luận, trả lời và thả tim.</span>
+          <button id="commentLoginBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-white transition active:scale-95 cursor-pointer shrink-0" style="background: var(--play-green);">Đăng nhập để bình luận</button>
+        </div>
+      </div>
+      <div id="detailCommentsList" class="space-y-3">
+        <div class="text-xs play-muted py-2">Đang tải bình luận...</div>
       </div>
     </section>
 
@@ -741,9 +776,11 @@
       const rateBtn = document.getElementById("detailRateBtn");
       if (rateBtn) rateBtn.onclick = () => window.CloudSave?.openRatingModal?.(g.id, {
         title: `Đánh giá ${g.title}`,
-        onSubmitted: async () => { await loadHubStats(); refreshMyRatingUI(g.id); }
+        onSubmitted: async () => { await loadHubStats(); await loadRecentTopRatings(); refreshMyRatingUI(g.id); }
       });
       if (window.CloudSave) refreshMyRatingUI(g.id);
+      if (typeof syncCommentComposer === "function") syncCommentComposer();
+      if (typeof loadGameComments === "function" && window.CloudSave) loadGameComments(g.id);
 
       document.getElementById("detailTags").innerHTML = (g.tags || []).map(t => `
         <span class="px-3 py-1 rounded-full border play-border text-xs font-semibold play-muted">${t}</span>
@@ -840,12 +877,221 @@
       renderStore();
       if (currentDetailId) renderDetailMetrics(currentDetailId);
     }
+    const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtRelTime = (iso) => {
+      const t = iso ? Date.parse(iso) : NaN;
+      if (!Number.isFinite(t)) return "";
+      const sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+      if (sec < 60) return "Vừa xong";
+      if (sec < 3600) return `${Math.floor(sec / 60)} phút trước`;
+      if (sec < 86400) return `${Math.floor(sec / 3600)} giờ trước`;
+      if (sec < 2592000) return `${Math.floor(sec / 86400)} ngày trước`;
+      return new Date(t).toLocaleDateString("vi-VN");
+    };
+    const renderAvatar = (name, avatarUrl, size = 28) => {
+      const initial = escHtml((String(name || "N").trim()[0] || "N").toUpperCase());
+      const safeUrl = typeof avatarUrl === "string" && /^https?:\/\//i.test(avatarUrl) ? escHtml(avatarUrl) : "";
+      if (safeUrl) return `<img src="${safeUrl}" alt="${escHtml(name || "Người chơi")}" class="rounded-full shrink-0" style="width:${size}px;height:${size}px;object-fit:cover;" loading="lazy" />`;
+      return `<span class="rounded-full font-bold flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px;background:var(--play-green-soft);color:var(--play-green);">${initial}</span>`;
+    };
+    async function loadRecentTopRatings() {
+      const listEl = document.getElementById("recentTopRatingsList");
+      if (!listEl) return;
+      if (!window.CloudSave?.fetchRecentTopRatings) { listEl.innerHTML = `<div class="text-xs play-muted py-3">Chưa thể tải đánh giá lúc này.</div>`; return; }
+      try {
+        const items = await window.CloudSave.fetchRecentTopRatings(20);
+        if (!Array.isArray(items) || !items.length) {
+          listEl.innerHTML = `<div class="text-xs play-muted py-3 sm:col-span-2">Chưa có đánh giá 4–5★ nào. Hãy là người đầu tiên!</div>`;
+          return;
+        }
+        listEl.innerHTML = items.slice(0, 20).map(item => {
+          const g = GAMES.find(x => x.id === item.game_id);
+          const rating = Math.min(5, Math.max(1, Number(item.rating) || 5));
+          const reviewer = item.display_name || "Người chơi";
+          const comment = (item.comment || "").trim() || `Đã đánh giá ${rating}★ cho trò chơi này`;
+          const rel = fmtRelTime(item.updated_at);
+          return `<article class="rounded-2xl play-surface p-3.5 flex flex-col gap-2" style="border:1px solid var(--play-border);">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-open-rating="${escHtml(item.game_id)}" class="flex items-center gap-2 min-w-0 text-left cursor-pointer hover:opacity-80 transition">
+                ${g ? `<img src="${escHtml(g.logo)}" alt="${escHtml(g.title)}" class="w-8 h-8 rounded-lg shrink-0" style="object-fit:cover;border:1px solid var(--play-border);" loading="lazy" />` : `<span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs shrink-0" style="background:var(--play-green-soft);">🎮</span>`}
+                <span class="text-xs sm:text-sm font-bold truncate">${escHtml(g ? g.title : item.game_id)}</span>
+              </button>
+              <span class="text-xs font-extrabold shrink-0" style="color:#d97706;">★ ${rating}</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed" style="word-break:break-word;">${escHtml(comment)}</p>
+            <div class="flex items-center justify-between gap-2 text-[11px] play-muted mt-auto pt-1">
+              <span class="flex items-center gap-1.5 min-w-0">${renderAvatar(reviewer, item.avatar_url, 20)}<span class="truncate font-semibold">${escHtml(reviewer)}</span></span>
+              <span class="shrink-0 tabular-nums">${escHtml(rel)}</span>
+            </div>
+          </article>`;
+        }).join("");
+        listEl.querySelectorAll("[data-open-rating]").forEach(btn => {
+          btn.addEventListener("click", () => openGameDetail(btn.dataset.openRating));
+        });
+      } catch (_err) {
+        listEl.innerHTML = `<div class="text-xs play-muted py-3">Chưa thể tải đánh giá lúc này.</div>`;
+      }
+    }
+    let currentComments = [];
+    let openReplyParentId = null;
+    function syncCommentComposer() {
+      const form = document.getElementById("commentForm");
+      const prompt = document.getElementById("commentLoginPrompt");
+      const loggedIn = Boolean(window.CloudSave?.getUser?.());
+      if (form) form.classList.toggle("hidden", !loggedIn);
+      if (prompt) prompt.classList.toggle("hidden", loggedIn);
+    }
+    const heartSvg = (filled) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+    function commentRowHtml(c, isReply, myId) {
+      const name = c.display_name || "Người chơi";
+      const liked = c.liked_by_me === true;
+      const likeCount = Math.max(0, Number(c.like_count) || 0);
+      const canDel = Boolean(myId && myId === c.user_id);
+      return `<div class="${isReply ? "py-2.5" : "rounded-2xl play-surface p-3.5"}" style="${isReply ? "border-top:1px solid var(--play-border);" : "border:1px solid var(--play-border);"}">
+        <div class="flex items-start gap-2.5">
+          ${renderAvatar(name, c.avatar_url, isReply ? 26 : 32)}
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold truncate">${escHtml(name)}</span>
+              <span class="text-[11px] play-muted shrink-0 tabular-nums">${escHtml(fmtRelTime(c.created_at))}</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed" style="white-space:pre-wrap;word-break:break-word;">${escHtml(c.content)}</p>
+            <div class="flex items-center gap-3 pt-1">
+              <button type="button" data-like-id="${escHtml(c.id)}" class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer hover:opacity-80 transition ${liked ? "" : "play-muted"}" style="${liked ? "color:#e11d48;" : ""}">${heartSvg(liked)}<span data-like-count="${escHtml(c.id)}" class="tabular-nums">${likeCount}</span></button>
+              ${!isReply ? `<button type="button" data-reply-id="${escHtml(c.id)}" class="text-xs font-semibold play-muted cursor-pointer hover:opacity-80 transition">Trả lời</button>` : ""}
+              ${canDel ? `<button type="button" data-delete-id="${escHtml(c.id)}" class="text-xs font-semibold cursor-pointer hover:opacity-80 transition" style="color:#dc2626;">Xóa</button>` : ""}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+    function renderGameComments(items) {
+      const listEl = document.getElementById("detailCommentsList");
+      const countEl = document.getElementById("detailCommentsCount");
+      if (!listEl) return;
+      currentComments = Array.isArray(items) ? items : [];
+      if (countEl) countEl.textContent = String(currentComments.length);
+      if (!currentComments.length) {
+        listEl.innerHTML = `<div class="text-xs play-muted py-3 text-center rounded-2xl play-surface">Chưa có bình luận nào. Hãy chia sẻ cảm nhận đầu tiên!</div>`;
+        return;
+      }
+      const myId = window.CloudSave?.getUser?.()?.id || null;
+      const byId = new Set(currentComments.map(c => c.id));
+      const repliesByParent = new Map();
+      const roots = [];
+      for (const c of currentComments) {
+        if (c.parent_id && byId.has(c.parent_id)) {
+          if (!repliesByParent.has(c.parent_id)) repliesByParent.set(c.parent_id, []);
+          repliesByParent.get(c.parent_id).push(c);
+        } else roots.push(c);
+      }
+      listEl.innerHTML = roots.map(root => {
+        const replies = repliesByParent.get(root.id) || [];
+        const replyBox = openReplyParentId === root.id ? `<form data-reply-form="${escHtml(root.id)}" class="mt-2 space-y-2" style="border-left:2px solid var(--play-green);padding-left:12px;">
+          <textarea rows="2" maxlength="500" placeholder="Viết trả lời cho ${escHtml(root.display_name || "Người chơi")}..." class="w-full rounded-xl border play-border bg-transparent px-3 py-2 text-xs focus:outline-none" style="resize:vertical;color:inherit;"></textarea>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" data-reply-cancel="1" class="px-3 py-1 rounded-full play-surface text-xs font-semibold play-muted cursor-pointer">Hủy</button>
+            <button type="submit" class="px-3.5 py-1 rounded-full text-xs font-bold text-white cursor-pointer" style="background:var(--play-green);">Gửi</button>
+          </div>
+        </form>` : "";
+        const repliesHtml = replies.length ? `<div class="mt-2 space-y-0.5" style="border-left:2px solid var(--play-border);padding-left:12px;">${replies.map(r => commentRowHtml(r, true, myId)).join("")}</div>` : "";
+        return `<div>${commentRowHtml(root, false, myId)}${replyBox}${repliesHtml}</div>`;
+      }).join("");
+      listEl.querySelectorAll("[data-like-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!window.CloudSave?.getUser?.()) { window.CloudSave?.openAuthModal?.(); return; }
+          const id = btn.dataset.likeId;
+          btn.disabled = true;
+          const res = await window.CloudSave.toggleCommentLike?.(id);
+          btn.disabled = false;
+          if (!res || res.error) return;
+          const idx = currentComments.findIndex(x => x.id === id);
+          if (idx >= 0) { currentComments[idx].liked_by_me = Boolean(res.liked); currentComments[idx].like_count = Number(res.like_count ?? currentComments[idx].like_count); }
+          renderGameComments(currentComments);
+        });
+      });
+      listEl.querySelectorAll("[data-reply-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!window.CloudSave?.getUser?.()) { window.CloudSave?.openAuthModal?.(); return; }
+          const id = btn.dataset.replyId;
+          openReplyParentId = openReplyParentId === id ? null : id;
+          renderGameComments(currentComments);
+          const ta = listEl.querySelector(`[data-reply-form="${id}"] textarea`);
+          if (ta) ta.focus();
+        });
+      });
+      listEl.querySelectorAll("[data-reply-cancel]").forEach(btn => {
+        btn.addEventListener("click", () => { openReplyParentId = null; renderGameComments(currentComments); });
+      });
+      listEl.querySelectorAll("[data-reply-form]").forEach(form => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentDetailId) return;
+          const ta = form.querySelector("textarea");
+          const text = (ta?.value || "").trim();
+          if (!text) return;
+          const submitBtn = form.querySelector('button[type="submit"]');
+          if (submitBtn) submitBtn.disabled = true;
+          const res = await window.CloudSave.addGameComment?.(currentDetailId, text, form.dataset.replyForm);
+          if (submitBtn) submitBtn.disabled = false;
+          if (res?.error) { alert(res.error); return; }
+          openReplyParentId = null;
+          loadGameComments(currentDetailId);
+        });
+      });
+      listEl.querySelectorAll("[data-delete-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.deleteId;
+          btn.disabled = true;
+          const res = await window.CloudSave.deleteGameComment?.(id);
+          btn.disabled = false;
+          if (res?.error) { alert(res.error); return; }
+          if (openReplyParentId === id) openReplyParentId = null;
+          if (currentDetailId) loadGameComments(currentDetailId);
+        });
+      });
+    }
+    async function loadGameComments(gameId) {
+      const listEl = document.getElementById("detailCommentsList");
+      const countEl = document.getElementById("detailCommentsCount");
+      syncCommentComposer();
+      if (!listEl) return;
+      if (!window.CloudSave?.fetchGameComments) { listEl.innerHTML = `<div class="text-xs play-muted py-2">Hệ thống bình luận đang chờ cập nhật bảng dữ liệu.</div>`; return; }
+      listEl.innerHTML = `<div class="text-xs play-muted py-2">Đang tải bình luận...</div>`;
+      const res = await window.CloudSave.fetchGameComments(gameId);
+      if (currentDetailId !== gameId) return;
+      if (!res || res.error) {
+        if (countEl) countEl.textContent = "0";
+        listEl.innerHTML = `<div class="text-xs play-muted py-3 rounded-2xl play-surface text-center">Hệ thống bình luận đang chờ cập nhật bảng dữ liệu.</div>`;
+        return;
+      }
+      renderGameComments(res.items || []);
+    }
+    document.getElementById("commentLoginBtn")?.addEventListener("click", () => window.CloudSave?.openAuthModal?.());
+    document.getElementById("commentForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentDetailId || !window.CloudSave?.getUser?.()) { window.CloudSave?.openAuthModal?.(); return; }
+      const input = document.getElementById("commentInput");
+      const msg = document.getElementById("commentFormMsg");
+      const btn = document.getElementById("commentSubmitBtn");
+      const text = (input?.value || "").trim();
+      if (!text) { if (msg) msg.textContent = "Vui lòng nhập nội dung bình luận."; return; }
+      if (btn) btn.disabled = true;
+      if (msg) msg.textContent = "Đang gửi...";
+      const res = await window.CloudSave.addGameComment?.(currentDetailId, text, null);
+      if (btn) btn.disabled = false;
+      if (res?.error) { if (msg) msg.textContent = res.error; return; }
+      if (input) input.value = "";
+      if (msg) msg.textContent = "";
+      loadGameComments(currentDetailId);
+    });
     const profileAuthDot = document.getElementById("profileAuthDot");
     const syncProfileAuthDot = (user) => {
       if (profileAuthDot) profileAuthDot.classList.toggle("hidden", !user);
     };
     if (window.CloudSave) {
       syncProfileAuthDot(window.CloudSave.getUser?.());
+      syncCommentComposer();
       CloudSave.init({
         gameId: "hub",
         storageKeys: [],
@@ -857,10 +1103,14 @@
         },
         onAuthChange: (user, _isAdmin) => {
           syncProfileAuthDot(user);
-          if (currentDetailId) refreshMyRatingUI(currentDetailId);
+          syncCommentComposer();
+          if (currentDetailId) { refreshMyRatingUI(currentDetailId); loadGameComments(currentDetailId); }
         },
       }).then(() => {
         syncProfileAuthDot(window.CloudSave.getUser?.());
+        syncCommentComposer();
+        loadRecentTopRatings();
+        if (currentDetailId) loadGameComments(currentDetailId);
         return loadHubStats();
       });
     }
