@@ -1,8 +1,8 @@
 (function () {
-  // Supabase disconnected for 100% local-only (localStorage) mode
-  const LOCAL_ONLY_MODE = true;
-  const SUPABASE_URL = "";
-  const SUPABASE_ANON_KEY = "";
+  // Supabase connected (set LOCAL_ONLY_MODE = true to run offline on localStorage)
+  const LOCAL_ONLY_MODE = false;
+  const SUPABASE_URL = "https://awcaxcsdjavfteaqatqz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_H751Wve-85FWqw7dBGkMZg_Iz3VzehC";
 
   const LOCAL_KEYS = {
     users: "gamehub_local_users",
