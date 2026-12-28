@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hồ sơ &amp; Cài đặt — GameHub</title>
   <meta name="description" content="Quản lý tài khoản GameHub, giao diện Sáng / Tối và thông tin đồng bộ Cloud Save." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
@@ -26,6 +26,8 @@
       --card-bg: #ffffff;
       --modal-bg: rgba(15, 23, 42, 0.55);
     }
+    html { background: var(--play-bg); }
+    html.dark { color-scheme: dark; }
     .dark {
       --play-bg: #131314;
       --play-surface: #1e1f20;

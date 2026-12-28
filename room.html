@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Phòng Chơi Game — GameHub</title>
   <meta name="description" content="Tạo hoặc tham gia phòng chơi game nhiều người trực tuyến trên GameHub với bảng xếp hạng thời gian thực." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
@@ -27,6 +27,8 @@
       --modal-bg: rgba(15, 23, 42, 0.55);
       --play-focus: rgba(1, 135, 95, 0.22);
     }
+    html { background: var(--play-bg); }
+    html.dark { color-scheme: dark; }
     .dark {
       --play-bg: #131314;
       --play-surface: #1e1f20;

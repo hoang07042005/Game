@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GameHub — Kho Trò Chơi Web</title>
   <meta name="description" content="GameHub: Kho 12 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
@@ -20,6 +20,8 @@
       --play-green-hover: #01704f;
       --play-green-soft: #e6f4ea;
     }
+    html { background: var(--play-bg); }
+    html.dark { color-scheme: dark; }
     .dark {
       --play-bg: #131314;
       --play-surface: #1e1f20;

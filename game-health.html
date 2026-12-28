@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#ffffff" />
   <title>Sức khỏe Game (Admin) — GameHub</title>
   <meta name="description" content="Trang quản trị kiểm tra sức khỏe, hiệu năng và thống kê trực tiếp cho 12 trò chơi trên GameHub." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
@@ -150,6 +151,11 @@
     .dbg-pill-cnt { font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 999px; background: var(--play-surface); color: var(--play-muted); font-variant-numeric: tabular-nums; }
     .dbg-pill.active .dbg-pill-cnt { background: rgba(255, 255, 255, 0.22); color: #fff; }
     #debugPanel { margin-top: 20px; }
+    #debugPanel.is-fullscreen { position: fixed; inset: 0; z-index: 70; margin: 0 !important; border-radius: 0; border: 0; background: var(--play-bg); display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+    #debugPanel.is-fullscreen #debugBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #debugPanel.is-fullscreen .dbg-log-list { flex: 1 1 auto; min-height: 0; max-height: none; }
+    html { background: var(--play-bg); }
+    html.dark { color-scheme: dark; }
     .dbg-log-list { min-height: 240px; max-height: 380px; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--play-border); border-radius: 12px; background: var(--play-bg); }
     @media (min-width: 640px) { .dbg-log-list { min-height: 280px; max-height: 460px; } }
     .dbg-log-row { padding: 8px 10px; border-bottom: 1px solid var(--play-border); display: flex; flex-direction: column; gap: 3px; transition: background-color 0.12s ease; }
@@ -378,6 +384,10 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               <span>Sao chép log</span>
             </button>
+            <button id="debugExpandBtn" type="button" class="dbg-btn" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+              <span>Toàn màn hình</span>
+            </button>
             <button id="debugToggleBtn" type="button" class="dbg-btn" aria-expanded="true">Thu gọn</button>
           </div>
         </div>
@@ -433,6 +443,8 @@
     function updateThemeIcon(isDark) {
       document.getElementById("themeIconSun").classList.toggle("hidden", !isDark);
       document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
+      const meta = document.getElementById("themeColorMeta");
+      if (meta) meta.setAttribute("content", isDark ? "#131314" : "#ffffff");
     }
     (function initTheme() {
       const isDark = localStorage.getItem("gamehub_theme") === "dark";
@@ -585,6 +597,17 @@
       $("debugBody").classList.toggle("hidden", !expanded);
       $("debugToggleBtn").textContent = expanded ? "Thu gọn" : "Mở rộng";
       $("debugToggleBtn").setAttribute("aria-expanded", String(expanded));
+    }
+    let debugFullscreen = false;
+    function setDebugFullscreen(full) {
+      debugFullscreen = full;
+      if (full && !debugExpanded) setDebugExpanded(true);
+      $("debugPanel").classList.toggle("is-fullscreen", full);
+      document.body.style.overflow = full ? "hidden" : "";
+      const btn = $("debugExpandBtn");
+      btn.setAttribute("aria-pressed", String(full));
+      const span = btn.querySelector("span");
+      if (span) span.textContent = full ? "Thoát full" : "Toàn màn hình";
     }
     function copyDebugLogs() {
       const text = debugLogs.map((l) => `[${formatLogTime(l.ts)}] [${debugLevelLabel(l.level)}] ${l.gameTitle} (${l.phase}): ${l.message}`).join("\n");
@@ -1010,7 +1033,9 @@
       if (tog) tog.click();
     });
     $("debugToggleBtn").addEventListener("click", () => setDebugExpanded(!debugExpanded));
+    $("debugExpandBtn").addEventListener("click", () => setDebugFullscreen(!debugFullscreen));
     $("debugCopyBtn").addEventListener("click", copyDebugLogs);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && debugFullscreen) setDebugFullscreen(false); });
     $("debugFilterGroup").querySelectorAll(".dbg-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         debugFilter = btn.getAttribute("data-dbg-filter") || "all";
