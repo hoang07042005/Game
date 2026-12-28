@@ -3,6 +3,11 @@
   "appName": "GameHub",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://hoang07042005.github.io/Game/",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "hoang07042005.github.io",
+      "*.supabase.co"
+    ]
   }
 }
