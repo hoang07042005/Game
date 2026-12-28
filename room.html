@@ -277,16 +277,12 @@
       <div class="header-left">
         <a href="index.html" class="header-brand" style="text-decoration:none;color:inherit;" title="Quay lại GameHub">
           <img src="images/hub/logo-gamehub.svg" alt="GameHub" />
-          <span class="header-brand-name">GameHub</span>
+          <span class="header-brand-name">Game<span style="color: var(--play-green);">Hub</span></span>
           <span class="header-pill">Phòng Chơi Game</span>
         </a>
       </div>
       <div class="header-right">
         <button id="roomSettingsBtn" type="button" class="play-btn-outline header-settings-btn hidden" aria-label="Cài đặt phòng">⚙️<span class="desktop-label"> Cài đặt</span></button>
-        <button id="themeToggleBtn" type="button" class="icon-btn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
-          <span id="themeIconSun" class="hidden">☀️</span>
-          <span id="themeIconMoon">🌙</span>
-        </button>
       </div>
     </div>
   </header>
@@ -317,13 +313,12 @@
 
       <!-- HOST TAB: CREATE ROOM ONLY (NO JOIN BUTTON) -->
       <div id="hostPanel" class="room-grid-2">
-        <div class="room-card stack-md">
-          <div>
-            <h2 class="card-title-lg">🎮 Tạo phòng chơi mới</h2>
-            <p class="card-subtitle">Tạo mã 8 ký tự, thiết lập trận đấu và chọn danh sách game thi đấu.</p>
-          </div>
-
-          <div class="form-section">
+        <div class="stack-md">
+          <div class="room-card stack-md">
+            <div>
+              <h2 class="card-title-lg">🎮 Tạo phòng chơi mới</h2>
+              <p class="card-subtitle">Tạo mã 8 ký tự, thiết lập trận đấu và chọn danh sách game thi đấu.</p>
+            </div>
             <div class="section-label-row">
               <span class="section-label"><span class="step-pill">1</span> Mã phòng mời</span>
               <button id="regenCodeBtn" type="button" class="play-btn-outline play-btn-sm">🔄 Tạo mã mới</button>
@@ -335,7 +330,7 @@
             </div>
           </div>
 
-          <div class="form-section">
+          <div class="room-card stack-md">
             <div class="section-label-row">
               <span class="section-label"><span class="step-pill">2</span> Thiết lập trận đấu</span>
             </div>
@@ -362,7 +357,7 @@
             </div>
           </div>
 
-          <div class="form-section">
+          <div class="room-card stack-md">
             <div class="section-label-row">
               <span class="section-label"><span class="step-pill">3</span> Chọn game &amp; mức khó</span>
               <span id="selectedGamesCount" class="badge badge-active">Đã chọn: 0</span>
@@ -931,16 +926,7 @@
     function initTheme() {
       const isDark = localStorage.getItem("gamehub_theme") === "dark";
       document.documentElement.classList.toggle("dark", isDark);
-      document.getElementById("themeIconSun").classList.toggle("hidden", !isDark);
-      document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
     }
-    document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      const isDark = !document.documentElement.classList.contains("dark");
-      document.documentElement.classList.toggle("dark", isDark);
-      localStorage.setItem("gamehub_theme", isDark ? "dark" : "light");
-      document.getElementById("themeIconSun").classList.toggle("hidden", !isDark);
-      document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
-    });
 
     /* ==================== THREE-DOTS ACTION MENU ==================== */
     function buildActionMenuHtml(playerId, playerName) {

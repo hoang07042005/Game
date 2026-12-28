@@ -301,16 +301,7 @@ CREATE POLICY game_comments_select_public
 DROP POLICY IF EXISTS game_comments_insert_own ON public.game_comments;
 CREATE POLICY game_comments_insert_own
   ON public.game_comments FOR INSERT TO authenticated
-  WITH CHECK (
-    auth.uid() = user_id
-    AND (
-      parent_id IS NULL
-      OR EXISTS (
-        SELECT 1 FROM public.game_comments p
-        WHERE p.id = parent_id AND p.game_id = game_comments.game_id
-      )
-    )
-  );
+  WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS game_comments_update_own ON public.game_comments;
 CREATE POLICY game_comments_update_own
