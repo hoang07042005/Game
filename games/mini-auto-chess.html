@@ -396,7 +396,7 @@
       renderer.shadowMap.enabled = false;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.18;
 
       var scene = new THREE.Scene();
       scene.background = new THREE.Color(0x070d19);
@@ -405,13 +405,13 @@
       var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
       var camAngle = 0, camTargetAngle = 0, camShake = 0, camDist = 14.5, camElev = 11.2, camLookZ = 0.6;
 
-      // High-contrast 3-point Hextech lighting (deep crevices, sculpted highlights)
-      scene.add(new THREE.HemisphereLight(0x8cb8e8, 0x1a1410, 0.50));
-      var keyLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
-      keyLight.position.set(-7, 16, 11);
+      // Bright balanced Hextech 3-point lighting (vivid KayKit colors, no muddy dark sides)
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b4252, 0.95));
+      var keyLight = new THREE.DirectionalLight(0xfff5e4, 1.65);
+      keyLight.position.set(-6, 15, 12);
       scene.add(keyLight);
-      var rimLight = new THREE.DirectionalLight(0x38bdf8, 0.72);
-      rimLight.position.set(9, 9, -10);
+      var rimLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
+      rimLight.position.set(8, 10, 8);
       scene.add(rimLight);
 
       var arena = M.buildArena(scene, COLS, ROWS, TILE_SIZE);

@@ -241,11 +241,10 @@
         m.map.encoding = THREE.sRGBEncoding;
         m.map.needsUpdate = true;
       }
-      if (typeof m.roughness === 'number') m.roughness = 0.65;
-      if (typeof m.metalness === 'number') m.metalness = 0.2;
+      if (typeof m.roughness === 'number') m.roughness = 0.55;
+      if (typeof m.metalness === 'number') m.metalness = 0.04;
       if (def.tint && m.color) {
-        var tc = new THREE.Color(def.tint);
-        m.color.multiply(tc);
+        m.color.lerp(new THREE.Color(def.tint), 0.28);
       }
       if (def.emissiveTint && m.emissive) {
         m.emissive.setHex(def.emissiveTint);
@@ -277,16 +276,16 @@
 
     var pScene = new THREE.Scene();
     var pCam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
-    pCam.position.set(0.35, 1.38, 2.55);
-    pCam.lookAt(0, 1.15, 0);
+    pCam.position.set(0.32, 1.0, 2.0);
+    pCam.lookAt(0, 0.85, 0);
 
-    pScene.add(new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.72));
-    var key = new THREE.DirectionalLight(0xfff1d6, 1.45);
+    pScene.add(new THREE.HemisphereLight(0xf1f5f9, 0x3b4252, 0.95));
+    var key = new THREE.DirectionalLight(0xfff5e4, 1.55);
     key.position.set(2.5, 4, 3.5);
     pScene.add(key);
-    var rim = new THREE.DirectionalLight(0x38bdf8, 0.85);
-    rim.position.set(-2.5, 2.5, -2.5);
-    pScene.add(rim);
+    var fill = new THREE.DirectionalLight(0x93c5fd, 0.75);
+    fill.position.set(-2.5, 2.5, 2.0);
+    pScene.add(fill);
 
     for (var i = 0; i < ids.length; i++) {
       var id = ids[i];
@@ -360,7 +359,7 @@
             var size = new THREE.Vector3();
             box.getSize(size);
             var h = size.y > 0.01 ? size.y : 1;
-            var normScale = 1.78 / h;
+            var normScale = 1.28 / h;
             var minY = isFinite(box.min.y) ? box.min.y : 0;
             modelCache[key] = {
               scene: root,
@@ -547,8 +546,8 @@
       depthWrite: false
     });
     var hitSprite = new THREE.Sprite(hitMat);
-    hitSprite.position.set(0, 1.05 * scaleMul, 0.14);
-    hitSprite.scale.set(1.5 * scaleMul, 1.5 * scaleMul, 1);
+    hitSprite.position.set(0, 0.78 * scaleMul, 0.12);
+    hitSprite.scale.set(1.25 * scaleMul, 1.25 * scaleMul, 1);
     group.add(hitSprite);
 
     var state = 'idle';
