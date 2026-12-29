@@ -45,7 +45,8 @@
       --modal-bg: rgba(0, 0, 0, 0.72);
     }
     * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif; }
-    body { margin: 0; background: var(--play-bg); color: var(--play-text); transition: background-color 0.2s ease, color 0.2s ease; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--play-bg); color: var(--play-text); transition: background-color 0.2s ease, color 0.2s ease; }
+    main { width: 100%; flex: 1 0 auto; display: flex; flex-direction: column; }
     .play-surface { background: var(--play-surface); }
     .play-border { border-color: var(--play-border); }
     .play-muted { color: var(--play-muted); }
@@ -67,7 +68,6 @@
     @media (max-width: 640px) {
       .gh-pill-admin { display: none; }
       #headerRecheckBtn { width: 36px; height: 36px; padding: 0; justify-content: center; }
-      #themeToggleBtn { width: 36px; height: 36px; }
     }
     @media (min-width: 640px) {
       .kpi-grid { gap: 12px; }
@@ -209,10 +209,6 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
           <span class="hidden sm:inline">Kiểm tra lại</span>
         </button>
-        <button id="themeToggleBtn" type="button" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
-          <span id="themeIconSun" class="text-base hidden">☀️</span>
-          <span id="themeIconMoon" class="text-base">🌙</span>
-        </button>
       </div>
     </div>
   </header>
@@ -220,7 +216,7 @@
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- ==================== STATE 1: AUTH CHECKING ==================== -->
-    <section id="authChecking" class="gh-card p-8 sm:p-12 text-center view-fade" style="max-width: 520px; margin: 40px auto;">
+    <section id="authChecking" class="p-8 sm:p-12 text-center view-fade" style="max-width: 520px; width: 100%; margin: auto;">
       <div class="spinner"></div>
       <h1 class="text-lg font-extrabold mt-4">Đang kiểm tra quyền Admin...</h1>
       <p class="text-sm play-muted mt-1.5">Hệ thống chỉ tải dữ liệu kiểm tra khi xác nhận tài khoản quản trị viên.</p>
@@ -441,23 +437,12 @@
   <script src="js/game-health.js"></script>
   <script>
     /* ==================== THEME ==================== */
-    function updateThemeIcon(isDark) {
-      document.getElementById("themeIconSun").classList.toggle("hidden", !isDark);
-      document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
-      const meta = document.getElementById("themeColorMeta");
-      if (meta) meta.setAttribute("content", isDark ? "#131314" : "#ffffff");
-    }
     (function initTheme() {
       const isDark = localStorage.getItem("gamehub_theme") === "dark";
       document.documentElement.classList.toggle("dark", isDark);
-      updateThemeIcon(isDark);
+      const meta = document.getElementById("themeColorMeta");
+      if (meta) meta.setAttribute("content", isDark ? "#131314" : "#ffffff");
     })();
-    document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      const isDark = !document.documentElement.classList.contains("dark");
-      document.documentElement.classList.toggle("dark", isDark);
-      localStorage.setItem("gamehub_theme", isDark ? "dark" : "light");
-      updateThemeIcon(isDark);
-    });
 
     /* ==================== STATE & HELPERS ==================== */
     let allResults = [];

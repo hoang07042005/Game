@@ -251,11 +251,11 @@
         <div class="flex items-center gap-4">
           <div id="detailRatingAvg" class="text-3xl sm:text-4xl font-extrabold tabular-nums leading-none">—</div>
           <div class="space-y-1">
-            <div id="detailRatingStars" class="text-base leading-none tracking-tight text-amber-400">☆☆☆☆☆</div>
+            <div id="detailRatingStars" class="inline-flex items-center gap-0.5 leading-none"></div>
             <div id="detailRatingCount" class="text-xs play-muted">Chưa có đánh giá</div>
           </div>
         </div>
-        <button id="detailRateBtn" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white transition active:scale-95 cursor-pointer" style="background: var(--play-green);">★ Đánh giá game</button>
+        <button id="detailRateBtn" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" style="background: var(--play-green);">Đánh giá game</button>
       </div>
       <div id="detailMyRatingText" class="text-xs play-muted"></div>
     </section>
@@ -610,11 +610,9 @@
       const st = hubStats[id] || { playCount: 0, avgRating: 0, ratingCount: 0 };
       return { ...st, online: Number(onlineByGame[id]) || 0 };
     };
-    const renderStarsText = (avg) => {
-      const full = Math.round(Number(avg) || 0);
-      return "★".repeat(Math.max(0, Math.min(5, full))) + "☆".repeat(Math.max(0, 5 - full));
-    };
-    const formatRatingBadge = (st) => st.ratingCount > 0 ? `★ ${st.avgRating.toFixed(1)}` : "Mới";
+    const starSvg = (filled, size = 13, color = "#f59e0b") => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? color : "none"}" stroke="${color}" stroke-width="2" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+    const renderStarsSvg = (rating, size = 13) => Array.from({ length: 5 }, (_, i) => starSvg(i < rating, size)).join("");
+    const formatRatingBadge = (st) => st.ratingCount > 0 ? `<span class="inline-flex items-center gap-0.5">${starSvg(true, 11)} ${st.avgRating.toFixed(1)}</span>` : "Mới";
 
     const hubStoreView = document.getElementById("hubStoreView");
     const gameDetailView = document.getElementById("gameDetailView");
@@ -685,26 +683,30 @@
         </article>`;
       }).join("");
 
-      // 2. CH Play Top Charts Ranked List (1, 2, 3...)
-      document.getElementById("chartsCountLabel").textContent = `${filtered.length} trò chơi`;
-      chartsGrid.innerHTML = filtered.map((g, idx) => {
+      // 2. CH Play Top Charts Ranked List (sorted by playCount desc, avgRating desc)
+      const ranked = [...filtered].sort((a, b) => {
+        const ma = getGameMetrics(a.id), mb = getGameMetrics(b.id);
+        return (mb.playCount - ma.playCount) || (mb.avgRating - ma.avgRating) || (mb.ratingCount - ma.ratingCount);
+      });
+      document.getElementById("chartsCountLabel").textContent = `${ranked.length} trò chơi`;
+      chartsGrid.innerHTML = ranked.map((g, idx) => {
         const m = getGameMetrics(g.id);
         return `
-        <button type="button" data-open="${g.id}" class="play-row w-full rounded-2xl px-2.5 py-2.5 flex items-center gap-3.5 text-left transition active:scale-[0.99] cursor-pointer">
+        <div role="button" tabindex="0" data-open="${g.id}" class="play-row w-full rounded-2xl px-2.5 py-2.5 flex items-center gap-3.5 text-left transition active:scale-[0.99] cursor-pointer">
           <span class="w-5 text-center text-sm font-bold play-muted shrink-0 tabular-nums">${idx + 1}</span>
           <img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-rank-icon border play-border shadow-xs" />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold truncate leading-snug">${g.title}</div>
             <div class="text-xs play-muted truncate mt-0.5">${g.category} • ${g.badge}</div>
             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] play-muted mt-0.5">
-              <span class="font-bold text-amber-500">${m.ratingCount > 0 ? `★ ${m.avgRating.toFixed(1)} (${formatCount(m.ratingCount)})` : "Chưa đánh giá"}</span>
+              <span class="font-bold text-amber-500 inline-flex items-center gap-0.5">${m.ratingCount > 0 ? `${starSvg(true, 12)} ${m.avgRating.toFixed(1)} (${formatCount(m.ratingCount)})` : "Chưa đánh giá"}</span>
               <span>•</span>
               <span>${formatCount(m.playCount)} lượt chơi</span>
               ${m.online > 0 ? `<span>•</span><span class="font-bold text-emerald-500">● ${m.online} đang chơi</span>` : ""}
             </div>
           </div>
-          <span class="shrink-0 px-3 py-1 rounded-full text-xs font-bold" style="background: var(--play-green-soft); color: var(--play-green);">Xem</span>
-        </button>`;
+          <a href="${g.url}" onclick="event.stopPropagation()" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold" style="background: var(--play-green-soft); color: var(--play-green); text-decoration: none;">Chơi</a>
+        </div>`;
       }).join("");
 
       // 3. CH Play Compact App Icon Shelf
@@ -714,7 +716,7 @@
         <button type="button" data-open="${g.id}" class="play-shelf-card text-left group cursor-pointer active:scale-95 transition">
           <img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-shelf-icon border play-border shadow-xs mb-2 group-hover:shadow-md transition" />
           <div class="text-xs font-semibold line-clamp-2 leading-snug">${g.title}</div>
-          <div class="text-[11px] play-muted mt-0.5 truncate">${m.ratingCount > 0 ? `<span class="text-amber-500 font-bold">★ ${m.avgRating.toFixed(1)}</span>` : g.badge}</div>
+          <div class="text-[11px] play-muted mt-0.5 truncate">${m.ratingCount > 0 ? `<span class="inline-flex items-center gap-0.5 text-amber-500 font-bold">${starSvg(true, 11)} ${m.avgRating.toFixed(1)}</span>` : g.badge}</div>
         </button>`;
       }).join("");
 
@@ -726,7 +728,7 @@
     function renderDetailMetrics(gameId) {
       const m = getGameMetrics(gameId);
       document.getElementById("detailStatsBar").innerHTML = [
-        { top: m.ratingCount > 0 ? `<span class="text-amber-500">★ ${m.avgRating.toFixed(1)}</span>` : "—", sub: m.ratingCount > 0 ? `${formatCount(m.ratingCount)} đánh giá` : "Chưa đánh giá" },
+        { top: m.ratingCount > 0 ? `<span class="inline-flex items-center justify-center gap-1 text-amber-500">${starSvg(true, 14)} ${m.avgRating.toFixed(1)}</span>` : "—", sub: m.ratingCount > 0 ? `${formatCount(m.ratingCount)} đánh giá` : "Chưa đánh giá" },
         { top: formatCount(m.playCount), sub: "Lượt chơi" },
         { top: `<span class="inline-flex items-center justify-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:${m.online > 0 ? "#10b981" : "#64748b"};display:inline-block;"></span>${formatCount(m.online)}</span>`, sub: "Đang chơi" }
       ].map(s => `
@@ -740,7 +742,7 @@
       const starsEl = document.getElementById("detailRatingStars");
       const cntEl = document.getElementById("detailRatingCount");
       if (avgEl) avgEl.textContent = m.ratingCount > 0 ? m.avgRating.toFixed(1) : "—";
-      if (starsEl) starsEl.textContent = renderStarsText(m.avgRating);
+      if (starsEl) starsEl.innerHTML = renderStarsSvg(Math.round(Number(m.avgRating) || 0), 16);
       if (cntEl) cntEl.textContent = m.ratingCount > 0 ? `${formatCount(m.ratingCount)} lượt đánh giá • ${formatCount(m.playCount)} lượt chơi` : "Hãy là người đầu tiên đánh giá trò chơi này!";
     }
 
@@ -748,20 +750,21 @@
       const el = document.getElementById("detailMyRatingText");
       const btn = document.getElementById("detailRateBtn");
       if (!el || !btn) return;
+      const rateBtnHtml = `${starSvg(true, 14, "#ffffff")} Đánh giá game`;
       const user = window.CloudSave?.getUser?.();
       if (!user) {
         el.textContent = "Đăng nhập để đánh giá sao sau khi chơi.";
-        btn.textContent = "★ Đánh giá game";
+        btn.innerHTML = rateBtnHtml;
         return;
       }
       const mine = await window.CloudSave.fetchMyGameRating(gameId);
       if (currentDetailId !== gameId) return;
       if (mine?.rating) {
-        el.textContent = `Đánh giá của bạn: ${mine.rating}/5 ★${mine.comment ? ` — "${mine.comment}"` : ""}`;
+        el.innerHTML = `Đánh giá của bạn: <span class="inline-flex items-center gap-0.5 font-semibold">${mine.rating}/5 ${starSvg(true, 12)}</span>${mine.comment ? ` — "${escHtml(mine.comment)}"` : ""}`;
         btn.textContent = "✎ Sửa đánh giá";
       } else {
         el.textContent = "Bạn chưa đánh giá trò chơi này.";
-        btn.textContent = "★ Đánh giá game";
+        btn.innerHTML = rateBtnHtml;
       }
       btn.onclick = () => window.CloudSave.openRatingModal(gameId, {
         title: `Đánh giá ${GAMES.find(x => x.id === gameId)?.title || "game"}`,
@@ -923,8 +926,6 @@
       const [bg, fg] = avatarPalette(seed || name);
       return `<span class="rounded-full font-bold flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px;background:${bg};color:${fg};">${initial}</span>`;
     };
-    const starSvg = (filled) => `<svg width="13" height="13" viewBox="0 0 24 24" fill="${filled ? "#f59e0b" : "none"}" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
-    const renderStarsSvg = (rating) => Array.from({ length: 5 }, (_, i) => starSvg(i < rating)).join("");
     async function loadRecentTopRatings() {
       const listEl = document.getElementById("recentTopRatingsList");
       if (!listEl) return;
