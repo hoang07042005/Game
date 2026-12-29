@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>THỢ MỎ ĐỊA TẦNG 3D — Deep Miner 3D</title>
   <meta name="description" content="Thợ Mỏ Địa Tầng 3D - Khai thác quặng chiến thuật qua 4 địa tầng, quản lý Oxi và nâng cấp Exo-Suit." />
   <link rel="icon" type="image/svg+xml" href="../images/hub/logo-deep-miner.svg" />
@@ -75,57 +75,60 @@
     .drill-bar-bg { width: 100%; height: 7px; background: rgba(0, 0, 0, 0.8); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16); }
     #drill-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #fcd34d); }
 
-    /* Top HUD */
+    /* Top HUD: Top-left Radar + Single Horizontal Vitals Row + Right Utility Buttons */
     #hud-top {
-      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 30;
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-      pointer-events: none;
+      position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 30;
+      padding: 8px 10px 0; display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 8px; pointer-events: none;
+    }
+    #minimap-wrap {
+      pointer-events: auto; padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      border-radius: 12px; flex-shrink: 0;
+    }
+    .radar-tip { display: flex; justify-content: center; width: 100%; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; color: #94a3b8; line-height: 1; }
+    #minimap-canvas { display: block; width: 112px; height: 112px; border-radius: 8px; background: #07080c; border: 1px solid rgba(255, 255, 255, 0.14); }
+
+    #hud-top-main {
+      flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: nowrap; pointer-events: none;
     }
     #hud-vitals {
-      pointer-events: auto; padding: 9px 11px; min-width: 230px; max-width: 270px;
-      display: flex; flex-direction: column; gap: 6px;
+      pointer-events: auto; display: flex; align-items: center; flex-wrap: nowrap; white-space: nowrap;
+      gap: 8px; padding: 5px 10px; border-radius: 11px; font-size: 11px; min-height: 34px;
     }
-    .vitals-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    #hud-depth { font-size: 17px; font-weight: 900; color: #fb923c; line-height: 1; }
+    .v-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
+    #hud-depth { font-size: 13px; font-weight: 900; color: #fb923c; line-height: 1; }
     #hud-stratum {
-      font-size: 10px; font-weight: 700; color: #e5e7eb; padding: 2px 7px;
-      border-radius: 99px; background: rgba(255, 255, 255, 0.1);
-      max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 10px; font-weight: 700; color: #cbd5e1; padding: 1px 6px;
+      border-radius: 99px; background: rgba(255, 255, 255, 0.09);
+      max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .vital-row { display: flex; flex-direction: column; gap: 2px; border-radius: 7px; padding: 2px 3px; border: 1px solid transparent; }
-    .vital-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; color: #e5e7eb; }
-    .vital-track { width: 100%; height: 8px; background: rgba(0, 0, 0, 0.78); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); }
+    .v-bar-item { display: flex; align-items: center; gap: 5px; border-radius: 6px; padding: 2px 3px; border: 1px solid transparent; }
+    .v-bar-lbl { font-size: 10px; font-weight: 800; }
+    .vital-track { width: 58px; height: 7px; background: rgba(0, 0, 0, 0.78); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); flex-shrink: 0; }
     #hud-o2-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #06b6d4, #7dd3fc); transition: width 0.1s linear; }
     #hud-cargo-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.15s ease; }
-    .vitals-foot {
-      display: flex; justify-content: space-between; font-size: 10px; color: #9ca3af;
-      padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
+    .v-val { font-size: 10px; font-weight: 700; color: #e5e7eb; }
+    #hud-money { font-size: 13px; font-weight: 900; color: #34d399; line-height: 1; }
+    .v-stab { font-size: 10px; color: #9ca3af; }
     .lbl-cyan { color: #22d3ee; } .lbl-amber { color: #fbbf24; }
     .lbl-emerald { color: #34d399; } .lbl-orange { color: #fb923c; }
 
     /* Outpost prompt */
     #outpost-prompt {
-      position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 33;
+      position: fixed; top: calc(env(safe-area-inset-top, 0px) + 50px); left: 50%; transform: translateX(-50%); z-index: 33;
       pointer-events: auto; display: flex; align-items: center; gap: 8px;
-      padding: 6px 10px; border-color: rgba(249, 115, 22, 0.65); white-space: nowrap;
+      padding: 5px 10px; border-color: rgba(249, 115, 22, 0.65); white-space: nowrap;
     }
-    .ping-dot { width: 8px; height: 8px; border-radius: 50%; background: #f97316; animation: dmPing 1s infinite; flex-shrink: 0; }
+    .ping-dot { width: 7px; height: 7px; border-radius: 50%; background: #f97316; animation: dmPing 1s infinite; flex-shrink: 0; }
     .prompt-text { font-size: 11px; font-weight: 700; color: #ffedd5; }
     .prompt-kbd { padding: 1px 5px; background: rgba(255, 255, 255, 0.16); border-radius: 4px; color: #fff; font-size: 10px; }
-    #btn-open-outpost { padding: 5px 10px; font-size: 11px; }
+    #btn-open-outpost { padding: 4px 10px; font-size: 11px; }
 
-    /* Top-right controls + minimap */
-    #hud-right { pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .top-btn-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
-    #hud-money-box { padding: 4px 10px; border-radius: 10px; display: flex; align-items: baseline; gap: 5px; }
-    .money-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: #9ca3af; font-weight: 700; }
-    #hud-money { font-size: 15px; font-weight: 900; color: #34d399; line-height: 1.1; }
-    .top-tool-btn { padding: 6px 8px; font-size: 11px; border-radius: 10px; white-space: nowrap; }
+    /* Top-right compact utility buttons */
+    #hud-right { pointer-events: auto; display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
+    .top-tool-btn { padding: 6px 8px; font-size: 11px; border-radius: 9px; white-space: nowrap; line-height: 1.1; }
     #btn-autodrill { color: #67e8f9; }
-    #minimap-wrap { padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 12px; }
-    .radar-tip { display: flex; justify-content: space-between; width: 100%; font-size: 9px; font-weight: 700; color: #9ca3af; padding: 0 2px; gap: 8px; }
-    #minimap-canvas { display: block; width: 132px; height: 132px; border-radius: 9px; background: #07080c; border: 1px solid rgba(255, 255, 255, 0.12); }
 
     /* Bottom 5-slot Gadget Hotbar */
     #hud-bottom {
@@ -232,97 +235,97 @@
 
     /* Controls Settings Modal */
     #ctrl-settings-modal { z-index: 58; background: rgba(6, 8, 12, 0.42); backdrop-filter: blur(2px); }
-    .ctrl-card { max-width: 380px; width: 100%; max-height: 92vh; max-height: 92dvh; overflow-y: auto; padding: 14px 16px; border-radius: 16px; border-color: rgba(56, 189, 248, 0.45); }
-    .ctrl-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; font-size: 12px; }
+    .ctrl-card { max-width: 340px; width: 100%; max-height: 86vh; max-height: 86dvh; overflow-y: auto; padding: 12px 14px; border-radius: 14px; border-color: rgba(56, 189, 248, 0.45); }
+    .ctrl-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; font-size: 11px; }
     .ctrl-row-head { display: flex; justify-content: space-between; font-weight: 700; color: #e5e7eb; }
     .ctrl-row input[type="range"] { width: 100%; accent-color: #ff5722; cursor: pointer; }
     .ctrl-toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
-    .ctrl-opt { padding: 7px 8px; font-size: 11px; font-weight: 700; border-radius: 9px; cursor: pointer; background: rgba(23, 26, 35, 0.94); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; }
+    .ctrl-opt { padding: 6px 8px; font-size: 10.5px; font-weight: 700; border-radius: 8px; cursor: pointer; background: rgba(23, 26, 35, 0.94); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; }
     .ctrl-opt.opt-active { background: rgba(249, 115, 22, 0.24); border-color: #f97316; color: #fff; }
 
     /* Fullscreen Modal Backdrops */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-      background: rgba(6, 8, 12, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      padding: 12px;
+      background: rgba(6, 8, 12, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      padding: 10px;
     }
     #webgl-fallback { z-index: 65; background: #090a0d; }
 
-    /* Menu Card */
+    /* Menu Card (sleek & compact so 3D cavern breathes around it) */
     .menu-card {
-      max-width: 600px; width: 100%; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
-      padding: 20px 22px; border-radius: 22px; border-color: rgba(249, 115, 22, 0.4);
+      max-width: 520px; width: 100%; max-height: 86vh; max-height: 86dvh; overflow-y: auto;
+      padding: 14px 16px; border-radius: 18px; border-color: rgba(249, 115, 22, 0.42);
     }
-    .menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .menu-brand { display: flex; align-items: center; gap: 12px; }
+    .menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .menu-brand { display: flex; align-items: center; gap: 10px; }
     .menu-logo {
-      width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
       background: linear-gradient(135deg, #f97316, #dc2626);
-      display: flex; align-items: center; justify-content: center; font-size: 22px;
-      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
     }
-    .menu-title { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.02em; color: #fff; line-height: 1.15; }
-    .menu-sub { margin: 2px 0 0; font-size: 11px; color: #d1d5db; }
-    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 14px 0; font-size: 11px; color: #d1d5db; line-height: 1.45; }
-    .menu-grid .card-dark { padding: 10px 11px; }
-    .menu-card-title { font-weight: 800; margin-bottom: 3px; font-size: 11px; }
-    .menu-actions { display: flex; gap: 10px; }
-    .menu-actions button { flex: 1; padding: 12px 14px; font-size: 14px; border-radius: 12px; }
+    .menu-title { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.02em; color: #fff; line-height: 1.15; }
+    .menu-sub { margin: 1px 0 0; font-size: 10.5px; color: #d1d5db; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; font-size: 10.5px; color: #d1d5db; line-height: 1.35; }
+    .menu-grid .card-dark { padding: 8px 10px; border-radius: 10px; }
+    .menu-card-title { font-weight: 800; margin-bottom: 2px; font-size: 10.5px; }
+    .menu-actions { display: flex; gap: 8px; }
+    .menu-actions button { flex: 1; padding: 9px 14px; font-size: 12.5px; border-radius: 10px; }
     #btn-continue { color: #fdba74; }
 
     /* Outpost Modal */
     .outpost-card {
-      max-width: 780px; width: 100%; max-height: 92vh; max-height: 92dvh;
-      display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; border-color: rgba(249, 115, 22, 0.42);
+      max-width: 680px; width: 100%; max-height: 86vh; max-height: 86dvh;
+      display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; border-color: rgba(249, 115, 22, 0.42);
     }
     .outpost-head {
-      padding: 12px 16px; background: #101218; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: #101218; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .outpost-title { margin: 0; font-size: 16px; font-weight: 900; color: #fff; }
-    .outpost-sub { margin: 2px 0 0; font-size: 11px; color: #9ca3af; }
-    .outpost-head-right { display: flex; align-items: center; gap: 10px; }
-    #shop-money { font-size: 17px; font-weight: 900; color: #34d399; }
-    #btn-close-outpost { width: 34px; height: 34px; font-size: 15px; }
+    .outpost-title { margin: 0; font-size: 14px; font-weight: 900; color: #fff; }
+    .outpost-sub { margin: 1px 0 0; font-size: 10px; color: #9ca3af; }
+    .outpost-head-right { display: flex; align-items: center; gap: 8px; }
+    #shop-money { font-size: 15px; font-weight: 900; color: #34d399; }
+    #btn-close-outpost { width: 30px; height: 30px; font-size: 14px; }
     .outpost-tabs {
-      display: flex; gap: 6px; padding: 8px 14px 0; background: #13151c;
+      display: flex; gap: 6px; padding: 6px 12px 0; background: #13151c;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1); overflow-x: auto;
     }
     .tab-btn {
-      padding: 8px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+      padding: 6px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
       background: transparent; border: none; border-bottom: 2px solid transparent; color: #9ca3af;
-      border-radius: 8px 8px 0 0;
+      border-radius: 7px 7px 0 0;
     }
     .tab-btn:hover { color: #fff; }
     .tab-btn.tab-active { color: #fb923c; border-bottom-color: #f97316; background: rgba(249, 115, 22, 0.08); }
-    .outpost-body { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
-    .section-title { margin: 0 0 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-    .cargo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    #btn-sell-all { padding: 7px 14px; font-size: 12px; }
-    #cargo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; font-size: 12px; }
-    .cargo-item { background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .cargo-empty { grid-column: 1 / -1; color: #6b7280; font-style: italic; padding: 6px 0; }
-    #gadgets-list, #strata-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    #upgrades-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
-    .shop-row { padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .shop-row-info { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
-    .shop-icon { font-size: 22px; line-height: 1; flex-shrink: 0; }
-    .shop-name { font-size: 13px; font-weight: 800; color: #fff; }
-    .shop-desc { font-size: 11px; color: #9ca3af; margin-top: 2px; line-height: 1.35; }
-    .shop-buy { padding: 7px 12px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
-    .stratum-card { padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .outpost-body { padding: 10px 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+    .section-title { margin: 0 0 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cargo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+    #btn-sell-all { padding: 6px 12px; font-size: 11px; }
+    #cargo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; font-size: 11px; }
+    .cargo-item { background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 7px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .cargo-empty { grid-column: 1 / -1; color: #6b7280; font-style: italic; padding: 4px 0; }
+    #gadgets-list, #strata-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #upgrades-list { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .shop-row { padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .shop-row-info { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .shop-icon { font-size: 19px; line-height: 1; flex-shrink: 0; }
+    .shop-name { font-size: 12px; font-weight: 800; color: #fff; }
+    .shop-desc { font-size: 10.5px; color: #9ca3af; margin-top: 1px; line-height: 1.3; }
+    .shop-buy { padding: 6px 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+    .stratum-card { padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
     .stratum-current { border-color: rgba(249, 115, 22, 0.78); }
     .outpost-foot {
-      padding: 10px 16px; background: #101218; border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; background: #101218; border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    #btn-reset-save { background: none; border: none; color: #fb7185; font-size: 11px; font-weight: 700; text-decoration: underline; cursor: pointer; }
-    #btn-close-outpost-2 { padding: 8px 16px; font-size: 12px; }
+    #btn-reset-save { background: none; border: none; color: #fb7185; font-size: 10.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    #btn-close-outpost-2 { padding: 6px 14px; font-size: 11.5px; }
 
     /* Event / Fallback Cards */
-    .event-card { max-width: 410px; width: 100%; padding: 22px; text-align: center; border-radius: 18px; border-color: rgba(249, 115, 22, 0.45); }
-    .event-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .event-actions button, .event-actions a { padding: 10px 18px; font-size: 13px; }
+    .event-card { max-width: 360px; width: 100%; max-height: 86vh; max-height: 86dvh; overflow-y: auto; padding: 16px 18px; text-align: center; border-radius: 16px; border-color: rgba(249, 115, 22, 0.45); }
+    .event-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .event-actions button, .event-actions a { padding: 8px 16px; font-size: 12px; }
 
     @keyframes pulseRed {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); border-color: rgba(239, 68, 68, 0.9); }
@@ -338,34 +341,26 @@
 
     /* ===== Responsive Compact Landscape (640x360 - 915x412) ===== */
     @media (max-height: 520px), (max-width: 900px) {
-      #hud-top { top: 6px; left: 6px; right: 6px; }
-      #hud-vitals { min-width: 168px; max-width: 184px; padding: 6px 8px; gap: 3px; border-radius: 11px; }
-      #hud-depth { font-size: 13px; }
-      #hud-stratum { font-size: 9px; max-width: 100px; padding: 1px 5px; }
-      .vital-labels { font-size: 9px; }
-      .vital-track { height: 6px; }
-      .vitals-foot { font-size: 9px; padding-top: 2px; }
-      #hud-money-box { padding: 3px 7px; }
-      .money-lbl { display: none; }
-      #hud-money { font-size: 13px; }
-      .hub-link { padding: 4px 7px; font-size: 10px; }
-      .top-tool-btn { padding: 4px 6px; font-size: 10px; }
-      #minimap-canvas { width: 92px; height: 92px; }
-      .radar-tip { display: none; }
-      #outpost-prompt { top: 44px; padding: 4px 8px; gap: 6px; }
+      #hud-top { padding: 6px 8px 0; gap: 6px; }
+      #minimap-wrap { padding: 4px; border-radius: 10px; }
+      #minimap-canvas { width: 84px; height: 84px; border-radius: 6px; }
+      .radar-tip { font-size: 8px; }
+      #hud-top-main { gap: 5px; }
+      #hud-vitals { gap: 6px; padding: 4px 8px; font-size: 10px; min-height: 29px; border-radius: 9px; }
+      #hud-depth { font-size: 11.5px; }
+      #hud-stratum, .v-stab, .v-sep-hide { display: none; }
+      .vital-track { width: 42px; height: 6px; }
+      .v-bar-lbl, .v-val { font-size: 9.5px; }
+      #hud-money { font-size: 11.5px; }
+      .hub-link { padding: 4px 7px; font-size: 10px; border-radius: 8px; }
+      .top-tool-btn { padding: 4px 6px; font-size: 10px; border-radius: 8px; }
+      #outpost-prompt { top: calc(env(safe-area-inset-top, 0px) + 40px); padding: 4px 8px; gap: 6px; }
       .prompt-text { font-size: 10px; }
       #hud-bottom { bottom: 6px; gap: 4px; }
       .hotbar-btn { min-width: 48px; padding: 4px 5px; border-radius: 9px; }
       .hb-icon { font-size: 15px; }
       .hb-label { font-size: 8px; }
       .hb-qty { font-size: 9px; }
-      .menu-card { padding: 12px 14px; }
-      .menu-grid { margin: 8px 0; gap: 6px; font-size: 10px; }
-      .menu-title { font-size: 18px; }
-      .menu-actions button { padding: 9px 12px; font-size: 12px; }
-      .outpost-head { padding: 8px 12px; }
-      .outpost-body { padding: 10px 12px; }
-      .outpost-foot { padding: 7px 12px; }
     }
     @media (max-width: 560px) {
       .menu-grid, #gadgets-list, #strata-list { grid-template-columns: 1fr; }
@@ -373,9 +368,10 @@
     }
     /* Clean fallback layout when browser stays upright portrait (e.g. iOS Safari) */
     @media (orientation: portrait) and (max-width: 600px) {
+      #hud-top { flex-wrap: wrap; }
+      #hud-top-main { flex-wrap: wrap; justify-content: flex-end; }
+      #hud-vitals { flex-wrap: wrap; white-space: normal; }
       #hud-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ctrl-bottom) + 148px); }
-      #hud-vitals { max-width: 48vw; }
-      #hud-right .top-btn-row { flex-wrap: wrap; justify-content: flex-end; max-width: 49vw; }
     }
   </style>
 </head>
@@ -403,62 +399,55 @@
     </div>
   </div>
 
-  <!-- TOP HUD -->
+  <!-- TOP HUD: Top-left Radar + Single Horizontal Stats Row + Right Controls -->
   <div id="hud-top" class="dm-hidden">
-    <!-- Left Vitals -->
-    <div id="hud-vitals" class="glass-panel">
-      <div class="vitals-head">
+    <!-- Top-Left Radar (always visible by default) -->
+    <div id="minimap-wrap" class="glass-panel">
+      <div class="radar-tip">RADAR</div>
+      <canvas id="minimap-canvas" width="150" height="150"></canvas>
+    </div>
+
+    <div id="hud-top-main">
+      <!-- Single Horizontal Vitals Row -->
+      <div id="hud-vitals" class="glass-panel">
         <span id="hud-depth">-20m</span>
-        <span id="hud-stratum">Tầng 1: Hang Đất Đá</span>
-      </div>
-      <div id="hud-o2-wrap" class="vital-row">
-        <div class="vital-labels">
-          <span class="lbl-cyan">🫧 OXI (O₂)</span>
-          <span id="hud-o2-val">100 / 100</span>
+        <span id="hud-stratum">Tầng 1</span>
+        <span class="v-sep"></span>
+        <div id="hud-o2-wrap" class="v-bar-item">
+          <span class="v-bar-lbl lbl-cyan">O₂</span>
+          <div class="vital-track"><div id="hud-o2-bar"></div></div>
+          <span id="hud-o2-val" class="v-val">100/100</span>
         </div>
-        <div class="vital-track"><div id="hud-o2-bar"></div></div>
-      </div>
-      <div class="vital-row">
-        <div class="vital-labels">
-          <span class="lbl-amber">🎒 QUẶNG</span>
-          <span id="hud-cargo-val">0 / 24 kg</span>
+        <span class="v-sep"></span>
+        <div class="v-bar-item">
+          <span class="v-bar-lbl lbl-amber">🎒</span>
+          <div class="vital-track"><div id="hud-cargo-bar"></div></div>
+          <span id="hud-cargo-val" class="v-val">0/24kg</span>
         </div>
-        <div class="vital-track"><div id="hud-cargo-bar"></div></div>
+        <span class="v-sep"></span>
+        <span class="v-bar-lbl">⛏ <b id="hud-drill-tier" class="lbl-orange">Cấp 1</b></span>
+        <span class="v-sep"></span>
+        <span id="hud-money">$150</span>
+        <span class="v-sep v-sep-hide"></span>
+        <span class="v-stab">Địa chất: <b id="hud-stability" class="lbl-emerald">Ổn định</b></span>
       </div>
-      <div class="vitals-foot">
-        <span>Địa chất: <b id="hud-stability" class="lbl-emerald">Ổn định</b></span>
-        <span>Khoan: <b id="hud-drill-tier" class="lbl-orange">Cấp 1</b></span>
-      </div>
-    </div>
 
-    <!-- Center Outpost Prompt -->
-    <div id="outpost-prompt" class="glass-panel dm-hidden">
-      <span class="ping-dot"></span>
-      <span class="prompt-text">Trạm Thang Máy <kbd class="prompt-kbd">E</kbd></span>
-      <button id="btn-open-outpost" class="btn-fire">Mở Trạm</button>
-    </div>
-
-    <!-- Right Cluster + Toggleable Minimap -->
-    <div id="hud-right">
-      <div class="top-btn-row">
+      <!-- Compact Top-Right Utility Buttons -->
+      <div id="hud-right">
         <a href="../index.html" class="hub-link" title="Về GameHub">← Hub</a>
-        <div id="hud-money-box" class="glass-panel">
-          <span class="money-lbl">Ngân sách</span>
-          <span id="hud-money">$150</span>
-        </div>
-        <button id="btn-autodrill" class="btn-ghost top-tool-btn" title="Bật/Tắt Tự Động Khoan">⛏️ Auto: BẬT</button>
+        <button id="btn-autodrill" class="btn-ghost top-tool-btn" title="Bật/Tắt Tự Động Khoan">Auto: BẬT</button>
         <button id="btn-toggle-map" class="btn-ghost top-tool-btn" title="Ẩn/Hiện Radar">🗺️</button>
         <button id="btn-toggle-pad" class="btn-ghost top-tool-btn" title="Ẩn/Hiện phím điều khiển ảo">🎮</button>
         <button id="btn-ctrl-settings" class="btn-ghost top-tool-btn" title="Cài đặt phím điều khiển">⚙️</button>
         <button id="btn-mute" class="btn-ghost top-tool-btn" title="Âm thanh">🔊</button>
       </div>
-      <div id="minimap-wrap" class="glass-panel">
-        <div class="radar-tip">
-          <span>RADAR HANG ĐỘNG</span>
-          <span class="lbl-cyan">Q/E xoay cam</span>
-        </div>
-        <canvas id="minimap-canvas" width="150" height="150"></canvas>
-      </div>
+    </div>
+
+    <!-- Outpost Prompt (below single top row) -->
+    <div id="outpost-prompt" class="glass-panel dm-hidden">
+      <span class="ping-dot"></span>
+      <span class="prompt-text">Trạm Thang Máy <kbd class="prompt-kbd">E</kbd></span>
+      <button id="btn-open-outpost" class="btn-fire">Mở Trạm</button>
     </div>
   </div>
 
@@ -2288,8 +2277,9 @@ function applyCtrlCfg() {
 
 function requestLandscapeMode() {
   try {
-    if (window.GameHubNative && typeof window.GameHubNative.setOrientation === 'function') {
-      window.GameHubNative.setOrientation('landscape');
+    if (window.GameHubNative) {
+      if (typeof window.GameHubNative.setFullscreen === 'function') window.GameHubNative.setFullscreen(true);
+      if (typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('landscape');
     }
   } catch (e) {}
   try {
@@ -2308,7 +2298,12 @@ function requestLandscapeMode() {
   resizeRenderer();
 }
 function restoreOrientation() {
-  try { if (window.GameHubNative && typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('auto'); } catch (e) {}
+  try {
+    if (window.GameHubNative) {
+      if (typeof window.GameHubNative.setFullscreen === 'function') window.GameHubNative.setFullscreen(false);
+      if (typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('auto');
+    }
+  } catch (e) {}
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
 }
 
@@ -2460,11 +2455,10 @@ function showHUD() {
   document.getElementById('menu-overlay').classList.add('dm-hidden');
   document.getElementById('hud-top').classList.remove('dm-hidden');
   document.getElementById('hud-bottom').classList.remove('dm-hidden');
+  document.getElementById('minimap-wrap').classList.remove('dm-hidden');
   const tc = document.getElementById('touch-controls');
   tc.classList.remove('dm-hidden');
   tc.classList.toggle('controls-off', !isMobileLike());
-  const vp = getViewportSize();
-  if (vp.h <= 500) document.getElementById('minimap-wrap').classList.add('dm-hidden');
   updateHUD();
 }
 
