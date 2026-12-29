@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THỢ MỎ ĐỊA TẦNG 3D — Deep Miner 3D</title>
+  <meta name="description" content="Thợ Mỏ Địa Tầng 3D - Khai thác quặng chiến thuật qua 4 địa tầng, quản lý Oxi và nâng cấp Exo-Suit." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-deep-miner.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #090a0d;
+      font-family: 'Inter', sans-serif; color: #f3f4f6;
+    }
+    #game-root { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #webgl-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    .glass-panel {
+      background: rgba(15, 16, 20, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .card-dark {
+      background: rgba(23, 25, 31, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .btn-fire {
+      background: linear-gradient(135deg, #FF4E00 0%, #FF6A1A 100%);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 4px 18px rgba(255, 78, 0, 0.38);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-fire:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-fire:active:not(:disabled) { transform: translateY(1px); }
+    .btn-fire:disabled { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.6); }
+
+    .hotbar-btn {
+      background: rgba(18, 20, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.14s ease;
+    }
+    .hotbar-btn:hover {
+      border-color: #FF5722;
+      background: rgba(38, 24, 18, 0.95);
+      transform: translateY(-2px);
+    }
+    .hotbar-btn:active { transform: translateY(1px); }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); border-color: rgba(239, 68, 68, 0.9); }
+      50% { box-shadow: 0 0 16px 3px rgba(239, 68, 68, 0.85); border-color: #f87171; }
+    }
+    .o2-danger { animation: pulseRed 0.85s infinite; }
+
+    .world-label {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      font-weight: 800;
+      font-size: 13px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+      z-index: 25;
+    }
+
+    #drill-progress-wrap {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      z-index: 24;
+      display: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #101116; }
+    ::-webkit-scrollbar-thumb { background: #333845; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF5722; }
+
+    .hub-link {
+      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .hub-link:hover { border-color: rgba(255, 106, 26, 0.7); color: #fff; background: rgba(38, 24, 18, 0.92); }
+    .touch-btn {
+      background: rgba(15, 18, 26, 0.62); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f3f4f6; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      touch-action: none; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; transition: background 0.1s ease, transform 0.08s ease;
+    }
+    .touch-btn:active, .touch-btn.active { background: rgba(255, 87, 34, 0.72); border-color: #ffab73; transform: scale(0.94); }
+    #mobile-controls { display: none; }
+    @media (pointer: coarse), (max-width: 768px) {
+      #mobile-controls.show-mobile { display: flex; }
+    }
+    @media (max-width: 640px) {
+      #hud-top { top: 8px; left: 8px; right: 8px; gap: 6px; }
+      #hud-vitals { min-width: 172px !important; max-width: 56vw; padding: 8px 10px !important; gap: 5px !important; }
+      #hud-depth { font-size: 14px !important; }
+      #hud-stratum { font-size: 9px !important; padding: 1px 6px !important; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #minimap-canvas { width: 88px !important; height: 88px !important; }
+      #minimap-wrap { padding: 4px !important; }
+      #minimap-wrap .radar-tip { display: none; }
+      #hud-money-box { padding: 4px 8px !important; }
+      #hud-money { font-size: 14px !important; }
+      #outpost-prompt { position: fixed; top: 142px; left: 50%; transform: translateX(-50%); width: calc(100vw - 16px); max-width: 340px; padding: 6px 10px !important; z-index: 32; justify-content: space-between; }
+      #hud-bottom { bottom: 8px !important; gap: 4px !important; }
+      .hotbar-btn { min-width: 52px !important; padding: 6px 6px !important; }
+      .hotbar-btn .hb-label { font-size: 9px !important; }
+    }
+  </style>
+</head>
+<body>
+<div id="game-root">
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- World-Space Floating Texts & Drill Progress Bar -->
+  <div id="floating-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-20"></div>
+  <div id="drill-progress-wrap" class="glass-panel rounded-lg px-2.5 py-1.5 min-w-[130px] text-center">
+    <div id="drill-target-name" class="text-[11px] font-extrabold text-amber-300 mb-1">Mạch Vàng</div>
+    <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden border border-white/15">
+      <div id="drill-progress-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-300" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- WebGL / CDN Fallback -->
+  <div id="webgl-fallback" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-[#090a0d] p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 text-center border-rose-500/40">
+      <div class="text-4xl mb-3">⚠️</div>
+      <h2 class="text-xl font-black text-white mb-2">Không thể tải đồ họa 3D</h2>
+      <p id="webgl-fallback-msg" class="text-sm text-gray-300 mb-5">Không tải được thư viện Three.js từ CDN hoặc trình duyệt không hỗ trợ WebGL. Vui lòng kiểm tra kết nối mạng và thử lại.</p>
+      <div class="flex gap-3 justify-center">
+        <button id="btn-retry-3d" onclick="location.reload()" class="btn-fire px-5 py-2.5 rounded-xl text-sm">Thử lại</button>
+        <a href="../index.html" class="hub-link card-dark px-5 py-2.5 rounded-xl text-sm font-bold text-gray-200">← Hub</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HUD -->
+  <div id="hud-top" class="hidden fixed top-3 left-3 right-3 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+    <!-- Left Vitals -->
+    <div id="hud-vitals" class="glass-panel rounded-2xl p-3 flex flex-col gap-2 min-w-[245px] sm:min-w-[275px] pointer-events-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <a href="../index.html" class="hub-link card-dark px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-bold text-orange-300 shrink-0" title="Về GameHub">← Hub</a>
+          <span id="hud-depth" class="text-lg font-black text-orange-400 shrink-0">-20m</span>
+          <span id="hud-stratum" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-gray-200">Tầng 1: Hang Đất Đá</span>
+        </div>
+      </div>
+
+      <!-- O2 -->
+      <div id="hud-o2-wrap" class="rounded-lg p-1 -m-1 border border-transparent">
+        <div class="flex justify-between text-[11px] font-bold mb-0.5">
+          <span class="text-cyan-400">🫧 OXI (O₂)</span>
+          <span id="hud-o2-val" class="text-gray-200">100 / 100</span>
+        </div>
+        <div class="w-full h-2.5 bg-black/75 rounded-full overflow-hidden border border-white/10">
+          <div id="hud-o2-bar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 transition-all duration-100" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Cargo -->
+      <div>
+        <div class="flex justify-between text-[11px] font-bold mb-0.5">
+          <span class="text-amber-400">🎒 TẢI TRỌNG QUẶNG</span>
+          <span id="hud-cargo-val" class="text-gray-200">0 / 24 kg</span>
+        </div>
+        <div class="w-full h-2 bg-black/75 rounded-full overflow-hidden border border-white/10">
+          <div id="hud-cargo-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Stability & Drill Tier -->
+      <div class="flex items-center justify-between text-[11px] pt-1 border-t border-white/10">
+        <span class="text-gray-400">Địa chất: <b id="hud-stability" class="text-emerald-400">Ổn định</b></span>
+        <span class="text-gray-400">Khoan: <b id="hud-drill-tier" class="text-orange-400">Cấp 1</b></span>
+      </div>
+    </div>
+
+    <!-- Center Outpost Prompt -->
+    <div id="outpost-prompt" class="hidden glass-panel rounded-2xl px-4 py-2.5 border-orange-500/50 flex items-center gap-3 pointer-events-auto">
+      <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
+      <span class="text-xs sm:text-sm font-bold text-orange-100">Trạm Thang Máy — Nhấn <kbd class="px-1.5 py-0.5 bg-white/15 rounded text-white">E</kbd> để Nâng Cấp & Chuyển Tầng</span>
+      <button id="btn-open-outpost" class="btn-fire px-3.5 py-1.5 rounded-lg text-xs">Mở Trạm</button>
+    </div>
+
+    <!-- Right Money + Minimap -->
+    <div class="flex flex-col items-end gap-1.5 sm:gap-2 pointer-events-auto">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div id="hud-money-box" class="glass-panel rounded-xl px-3.5 py-2 flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-gray-400 font-bold hidden sm:block">Ngân sách</div>
+            <div id="hud-money" class="text-lg font-black text-emerald-400">$150</div>
+          </div>
+        </div>
+        <button id="btn-autodrill" title="Bật/Tắt Tự Động Khoan khi lại gần" class="glass-panel hover:border-orange-500/60 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold text-cyan-300">⛏️ Auto: BẬT</button>
+        <button id="btn-mute" title="Âm thanh" class="glass-panel hover:border-orange-500/60 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold">🔊</button>
+      </div>
+
+      <!-- 2D Tactical Minimap -->
+      <div id="minimap-wrap" class="glass-panel rounded-2xl p-2 flex flex-col items-center gap-1">
+        <div class="radar-tip flex justify-between w-full text-[10px] font-bold text-gray-400 px-1">
+          <span>RADAR HANG ĐỘNG</span>
+          <span class="text-cyan-400">Q/E xoay cam</span>
+        </div>
+        <canvas id="minimap-canvas" width="150" height="150" class="rounded-xl bg-[#07080b] border border-white/10"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE TOUCH CONTROLS (Touch/Narrow viewports only) -->
+  <div id="mobile-controls" class="fixed bottom-20 left-3 right-3 z-30 items-end justify-between pointer-events-none">
+    <div class="grid grid-cols-3 grid-rows-3 gap-1.5 pointer-events-auto" style="width:126px;height:126px;">
+      <div></div>
+      <button id="touch-up" class="touch-btn rounded-xl text-base" aria-label="Tiến">▲</button>
+      <div></div>
+      <button id="touch-left" class="touch-btn rounded-xl text-base" aria-label="Trái">◀</button>
+      <div class="rounded-full bg-white/5 border border-white/10 m-2"></div>
+      <button id="touch-right" class="touch-btn rounded-xl text-base" aria-label="Phải">▶</button>
+      <div></div>
+      <button id="touch-down" class="touch-btn rounded-xl text-base" aria-label="Lùi">▼</button>
+      <div></div>
+    </div>
+    <button id="touch-drill" class="touch-btn pointer-events-auto rounded-full w-16 h-16 text-2xl border-orange-400/50 shadow-lg" aria-label="Khoan">⛏️</button>
+  </div>
+
+  <!-- BOTTOM HOTBAR (5 Tactical Gadgets) -->
+  <div id="hud-bottom" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 sm:gap-2.5 px-2">
+    <button onclick="useGadget('pillar')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Đặt Cột Chống & Đèn chống sập đá">
+      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">1</span>
+      <span class="text-lg sm:text-xl leading-none">🏗️</span>
+      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Cột Chống</span>
+      <span id="qty-pillar" class="text-[11px] font-black text-white">3</span>
+    </button>
+    <button onclick="useGadget('dynamite')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Ném Thuốc Nổ phá đá cứng & vách ngăn">
+      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">2</span>
+      <span class="text-lg sm:text-xl leading-none">🧨</span>
+      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Thuốc Nổ</span>
+      <span id="qty-dynamite" class="text-[11px] font-black text-white">2</span>
+    </button>
+    <button onclick="useGadget('radar')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Quét Radar 3D phát hiện quặng & nguy hiểm">
+      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">3</span>
+      <span class="text-lg sm:text-xl leading-none">📡</span>
+      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Radar 3D</span>
+      <span id="qty-radar" class="text-[11px] font-black text-white">2</span>
+    </button>
+    <button onclick="useGadget('o2pack')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Hồi ngay +45% Oxi">
+      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">4</span>
+      <span class="text-lg sm:text-xl leading-none">🫧</span>
+      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Bình O₂</span>
+      <span id="qty-o2pack" class="text-[11px] font-black text-white">1</span>
+    </button>
+    <button onclick="useGadget('warp')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Dịch chuyển tức thì về Trạm Thang Máy">
+      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">5</span>
+      <span class="text-lg sm:text-xl leading-none">⚡</span>
+      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Dịch Chuyển</span>
+      <span id="qty-warp" class="text-[11px] font-black text-white">1</span>
+    </button>
+  </div>
+
+  <!-- START MENU OVERLAY (Live 3D Cavern rotates behind) -->
+  <div id="menu-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 border-orange-500/35 relative">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-2xl shadow-lg shadow-orange-600/40 shrink-0">⛏️</div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">THỢ MỎ ĐỊA TẦNG <span class="text-orange-500">3D</span></h1>
+            <p class="text-xs sm:text-sm text-gray-300">Khám phá hang động 3D hữu cơ • 4 Địa tầng • Chiến thuật sinh tồn</p>
+          </div>
+        </div>
+        <a href="../index.html" class="hub-link card-dark px-3 py-1.5 rounded-xl text-xs font-bold text-orange-300 shrink-0">← Hub</a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-xs text-gray-300">
+        <div class="card-dark rounded-xl p-3">
+          <div class="font-bold text-orange-400 mb-1">🎯 Nhiệm Vụ Chính</div>
+          Khai thác quặng, nâng cấp mũi khoan để mở khóa <b>4 địa tầng (-20m → -120m)</b>, phá hủy <b>Lõi Cổ Đại</b> ở tầng 4 và mang về Trạm.
+        </div>
+        <div class="card-dark rounded-xl p-3">
+          <div class="font-bold text-cyan-400 mb-1">🎮 Điều Khiển Mượt Mà</div>
+          <b>WASD / Mũi tên</b>: Di chuyển 360°<br/>
+          <b>Space / Chuột Trái</b>: Khoan quặng<br/>
+          <b>Chuột Phải kéo / Q-E</b>: Xoay camera • <b>Cuộn</b>: Zoom
+        </div>
+        <div class="card-dark rounded-xl p-3">
+          <div class="font-bold text-amber-400 mb-1">🏗️ Sinh Tồn Chiến Thuật</div>
+          Oxi tụt nhanh hơn ở tầng sâu & khí độc. Dùng <b>Cột Chống [1]</b> để chặn sập đá và chiếu sáng hang động.
+        </div>
+        <div class="card-dark rounded-xl p-3">
+          <div class="font-bold text-emerald-400 mb-1">⚡ Công Cụ & Nâng Cấp</div>
+          Phím <b>1–5</b> kích hoạt công cụ. Đứng trên <b>Trạm Thang Máy</b> ở trung tâm nhấn <b>E</b> để bán quặng & nâng cấp.
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="btn-start-new" class="btn-fire flex-1 py-3.5 rounded-xl text-base tracking-wide">BẮT ĐẦU KHAI THÁC</button>
+        <button id="btn-continue" class="hidden card-dark hover:border-orange-500/60 flex-1 py-3.5 rounded-xl text-base font-bold text-orange-300 transition">TIẾP TỤC LƯU CŨ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTPOST MODAL (Sell / Upgrades / Gadgets / Elevator) -->
+  <div id="outpost-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5">
+    <div class="glass-panel rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col border-orange-500/35 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-[#101218]">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">🏭 TRẠM KHAI THÁC & THANG MÁY ĐỊA TẦNG</h2>
+          <p class="text-xs text-gray-400">Oxi đã được nạp đầy 100% • Tiến trình tự động lưu</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-[10px] text-gray-400 uppercase font-bold">Ngân sách</div>
+            <div id="shop-money" class="text-lg font-black text-emerald-400">$150</div>
+          </div>
+          <button id="btn-close-outpost" class="card-dark hover:bg-white/10 w-9 h-9 rounded-lg font-bold text-gray-300">✕</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex border-b border-white/10 bg-[#13151c] px-4 pt-2 gap-1 sm:gap-2 overflow-x-auto">
+        <button id="tab-sell" onclick="switchTab('sell')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-orange-500 text-orange-400 whitespace-nowrap">💰 Bán Quặng & Công Cụ</button>
+        <button id="tab-upgrade" onclick="switchTab('upgrade')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">⚙️ Nâng Cấp Exo-Suit</button>
+        <button id="tab-elevator" onclick="switchTab('elevator')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">🛗 Thang Máy Địa Tầng</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- TAB 1: SELL & GADGETS -->
+        <div id="panel-sell" class="space-y-5">
+          <div class="card-dark rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-extrabold text-amber-400 uppercase tracking-wider">🎒 Quặng Trong Khoang Chứa</h3>
+              <button id="btn-sell-all" class="btn-fire px-4 py-2 rounded-lg text-xs sm:text-sm">Bán Tất Cả (+$0)</button>
+            </div>
+            <div id="cargo-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-orange-400 uppercase tracking-wider mb-3">🛠️ Mua Công Cụ Chiến Thuật</h3>
+            <div id="gadgets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: UPGRADES -->
+        <div id="panel-upgrade" class="hidden space-y-3">
+          <div id="upgrades-list" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+        <!-- TAB 3: ELEVATOR -->
+        <div id="panel-elevator" class="hidden space-y-3">
+          <p class="text-xs text-gray-400">Chọn địa tầng bạn muốn di chuyển xuống. Nâng cấp <b>Mũi Khoan</b> để mở khóa các tầng sâu hơn.</p>
+          <div id="strata-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <div class="p-3 sm:p-4 border-t border-white/10 bg-[#101218] flex items-center justify-between">
+        <button id="btn-reset-save" class="text-xs text-rose-400 hover:text-rose-300 font-semibold underline">Xóa lưu & chơi lại</button>
+        <button id="btn-close-outpost-2" class="btn-fire px-5 py-2 rounded-xl text-sm">Quay lại hang động [E]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT MODAL (Rescue / Victory — No window.alert) -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 text-center border-orange-500/40">
+      <div id="event-icon" class="text-5xl mb-3">🚨</div>
+      <h2 id="event-title" class="text-2xl font-black text-white mb-2">THÔNG BÁO</h2>
+      <p id="event-desc" class="text-sm text-gray-300 mb-5 leading-relaxed"></p>
+      <div class="flex gap-3 justify-center">
+        <button id="event-btn-1" class="btn-fire px-6 py-2.5 rounded-xl text-sm">Tiếp tục</button>
+        <button id="event-btn-2" class="hidden card-dark hover:bg-white/10 px-5 py-2.5 rounded-xl text-sm font-bold text-gray-200">Chơi mới</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   THỢ MỎ ĐỊA TẦNG 3D — ORGANIC 3D SUBTERRANEAN MINING GAME
+   Zero stacked cubes • Smooth 360° XZ physics • Zero jitter • Full Three.js
+   ============================================================================ */
+
+const SAVE_KEY = 'deep_miner_organic_3d_v1';
+const CAVERN_RADIUS = 38;
+const OUTPOST_RADIUS = 4.5;
+
+// 4 Depth Strata Configuration
+const STRATA = [
+  {
+    id: 0, depth: -20, name: 'Tầng 1: Hang Đất Đá', reqTier: 1,
+    floorColor: 0x3b2f26, rockColor: 0x52453b, archColor: 0x3e332b, fogColor: 0x110e0d, ambient: 0x4a3f38,
+    emberColor: 0xffd8b0, seamColor: 0x8b5a2b, seamOpacity: 0.22,
+    o2Mult: 1.0, stability: 'Ổn định', caveInRate: 0,
+    ores: ['coal', 'copper', 'iron'], gasCount: 0, lavaCount: 0,
+    desc: 'Địa chất ổn định, thích hợp làm quen với Than, Đồng và Sắt.'
+  },
+  {
+    id: 1, depth: -50, name: 'Tầng 2: Hang Đá Vôi', reqTier: 2,
+    floorColor: 0x2c333d, rockColor: 0x454f5e, archColor: 0x2f3845, fogColor: 0x0b1017, ambient: 0x364454,
+    emberColor: 0x6ee7b7, seamColor: 0x0ea5e9, seamOpacity: 0.34,
+    o2Mult: 1.45, stability: 'Trung bình', caveInRate: 0.25,
+    ores: ['iron', 'silver', 'gold'], gasCount: 5, lavaCount: 0,
+    desc: 'Xuất hiện túi khí độc xanh (rút Oxi x3) và các mạch Bạc, Vàng.'
+  },
+  {
+    id: 2, depth: -85, name: 'Tầng 3: Hắc Diện Thạch', reqTier: 3,
+    floorColor: 0x1d1c29, rockColor: 0x2e2c40, archColor: 0x221f33, fogColor: 0x090812, ambient: 0x383252,
+    emberColor: 0xc084fc, seamColor: 0x7c3aed, seamOpacity: 0.5,
+    o2Mult: 1.9, stability: 'Nguy hiểm', caveInRate: 0.65,
+    ores: ['gold', 'emerald', 'diamond'], gasCount: 4, lavaCount: 0,
+    desc: 'Trần hang áp suất cao dễ sập đá! Chứa Ngọc Lục Bảo & Kim Cương.'
+  },
+  {
+    id: 3, depth: -120, name: 'Tầng 4: Lõi Dung Nham', reqTier: 4,
+    floorColor: 0x291512, rockColor: 0x3d1e19, archColor: 0x2e1510, fogColor: 0x140705, ambient: 0x59261b,
+    emberColor: 0xff6a1a, seamColor: 0xff4500, seamOpacity: 0.72,
+    o2Mult: 2.35, stability: 'Cực kỳ bất ổn', caveInRate: 0.9,
+    ores: ['diamond', 'uranium'], gasCount: 0, lavaCount: 6, hasCore: true,
+    desc: 'Hồ dung nham rực cháy và Lõi Cổ Đại khổng lồ cần khai thác!'
+  }
+];
+
+const ORE_DEFS = {
+  coal:    { name: 'Than Đá',      color: 0x27272a, emissive: 0x111115, hp: 32,  tier: 1, val: 22,   wt: 1 },
+  copper:  { name: 'Quặng Đồng',   color: 0xd97736, emissive: 0x7c2d12, hp: 42,  tier: 1, val: 38,   wt: 2 },
+  iron:    { name: 'Quặng Sắt',    color: 0xcbd5e1, emissive: 0x475569, hp: 55,  tier: 1, val: 58,   wt: 3 },
+  silver:  { name: 'Quặng Bạc',    color: 0xe2e8f0, emissive: 0x64748b, hp: 82,  tier: 2, val: 105,  wt: 3 },
+  gold:    { name: 'Quặng Vàng',   color: 0xfacc15, emissive: 0xa16207, hp: 105, tier: 2, val: 175,  wt: 4 },
+  emerald: { name: 'Ngọc Lục Bảo', color: 0x10b981, emissive: 0x065f46, hp: 145, tier: 3, val: 310,  wt: 3 },
+  diamond: { name: 'Kim Cương',    color: 0x38bdf8, emissive: 0x0284c7, hp: 185, tier: 3, val: 490,  wt: 2 },
+  uranium: { name: 'Uranium',      color: 0x84cc16, emissive: 0x4d7c0f, hp: 230, tier: 4, val: 780,  wt: 5 },
+  core:    { name: 'Lõi Cổ Đại',   color: 0xff5722, emissive: 0xff3d00, hp: 360, tier: 4, val: 5000, wt: 6 },
+  barrier: { name: 'Vách Đá Cứng', color: 0x64748b, emissive: 0x1e293b, hp: 90,  tier: 1, val: 0,    wt: 0 }
+};
+
+const GADGET_SHOP = [
+  { id: 'pillar',   name: 'Cột Chống & Đèn', icon: '🏗️', price: 40,  desc: 'Ổn định địa chất bán kính 11m chống sập đá + chiếu sáng hang.' },
+  { id: 'dynamite', name: 'Thuốc Nổ Địa Chấn',icon: '🧨', price: 65,  desc: 'Nổ sau 2s phá hủy mọi vách đá & quặng vượt cấp trong bán kính 6m.' },
+  { id: 'radar',    name: 'Radar Địa Chấn',  icon: '📡', price: 45,  desc: 'Phát sóng sonar 3D hiển thị mọi mạch quặng & nguy hiểm trong 8s.' },
+  { id: 'o2pack',   name: 'Bình Oxi Khẩn Cấp',icon: '🫧', price: 55,  desc: 'Hồi ngay lập tức +45% Oxi ở bất kỳ đâu.' },
+  { id: 'warp',     name: 'Dịch Chuyển',     icon: '⚡', price: 130, desc: 'Dịch chuyển tức thì về Trạm Thang Máy giữ nguyên 100% quặng.' }
+];
+
+const UPGRADE_DEFS = [
+  { id: 'drill',   name: 'Mũi Khoan Plasma', icon: '🔩', base: 110, max: 5,
+    desc: lv => `Cấp mũi khoan: ${Math.min(4, lv)} (Mở khóa Tầng ${Math.min(4, lv)}) • Sát thương: ${32 + (lv-1)*24}/s` },
+  { id: 'oxygen',  name: 'Bình Oxi Áp Suất', icon: '🫧', base: 90,  max: 6,
+    desc: lv => `Oxi tối đa: ${100 + (lv-1)*40} • Kháng áp suất +${(lv-1)*10}%` },
+  { id: 'cargo',   name: 'Khoang Chứa Quặng',icon: '🎒', base: 85,  max: 6,
+    desc: lv => `Sức chứa: ${24 + (lv-1)*14} kg • Giảm chậm khi mang nặng` },
+  { id: 'exo',     name: 'Động Cơ Exo-Suit', icon: '🚀', base: 95,  max: 5,
+    desc: lv => `Tốc độ di chuyển: ${(7.2 * (1 + (lv-1)*0.12)).toFixed(1)} m/s` },
+  { id: 'lamp',    name: 'Đèn Mũ & Radar',   icon: '🔦', base: 90,  max: 5,
+    desc: lv => `Tầm chiếu sáng: ${12 + (lv-1)*3}m • Bán kính Radar: ${22 + (lv-1)*5}m` }
+];
+
+/* ============================================================================
+   WEB AUDIO SYNTHESIZER
+   ============================================================================ */
+class AudioEngine {
+  constructor() { this.ctx = null; this.muted = false; this.lastDrill = 0; }
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  tone(f1, f2, dur, type = 'sine', vol = 0.1) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + dur);
+  }
+  drill() {
+    const now = performance.now();
+    if (now - this.lastDrill < 95) return;
+    this.lastDrill = now;
+    this.tone(130 + Math.random()*35, 65, 0.08, 'sawtooth', 0.05);
+  }
+  shatter() { this.tone(210, 55, 0.16, 'triangle', 0.12); }
+  pickup(val) { const b = Math.min(920, 440 + val * 0.6); this.tone(b, b*1.4, 0.14, 'sine', 0.11); }
+  sonar() { this.tone(480, 1100, 0.45, 'sine', 0.12); }
+  boom() { this.tone(120, 26, 0.55, 'sawtooth', 0.22); }
+  cash() {
+    this.tone(620, 840, 0.09, 'triangle', 0.11);
+    setTimeout(() => this.tone(840, 1260, 0.15, 'triangle', 0.11), 85);
+  }
+  warn() { this.tone(220, 150, 0.16, 'square', 0.08); }
+}
+const sfx = new AudioEngine();
+
+/* ============================================================================
+   GAME STATE
+   ============================================================================ */
+let state = {
+  mode: 'MENU', // MENU | PLAYING | OUTPOST | EVENT
+  money: 150,
+  won: false,
+  stratumIdx: 0,
+  autoDrill: true,
+  player: {
+    x: 0, z: 2.2, vx: 0, vz: 0, rotY: 0,
+    o2: 100, weight: 0, cargo: {},
+    upgrades: { drill: 1, oxygen: 1, cargo: 1, exo: 1, lamp: 1 },
+    items: { pillar: 3, dynamite: 2, radar: 2, o2pack: 1, warp: 1 }
+  },
+  // World entities (rebuilt per stratum)
+  colliders: [],   // { x, z, r } static rock walls & pillars
+  oreNodes: [],    // { id, type, x, z, r, hp, maxHp, minTier, mesh, marker, isBarrier }
+  gasClouds: [],   // { x, z, r, mesh }
+  lavaPools: [],   // { x, z, r, mesh }
+  pillars: [],     // { x, z, r, mesh }
+  dynamites: [],   // { x, z, timer, mesh }
+  caveIns: [],     // { x, z, r, timer, ringMesh }
+  oreOrbs: [],     // { type, x, y, z, mesh } magnetized to player
+  radarRings: [],  // { mesh, r, maxR }
+  particles: [],   // { mesh, vx, vy, vz, life, maxLife }
+  floatingLabels: [],
+  radarRevealTimer: 0,
+  cameraYaw: 0,
+  cameraDist: 17.5,
+  cameraShake: 0,  // Strictly 0 at startup!
+  caveInCooldown: 7.0
+};
+
+const keys = { w: false, a: false, s: false, d: false, q: false, e: false, space: false };
+let mouseDownLeft = false;
+let isRightDragging = false;
+let lastMouseX = 0;
+
+function getStats() {
+  const u = state.player.upgrades;
+  return {
+    drillTier: Math.min(4, u.drill),
+    drillPower: 32 + (u.drill - 1) * 24,
+    maxO2: 100 + (u.oxygen - 1) * 40,
+    o2Resist: 1 - (u.oxygen - 1) * 0.1,
+    maxWeight: 24 + (u.cargo - 1) * 14,
+    moveSpeed: 7.2 * (1 + (u.exo - 1) * 0.12),
+    lightRange: 12 + (u.lamp - 1) * 3,
+    radarRadius: 22 + (u.lamp - 1) * 5
+  };
+}
+
+function getUpgradeCost(id) {
+  const def = UPGRADE_DEFS.find(d => d.id === id);
+  return Math.round(def.base * Math.pow(1.68, state.player.upgrades[id] - 1));
+}
+
+/* ============================================================================
+   THREE.JS ORGANIC 3D ENGINE
+   ============================================================================ */
+let scene, camera, renderer, worldGroup, ambientLight, dirLight, outpostBeacon, outpostHoloRing;
+let minerRoot, minerTorso, minerHead, chestCoreMat, hopperFillMesh, hopperCrystals = [];
+let leftLeg, rightLeg, leftKnee, rightKnee, leftArm, rightArm, leftElbow, rightElbow;
+let drillRig, drillBit, drillSpiral, drillTipMat, headSpot, headLightTarget, lightCone, thrusterCones = [];
+let dustPoints, dustBaseY = null, floorSeamMeshes = [], oreGlowMats = [], isDrillingNow = false;
+let smoothCamTarget = null;
+
+// Helper: Displace vertices organically on any geometry (NO CUBES!)
+function sculptOrganicGeo(geo, noiseScale = 0.22, flattenY = 1.0) {
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const n = Math.sin(x * 3.1 + y * 2.3) * Math.cos(z * 2.9 - x * 1.7) * noiseScale;
+    const s = 1 + n;
+    pos.setXYZ(i, x * s, y * s * flattenY, z * s);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function initThree() {
+  const canvas = document.getElementById('webgl-canvas');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 160);
+  smoothCamTarget = new THREE.Vector3(0, 1.0, 2.2);
+
+  ambientLight = new THREE.AmbientLight(0x4a3f38, 0.85);
+  scene.add(ambientLight);
+
+  dirLight = new THREE.DirectionalLight(0xffe6cc, 0.75);
+  dirLight.position.set(16, 32, 18);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  dirLight.shadow.camera.near = 5;
+  dirLight.shadow.camera.far = 90;
+  const d = 32;
+  dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
+  dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
+  scene.add(dirLight);
+
+  worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+
+  buildStylizedMiner3D();
+  buildAmbientDust();
+
+  // Camera orbit (Right-click drag) & Zoom (Wheel)
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousedown', e => {
+    if (e.button === 0) mouseDownLeft = true;
+    if (e.button === 2) { isRightDragging = true; lastMouseX = e.clientX; }
+  });
+  window.addEventListener('mouseup', e => {
+    if (e.button === 0) mouseDownLeft = false;
+    if (e.button === 2) isRightDragging = false;
+  });
+  window.addEventListener('mousemove', e => {
+    if (isRightDragging) {
+      state.cameraYaw -= (e.clientX - lastMouseX) * 0.007;
+      lastMouseX = e.clientX;
+    }
+  });
+  canvas.addEventListener('wheel', e => {
+    state.cameraDist = Math.max(11, Math.min(26, state.cameraDist + e.deltaY * 0.01));
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+/* ============================================================================
+   HIGH-CRAFT STYLIZED 3D EXO-MINER CHARACTER (SCULPTED & ARTICULATED)
+   ============================================================================ */
+function buildStylizedMiner3D() {
+  minerRoot = new THREE.Group();
+  thrusterCones = []; hopperCrystals = [];
+
+  const armorMat = new THREE.MeshStandardMaterial({ color: 0x262d3d, metalness: 0.6, roughness: 0.32 });
+  const plateMat = new THREE.MeshStandardMaterial({ color: 0x3b455b, metalness: 0.72, roughness: 0.28 });
+  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xff5200, metalness: 0.38, roughness: 0.32 });
+  const darkJointMat = new THREE.MeshStandardMaterial({ color: 0x12151d, metalness: 0.45, roughness: 0.58 });
+  const visorMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.75, metalness: 0.92, roughness: 0.08 });
+  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.88, roughness: 0.18 });
+  const gaugeMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+
+  // Torso group (smooth idle breathing & walking lean)
+  minerTorso = new THREE.Group();
+  minerTorso.position.y = 1.06;
+  minerRoot.add(minerTorso);
+
+  // Core sculpted chest + layered armor plates
+  const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.27, 0.74, 16), armorMat);
+  chest.castShadow = true; minerTorso.add(chest);
+
+  const chestPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.28, 0.46, 10, 1, false, -0.8, 1.6), plateMat);
+  chestPlate.position.set(0, 0.09, 0.08); chestPlate.castShadow = true; minerTorso.add(chestPlate);
+
+  const sternum = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.16), orangeMat);
+  sternum.position.set(0, 0.07, 0.34); sternum.rotation.x = -0.14; minerTorso.add(sternum);
+
+  // Side rib armor guards
+  for (const s of [-1, 1]) {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.34), plateMat);
+    rib.position.set(s * 0.34, -0.05, 0.02); rib.rotation.z = s * -0.22; minerTorso.add(rib);
+  }
+
+  // Waist belt ring + front buckle + side utility pouches
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.065, 10, 18), orangeMat);
+  belt.rotation.x = Math.PI / 2; belt.position.y = -0.32; minerTorso.add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.1), chromeMat);
+  buckle.position.set(0, -0.32, 0.31); minerTorso.add(buckle);
+  for (const s of [-1, 1]) {
+    const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.15, 0.16), darkJointMat);
+    pouch.position.set(s * 0.31, -0.28, 0.1); minerTorso.add(pouch);
+  }
+
+  // Glowing O2 Core framed in armored bezel
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 16), chromeMat);
+  bezel.position.set(0, 0.1, 0.42); minerTorso.add(bezel);
+  chestCoreMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 12), chestCoreMat);
+  core.position.set(0, 0.1, 0.41); core.scale.set(1, 1, 0.45); minerTorso.add(core);
+
+  // Armored Neck Collar
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.075, 10, 18), plateMat);
+  collar.rotation.x = Math.PI / 2; collar.position.y = 0.38; minerTorso.add(collar);
+  const collarTrim = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.022, 8, 18), orangeMat);
+  collarTrim.rotation.x = Math.PI / 2; collarTrim.position.y = 0.35; minerTorso.add(collarTrim);
+
+  // Sculpted Shoulder Pauldrons + Hydraulic Struts
+  for (const s of [-1, 1]) {
+    const pGroup = new THREE.Group();
+    pGroup.position.set(s * 0.44, 0.25, 0);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.65), orangeMat);
+    dome.rotation.z = s * -0.32; dome.castShadow = true; pGroup.add(dome);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 8, 14), chromeMat);
+    rim.rotation.x = Math.PI / 2; rim.rotation.y = s * 0.32; rim.position.y = -0.02; pGroup.add(rim);
+    const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 8), chromeMat);
+    piston.position.set(s * -0.14, 0.04, -0.12); piston.rotation.z = s * 0.65; pGroup.add(piston);
+    minerTorso.add(pGroup);
+  }
+
+  // Rounder Stylized Helmet + Wide Curved Glowing Visor + Rim Light
+  minerHead = new THREE.Group();
+  minerHead.position.set(0, 0.62, 0);
+  minerTorso.add(minerHead);
+
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.33, 22, 18), orangeMat);
+  helmet.scale.set(1.02, 0.96, 1.06); helmet.castShadow = true; minerHead.add(helmet);
+
+  const helmetStripe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.56), plateMat);
+  helmetStripe.position.set(0, 0.26, -0.02); minerHead.add(helmetStripe);
+
+  const chinGuard = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.2), armorMat);
+  chinGuard.position.set(0, -0.17, 0.23); chinGuard.rotation.x = 0.2; minerHead.add(chinGuard);
+
+  // Wide curved glowing visor
+  const visor = new THREE.Mesh(
+    new THREE.SphereGeometry(0.295, 22, 14, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.24, Math.PI * 0.4),
+    visorMat
+  );
+  visor.rotation.y = Math.PI / 2; visor.position.set(0, 0.02, 0.085); minerHead.add(visor);
+
+  // Ear comms pods + antenna
+  for (const s of [-1, 1]) {
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.09, 12), plateMat);
+    pod.rotation.z = Math.PI / 2; pod.position.set(s * 0.32, 0.0, -0.02); minerHead.add(pod);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), gaugeMat);
+    led.position.set(s * 0.37, 0.0, 0.01); minerHead.add(led);
+  }
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.32, 6), chromeMat);
+  ant.position.set(-0.31, 0.22, -0.08); ant.rotation.z = 0.16; minerHead.add(ant);
+  const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff6a1a }));
+  antTip.position.set(-0.34, 0.38, -0.08); minerHead.add(antTip);
+
+  // Headlamp housing + lens + subtle rim light + Real SpotLight + Volumetric Cone
+  const lampMount = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.18), armorMat);
+  lampMount.position.set(0, 0.26, 0.22); minerHead.add(lampMount);
+  const lampHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.16, 12), chromeMat);
+  lampHousing.rotation.x = Math.PI / 2; lampHousing.position.set(0, 0.26, 0.29); minerHead.add(lampHousing);
+  const lampLens = new THREE.Mesh(new THREE.CircleGeometry(0.072, 12), new THREE.MeshBasicMaterial({ color: 0xfff7e0 }));
+  lampLens.position.set(0, 0.26, 0.372); minerHead.add(lampLens);
+
+  const rimLight = new THREE.PointLight(0x38bdf8, 0.55, 3.8);
+  rimLight.position.set(0, 0.22, -0.42); minerHead.add(rimLight);
+
+  headSpot = new THREE.SpotLight(0xfff1d6, 2.9, 17, Math.PI / 4.2, 0.55, 1.3);
+  headSpot.position.set(0, 0.26, 0.34);
+  headLightTarget = new THREE.Object3D(); headLightTarget.position.set(0, -0.4, 7.8);
+  minerHead.add(headSpot, headLightTarget);
+  headSpot.target = headLightTarget;
+
+  const coneGeo = new THREE.ConeGeometry(1.7, 5.8, 16, 1, true);
+  coneGeo.translate(0, -2.9, 0); coneGeo.rotateX(-Math.PI / 2);
+  lightCone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({
+    color: 0xffe8c2, transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false
+  }));
+  lightCone.position.set(0, 0.26, 0.36); minerHead.add(lightCone);
+
+  // Upgraded Backpack: Frame + Twin O2 Tanks with Pressure Gauges + Thruster Cones + Crystal Hopper
+  const packFrame = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.62, 0.22), armorMat);
+  packFrame.position.set(0, 0.05, -0.32); packFrame.castShadow = true; minerTorso.add(packFrame);
+
+  for (const s of [-1, 1]) {
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.58, 14), chromeMat);
+    tank.position.set(s * 0.21, 0.07, -0.42); tank.castShadow = true; minerTorso.add(tank);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), orangeMat);
+    cap.position.set(s * 0.21, 0.36, -0.42); minerTorso.add(cap);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.018, 6, 14), darkJointMat);
+    band.rotation.x = Math.PI / 2; band.position.set(s * 0.21, 0.16, -0.42); minerTorso.add(band);
+    // O2 Pressure Gauge dial
+    const gaugeBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 12), darkJointMat);
+    gaugeBezel.rotation.x = Math.PI / 2; gaugeBezel.position.set(s * 0.21, 0.22, -0.53); minerTorso.add(gaugeBezel);
+    const gaugeFace = new THREE.Mesh(new THREE.CircleGeometry(0.042, 10), gaugeMat);
+    gaugeFace.rotation.y = Math.PI; gaugeFace.position.set(s * 0.21, 0.22, -0.547); minerTorso.add(gaugeFace);
+
+    // Thruster Nozzle + Glowing Exhaust Cone
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.095, 0.14, 10), darkJointMat);
+    nozzle.position.set(s * 0.21, -0.27, -0.42); minerTorso.add(nozzle);
+    const flameGeo = new THREE.ConeGeometry(0.085, 0.36, 10);
+    flameGeo.rotateX(Math.PI); flameGeo.translate(0, -0.18, 0);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 });
+    const flame = new THREE.Mesh(flameGeo, flameMat);
+    flame.position.set(s * 0.21, -0.34, -0.42); minerTorso.add(flame);
+    thrusterCones.push(flame);
+  }
+
+  // Translucent Cargo Hopper showing crystals inside
+  const hopperFrame = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.165, 0.145, 0.48, 12),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0.3 })
+  );
+  hopperFrame.position.set(0, 0.08, -0.52); minerTorso.add(hopperFrame);
+  for (const hy of [-0.16, 0.32]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.022, 8, 14), plateMat);
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, hy, -0.52); minerTorso.add(ring);
+  }
+  hopperFillMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.125, 0.11, 0.38, 10),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.42 })
+  );
+  hopperFillMesh.position.set(0, -0.04, -0.52); hopperFillMesh.scale.y = 0.02; minerTorso.add(hopperFillMesh);
+  const shardColors = [0xfacc15, 0x38bdf8, 0x10b981, 0xff5722, 0xc084fc];
+  for (let i = 0; i < 5; i++) {
+    const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), new THREE.MeshBasicMaterial({ color: shardColors[i] }));
+    sh.position.set((Math.random() - 0.5) * 0.13, -0.08 + i * 0.085, -0.52 + (Math.random() - 0.5) * 0.11);
+    sh.visible = false; minerTorso.add(sh); hopperCrystals.push(sh);
+  }
+
+  // Articulated Left Arm (Upper + Elbow + Forearm + Hand)
+  leftArm = new THREE.Group(); leftArm.position.set(-0.48, 0.2, 0);
+  const lUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.082, 0.28, 10), armorMat);
+  lUpper.position.y = -0.14; leftArm.add(lUpper);
+  leftElbow = new THREE.Group(); leftElbow.position.set(0, -0.28, 0);
+  const lJoint = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), darkJointMat); leftElbow.add(lJoint);
+  const lFore = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.09, 0.26, 10), plateMat);
+  lFore.position.y = -0.13; leftElbow.add(lFore);
+  const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), orangeMat);
+  lHand.position.set(0, -0.28, 0.02); lHand.scale.set(1, 0.85, 1.15); leftElbow.add(lHand);
+  leftArm.add(leftElbow); minerTorso.add(leftArm);
+
+  // Articulated Right Arm + Detailed Rotary Plasma Drill Rig
+  rightArm = new THREE.Group(); rightArm.position.set(0.48, 0.2, 0);
+  const rUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.28, 10), armorMat);
+  rUpper.rotation.x = Math.PI / 3.4; rUpper.position.set(0, -0.08, 0.12); rightArm.add(rUpper);
+  rightElbow = new THREE.Group(); rightElbow.position.set(0, -0.14, 0.26);
+  const rJoint = new THREE.Mesh(new THREE.SphereGeometry(0.088, 10, 10), darkJointMat); rightElbow.add(rJoint);
+
+  drillRig = new THREE.Group(); drillRig.position.set(0, -0.02, 0.18);
+  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.185, 0.44, 14), orangeMat);
+  housing.rotation.x = Math.PI / 2; housing.castShadow = true; drillRig.add(housing);
+  const cowling = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.12, 14), plateMat);
+  cowling.rotation.x = Math.PI / 2; cowling.position.z = 0.18; drillRig.add(cowling);
+  for (const s of [-1, 1]) {
+    const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.34, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    coil.rotation.x = Math.PI / 2; coil.position.set(s * 0.17, 0.02, 0.0); drillRig.add(coil);
+  }
+  const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.12), darkJointMat);
+  rHand.position.set(0, -0.14, -0.06); drillRig.add(rHand);
+
+  drillBit = new THREE.Group(); drillBit.position.set(0, 0, 0.25);
+  drillTipMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xff5722, emissiveIntensity: 0.65, metalness: 0.85, roughness: 0.18 });
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.155, 0.68, 10), drillTipMat);
+  cone.rotation.x = Math.PI / 2; cone.position.z = 0.34; drillBit.add(cone);
+  drillSpiral = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const r = 0.145 - i * 0.028;
+    const flute = new THREE.Mesh(new THREE.TorusGeometry(r, 0.02, 6, 12), chromeMat);
+    flute.position.z = 0.08 + i * 0.135; flute.rotation.set(0.32, 0.18, i * 0.8);
+    drillSpiral.add(flute);
+  }
+  drillBit.add(drillSpiral); drillRig.add(drillBit);
+  rightElbow.add(drillRig); rightArm.add(rightElbow); minerTorso.add(rightArm);
+
+  // Articulated Legs (Thigh + Knee Pad + Shin + Heavy Boot)
+  const makeLeg = (xOff) => {
+    const g = new THREE.Group(); g.position.set(xOff, 0.72, 0);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.105, 0.34, 12), armorMat);
+    thigh.position.y = -0.17; thigh.castShadow = true; g.add(thigh);
+    const knee = new THREE.Group(); knee.position.set(0, -0.34, 0);
+    const kPad = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), orangeMat);
+    kPad.position.z = 0.04; knee.add(kPad);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.28, 12), plateMat);
+    shin.position.y = -0.14; shin.castShadow = true; knee.add(shin);
+    const boot = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), darkJointMat);
+    boot.scale.set(1.05, 0.65, 1.42); boot.position.set(0, -0.29, 0.06); knee.add(boot);
+    const toe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.12), orangeMat);
+    toe.position.set(0, -0.3, 0.17); knee.add(toe);
+    g.add(knee);
+    return { hip: g, knee };
+  };
+  const lLeg = makeLeg(-0.19), rLeg = makeLeg(0.19);
+  leftLeg = lLeg.hip; leftKnee = lLeg.knee;
+  rightLeg = rLeg.hip; rightKnee = rLeg.knee;
+  minerRoot.add(leftLeg, rightLeg);
+
+  scene.add(minerRoot);
+}
+
+function buildAmbientDust() {
+  const geo = new THREE.BufferGeometry();
+  const count = 300;
+  const pos = new Float32Array(count * 3);
+  dustBaseY = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * (CAVERN_RADIUS + 4);
+    pos[i*3] = Math.cos(a) * r;
+    dustBaseY[i] = 0.5 + Math.random() * 8.0;
+    pos[i*3+1] = dustBaseY[i];
+    pos[i*3+2] = Math.sin(a) * r;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  dustPoints = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffd8b0, size: 0.14, transparent: true, opacity: 0.55 }));
+  scene.add(dustPoints);
+}
+
+/* ============================================================================
+   ORGANIC 3D CAVERN BUILDER (PER STRATUM)
+   ============================================================================ */
+function buildStratumWorld(stratumIdx) {
+  // Clear previous world objects
+  while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
+  state.colliders = [];
+  state.oreNodes = [];
+  state.gasClouds = [];
+  state.lavaPools = [];
+  state.pillars = [];
+  state.dynamites = [];
+  state.caveIns = [];
+  state.oreOrbs = [];
+  floorSeamMeshes = []; oreGlowMats = [];
+
+  const st = STRATA[stratumIdx];
+  scene.background = new THREE.Color(st.fogColor);
+  scene.fog = new THREE.FogExp2(st.fogColor, 0.021);
+  ambientLight.color.setHex(st.ambient);
+  if (dustPoints) dustPoints.material.color.setHex(st.emberColor);
+
+  // 1. Sculpted Organic Cavern Floor (Continuous displaced plane)
+  const floorGeo = new THREE.PlaneGeometry(CAVERN_RADIUS * 2.5, CAVERN_RADIUS * 2.5, 56, 56);
+  floorGeo.rotateX(-Math.PI / 2);
+  const fPos = floorGeo.attributes.position;
+  for (let i = 0; i < fPos.count; i++) {
+    const x = fPos.getX(i), z = fPos.getZ(i);
+    const dist = Math.hypot(x, z);
+    let y = (Math.sin(x * 0.25) * Math.cos(z * 0.25) * 0.22);
+    if (dist < OUTPOST_RADIUS + 2) y *= Math.max(0, (dist - OUTPOST_RADIUS) / 2);
+    if (dist > CAVERN_RADIUS - 2) y += (dist - (CAVERN_RADIUS - 2)) * 0.55;
+    fPos.setY(i, y);
+  }
+  floorGeo.computeVertexNormals();
+  const floorMat = new THREE.MeshStandardMaterial({ color: st.floorColor, roughness: 0.92, metalness: 0.05, flatShading: true });
+  const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+  floorMesh.receiveShadow = true;
+  worldGroup.add(floorMesh);
+
+  // Glowing floor seams / lava cracks radiating from cavern mid-zone
+  const seamCount = 6 + stratumIdx * 3;
+  for (let i = 0; i < seamCount; i++) {
+    const ang = (i / seamCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+    const len = 8 + Math.random() * 14;
+    const startR = 6.5 + Math.random() * 8;
+    const sMat = new THREE.MeshBasicMaterial({ color: st.seamColor, transparent: true, opacity: st.seamOpacity });
+    const seg = new THREE.Mesh(new THREE.PlaneGeometry(0.28 + stratumIdx * 0.1, len), sMat);
+    seg.rotation.x = -Math.PI / 2;
+    seg.rotation.z = -ang + Math.PI / 2 + (Math.random() - 0.5) * 0.4;
+    seg.position.set(Math.cos(ang) * (startR + len * 0.35), 0.14, Math.sin(ang) * (startR + len * 0.35));
+    worldGroup.add(seg);
+    floorSeamMeshes.push(sMat);
+  }
+
+  // 2. Detailed 3D Underground Outpost / Elevator Platform at (0, 0, 0)
+  buildOutpost3D();
+
+  // 3. Elevated Layered Rock Walls, Overhanging Arches, Stalactite Ridges & Distant Spires
+  const rockMat = new THREE.MeshStandardMaterial({ color: st.rockColor, roughness: 0.88, flatShading: true });
+  const archMat = new THREE.MeshStandardMaterial({ color: st.archColor, roughness: 0.92, flatShading: true });
+  const cliffCount = 34;
+  for (let i = 0; i < cliffCount; i++) {
+    const ang = (i / cliffCount) * Math.PI * 2;
+    const r = CAVERN_RADIUS + 1.5;
+    const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
+    const rad = 4.2 + Math.random() * 2.2;
+    const m = new THREE.Mesh(sculptOrganicGeo(new THREE.IcosahedronGeometry(rad, 1), 0.22, 1.35), rockMat);
+    m.position.set(x, rad * 0.5, z); m.rotation.y = Math.random() * Math.PI;
+    worldGroup.add(m);
+    // Upper tiered cliff & overhanging ridge
+    if (i % 2 === 0) {
+      const upper = new THREE.Mesh(sculptOrganicGeo(new THREE.DodecahedronGeometry(rad * 0.85, 1), 0.26, 1.65), archMat);
+      upper.position.set(Math.cos(ang) * (r + 1.8), rad * 1.45, Math.sin(ang) * (r + 1.8));
+      upper.rotation.set(0.18 * Math.cos(ang), ang, 0.18 * Math.sin(ang));
+      worldGroup.add(upper);
+      // Stalactite ridge accent hanging from perimeter lip
+      const stal = new THREE.Mesh(new THREE.ConeGeometry(0.9 + Math.random() * 0.7, 3.8 + Math.random() * 2.2, 6), archMat);
+      stal.rotation.x = Math.PI;
+      stal.position.set(Math.cos(ang) * (r - 2.4), 10.5 + Math.random() * 2.2, Math.sin(ang) * (r - 2.4));
+      worldGroup.add(stal);
+    }
+    // Distant rock spires beyond perimeter for atmospheric depth
+    if (i % 4 === 0) {
+      const spireR = CAVERN_RADIUS + 10 + Math.random() * 6;
+      const sh = 16 + Math.random() * 14;
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(3.2 + Math.random() * 2.4, sh, 7), archMat);
+      spire.position.set(Math.cos(ang + 0.08) * spireR, sh * 0.38, Math.sin(ang + 0.08) * spireR);
+      worldGroup.add(spire);
+    }
+  }
+
+  // Interior sculpted rock pillars / stalagmite formations
+  for (let i = 0; i < 14; i++) {
+    const pos = findFreeSpot(9, CAVERN_RADIUS - 6, 3.2);
+    if (!pos) continue;
+    const rad = 1.6 + Math.random() * 1.4;
+    const geo = sculptOrganicGeo(new THREE.DodecahedronGeometry(rad, 1), 0.25, 1.8);
+    const m = new THREE.Mesh(geo, rockMat);
+    m.position.set(pos.x, rad * 0.7, pos.z);
+    m.castShadow = true; m.receiveShadow = true;
+    worldGroup.add(m);
+    state.colliders.push({ x: pos.x, z: pos.z, r: rad * 0.92 });
+  }
+
+  // 4. Destructible Rocky Barriers (Jagged boulders blocking paths)
+  for (let i = 0; i < 6; i++) {
+    const pos = findFreeSpot(10, CAVERN_RADIUS - 8, 2.8);
+    if (!pos) continue;
+    spawnOreNode('barrier', pos.x, pos.z, true);
+  }
+
+  // 5. Glowing Crystal Ore Veins
+  const totalOres = 26;
+  for (let i = 0; i < totalOres; i++) {
+    const oreType = st.ores[Math.floor(Math.random() * st.ores.length)];
+    const pos = findFreeSpot(7.5, CAVERN_RADIUS - 4.5, 2.4);
+    if (!pos) continue;
+    spawnOreNode(oreType, pos.x, pos.z, false);
+  }
+
+  // Ancient Core in Stratum 4
+  if (st.hasCore) {
+    const pos = findFreeSpot(22, CAVERN_RADIUS - 6, 3.5) || { x: 0, z: -26 };
+    spawnOreNode('core', pos.x, pos.z, false);
+  }
+
+  // 6. Toxic Gas Clouds (Strata 2-3)
+  for (let i = 0; i < st.gasCount; i++) {
+    const pos = findFreeSpot(10, CAVERN_RADIUS - 6, 4.0);
+    if (!pos) continue;
+    const gGroup = new THREE.Group();
+    gGroup.position.set(pos.x, 1.1, pos.z);
+    const gMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.24, depthWrite: false });
+    for (let k = 0; k < 4; k++) {
+      const s = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + Math.random()*0.9, 1), gMat);
+      s.position.set((Math.random()-0.5)*1.8, (Math.random()-0.5)*0.6, (Math.random()-0.5)*1.8);
+      gGroup.add(s);
+    }
+    worldGroup.add(gGroup);
+    state.gasClouds.push({ x: pos.x, z: pos.z, r: 3.6, mesh: gGroup });
+  }
+
+  // 7. Glowing Lava Pools (Stratum 4)
+  for (let i = 0; i < st.lavaCount; i++) {
+    const pos = findFreeSpot(10, CAVERN_RADIUS - 6, 4.2);
+    if (!pos) continue;
+    const rad = 2.8 + Math.random() * 1.4;
+    const lMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(rad, rad * 1.05, 0.16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xff4500 })
+    );
+    lMesh.position.set(pos.x, 0.08, pos.z);
+    const lLight = new THREE.PointLight(0xff4500, 1.8, 9);
+    lLight.position.set(0, 1.2, 0);
+    lMesh.add(lLight);
+    worldGroup.add(lMesh);
+    state.lavaPools.push({ x: pos.x, z: pos.z, r: rad, mesh: lMesh });
+  }
+
+  // Reset player cleanly on Outpost pad
+  state.player.x = 0; state.player.z = 2.2;
+  state.player.vx = 0; state.player.vz = 0;
+  state.player.o2 = getStats().maxO2;
+}
+
+function findFreeSpot(minR, maxR, clearance) {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = minR + Math.random() * (maxR - minR);
+    const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
+    const hitCollider = state.colliders.some(c => Math.hypot(c.x - x, c.z - z) < c.r + clearance);
+    const hitOre = state.oreNodes.some(o => Math.hypot(o.x - x, o.z - z) < o.r + clearance);
+    if (!hitCollider && !hitOre) return { x, z };
+  }
+  return null;
+}
+
+function buildOutpost3D() {
+  const g = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x333b48, metalness: 0.72, roughness: 0.34 });
+  const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e242e, metalness: 0.65, roughness: 0.45 });
+  const hazardMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xff5200, emissive: 0xff3d00, emissiveIntensity: 0.55 });
+
+  // Circular Steel Landing Pad + Bevel Rim
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(OUTPOST_RADIUS, OUTPOST_RADIUS + 0.45, 0.36, 36), steelMat);
+  pad.position.y = 0.12; pad.receiveShadow = true; g.add(pad);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(OUTPOST_RADIUS + 0.02, 0.09, 8, 36), darkSteelMat);
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.28; g.add(rim);
+
+  // Angled Boarding Ramp (+Z front)
+  const ramp = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, 2.2), darkSteelMat);
+  ramp.position.set(0, 0.1, OUTPOST_RADIUS + 0.6); ramp.rotation.x = 0.14; ramp.receiveShadow = true; g.add(ramp);
+  for (const s of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 2.2), hazardMat);
+    rail.position.set(s * 1.32, 0.22, OUTPOST_RADIUS + 0.6); rail.rotation.x = 0.14; g.add(rail);
+  }
+
+  // Glowing Holographic Safe Zone Ring (pulsed in animate)
+  outpostHoloRing = new THREE.Mesh(
+    new THREE.TorusGeometry(OUTPOST_RADIUS - 0.24, 0.075, 8, 44),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+  );
+  outpostHoloRing.rotation.x = Math.PI / 2; outpostHoloRing.position.y = 0.33; g.add(outpostHoloRing);
+
+  // Elevator Refinery Terminal + Steel Support Truss Frame
+  const term = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.3, 3.0, 10), steelMat);
+  term.position.set(0, 1.6, -2.5); term.castShadow = true; g.add(term);
+
+  for (const sx of [-1.55, 1.55]) {
+    for (const sz of [-1.6, -3.4]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 5.2, 8), darkSteelMat);
+      col.position.set(sx, 2.6, sz); col.castShadow = true; g.add(col);
+    }
+    const sideBeam = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 1.9), hazardMat);
+    sideBeam.position.set(sx, 4.4, -2.5); g.add(sideBeam);
+  }
+  const topCross = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.24, 2.0), darkSteelMat);
+  topCross.position.set(0, 5.15, -2.5); topCross.castShadow = true; g.add(topCross);
+  for (const sx of [-1.55, 1.55]) {
+    const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), steelMat);
+    brace.position.set(sx, 3.0, -2.5); brace.rotation.x = 0.7; g.add(brace);
+  }
+
+  // Control Console with glowing screens (front-left of terminal)
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.95, 0.65), darkSteelMat);
+  desk.position.set(-1.3, 0.7, -1.1); desk.rotation.y = 0.4; desk.castShadow = true; g.add(desk);
+  const screen1 = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.34), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+  screen1.position.set(-1.38, 1.28, -0.92); screen1.rotation.set(-0.45, 0.4, 0); g.add(screen1);
+  const screen2 = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.28), new THREE.MeshBasicMaterial({ color: 0xff8c42 }));
+  screen2.position.set(-0.92, 1.26, -1.12); screen2.rotation.set(-0.45, 0.4, 0); g.add(screen2);
+
+  // Overhead Warm Work Light Bar + PointLight
+  const lampBar = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.28), new THREE.MeshBasicMaterial({ color: 0xffe4b5 }));
+  lampBar.position.set(0, 4.98, -1.7); g.add(lampBar);
+  const workLight = new THREE.PointLight(0xffd699, 2.2, 18);
+  workLight.position.set(0, 4.6, -1.4); g.add(workLight);
+
+  // Rotating Twin-Lens Amber Beacon
+  outpostBeacon = new THREE.Group();
+  outpostBeacon.position.set(0, 5.5, -2.5);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.32, 10), darkSteelMat);
+  outpostBeacon.add(hub);
+  for (const s of [-1, 1]) {
+    const lens = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 10), accentMat);
+    lens.rotation.z = s * Math.PI / 2; lens.position.x = s * 0.28; outpostBeacon.add(lens);
+  }
+  const pLight = new THREE.PointLight(0xff7b29, 2.0, 18);
+  pLight.position.set(0.35, 0.2, 0); outpostBeacon.add(pLight);
+  g.add(outpostBeacon);
+
+  worldGroup.add(g);
+  state.colliders.push({ x: 0, z: -2.5, r: 1.5 });
+}
+
+function spawnOreNode(type, x, z, isBarrier) {
+  const def = ORE_DEFS[type];
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+
+  const baseR = type === 'core' ? 2.1 : isBarrier ? 1.8 : 1.15;
+  const rockGeo = sculptOrganicGeo(new THREE.DodecahedronGeometry(baseR, 1), 0.22, 0.72);
+  const rockMesh = new THREE.Mesh(rockGeo, new THREE.MeshStandardMaterial({
+    color: isBarrier ? 0x4b5563 : 0x333844, roughness: 0.9, flatShading: true
+  }));
+  rockMesh.position.y = baseR * 0.45;
+  rockMesh.castShadow = true; rockMesh.receiveShadow = true;
+  group.add(rockMesh);
+
+  // Embedded Angled 3D Crystal Prisms + Secondary Flanking Shards
+  if (!isBarrier) {
+    const baseEmissive = type === 'core' ? 0.95 : 0.58;
+    const cMat = new THREE.MeshStandardMaterial({
+      color: def.color, emissive: def.emissive, emissiveIntensity: baseEmissive,
+      roughness: 0.18, metalness: 0.52, flatShading: true
+    });
+    oreGlowMats.push({ mat: cMat, base: baseEmissive, phase: Math.random() * Math.PI * 2 });
+    const count = type === 'core' ? 9 : 5;
+    for (let i = 0; i < count; i++) {
+      const h = (type === 'core' ? 2.0 : 1.0) + Math.random() * 0.65;
+      const crystal = new THREE.Mesh(new THREE.ConeGeometry(type === 'core' ? 0.38 : 0.22, h, 6), cMat);
+      const ang = (i / count) * Math.PI * 2 + Math.random() * 0.5;
+      crystal.position.set(Math.cos(ang) * baseR * 0.45, baseR * 0.72, Math.sin(ang) * baseR * 0.45);
+      crystal.rotation.set((Math.random() - 0.5) * 0.7, ang, (Math.random() - 0.5) * 0.7);
+      group.add(crystal);
+      // Secondary smaller flanking crystal shard
+      const subH = h * (0.48 + Math.random() * 0.2);
+      const sub = new THREE.Mesh(new THREE.ConeGeometry(type === 'core' ? 0.19 : 0.11, subH, 5), cMat);
+      sub.position.set(Math.cos(ang + 0.32) * baseR * 0.68, baseR * 0.48, Math.sin(ang + 0.32) * baseR * 0.68);
+      sub.rotation.set((Math.random() - 0.5) * 1.1, ang + 0.8, (Math.random() - 0.5) * 1.1);
+      group.add(sub);
+    }
+    if (type === 'core' || type === 'diamond' || type === 'uranium' || type === 'emerald' || type === 'gold') {
+      const glow = new THREE.PointLight(def.color, type === 'core' ? 2.6 : 0.9, type === 'core' ? 12 : 5.5);
+      glow.position.y = 1.6; group.add(glow);
+    }
+  }
+
+  // Radar Marker Ring (hidden until Radar scan)
+  const marker = new THREE.Mesh(
+    new THREE.RingGeometry(baseR + 0.25, baseR + 0.5, 24),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+  );
+  marker.rotation.x = -Math.PI / 2;
+  marker.position.y = 0.25;
+  marker.visible = false;
+  group.add(marker);
+
+  worldGroup.add(group);
+  state.oreNodes.push({
+    id: Math.random().toString(36).slice(2),
+    type, x, z, r: baseR * 0.95,
+    hp: def.hp, maxHp: def.hp, minTier: def.tier,
+    mesh: group, marker, isBarrier
+  });
+}
+
+/* ============================================================================
+   PARTICLES & FLOATING WORLD LABELS
+   ============================================================================ */
+function spawnSparks(x, y, z, colorHex, count = 8, speed = 4.2) {
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+  const geo = new THREE.OctahedronGeometry(0.11, 0);
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    scene.add(m);
+    state.particles.push({
+      mesh: m,
+      vx: (Math.random() - 0.5) * speed,
+      vy: (Math.random() * 0.8 + 0.3) * speed,
+      vz: (Math.random() - 0.5) * speed,
+      life: 0.45 + Math.random() * 0.35, maxLife: 0.8
+    });
+  }
+}
+
+function addWorldLabel(text, x, y, z, color = '#ffffff') {
+  const el = document.createElement('div');
+  el.className = 'world-label';
+  el.textContent = text;
+  el.style.color = color;
+  document.getElementById('floating-layer').appendChild(el);
+  state.floatingLabels.push({ el, x, y, z, life: 1.4, maxLife: 1.4 });
+}
+
+/* ============================================================================
+   5 TACTICAL GADGETS
+   ============================================================================ */
+window.useGadget = function(id) {
+  if (state.mode !== 'PLAYING') return;
+  const p = state.player;
+  if (p.items[id] <= 0) {
+    sfx.warn();
+    addWorldLabel('Hết vật phẩm!', p.x, 2.3, p.z, '#f87171');
+    return;
+  }
+
+  if (id === 'pillar') {
+    p.items.pillar--;
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.32, 3.6, 10),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 })
+    );
+    post.position.y = 1.8;
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffb74d }));
+    lamp.position.y = 3.65;
+    const pl = new THREE.PointLight(0xffb74d, 2.2, 14);
+    pl.position.y = 3.5;
+    const safeRing = new THREE.Mesh(
+      new THREE.RingGeometry(10.8, 11.0, 40),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.22 })
+    );
+    safeRing.rotation.x = -Math.PI / 2; safeRing.position.y = 0.14;
+    g.add(post, lamp, pl, safeRing);
+    worldGroup.add(g);
+    state.pillars.push({ x: p.x, z: p.z, r: 11.0, mesh: g });
+    sfx.pickup(100);
+    addWorldLabel('🏗️ Đã đặt Cột Chống (11m)', p.x, 2.6, p.z, '#34d399');
+  } else if (id === 'dynamite') {
+    p.items.dynamite--;
+    const dx = p.x + Math.sin(p.rotY) * 1.4;
+    const dz = p.z + Math.cos(p.rotY) * 1.4;
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 0.55, 10),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    mesh.position.set(dx, 0.35, dz);
+    worldGroup.add(mesh);
+    state.dynamites.push({ x: dx, z: dz, timer: 2.0, mesh });
+    addWorldLabel('🧨 Nổ sau 2s!', dx, 1.5, dz, '#ef4444');
+  } else if (id === 'radar') {
+    p.items.radar--;
+    sfx.sonar();
+    const maxR = getStats().radarRadius;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 0.9, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(p.x, 0.35, p.z);
+    worldGroup.add(ring);
+    state.radarRings.push({ mesh: ring, r: 0.8, maxR });
+    state.radarRevealTimer = 8.0;
+    addWorldLabel('📡 Đã quét Radar 3D!', p.x, 2.4, p.z, '#38bdf8');
+  } else if (id === 'o2pack') {
+    p.items.o2pack--;
+    const maxO2 = getStats().maxO2;
+    p.o2 = Math.min(maxO2, p.o2 + maxO2 * 0.45);
+    sfx.pickup(200);
+    spawnSparks(p.x, 1.3, p.z, 0x38bdf8, 12, 3.5);
+    addWorldLabel('🫧 +45% Oxi!', p.x, 2.4, p.z, '#38bdf8');
+  } else if (id === 'warp') {
+    p.items.warp--;
+    sfx.sonar();
+    spawnSparks(p.x, 1.2, p.z, 0x38bdf8, 18, 5.0);
+    p.x = 0; p.z = 2.2; p.vx = 0; p.vz = 0;
+    addWorldLabel('⚡ Đã dịch chuyển về Trạm!', 0, 2.6, 2.2, '#38bdf8');
+    checkVictory();
+    saveGame();
+  }
+  updateHUD();
+};
+
+/* ============================================================================
+   PHYSICS, COLLISIONS, DRILLING & HAZARDS (ZERO JITTER)
+   ============================================================================ */
+function updateSimulation(dt, time) {
+  const p = state.player;
+  const stats = getStats();
+  const st = STRATA[state.stratumIdx];
+
+  // 1. Smooth Camera Yaw via Q/E
+  if (keys.q) state.cameraYaw += 1.8 * dt;
+  if (keys.e && Math.hypot(p.x, p.z) > OUTPOST_RADIUS + 0.5) state.cameraYaw -= 1.8 * dt;
+
+  // 2. Smooth 360-degree XZ Movement relative to Camera Yaw
+  let inX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+  let inZ = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+  const len = Math.hypot(inX, inZ);
+  const weightPenalty = 1 - 0.28 * Math.min(1, p.weight / stats.maxWeight);
+  const maxSpd = stats.moveSpeed * weightPenalty;
+
+  let targetVx = 0, targetVz = 0;
+  if (len > 0.01) {
+    inX /= len; inZ /= len;
+    const cos = Math.cos(state.cameraYaw), sin = Math.sin(state.cameraYaw);
+    targetVx = (inX * cos + inZ * sin) * maxSpd;
+    targetVz = (-inX * sin + inZ * cos) * maxSpd;
+  }
+
+  // Smooth exponential acceleration/deceleration (Zero snapping!)
+  const accel = 1 - Math.exp(-12 * dt);
+  p.vx += (targetVx - p.vx) * accel;
+  p.vz += (targetVz - p.vz) * accel;
+  p.x += p.vx * dt;
+  p.z += p.vz * dt;
+
+  // Smooth facing rotation toward velocity
+  const speed = Math.hypot(p.vx, p.vz);
+  if (speed > 0.25) {
+    const desiredRot = Math.atan2(p.vx, p.vz);
+    let diff = desiredRot - p.rotY;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    p.rotY += diff * (1 - Math.exp(-12 * dt));
+  }
+
+  // 3. Clean Circle-vs-Circle Sliding Collisions (Zero jitter)
+  const playerR = 0.65;
+  const distFromCenter = Math.hypot(p.x, p.z);
+  if (distFromCenter > CAVERN_RADIUS - 1.2) {
+    const scale = (CAVERN_RADIUS - 1.2) / distFromCenter;
+    p.x *= scale; p.z *= scale;
+  }
+
+  const resolveCircle = (cx, cz, cr) => {
+    const dx = p.x - cx, dz = p.z - cz;
+    const dist = Math.hypot(dx, dz);
+    const minD = playerR + cr;
+    if (dist < minD && dist > 0.0001) {
+      const push = minD - dist;
+      p.x += (dx / dist) * push;
+      p.z += (dz / dist) * push;
+    }
+  };
+  for (const c of state.colliders) resolveCircle(c.x, c.z, c.r);
+  for (const o of state.oreNodes) resolveCircle(o.x, o.z, o.r);
+
+  // 4. Drilling Nearest Ore/Barrier
+  let drillingNode = null;
+  let nearestDist = 2.85;
+  for (const o of state.oreNodes) {
+    const d = Math.hypot(o.x - p.x, o.z - p.z) - o.r;
+    if (d < nearestDist) { nearestDist = d; drillingNode = o; }
+  }
+
+  const wantsDrill = keys.space || mouseDownLeft || (state.autoDrill && drillingNode && speed < 3.5);
+  const progressWrap = document.getElementById('drill-progress-wrap');
+  isDrillingNow = false;
+
+  if (drillingNode && wantsDrill) {
+    // Turn toward ore smoothly
+    const desiredRot = Math.atan2(drillingNode.x - p.x, drillingNode.z - p.z);
+    let diff = desiredRot - p.rotY;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    p.rotY += diff * (1 - Math.exp(-14 * dt));
+
+    if (stats.drillTier < drillingNode.minTier) {
+      progressWrap.style.display = 'none';
+      if (Math.random() < 0.04) {
+        sfx.warn();
+        addWorldLabel(`Cần Mũi Khoan Cấp ${drillingNode.minTier}!`, drillingNode.x, 2.2, drillingNode.z, '#f87171');
+      }
+      drillingNode = null;
+    } else {
+      isDrillingNow = true;
+      sfx.drill();
+      drillingNode.hp -= stats.drillPower * dt;
+      drillBit.rotation.z += 28 * dt;
+      if (drillSpiral) drillSpiral.rotation.z -= 16 * dt;
+      if (Math.random() < 0.4) {
+        spawnSparks(drillingNode.x, 1.0, drillingNode.z, ORE_DEFS[drillingNode.type].color, 2, 3.6);
+      }
+
+      // Show world-space progress bar
+      const pct = Math.max(0, (1 - drillingNode.hp / drillingNode.maxHp) * 100);
+      const proj = new THREE.Vector3(drillingNode.x, 2.3, drillingNode.z).project(camera);
+      progressWrap.style.display = 'block';
+      progressWrap.style.left = `${(proj.x * 0.5 + 0.5) * window.innerWidth}px`;
+      progressWrap.style.top = `${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`;
+      document.getElementById('drill-target-name').textContent = ORE_DEFS[drillingNode.type].name;
+      document.getElementById('drill-progress-bar').style.width = `${pct}%`;
+
+      if (drillingNode.hp <= 0) {
+        shatterOreNode(drillingNode);
+        progressWrap.style.display = 'none';
+        drillingNode = null;
+      }
+    }
+  } else {
+    progressWrap.style.display = 'none';
+  }
+
+  // 5. Magnetized 3D Ore Orbs
+  for (let i = state.oreOrbs.length - 1; i >= 0; i--) {
+    const orb = state.oreOrbs[i];
+    const dx = p.x - orb.x, dz = p.z - orb.z;
+    const dist = Math.hypot(dx, dz);
+    orb.x += (dx / Math.max(0.1, dist)) * 11 * dt;
+    orb.z += (dz / Math.max(0.1, dist)) * 11 * dt;
+    orb.mesh.position.set(orb.x, 1.0 + Math.sin(time * 8 + i) * 0.15, orb.z);
+    orb.mesh.rotation.y += 4 * dt;
+
+    if (dist < 1.1) {
+      worldGroup.remove(orb.mesh);
+      state.oreOrbs.splice(i, 1);
+      const def = ORE_DEFS[orb.type];
+      if (p.weight + def.wt <= stats.maxWeight) {
+        p.cargo[orb.type] = (p.cargo[orb.type] || 0) + 1;
+        p.weight += def.wt;
+        sfx.pickup(def.val);
+        addWorldLabel(`+1 ${def.name} ($${def.val})`, p.x, 2.3, p.z, orb.type === 'core' ? '#ff5722' : '#facc15');
+      } else {
+        sfx.warn();
+        addWorldLabel('Khoang chứa đã đầy!', p.x, 2.3, p.z, '#fb923c');
+      }
+    }
+  }
+
+  // 6. Oxygen Drain & Outpost Refill
+  const onOutpost = Math.hypot(p.x, p.z) <= OUTPOST_RADIUS;
+  if (onOutpost) {
+    if (p.o2 < stats.maxO2 - 0.5) {
+      p.o2 = stats.maxO2;
+      checkVictory();
+      saveGame();
+    } else {
+      p.o2 = stats.maxO2;
+    }
+  } else {
+    let drain = 1.8 * st.o2Mult * stats.o2Resist;
+    const inGas = state.gasClouds.some(g => Math.hypot(g.x - p.x, g.z - p.z) < g.r);
+    const inLava = state.lavaPools.some(l => Math.hypot(l.x - p.x, l.z - p.z) < l.r);
+    if (inGas) drain *= 3.0;
+    if (inLava) drain *= 4.5;
+    p.o2 = Math.max(0, p.o2 - drain * dt);
+    if (p.o2 <= 0) {
+      triggerRescue();
+      return;
+    }
+  }
+
+  // 7. Localized Cave-in Tremors (Strata 2-4, outside Pillars & Outpost)
+  if (st.caveInRate > 0 && !onOutpost) {
+    state.caveInCooldown -= dt * st.caveInRate;
+    if (state.caveInCooldown <= 0) {
+      state.caveInCooldown = 9 + Math.random() * 6;
+      const nearPillar = state.pillars.some(pl => Math.hypot(pl.x - p.x, pl.z - p.z) < pl.r);
+      if (!nearPillar) {
+        const cx = p.x + (Math.random() - 0.5) * 4;
+        const cz = p.z + (Math.random() - 0.5) * 4;
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(2.3, 2.7, 32),
+          new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(cx, 0.2, cz);
+        worldGroup.add(ring);
+        state.caveIns.push({ x: cx, z: cz, r: 2.7, timer: 2.2, ringMesh: ring });
+        sfx.warn();
+        addWorldLabel('⚠️ SẮP SẬP ĐÁ!', cx, 2.2, cz, '#ef4444');
+      }
+    }
+  }
+
+  for (let i = state.caveIns.length - 1; i >= 0; i--) {
+    const ci = state.caveIns[i];
+    ci.timer -= dt;
+    ci.ringMesh.scale.setScalar(0.85 + Math.sin(ci.timer * 18) * 0.12);
+    if (ci.timer <= 0) {
+      worldGroup.remove(ci.ringMesh);
+      state.caveIns.splice(i, 1);
+      sfx.boom();
+      state.cameraShake = 0.25;
+      spawnSparks(ci.x, 1.2, ci.z, 0x9ca3af, 16, 5.0);
+      if (Math.hypot(p.x - ci.x, p.z - ci.z) < ci.r) {
+        p.o2 = Math.max(5, p.o2 - 22);
+        addWorldLabel('-22 O₂ Đá Sập!', p.x, 2.5, p.z, '#ef4444');
+      }
+    }
+  }
+
+  // 8. Dynamites
+  for (let i = state.dynamites.length - 1; i >= 0; i--) {
+    const d = state.dynamites[i];
+    d.timer -= dt;
+    d.mesh.scale.setScalar(1 + Math.sin(d.timer * 24) * 0.15);
+    if (d.timer <= 0) {
+      worldGroup.remove(d.mesh);
+      state.dynamites.splice(i, 1);
+      sfx.boom();
+      state.cameraShake = 0.35;
+      spawnSparks(d.x, 1.0, d.z, 0xff5722, 26, 6.5);
+      for (let j = state.oreNodes.length - 1; j >= 0; j--) {
+        const o = state.oreNodes[j];
+        if (Math.hypot(o.x - d.x, o.z - d.z) < 6.2) shatterOreNode(o);
+      }
+    }
+  }
+
+  // 9. Radar Rings & Reveal Timer
+  if (state.radarRevealTimer > 0) {
+    state.radarRevealTimer -= dt;
+    for (const o of state.oreNodes) o.marker.visible = state.radarRevealTimer > 0;
+  }
+  for (let i = state.radarRings.length - 1; i >= 0; i--) {
+    const r = state.radarRings[i];
+    r.r += 24 * dt;
+    r.mesh.scale.setScalar(r.r);
+    r.mesh.material.opacity = Math.max(0, 1 - r.r / r.maxR);
+    if (r.r >= r.maxR) {
+      worldGroup.remove(r.mesh);
+      state.radarRings.splice(i, 1);
+    }
+  }
+
+  // 10. Particles
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.life -= dt;
+    pt.vy -= 12 * dt;
+    pt.mesh.position.x += pt.vx * dt;
+    pt.mesh.position.y = Math.max(0.1, pt.mesh.position.y + pt.vy * dt);
+    pt.mesh.position.z += pt.vz * dt;
+    pt.mesh.scale.setScalar(Math.max(0.01, pt.life / pt.maxLife));
+    if (pt.life <= 0) {
+      scene.remove(pt.mesh);
+      state.particles.splice(i, 1);
+    }
+  }
+
+  // 11. Procedural Miner Animations (Articulated limbs + thrusters + drill rev)
+  minerRoot.position.set(p.x, 0, p.z);
+  minerRoot.rotation.y = p.rotY;
+
+  minerTorso.position.y = 1.06 + Math.sin(time * 3.5) * 0.03;
+  if (speed > 0.3) {
+    const stride = Math.sin(time * 11) * 0.55;
+    leftLeg.rotation.x = stride; rightLeg.rotation.x = -stride;
+    if (leftKnee) leftKnee.rotation.x = Math.max(0, -stride * 0.75);
+    if (rightKnee) rightKnee.rotation.x = Math.max(0, stride * 0.75);
+    leftArm.rotation.x = -stride * 0.48;
+    if (leftElbow) leftElbow.rotation.x = -0.25 - Math.abs(stride) * 0.25;
+    minerTorso.rotation.x = 0.09;
+  } else {
+    leftLeg.rotation.x *= 0.85; rightLeg.rotation.x *= 0.85;
+    if (leftKnee) leftKnee.rotation.x *= 0.85;
+    if (rightKnee) rightKnee.rotation.x *= 0.85;
+    leftArm.rotation.x *= 0.85;
+    if (leftElbow) leftElbow.rotation.x *= 0.85;
+    minerTorso.rotation.x *= 0.85;
+  }
+
+  // Thruster exhaust cones pulse brighter when moving
+  const moveRatio = Math.min(1, speed / Math.max(1, stats.moveSpeed));
+  for (let i = 0; i < thrusterCones.length; i++) {
+    const fl = thrusterCones[i];
+    const pulse = 0.85 + Math.sin(time * 28 + i * 2) * 0.18;
+    fl.scale.set(0.8 + moveRatio * 0.35, (0.35 + moveRatio * 1.1) * pulse, 0.8 + moveRatio * 0.35);
+    fl.material.opacity = 0.28 + moveRatio * 0.62;
+  }
+
+  // Rotary drill rig spin & light vibration while drilling
+  if (drillRig && drillTipMat) {
+    if (isDrillingNow) {
+      drillRig.position.x = (Math.random() - 0.5) * 0.032;
+      drillRig.position.y = -0.02 + (Math.random() - 0.5) * 0.032;
+      drillTipMat.emissiveIntensity = 1.25 + Math.sin(time * 40) * 0.35;
+    } else {
+      drillRig.position.x *= 0.7; drillRig.position.y = -0.02;
+      drillBit.rotation.z += 1.6 * dt;
+      drillTipMat.emissiveIntensity = 0.55 + Math.sin(time * 4) * 0.12;
+    }
+  }
+
+  // Chest O2 Core color & Backpack Hopper fill + crystal shards
+  const o2Ratio = p.o2 / stats.maxO2;
+  const cargoRatio = Math.min(1, p.weight / stats.maxWeight);
+  chestCoreMat.color.setHex(o2Ratio < 0.25 ? 0xef4444 : o2Ratio < 0.55 ? 0xf59e0b : 0x38bdf8);
+  hopperFillMesh.scale.y = Math.max(0.02, cargoRatio);
+  hopperCrystals.forEach((sh, i) => {
+    sh.visible = cargoRatio >= (i + 0.5) / hopperCrystals.length;
+    if (sh.visible) sh.rotation.y += 1.5 * dt;
+  });
+  headSpot.distance = stats.lightRange * 1.4;
+}
+
+function shatterOreNode(node) {
+  const idx = state.oreNodes.indexOf(node);
+  if (idx === -1) return;
+  state.oreNodes.splice(idx, 1);
+  worldGroup.remove(node.mesh);
+  sfx.shatter();
+  const def = ORE_DEFS[node.type];
+  spawnSparks(node.x, 1.0, node.z, def.color, 16, 5.2);
+
+  if (!node.isBarrier) {
+    const orbCount = node.type === 'core' ? 1 : 2;
+    for (let i = 0; i < orbCount; i++) {
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(node.type === 'core' ? 0.45 : 0.25, 0),
+        new THREE.MeshBasicMaterial({ color: def.color })
+      );
+      const ox = node.x + (Math.random()-0.5) * 1.2;
+      const oz = node.z + (Math.random()-0.5) * 1.2;
+      m.position.set(ox, 1.0, oz);
+      worldGroup.add(m);
+      state.oreOrbs.push({ type: node.type, x: ox, y: 1.0, z: oz, mesh: m });
+    }
+  }
+}
+
+function triggerRescue() {
+  const p = state.player;
+  for (const k of Object.keys(p.cargo)) {
+    p.cargo[k] = Math.floor(p.cargo[k] * 0.6);
+    if (p.cargo[k] <= 0) delete p.cargo[k];
+  }
+  recalcWeight();
+  p.x = 0; p.z = 2.2; p.vx = 0; p.vz = 0;
+  p.o2 = getStats().maxO2;
+  saveGame();
+  showEventModal('🚨', 'DRONE CỨU HỘ KHẨN CẤP',
+    'Bạn đã cạn kiệt Oxi! Drone cứu hộ đã đưa bạn về Trạm Thang Máy nhưng phải bỏ lại <b>40% số quặng</b> để giảm tải.',
+    'Quay lại Trạm', () => { state.mode = 'PLAYING'; });
+}
+
+function checkVictory() {
+  if (!state.won && state.player.cargo.core > 0) {
+    state.won = true;
+    sfx.cash();
+    showEventModal('🏆', 'CHIẾN THẮNG! ĐÃ CHINH PHỤC LÕI CỔ ĐẠI',
+      'Bạn đã vượt qua 4 địa tầng và mang thành công <b>Lõi Cổ Đại ($5,000)</b> về Trạm! Bạn có thể tiếp tục chơi chế độ vô tận hoặc bắt đầu mới.',
+      'Chơi Tiếp (Endless)', () => { state.mode = 'PLAYING'; },
+      'Chơi Mới', () => { resetGame(); });
+  }
+}
+
+function recalcWeight() {
+  let w = 0;
+  for (const [k, q] of Object.entries(state.player.cargo)) w += (ORE_DEFS[k]?.wt || 0) * q;
+  state.player.weight = w;
+}
+
+/* ============================================================================
+   HUD, 2D TACTICAL MINIMAP & OUTPOST SHOP
+   ============================================================================ */
+function updateHUD() {
+  const p = state.player;
+  const stats = getStats();
+  const st = STRATA[state.stratumIdx];
+
+  document.getElementById('hud-depth').textContent = `${st.depth}m`;
+  document.getElementById('hud-stratum').textContent = st.name;
+  document.getElementById('hud-stability').textContent = st.stability;
+  document.getElementById('hud-drill-tier').textContent = `Cấp ${stats.drillTier}`;
+  document.getElementById('hud-money').textContent = `$${state.money.toLocaleString()}`;
+
+  const o2Pct = Math.round((p.o2 / stats.maxO2) * 100);
+  document.getElementById('hud-o2-val').textContent = `${Math.ceil(p.o2)} / ${stats.maxO2}`;
+  document.getElementById('hud-o2-bar').style.width = `${o2Pct}%`;
+  document.getElementById('hud-o2-wrap').classList.toggle('o2-danger', o2Pct <= 25);
+
+  document.getElementById('hud-cargo-val').textContent = `${p.weight} / ${stats.maxWeight} kg`;
+  document.getElementById('hud-cargo-bar').style.width = `${Math.min(100, (p.weight / stats.maxWeight) * 100)}%`;
+
+  for (const id of ['pillar', 'dynamite', 'radar', 'o2pack', 'warp']) {
+    document.getElementById('qty-' + id).textContent = p.items[id];
+  }
+
+  const onOutpost = Math.hypot(p.x, p.z) <= OUTPOST_RADIUS + 0.5;
+  document.getElementById('outpost-prompt').classList.toggle('hidden', !onOutpost);
+}
+
+function drawMinimap() {
+  const c = document.getElementById('minimap-canvas');
+  const ctx = c.getContext('2d');
+  const cx = c.width / 2, cy = c.height / 2;
+  const scale = (c.width / 2 - 8) / CAVERN_RADIUS;
+
+  ctx.fillStyle = '#07080c';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Cavern boundary circle
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.beginPath(); ctx.arc(cx, cy, CAVERN_RADIUS * scale, 0, Math.PI * 2); ctx.stroke();
+
+  // Outpost pad
+  ctx.fillStyle = 'rgba(56,189,248,0.28)';
+  ctx.beginPath(); ctx.arc(cx, cy, OUTPOST_RADIUS * scale, 0, Math.PI * 2); ctx.fill();
+
+  // Support Pillars
+  for (const pl of state.pillars) {
+    ctx.fillStyle = 'rgba(16,185,129,0.18)';
+    ctx.beginPath(); ctx.arc(cx + pl.x * scale, cy + pl.z * scale, pl.r * scale, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Hazards
+  for (const g of state.gasClouds) {
+    ctx.fillStyle = 'rgba(74,222,128,0.45)';
+    ctx.beginPath(); ctx.arc(cx + g.x * scale, cy + g.z * scale, g.r * scale, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const l of state.lavaPools) {
+    ctx.fillStyle = 'rgba(255,69,0,0.65)';
+    ctx.beginPath(); ctx.arc(cx + l.x * scale, cy + l.z * scale, l.r * scale, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Ore nodes (always visible if close or Radar active)
+  const showAll = state.radarRevealTimer > 0;
+  for (const o of state.oreNodes) {
+    if (o.isBarrier) continue;
+    const dist = Math.hypot(o.x - state.player.x, o.z - state.player.z);
+    if (showAll || dist < getStats().lightRange * 1.1 || o.type === 'core') {
+      ctx.fillStyle = o.type === 'core' ? '#ff5722' : '#facc15';
+      ctx.beginPath(); ctx.arc(cx + o.x * scale, cy + o.z * scale, o.type === 'core' ? 4 : 2.3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Player dot + facing indicator
+  const px = cx + state.player.x * scale, py = cy + state.player.z * scale;
+  ctx.fillStyle = '#ff5722';
+  ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function openOutpost() {
+  state.mode = 'OUTPOST';
+  keys.w = keys.a = keys.s = keys.d = keys.space = false;
+  document.getElementById('outpost-modal').classList.remove('hidden');
+  renderOutpost();
+}
+function closeOutpost() {
+  state.mode = 'PLAYING';
+  document.getElementById('outpost-modal').classList.add('hidden');
+  saveGame();
+}
+window.switchTab = function(t) {
+  ['sell', 'upgrade', 'elevator'].forEach(id => {
+    document.getElementById('panel-' + id).classList.toggle('hidden', id !== t);
+    document.getElementById('tab-' + id).className = id === t
+      ? 'px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-orange-500 text-orange-400 whitespace-nowrap'
+      : 'px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap';
+  });
+};
+
+function renderOutpost() {
+  document.getElementById('shop-money').textContent = `$${state.money.toLocaleString()}`;
+
+  // Cargo
+  const cList = document.getElementById('cargo-list');
+  cList.innerHTML = '';
+  let total = 0;
+  const entries = Object.entries(state.player.cargo);
+  if (entries.length === 0) {
+    cList.innerHTML = '<div class="col-span-full text-gray-500 italic py-2">Khoang chứa đang trống. Hãy đi khoan các mạch tinh thể trong hang!</div>';
+  } else {
+    for (const [k, qty] of entries) {
+      const def = ORE_DEFS[k];
+      const sub = def.val * qty; total += sub;
+      cList.innerHTML += `<div class="bg-black/40 border border-white/10 rounded-lg p-2 flex justify-between items-center">
+        <span class="font-bold text-gray-200">${def.name} ×${qty}</span>
+        <span class="font-black text-emerald-400">+$${sub}</span></div>`;
+    }
+  }
+  const btnSell = document.getElementById('btn-sell-all');
+  btnSell.textContent = `Bán Tất Cả (+$${total.toLocaleString()})`;
+  btnSell.disabled = total === 0;
+
+  // Gadgets
+  const gList = document.getElementById('gadgets-list');
+  gList.innerHTML = '';
+  for (const g of GADGET_SHOP) {
+    gList.innerHTML += `<div class="card-dark rounded-xl p-3 flex items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5"><span class="text-2xl">${g.icon}</span>
+      <div><div class="text-xs sm:text-sm font-bold text-white">${g.name} <span class="text-orange-400">(Có: ${state.player.items[g.id]})</span></div>
+      <div class="text-[11px] text-gray-400">${g.desc}</div></div></div>
+      <button onclick="buyGadget('${g.id}',${g.price})" ${state.money >= g.price ? '' : 'disabled'} class="btn-fire px-3 py-1.5 rounded-lg text-xs shrink-0">$${g.price}</button></div>`;
+  }
+
+  // Upgrades
+  const uList = document.getElementById('upgrades-list');
+  uList.innerHTML = '';
+  for (const u of UPGRADE_DEFS) {
+    const lv = state.player.upgrades[u.id];
+    const isMax = lv >= u.max;
+    const cost = getUpgradeCost(u.id);
+    uList.innerHTML += `<div class="card-dark rounded-xl p-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3"><span class="text-2xl">${u.icon}</span>
+      <div><div class="text-sm font-bold text-white">${u.name} <span class="text-orange-400">Lv.${lv}/${u.max}</span></div>
+      <div class="text-xs text-gray-400">${u.desc(lv)}</div></div></div>
+      <button onclick="buyUpgrade('${u.id}')" ${(!isMax && state.money >= cost) ? '' : 'disabled'} class="btn-fire px-4 py-2 rounded-lg text-xs shrink-0">${isMax ? 'TỐI ĐA' : `Nâng cấp $${cost}`}</button></div>`;
+  }
+
+  // Elevator Strata
+  const sList = document.getElementById('strata-list');
+  sList.innerHTML = '';
+  const drillTier = getStats().drillTier;
+  for (const st of STRATA) {
+    const unlocked = drillTier >= st.reqTier;
+    const isCurrent = state.stratumIdx === st.id;
+    sList.innerHTML += `<div class="card-dark rounded-xl p-4 flex flex-col justify-between gap-3 ${isCurrent ? 'border-orange-500/70' : ''}">
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <span class="font-extrabold text-sm text-white">${st.name}</span>
+          <span class="text-xs font-black text-orange-400">${st.depth}m</span>
+        </div>
+        <p class="text-xs text-gray-400 leading-relaxed">${st.desc}</p>
+      </div>
+      <button onclick="travelStratum(${st.id})" ${(!unlocked || isCurrent) ? 'disabled' : ''} class="btn-fire w-full py-2 rounded-lg text-xs">
+        ${isCurrent ? 'ĐANG Ở TẦNG NÀY' : unlocked ? `ĐI XUỐNG (${st.depth}m)` : `Cần Mũi Khoan Cấp ${st.reqTier}`}
+      </button></div>`;
+  }
+}
+
+window.buyGadget = function(id, price) {
+  if (state.money < price) return;
+  state.money -= price; state.player.items[id]++;
+  sfx.cash(); renderOutpost(); updateHUD();
+};
+window.buyUpgrade = function(id) {
+  const def = UPGRADE_DEFS.find(d => d.id === id);
+  const cost = getUpgradeCost(id);
+  if (state.player.upgrades[id] >= def.max || state.money < cost) return;
+  state.money -= cost; state.player.upgrades[id]++;
+  state.player.o2 = getStats().maxO2;
+  sfx.cash(); renderOutpost(); updateHUD();
+};
+window.travelStratum = function(idx) {
+  state.stratumIdx = idx;
+  buildStratumWorld(idx);
+  closeOutpost();
+  sfx.sonar();
+  addWorldLabel(`Đã tới ${STRATA[idx].name}`, 0, 2.8, 2.2, '#38bdf8');
+  updateHUD();
+};
+
+function showEventModal(icon, title, desc, t1, fn1, t2 = null, fn2 = null) {
+  state.mode = 'EVENT';
+  document.getElementById('event-icon').textContent = icon;
+  document.getElementById('event-title').textContent = title;
+  document.getElementById('event-desc').innerHTML = desc;
+  const b1 = document.getElementById('event-btn-1');
+  b1.textContent = t1;
+  b1.onclick = () => { document.getElementById('event-modal').classList.add('hidden'); fn1(); };
+  const b2 = document.getElementById('event-btn-2');
+  if (t2) {
+    b2.classList.remove('hidden'); b2.textContent = t2;
+    b2.onclick = () => { document.getElementById('event-modal').classList.add('hidden'); fn2(); };
+  } else b2.classList.add('hidden');
+  document.getElementById('event-modal').classList.remove('hidden');
+}
+
+/* ============================================================================
+   SAVE / LOAD & INPUTS
+   ============================================================================ */
+function saveGame() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      money: state.money, won: state.won, stratumIdx: state.stratumIdx,
+      player: state.player
+    }));
+  } catch (e) {}
+}
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    state.money = d.money; state.won = !!d.won; state.stratumIdx = d.stratumIdx || 0;
+    Object.assign(state.player, d.player);
+    buildStratumWorld(state.stratumIdx);
+    return true;
+  } catch (e) { return false; }
+}
+function resetGame() {
+  localStorage.removeItem(SAVE_KEY);
+  state.money = 150; state.won = false; state.stratumIdx = 0;
+  state.player = {
+    x: 0, z: 2.2, vx: 0, vz: 0, rotY: 0, o2: 100, weight: 0, cargo: {},
+    upgrades: { drill: 1, oxygen: 1, cargo: 1, exo: 1, lamp: 1 },
+    items: { pillar: 3, dynamite: 2, radar: 2, o2pack: 1, warp: 1 }
+  };
+  buildStratumWorld(0);
+  state.mode = 'PLAYING';
+  document.getElementById('outpost-modal').classList.add('hidden');
+  updateHUD();
+}
+
+function setupInputs() {
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.w = true;
+    if (k === 's' || e.key === 'ArrowDown') keys.s = true;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.a = true;
+    if (k === 'd' || e.key === 'ArrowRight') keys.d = true;
+    if (k === 'q') keys.q = true;
+    if (k === 'e') keys.e = true;
+    if (e.code === 'Space') keys.space = true;
+
+    if (state.mode === 'PLAYING') {
+      if (k === '1') useGadget('pillar');
+      if (k === '2') useGadget('dynamite');
+      if (k === '3') useGadget('radar');
+      if (k === '4') useGadget('o2pack');
+      if (k === '5') useGadget('warp');
+      if (k === 'e' && Math.hypot(state.player.x, state.player.z) <= OUTPOST_RADIUS + 0.5) openOutpost();
+    } else if (state.mode === 'OUTPOST' && (k === 'e' || e.key === 'Escape')) {
+      closeOutpost();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.w = false;
+    if (k === 's' || e.key === 'ArrowDown') keys.s = false;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.a = false;
+    if (k === 'd' || e.key === 'ArrowRight') keys.d = false;
+    if (k === 'q') keys.q = false;
+    if (k === 'e') keys.e = false;
+    if (e.code === 'Space') keys.space = false;
+  });
+
+  document.getElementById('btn-start-new').onclick = () => { sfx.init(); resetGame(); showHUD(); };
+  document.getElementById('btn-continue').onclick = () => { sfx.init(); loadGame(); state.mode = 'PLAYING'; showHUD(); };
+  document.getElementById('btn-open-outpost').onclick = openOutpost;
+  document.getElementById('btn-close-outpost').onclick = closeOutpost;
+  document.getElementById('btn-close-outpost-2').onclick = closeOutpost;
+  document.getElementById('btn-reset-save').onclick = resetGame;
+  document.getElementById('btn-sell-all').onclick = () => {
+    let earned = 0;
+    for (const [k, q] of Object.entries(state.player.cargo)) earned += (ORE_DEFS[k]?.val || 0) * q;
+    if (earned > 0) {
+      state.money += earned; state.player.cargo = {}; state.player.weight = 0;
+      sfx.cash(); renderOutpost(); updateHUD();
+    }
+  };
+  document.getElementById('btn-autodrill').onclick = () => {
+    state.autoDrill = !state.autoDrill;
+    document.getElementById('btn-autodrill').textContent = state.autoDrill ? '⛏️ Auto: BẬT' : '⛏️ Auto: TẮT';
+  };
+  document.getElementById('btn-mute').onclick = () => {
+    sfx.muted = !sfx.muted;
+    document.getElementById('btn-mute').textContent = sfx.muted ? '🔇' : '🔊';
+  };
+
+  // Mobile virtual D-pad & Drill button bindings
+  const bindTouch = (id, keyName) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const on = (e) => { e.preventDefault(); keys[keyName] = true; el.classList.add('active'); sfx.init(); };
+    const off = (e) => { e.preventDefault(); keys[keyName] = false; el.classList.remove('active'); };
+    el.addEventListener('pointerdown', on);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, off));
+  };
+  bindTouch('touch-up', 'w'); bindTouch('touch-down', 's');
+  bindTouch('touch-left', 'a'); bindTouch('touch-right', 'd');
+  bindTouch('touch-drill', 'space');
+}
+
+function showHUD() {
+  document.getElementById('menu-overlay').classList.add('hidden');
+  document.getElementById('hud-top').classList.remove('hidden');
+  document.getElementById('hud-bottom').classList.remove('hidden');
+  document.getElementById('mobile-controls').classList.add('show-mobile');
+  updateHUD();
+}
+
+/* ============================================================================
+   MAIN BUTTER-SMOOTH RENDER LOOP (ZERO JITTER)
+   ============================================================================ */
+let lastTime = 0;
+let uiTimer = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastTime) / 1000 || 0.016, 0.05);
+  lastTime = now;
+  const t = now * 0.001;
+
+  if (outpostBeacon) outpostBeacon.rotation.y += 2.2 * dt;
+  if (outpostHoloRing) outpostHoloRing.material.opacity = 0.6 + Math.sin(t * 2.8) * 0.25;
+  for (let i = 0; i < floorSeamMeshes.length; i++) {
+    const st = STRATA[state.stratumIdx];
+    floorSeamMeshes[i].opacity = st.seamOpacity * (0.78 + Math.sin(t * 2.0 + i * 0.9) * 0.22);
+  }
+  for (let i = 0; i < oreGlowMats.length; i++) {
+    const og = oreGlowMats[i];
+    og.mat.emissiveIntensity = og.base * (0.82 + Math.sin(t * 2.6 + og.phase) * 0.22);
+  }
+  if (dustPoints && dustBaseY) {
+    dustPoints.rotation.y += 0.018 * dt;
+    const pos = dustPoints.geometry.attributes.position;
+    for (let i = 0; i < dustBaseY.length; i++) {
+      pos.setY(i, dustBaseY[i] + Math.sin(t * 0.8 + i) * 0.35);
+    }
+    pos.needsUpdate = true;
+  }
+
+  if (state.mode === 'PLAYING') {
+    updateSimulation(dt, t);
+
+    // Smooth exponential 3/4 camera follow (Strictly 0 shake during normal play)
+    if (state.cameraShake > 0) {
+      state.cameraShake *= Math.exp(-8 * dt);
+      if (state.cameraShake < 0.002) state.cameraShake = 0;
+    }
+    const sx = state.cameraShake > 0 ? (Math.random() - 0.5) * state.cameraShake : 0;
+    const sz = state.cameraShake > 0 ? (Math.random() - 0.5) * state.cameraShake : 0;
+
+    const p = state.player;
+    const desiredCamX = p.x + Math.sin(state.cameraYaw) * state.cameraDist * 0.72 + sx;
+    const desiredCamY = state.cameraDist * 0.68;
+    const desiredCamZ = p.z + Math.cos(state.cameraYaw) * state.cameraDist * 0.72 + sz;
+
+    const camLerp = 1 - Math.exp(-6 * dt);
+    camera.position.x += (desiredCamX - camera.position.x) * camLerp;
+    camera.position.y += (desiredCamY - camera.position.y) * camLerp;
+    camera.position.z += (desiredCamZ - camera.position.z) * camLerp;
+
+    smoothCamTarget.x += (p.x - smoothCamTarget.x) * camLerp;
+    smoothCamTarget.z += (p.z - smoothCamTarget.z) * camLerp;
+    camera.lookAt(smoothCamTarget.x, 1.0, smoothCamTarget.z);
+
+    // Update floating labels
+    for (let i = state.floatingLabels.length - 1; i >= 0; i--) {
+      const fl = state.floatingLabels[i];
+      fl.life -= dt; fl.y += dt * 1.1;
+      const v = new THREE.Vector3(fl.x, fl.y, fl.z).project(camera);
+      fl.el.style.left = `${(v.x * 0.5 + 0.5) * window.innerWidth}px`;
+      fl.el.style.top = `${(-v.y * 0.5 + 0.5) * window.innerHeight}px`;
+      fl.el.style.opacity = Math.max(0, fl.life / fl.maxLife);
+      if (fl.life <= 0) { fl.el.remove(); state.floatingLabels.splice(i, 1); }
+    }
+
+    uiTimer += dt;
+    if (uiTimer > 0.1) { uiTimer = 0; updateHUD(); drawMinimap(); }
+  } else {
+    // Live smooth rotating 3D cavern preview behind Menu/Shop
+    const orbitAng = t * 0.18;
+    camera.position.set(Math.sin(orbitAng) * 18, 13, Math.cos(orbitAng) * 18);
+    camera.lookAt(0, 1.2, 0);
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.onload = function() {
+  if (!window.THREE) {
+    document.getElementById('menu-overlay').classList.add('hidden');
+    document.getElementById('webgl-fallback').classList.remove('hidden');
+    return;
+  }
+  try {
+    initThree();
+    buildStratumWorld(0);
+    setupInputs();
+    if (localStorage.getItem(SAVE_KEY)) {
+      document.getElementById('btn-continue').classList.remove('hidden');
+    }
+    requestAnimationFrame(animate);
+  } catch (err) {
+    document.getElementById('menu-overlay').classList.add('hidden');
+    document.getElementById('webgl-fallback-msg').textContent = 'Lỗi khởi tạo WebGL: ' + (err?.message || err);
+    document.getElementById('webgl-fallback').classList.remove('hidden');
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/cloud-save.js"></script>
+<script>
+if (window.CloudSave) {
+  CloudSave.init({
+    gameId: 'deep-miner',
+    storageKeys: ['deep_miner_organic_3d_v1'],
+    getProgressScore: (data) => {
+      try {
+        const d = JSON.parse((data && data.deep_miner_organic_3d_v1) || '{}');
+        const uSum = d.player && d.player.upgrades ? Object.values(d.player.upgrades).reduce((a, b) => a + b, 0) : 0;
+        return (d.won ? 50000 : 0) + (d.stratumIdx || 0) * 10000 + uSum * 500 + (d.money || 0);
+      } catch (e) { return 0; }
+    },
+    onCloudLoaded: () => {
+      if (localStorage.getItem(SAVE_KEY)) {
+        const cont = document.getElementById('btn-continue');
+        if (cont) cont.classList.remove('hidden');
+        if (state.mode === 'PLAYING' || state.mode === 'OUTPOST') { loadGame(); updateHUD(); }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

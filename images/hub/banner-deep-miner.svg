@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bnSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="32%" stop-color="#1e293b"/>
+      <stop offset="68%" stop-color="#171326"/>
+      <stop offset="100%" stop-color="#2b0f14"/>
+    </linearGradient>
+    <linearGradient id="bnStrata1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#291206"/>
+    </linearGradient>
+    <linearGradient id="bnStrata2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bnStrata3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+    <radialGradient id="bnMagma" cx="62%" cy="100%" r="55%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.88"/>
+      <stop offset="32%" stop-color="#ea580c" stop-opacity="0.5"/>
+      <stop offset="68%" stop-color="#7c2d12" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bnBeam" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.62"/>
+      <stop offset="35%" stop-color="#67e8f9" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bnShaftBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.55"/>
+      <stop offset="65%" stop-color="#06b6d4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bnDiamond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="45%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="bnGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="48%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="bnLava" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="42%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="bnSuit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="55%" stop-color="#c2410c"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <filter id="bnGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bnSoftGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bnSh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#020617" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Base subterranean cavern backdrop -->
+  <rect width="800" height="450" fill="url(#bnSky)"/>
+  <rect width="800" height="450" fill="url(#bnMagma)"/>
+
+  <!-- Background cavern strata walls (layered 3D depth) -->
+  <path d="M0 0 H800 V115 L710 92 L620 120 L515 88 L430 112 L305 78 L195 104 L95 72 L0 98 Z" fill="url(#bnStrata1)" opacity="0.88"/>
+  <path d="M0 84 L125 68 L245 102 L370 76 L515 108 L640 82 L755 110 L800 94 V215 L695 232 L575 204 L465 228 L335 198 L215 225 L95 200 L0 218 Z" fill="url(#bnStrata2)" opacity="0.5"/>
+  <path d="M0 245 L140 220 L275 256 L420 226 L565 260 L690 232 L800 250 V450 H0 Z" fill="url(#bnStrata3)" opacity="0.65"/>
+
+  <!-- Outpost Elevator Beacon Shaft (upper-center) -->
+  <g>
+    <!-- Vertical cyan light shaft -->
+    <polygon points="348,0 448,0 472,265 324,265" fill="url(#bnShaftBeam)"/>
+    <line x1="398" y1="0" x2="398" y2="235" stroke="#a5f3fc" stroke-width="2" stroke-dasharray="10 8" opacity="0.5"/>
+    <!-- Steel gantry rails -->
+    <rect x="358" y="0" width="8" height="238" fill="#334155"/>
+    <rect x="430" y="0" width="8" height="238" fill="#334155"/>
+    <g stroke="#475569" stroke-width="3" opacity="0.85">
+      <line x1="366" y1="24" x2="430" y2="48"/><line x1="430" y1="24" x2="366" y2="48"/>
+      <line x1="366" y1="68" x2="430" y2="92"/><line x1="430" y1="68" x2="366" y2="92"/>
+      <line x1="366" y1="112" x2="430" y2="136"/><line x1="430" y1="112" x2="366" y2="136"/>
+    </g>
+    <!-- Outpost surface hatch & glowing beacon -->
+    <rect x="322" y="0" width="152" height="28" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <rect x="342" y="14" width="112" height="8" rx="4" fill="#22d3ee" filter="url(#bnGlow)"/>
+    <circle cx="336" cy="18" r="5" fill="#fb923c" filter="url(#bnSoftGlow)"/>
+    <circle cx="460" cy="18" r="5" fill="#fb923c" filter="url(#bnSoftGlow)"/>
+    <!-- Elevator lift pod descending -->
+    <g transform="translate(362,148)" filter="url(#bnSh)">
+      <rect x="0" y="0" width="72" height="44" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="8" y="8" width="56" height="18" rx="4" fill="#0e7490" stroke="#67e8f9" stroke-width="1.2"/>
+      <rect x="14" y="12" width="44" height="10" rx="2" fill="#cffafe" opacity="0.88" filter="url(#bnSoftGlow)"/>
+      <rect x="0" y="34" width="72" height="7" rx="2" fill="#f97316"/>
+      <circle cx="12" cy="37.5" r="2.2" fill="#fef08a"/>
+      <circle cx="60" cy="37.5" r="2.2" fill="#fef08a"/>
+    </g>
+  </g>
+
+  <!-- Right-side cavernous cliff walls with crystal veins -->
+  <path d="M590 0 H800 V450 H520 L555 375 L615 322 L660 250 L620 175 L650 98 Z" fill="#0f172a" filter="url(#bnSh)"/>
+  <path d="M620 175 L660 250 L615 322 L685 338 L735 245 L710 148 Z" fill="#1e293b" opacity="0.85"/>
+  <path d="M650 98 L710 148 L758 102 L800 132 V0 H590 Z" fill="#3b1d0c" opacity="0.65"/>
+
+  <!-- Left-side rocky ceiling & foreground framing -->
+  <path d="M0 0 H185 L140 90 L95 162 L62 248 L120 315 L0 365 Z" fill="#0f172a" filter="url(#bnSh)"/>
+  <path d="M0 98 L95 162 L140 90 L65 36 L0 52 Z" fill="#1e293b" opacity="0.72"/>
+
+  <!-- Glowing Magma Fissure along cavern bottom -->
+  <path d="M295 450 L365 408 L440 422 L525 388 L615 415 L700 392 L775 450 Z" fill="#ea580c" opacity="0.55" filter="url(#bnGlow)"/>
+  <path d="M325 450 L382 422 L455 434 L535 404 L622 426 L695 408 L748 450 Z" fill="#fde047" opacity="0.65"/>
+
+  <!-- Horizontal strata ledge bands -->
+  <path d="M0 320 L185 288 L325 298 L398 318 L480 338 L555 375 L520 450 H0 Z" fill="#0b1120" stroke="#334155" stroke-width="2"/>
+  <path d="M0 340 L180 312 L318 320 L385 338 L345 450 H0 Z" fill="#1e293b" opacity="0.48"/>
+  <path d="M385 338 L475 352 L542 385 L498 450 H345 Z" fill="#111827" opacity="0.88"/>
+
+  <!-- Volumetric Headlamp Cone from Exo-Miner -->
+  <polygon points="234,218 675,148 655,342 234,228" fill="url(#bnBeam)"/>
+
+  <!-- Crystal Veins: Diamond (Cyan) on right wall -->
+  <g filter="url(#bnSoftGlow)">
+    <polygon points="598,210 622,186 636,226 608,242" fill="url(#bnDiamond)" stroke="#cffafe" stroke-width="1"/>
+    <polygon points="622,232 652,196 668,238 634,262" fill="url(#bnDiamond)" stroke="#ecfeff" stroke-width="1.2"/>
+    <polygon points="648,256 678,234 686,266 658,278" fill="url(#bnDiamond)" stroke="#a5f3fc" stroke-width="1"/>
+    <polygon points="575,232 596,216 600,244 580,250" fill="url(#bnDiamond)" opacity="0.9"/>
+  </g>
+
+  <!-- Crystal Veins: Gold on upper right & mid-left ledges -->
+  <g filter="url(#bnSoftGlow)">
+    <polygon points="682,118 708,92 722,130 692,148" fill="url(#bnGold)" stroke="#fef9c3" stroke-width="1"/>
+    <polygon points="712,136 742,114 748,148 720,160" fill="url(#bnGold)" stroke="#fef08a" stroke-width="1"/>
+    <polygon points="48,272 78,242 96,282 62,300" fill="url(#bnGold)" stroke="#fef9c3" stroke-width="1.1"/>
+    <polygon points="84,288 112,268 122,298 94,308" fill="url(#bnGold)" stroke="#fef08a" stroke-width="1"/>
+  </g>
+
+  <!-- Crystal Veins: Lava (Orange/Red) along deep lower fissure -->
+  <g filter="url(#bnGlow)">
+    <polygon points="498,358 518,324 536,364 514,386" fill="url(#bnLava)" stroke="#fed7aa" stroke-width="1"/>
+    <polygon points="532,374 562,340 578,382 546,400" fill="url(#bnLava)" stroke="#ffedd5" stroke-width="1.2"/>
+    <polygon points="572,392 602,364 612,398 584,412" fill="url(#bnLava)" stroke="#fdba74" stroke-width="1"/>
+    <polygon points="366,374 388,348 398,380 378,396" fill="url(#bnLava)" stroke="#fed7aa" stroke-width="1"/>
+  </g>
+
+  <!-- Stylized Exo-Miner Silhouette on ledge -->
+  <g transform="translate(178,194)" filter="url(#bnSh)">
+    <!-- Jetpack / Oxygen Tank -->
+    <rect x="-6" y="34" width="24" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <rect x="0" y="42" width="12" height="22" rx="3" fill="#0e7490"/>
+    <rect x="2" y="46" width="8" height="14" rx="2" fill="#22d3ee" filter="url(#bnSoftGlow)"/>
+    <!-- Legs & Heavy Boots -->
+    <path d="M18 76 L10 108 L26 112 L34 80 Z" fill="#1e293b"/>
+    <path d="M34 76 L46 106 L62 104 L48 74 Z" fill="#334155"/>
+    <rect x="4" y="104" width="24" height="11" rx="4" fill="#0f172a" stroke="#f97316" stroke-width="1.5"/>
+    <rect x="42" y="99" width="25" height="11" rx="4" fill="#0f172a" stroke="#f97316" stroke-width="1.5"/>
+    <!-- Armored Torso -->
+    <path d="M12 36 C12 28 20 24 34 24 C46 24 52 30 52 40 L48 78 L16 78 Z" fill="url(#bnSuit)" stroke="#fdba74" stroke-width="1.5"/>
+    <rect x="20" y="54" width="24" height="10" rx="3" fill="#1e293b"/>
+    <circle cx="32" cy="59" r="3" fill="#22d3ee" filter="url(#bnSoftGlow)"/>
+    <!-- Helmet with glowing cyan visor & headlamp -->
+    <circle cx="36" cy="18" r="19" fill="url(#bnSuit)" stroke="#fdba74" stroke-width="1.6"/>
+    <rect x="33" y="10" width="22" height="14" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <rect x="36" y="12.5" width="16" height="9" rx="4" fill="#22d3ee" filter="url(#bnSoftGlow)"/>
+    <rect x="38" y="14" width="8" height="2.8" rx="1.4" fill="#ffffff" opacity="0.85"/>
+    <rect x="30" y="-2" width="16" height="6" rx="3" fill="#334155"/>
+    <circle cx="48" cy="1" r="4" fill="#fef08a" filter="url(#bnGlow)"/>
+    <!-- Extended Arm & Plasma Drill -->
+    <path d="M36 42 L68 50 L66 60 L34 54 Z" fill="#c2410c" stroke="#fdba74" stroke-width="1.2"/>
+    <rect x="64" y="42" width="22" height="18" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+    <polygon points="86,44 122,51 86,58" fill="#cbd5e1"/>
+    <path d="M90 46 L96 56 M102 48 L107 54 M112 49 L115 53" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" filter="url(#bnSoftGlow)"/>
+    <circle cx="122" cy="51" r="4.5" fill="#67e8f9" filter="url(#bnGlow)"/>
+  </g>
+
+  <!-- Floating subterranean embers / dust motes -->
+  <g filter="url(#bnSoftGlow)">
+    <circle cx="318" cy="186" r="2.5" fill="#cffafe" opacity="0.9"/>
+    <circle cx="468" cy="218" r="2" fill="#fef08a" opacity="0.85"/>
+    <circle cx="542" cy="272" r="2.8" fill="#67e8f9" opacity="0.8"/>
+    <circle cx="430" cy="306" r="2.2" fill="#fb923c" opacity="0.9"/>
+    <circle cx="618" cy="358" r="2.5" fill="#fde047" opacity="0.85"/>
+    <circle cx="290" cy="118" r="1.8" fill="#67e8f9" opacity="0.75"/>
+    <circle cx="512" cy="138" r="2" fill="#fef08a" opacity="0.7"/>
+  </g>
+
+  <!-- Subtle cinematic vignette border -->
+  <rect x="1.5" y="1.5" width="797" height="447" fill="none" stroke="#f97316" stroke-width="3" stroke-opacity="0.22"/>
+</svg>

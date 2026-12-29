@@ -19,6 +19,7 @@
     { id: "suika-merge", title: "Suika Merge — Ghép Hoa Quả Vật Lý", category: "Giải đố", badge: "16 Bậc Quả", url: "games/suika-merge.html", logo: "images/hub/logo-suika-merge.jpg", banner: "images/hub/banner-suika-merge.jpg", icon: "images/hub/logo-suika-merge.jpg", image: "images/hub/banner-suika-merge.jpg" },
     { id: "evoclash", title: "EvoClash VN — Đấu Trường Tiến Hóa", category: "Hành động", badge: "36 Cấp Độ", url: "games/evoclash.html", logo: "images/hub/logo-evoclash.jpg", banner: "images/hub/banner-evoclash.jpg", icon: "images/hub/logo-evoclash.jpg", image: "images/hub/banner-evoclash.jpg" },
     { id: "mini-auto-chess", title: "Cờ Nhân Phẩm Mini 3D", category: "Chiến thuật", badge: "20 Cấp · 200 Màn", url: "games/mini-auto-chess.html", logo: "images/hub/logo-mini-auto-chess.jpg", banner: "images/hub/banner-mini-auto-chess.jpg", icon: "images/hub/logo-mini-auto-chess.jpg", image: "images/hub/banner-mini-auto-chess.jpg" },
+    { id: "deep-miner", title: "Thợ Mỏ Địa Tầng 3D", category: "Chiến thuật", badge: "4 Địa Tầng", url: "games/deep-miner.html", logo: "images/hub/logo-deep-miner.svg", banner: "images/hub/banner-deep-miner.svg", icon: "images/hub/logo-deep-miner.svg", image: "images/hub/banner-deep-miner.svg" },
   ];
 
   const nowMs = () => (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());

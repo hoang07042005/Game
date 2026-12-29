@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="dmBg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="52%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </radialGradient>
+    <radialGradient id="dmEmber" cx="76%" cy="80%" r="48%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.38"/>
+      <stop offset="60%" stop-color="#06b6d4" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dmHelmet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="50%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="dmSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="dmVisor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#cffafe"/>
+      <stop offset="40%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="dmGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="dmCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="45%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="dmDrill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="45%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="dmSh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#020617" flood-opacity="0.7"/>
+    </filter>
+    <filter id="dmGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="128" height="128" rx="30" fill="url(#dmBg)"/>
+  <rect width="128" height="128" rx="30" fill="url(#dmEmber)"/>
+  <!-- Subtle cavern rock facets -->
+  <polygon points="0,84 26,66 44,98 0,118" fill="#1e293b" opacity="0.55"/>
+  <polygon points="128,72 98,58 84,96 128,118" fill="#0f172a" opacity="0.75"/>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#f97316" stroke-width="2.5" stroke-opacity="0.38"/>
+  <rect x="7" y="7" width="114" height="114" rx="23" fill="none" stroke="#22d3ee" stroke-width="1" stroke-opacity="0.22"/>
+
+  <!-- Glowing gold & cyan crystal shard cluster (lower-right) -->
+  <g filter="url(#dmSh)">
+    <g filter="url(#dmGlow)" opacity="0.55">
+      <polygon points="88,70 100,56 108,82 94,104 82,94" fill="#fbbf24"/>
+      <polygon points="78,86 90,72 96,104 80,106" fill="#22d3ee"/>
+    </g>
+    <polygon points="88,72 100,56 108,82 94,104 83,94" fill="url(#dmGold)" stroke="#fef9c3" stroke-width="1"/>
+    <polygon points="100,56 108,82 94,104 97,78" fill="#d97706" opacity="0.7"/>
+    <polygon points="79,86 90,72 95,104 80,105" fill="url(#dmCyan)" stroke="#cffafe" stroke-width="1"/>
+    <polygon points="90,72 95,104 88,92" fill="#0284c7" opacity="0.65"/>
+    <polygon points="96,90 112,78 110,98 95,106" fill="url(#dmCyan)" stroke="#a5f3fc" stroke-width="0.9"/>
+  </g>
+
+  <!-- Exo-Miner Helmet (3D layered, centered-upper) -->
+  <g transform="translate(0,-3)" filter="url(#dmSh)">
+    <!-- Side steel ear-comms -->
+    <rect x="19" y="45" width="12" height="24" rx="5" fill="url(#dmSteel)" stroke="#94a3b8" stroke-width="1.2"/>
+    <rect x="87" y="45" width="12" height="24" rx="5" fill="url(#dmSteel)" stroke="#94a3b8" stroke-width="1.2"/>
+    <rect x="22" y="51" width="5" height="12" rx="2" fill="#0ea5e9" opacity="0.85"/>
+    <rect x="91" y="51" width="5" height="12" rx="2" fill="#0ea5e9" opacity="0.85"/>
+    <!-- Dark steel chin/collar shadow -->
+    <path d="M30 62 C30 82 42 90 59 90 C76 90 88 82 88 62 Z" fill="#0f172a"/>
+    <!-- Main orange helmet shell -->
+    <path d="M27 56 C27 31 40 20 59 20 C78 20 91 31 91 56 L87 72 C84 82 74 87 59 87 C44 87 34 82 31 72 Z" fill="url(#dmHelmet)" stroke="#fdba74" stroke-width="1.8"/>
+    <!-- Top steel ridge + headlamp -->
+    <path d="M47 22 L71 22 L68 37 L50 37 Z" fill="url(#dmSteel)" stroke="#94a3b8" stroke-width="1.2"/>
+    <rect x="52" y="25" width="14" height="7" rx="3.5" fill="#fef08a" filter="url(#dmGlow)"/>
+    <rect x="54" y="26.5" width="10" height="4" rx="2" fill="#ffffff"/>
+    <!-- Helmet side trim seams -->
+    <path d="M39 27 Q43 38 41 46" fill="none" stroke="#9a3412" stroke-width="2" opacity="0.7"/>
+    <path d="M79 27 Q75 38 77 46" fill="none" stroke="#9a3412" stroke-width="2" opacity="0.7"/>
+    <!-- Recessed steel visor bezel -->
+    <rect x="33" y="42" width="52" height="29" rx="13" fill="#0f172a" stroke="#475569" stroke-width="2.5"/>
+    <!-- Glowing cyan visor -->
+    <rect x="37" y="46" width="44" height="21" rx="10" fill="url(#dmVisor)" filter="url(#dmGlow)"/>
+    <rect x="37" y="46" width="44" height="21" rx="10" fill="url(#dmVisor)"/>
+    <!-- Visor HUD & specular reflection -->
+    <path d="M42 52 Q52 48 64 49" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.82"/>
+    <circle cx="44" cy="60" r="2" fill="#ffffff" opacity="0.75"/>
+    <path d="M62 61 L73 61" stroke="#cffafe" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+    <!-- Orange chin guard -->
+    <path d="M42 74 L76 74 L71 84 Q59 87 47 84 Z" fill="url(#dmSteel)" stroke="#64748b" stroke-width="1.2"/>
+    <line x1="50" y1="78" x2="68" y2="78" stroke="#fb923c" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Spinning plasma drill bit (lower-left foreground) -->
+  <g transform="translate(46,91) rotate(-32)" filter="url(#dmSh)">
+    <!-- Steel drill housing collar -->
+    <rect x="-26" y="-11" width="14" height="22" rx="4" fill="url(#dmSteel)" stroke="#94a3b8" stroke-width="1.2"/>
+    <rect x="-15" y="-9" width="5" height="18" rx="1.5" fill="#f97316"/>
+    <!-- Conical auger body -->
+    <polygon points="-10,-10 24,0 -10,10" fill="url(#dmDrill)" stroke="#cbd5e1" stroke-width="0.9"/>
+    <!-- Spiral cyan plasma flutes -->
+    <path d="M-7 -8 L-1 7 M2 -6 L7 5 M11 -4 L15 3" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" filter="url(#dmGlow)"/>
+    <path d="M-7 -8 L-1 7 M2 -6 L7 5 M11 -4 L15 3" stroke="#ecfeff" stroke-width="1.1" stroke-linecap="round"/>
+    <!-- Glowing tip -->
+    <circle cx="24" cy="0" r="5.5" fill="#22d3ee" filter="url(#dmGlow)"/>
+    <circle cx="24" cy="0" r="2.6" fill="#ffffff"/>
+    <!-- Spin motion arc -->
+    <path d="M12 -11 A16 10 0 0 1 12 11" fill="none" stroke="#67e8f9" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- Sparkle stars -->
+  <g fill="#fef08a" filter="url(#dmGlow)">
+    <path d="M104 42 L106 47 L111 49 L106 51 L104 56 L102 51 L97 49 L102 47 Z"/>
+    <path d="M23 28 L24.5 32 L28.5 33.5 L24.5 35 L23 39 L21.5 35 L17.5 33.5 L21.5 32 Z" fill="#67e8f9"/>
+  </g>
+</svg>
