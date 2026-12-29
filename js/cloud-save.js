@@ -50,7 +50,7 @@
   let pendingSync = false;
   let lastSyncError = null;
   let adminCheckError = null;
-  const GAME_ID_ALIAS = { "classic-animal": "classic-animal-matching-game" };
+  const GAME_ID_ALIAS = { "classic-animal": "classic-animal-matching", "classic-animal-matching-game": "classic-animal-matching" };
   const normGameId = (id) => (id ? GAME_ID_ALIAS[id] || id : null);
   let presenceChannel = null;
   let onlineCounts = {};
@@ -76,6 +76,18 @@
 
   const localTsKey = () =>
     cfg.gameId ? `gamehub_local_updated_at:${cfg.gameId}` : null;
+
+  const localOwnerKey = () =>
+    cfg.gameId ? `gamehub_local_owner:${cfg.gameId}` : null;
+
+  function clearLocalGameProgress() {
+    if (!shouldSyncGame()) return;
+    for (const k of cfg.storageKeys) localStorage.removeItem(k);
+    const tk = localTsKey();
+    if (tk) localStorage.removeItem(tk);
+    const ok = localOwnerKey();
+    if (ok) localStorage.removeItem(ok);
+  }
 
   function setStatus(text, tone = "slate") {
     const el = document.getElementById("csStatusBadge");
@@ -135,6 +147,8 @@
         ? overrideTs
         : Number(payload.updatedAt) || Date.now();
     if (tk) localStorage.setItem(tk, String(ts));
+    const ok = localOwnerKey();
+    if (ok && currentUser?.id) localStorage.setItem(ok, currentUser.id);
   }
 
   async function checkAdminRole() {
@@ -208,6 +222,12 @@
     }
     setStatus("⏳ Đang đồng bộ...", "warn");
     try {
+      const ok = localOwnerKey();
+      const localOwner = ok ? localStorage.getItem(ok) : null;
+      if (localOwner && localOwner !== currentUser.id) {
+        clearLocalGameProgress();
+        if (typeof cfg.onCloudLoaded === "function") cfg.onCloudLoaded(null);
+      }
       const { data: row, error } = await sb
         .from("game_saves")
         .select("data, updated_at")
@@ -312,6 +332,8 @@
         { onConflict: "user_id,game_id" },
       );
       if (error) throw error;
+      const ok = localOwnerKey();
+      if (ok && currentUser?.id) localStorage.setItem(ok, currentUser.id);
       lastSyncError = null;
       const tag = (currentUser.email || "").split("@")[0] || "Cloud";
       setStatus(`☁️ ${tag} • Đã đồng bộ`, "ok");
@@ -721,6 +743,7 @@
     currentAccessToken = session?.access_token || null;
     const uid = session?.user?.id || null;
     if (uid === lastSessionUid && currentUser?.id === uid) return;
+    const prevUid = lastSessionUid;
     lastSessionUid = uid;
     currentUser = session?.user || null;
     isAdminUser = currentUser ? await checkAdminRole() : false;
@@ -730,6 +753,10 @@
       await syncFromCloudOnLogin();
     } else {
       currentDisplayName = "";
+      if (prevUid && prevUid !== "__init__") {
+        clearLocalGameProgress();
+        if (typeof cfg.onCloudLoaded === "function") cfg.onCloudLoaded(null);
+      }
     }
     if (typeof cfg.onAuthChange === "function")
       cfg.onAuthChange(currentUser, isAdminUser);
@@ -1033,6 +1060,8 @@
       if (Array.isArray(cfg.storageKeys) && cfg.storageKeys.includes(k)) {
         const tk = localTsKey();
         if (tk) origSet(tk, String(Date.now()));
+        const ok = localOwnerKey();
+        if (ok && currentUser?.id) origSet(ok, currentUser.id);
         scheduleSave();
         if (isGamePage() && currentUser && baselineProgressScore !== null) {
           const nextScore = readLocalPayload().progressScore;

@@ -280,26 +280,26 @@
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
   <!-- ==================== GLOBAL TOP BAR ==================== -->
-  <header class="app-header sticky top-0 z-30 bg-white/80 dark:bg-slate-900/85 glass-panel border-b border-white/60 dark:border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-xs">
+  <header class="app-header sticky top-0 z-30 bg-white/80 dark:bg-slate-900/85 glass-panel border-b border-white/60 dark:border-slate-800 px-2.5 sm:px-6 py-2 sm:py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 shadow-xs">
     <!-- Left: Logo / Home Button -->
-    <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
-      <a href="../index.html" class="shrink-0 h-8 sm:h-9 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-bold flex items-center transition" title="Quay về GameHub">← Hub</a>
-      <button id="btn-nav-home" onclick="showHomeView()" class="hidden shrink-0 items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95" title="Trang chủ">
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
+      <a href="../index.html" class="shrink-0 h-7 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-bold flex items-center transition" title="Quay về GameHub">← Hub</a>
+      <button id="btn-nav-home" onclick="showHomeView()" class="hidden shrink-0 items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95" title="Trang chủ">
         <i class="fa-solid fa-house text-xs sm:text-sm"></i>
       </button>
-      <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="showHomeView()">
-        <img src="../images/hub/logo-classic-animal.svg" alt="Nối Thú Cổ Điển" class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl shadow-md shadow-emerald-600/25 object-cover" />
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 cursor-pointer" onclick="showHomeView()">
+        <img src="../images/hub/logo-classic-animal.svg" alt="Nối Thú Cổ Điển" class="w-7 h-7 sm:w-10 sm:h-10 shrink-0 rounded-xl shadow-md shadow-emerald-600/25 object-cover" />
         <div class="min-w-0">
-          <h1 class="font-game font-extrabold text-sm sm:text-lg leading-tight tracking-tight truncate bg-gradient-to-r from-amber-500 via-orange-500 to-orange-700 dark:from-amber-400 dark:via-orange-400 dark:to-orange-600 bg-clip-text text-transparent">
+          <h1 class="font-game font-extrabold text-xs sm:text-lg leading-tight tracking-tight whitespace-nowrap bg-gradient-to-r from-amber-500 via-orange-500 to-orange-700 dark:from-amber-400 dark:via-orange-400 dark:to-orange-600 bg-clip-text text-transparent">
             NỐI THÚ CỔ ĐIỂN
           </h1>
-          <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">1000 Cấp Độ • Tối đa 3 gấp khúc</p>
+          <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">1000 Cấp Độ • Tối đa 3 gấp khúc</p>
         </div>
       </div>
     </div>
 
     <!-- Center: Active Level Info (Visible only in Game View) -->
-    <div id="header-game-stats" class="hidden items-center gap-2 sm:gap-4">
+    <div id="header-game-stats" class="hidden order-3 w-full sm:order-none sm:w-auto items-center justify-between sm:justify-center gap-2 sm:gap-4 pt-1.5 sm:pt-0 border-t border-slate-200/60 dark:border-slate-800/60 sm:border-t-0">
       <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700">
         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">LV</span>
         <span id="hud-level" class="font-game font-black text-sm sm:text-base text-amber-600 dark:text-amber-400">1</span>

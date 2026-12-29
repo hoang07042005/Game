@@ -214,6 +214,7 @@
         <p id="chainFeedback" class="fb-line">Gõ từ có tiếng đầu trùng khớp (đúng cả dấu thanh) hoặc gõ nhanh tiếng thứ 2.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="chainStartBtn" type="button" class="primary-btn">▶ Bắt đầu</button>
             <button id="chainHintBtn" type="button" class="chip-btn">💡 Gợi ý (<span id="chainHintsLeft">3</span>)</button>
             <button id="chainRestartBtn" type="button" class="chip-btn">🔄 Ván mới</button>
           </div>
@@ -921,6 +922,7 @@
         chainScore: 0,
         chainLives: 3,
         chainHints: 3,
+        chainStarted: false,
         chainOver: false,
         chainBotThinking: false,
         chainCurrent: '',
@@ -1003,7 +1005,7 @@
 
       function startChainTimer() {
         stopChainTimer();
-        if (state.chainOver || state.activeTab !== 'chain') return;
+        if (!state.chainStarted || state.chainOver || state.chainBotThinking || state.activeTab !== 'chain') return;
         updateChainTimerUI();
         state.chainTimerId = setInterval(() => {
           if (state.chainOver || state.chainBotThinking || state.activeTab !== 'chain') return;
@@ -1040,12 +1042,14 @@
         const inputEl = document.getElementById('chainInput');
         const submitBtn = document.getElementById('chainSubmitBtn');
         const hintBtn = document.getElementById('chainHintBtn');
-        const disabled = state.chainOver || state.chainBotThinking;
+        const startBtn = document.getElementById('chainStartBtn');
+        const disabled = !state.chainStarted || state.chainOver || state.chainBotThinking;
         inputEl.disabled = disabled;
         submitBtn.disabled = disabled;
         hintBtn.disabled = disabled || state.chainHints <= 0;
         submitBtn.classList.toggle('opacity-50', disabled);
         hintBtn.classList.toggle('opacity-50', disabled || state.chainHints <= 0);
+        if (startBtn) startBtn.classList.toggle('hidden', state.chainStarted);
 
         const hist = document.getElementById('chainHistory');
         hist.innerHTML = '';
@@ -1100,7 +1104,7 @@
         renderChain();
       }
 
-      function startChainGame() {
+      function startChainGame(autoStart = true) {
         stopChainTimer();
         const cfg = DIFF_CONFIG[state.chainDiff];
         state.chainTimeLimit = cfg.seconds;
@@ -1108,6 +1112,7 @@
         state.chainScore = 0;
         state.chainLives = 3;
         state.chainHints = 3;
+        state.chainStarted = Boolean(autoStart);
         state.chainOver = false;
         state.chainBotThinking = false;
         state.chainUsed = new Set();
@@ -1119,14 +1124,15 @@
         state.chainLog.push({ word: starter, who: 'start' });
 
         document.getElementById('chainInput').value = '';
-        document.getElementById('chainTurnLabel').textContent =
-          state.chainMode === 'bot'
+        document.getElementById('chainTurnLabel').textContent = !state.chainStarted
+          ? 'Bấm "Bắt đầu" để khởi động đồng hồ và nối từ!'
+          : (state.chainMode === 'bot'
             ? 'Lượt của bạn — nối tiếp để đánh bại Máy'
-            : 'Chế độ Tự Luyện — nối chuỗi dài nhất có thể';
+            : 'Chế độ Tự Luyện — nối chuỗi dài nhất có thể');
         setChainFeedback('Gõ từ ghép 2 tiếng chuẩn từ điển bắt đầu bằng tiếng được tô vàng.', 'info');
         renderChain();
         updateChainTimerUI();
-        if (state.activeTab === 'chain') startChainTimer();
+        if (state.chainStarted && state.activeTab === 'chain') startChainTimer();
       }
 
       function botRespond() {
@@ -1713,8 +1719,18 @@
           }
         });
         document.getElementById('chainForm').addEventListener('submit', handleChainSubmit);
+        document.getElementById('chainStartBtn').addEventListener('click', () => {
+          state.chainStarted = true;
+          document.getElementById('chainTurnLabel').textContent =
+            state.chainMode === 'bot'
+              ? 'Lượt của bạn — nối tiếp để đánh bại Máy'
+              : 'Chế độ Tự Luyện — nối chuỗi dài nhất có thể';
+          renderChain();
+          startChainTimer();
+          document.getElementById('chainInput').focus();
+        });
         document.getElementById('chainHintBtn').addEventListener('click', useChainHint);
-        document.getElementById('chainRestartBtn').addEventListener('click', startChainGame);
+        document.getElementById('chainRestartBtn').addEventListener('click', () => startChainGame(true));
 
         // Fill events
         document.getElementById('fillStyleChoice').addEventListener('click', () => {
@@ -1752,7 +1768,7 @@
         } else {
           updateChainModeButtons();
           updateFillStyleButtons();
-          startChainGame();
+          startChainGame(false);
           startFillGame();
         }
       }
