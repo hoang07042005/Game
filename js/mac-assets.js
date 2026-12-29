@@ -285,67 +285,150 @@
   }
 
   const STAGE_THEMES = [
-    { tier: 1, name: 'Cấp 1 — Đêm Sao', dustColor: 0x7be8ff, beaconColor: 0x0ac8b9, rimColor: 0x56c8f5, keyColor: 0xfff5e4, bgFallback: '#081224' },
-    { tier: 2, name: 'Cấp 2 — Rừng Ngọc', dustColor: 0xf7e38d, beaconColor: 0x10b981, rimColor: 0x34d399, keyColor: 0xfff6e0, bgFallback: '#082018' },
-    { tier: 3, name: 'Cấp 3 — Dung Nham', dustColor: 0xffa64d, beaconColor: 0xf97316, rimColor: 0xff6b3d, keyColor: 0xffeedb, bgFallback: '#240b09' },
-    { tier: 4, name: 'Cấp 4 — Hư Không', dustColor: 0xd8b4fe, beaconColor: 0xa855f7, rimColor: 0xc084fc, keyColor: 0xfef3dc, bgFallback: '#18082b' }
+    { tier: 1, name: 'Cấp 1 — Đêm Sao Hextech', bgTop: '#050a16', bgBot: '#0d1e38', pattern: 'stars', dustColor: 0x7be8ff, beaconColor: 0x0ac8b9, rimColor: 0x56c8f5, keyColor: 0xfff5e4, bgFallback: '#081224' },
+    { tier: 2, name: 'Cấp 2 — Rừng Ngọc Cổ Đại', bgTop: '#041510', bgBot: '#0d3326', pattern: 'aurora', dustColor: 0xf7e38d, beaconColor: 0x10b981, rimColor: 0x34d399, keyColor: 0xfff6e0, bgFallback: '#082018' },
+    { tier: 3, name: 'Cấp 3 — Thung Lũng Sương Bạc', bgTop: '#101926', bgBot: '#293b52', pattern: 'frost', dustColor: 0xdbeafe, beaconColor: 0x93c5fd, rimColor: 0xbae6fd, keyColor: 0xf8fbff, bgFallback: '#1a2738' },
+    { tier: 4, name: 'Cấp 4 — Hẻm Núi Dung Nham', bgTop: '#160706', bgBot: '#3b120c', pattern: 'embers', dustColor: 0xffa64d, beaconColor: 0xf97316, rimColor: 0xff6b3d, keyColor: 0xffeedb, bgFallback: '#240b09' },
+    { tier: 5, name: 'Cấp 5 — Đỉnh Băng Tuyết', bgTop: '#071829', bgBot: '#153e5c', pattern: 'frost', dustColor: 0xe0f2fe, beaconColor: 0x38bdf8, rimColor: 0x7dd3fc, keyColor: 0xf0f9ff, bgFallback: '#0d2940' },
+    { tier: 6, name: 'Cấp 6 — Sa Mạc Hoàng Kim', bgTop: '#241406', bgBot: '#593310', pattern: 'desert', dustColor: 0xfde68a, beaconColor: 0xf59e0b, rimColor: 0xfbbf24, keyColor: 0xfff3d4, bgFallback: '#3d220b' },
+    { tier: 7, name: 'Cấp 7 — Đầm Lầy Độc Ảnh', bgTop: '#08170b', bgBot: '#1c3b16', pattern: 'abyss', dustColor: 0xa3e635, beaconColor: 0x84cc16, rimColor: 0x65a30d, keyColor: 0xf4fce3, bgFallback: '#112610' },
+    { tier: 8, name: 'Cấp 8 — Đảo Sấm Sét', bgTop: '#0a0f24', bgBot: '#1e2c59', pattern: 'storm', dustColor: 0x93c5fd, beaconColor: 0x60a5fa, rimColor: 0x38bdf8, keyColor: 0xeff6ff, bgFallback: '#121b3b' },
+    { tier: 9, name: 'Cấp 9 — Vườn Anh Đào Huyền', bgTop: '#210c19', bgBot: '#4d1f3a', pattern: 'sakura', dustColor: 0xfbcfe8, beaconColor: 0xf472b6, rimColor: 0xf9a8d4, keyColor: 0xfff1f7, bgFallback: '#361529' },
+    { tier: 10, name: 'Cấp 10 — Hầm Ngục Hắc Ám', bgTop: '#0b0a12', bgBot: '#211c33', pattern: 'abyss', dustColor: 0xc4b5fd, beaconColor: 0x8b5cf6, rimColor: 0x7c3aed, keyColor: 0xf3f0ff, bgFallback: '#151221' },
+    { tier: 11, name: 'Cấp 11 — Đại Dương San Hô', bgTop: '#041a26', bgBot: '#0a4154', pattern: 'aurora', dustColor: 0x67e8f9, beaconColor: 0x06b6d4, rimColor: 0x22d3ee, keyColor: 0xecfeff, bgFallback: '#062c3b' },
+    { tier: 12, name: 'Cấp 12 — Thành Cổ Huyết Nguyệt', bgTop: '#1c060c', bgBot: '#470f1e', pattern: 'nebula', dustColor: 0xfda4af, beaconColor: 0xe11d48, rimColor: 0xfb7185, keyColor: 0xfff1f2, bgFallback: '#300914' },
+    { tier: 13, name: 'Cấp 13 — Hang Pha Lê Tím', bgTop: '#120724', bgBot: '#301457', pattern: 'nebula', dustColor: 0xe879f9, beaconColor: 0xc026d3, rimColor: 0xd946ef, keyColor: 0xfdf4ff, bgFallback: '#200d3d' },
+    { tier: 14, name: 'Cấp 14 — Lò Rèn Địa Ngục', bgTop: '#1c0904', bgBot: '#4f1b0a', pattern: 'embers', dustColor: 0xfb923c, beaconColor: 0xea580c, rimColor: 0xf97316, keyColor: 0xffedd5, bgFallback: '#331107' },
+    { tier: 15, name: 'Cấp 15 — Bầu Trời Cực Quang', bgTop: '#041221', bgBot: '#0d3647', pattern: 'aurora', dustColor: 0x5eead4, beaconColor: 0x2dd4bf, rimColor: 0x34d399, keyColor: 0xf0fdfa, bgFallback: '#082233' },
+    { tier: 16, name: 'Cấp 16 — Phế Tích Cổ Ngữ', bgTop: '#11161f', bgBot: '#29354a', pattern: 'stars', dustColor: 0xf2c14e, beaconColor: 0xc8aa6e, rimColor: 0xe5c168, keyColor: 0xfffbeb, bgFallback: '#1c2433' },
+    { tier: 17, name: 'Cấp 17 — Rừng Cháy Tro Tàn', bgTop: '#140b09', bgBot: '#381a12', pattern: 'embers', dustColor: 0xfcd34d, beaconColor: 0xd97706, rimColor: 0xf59e0b, keyColor: 0xfff7ed, bgFallback: '#24120d' },
+    { tier: 18, name: 'Cấp 18 — Vực Thẳm Hư Không', bgTop: '#0d051a', bgBot: '#2b0e44', pattern: 'nebula', dustColor: 0xd8b4fe, beaconColor: 0xa855f7, rimColor: 0xc084fc, keyColor: 0xfef3dc, bgFallback: '#18082b' },
+    { tier: 19, name: 'Cấp 19 — Thánh Điện Mặt Trời', bgTop: '#261807', bgBot: '#5c3c0e', pattern: 'celestial', dustColor: 0xfef08a, beaconColor: 0xeab308, rimColor: 0xfacc15, keyColor: 0xfffde7, bgFallback: '#3d270a' },
+    { tier: 20, name: 'Cấp 20 — Đỉnh Cao Chân Lý', bgTop: '#0b1026', bgBot: '#3b1d5e', pattern: 'celestial', dustColor: 0xfde68a, beaconColor: 0xf2c14e, rimColor: 0x67e8f9, keyColor: 0xffffff, bgFallback: '#1f1540' }
   ];
 
+  const RARITY_META = {
+    common: { id: 'common', label: 'Thường', color: '#94a3b8' },
+    rare: { id: 'rare', label: 'Hiếm', color: '#38bdf8' },
+    epic: { id: 'epic', label: 'Sử Thi', color: '#c084fc' },
+    legendary: { id: 'legendary', label: 'Huyền Thoại', color: '#f2c14e' }
+  };
+
+  const ITEMS = [
+    { id: 'bf_sword', name: 'Kiếm BF', icon: '⚔️', rarity: 'common', color: '#94a3b8', stats: { atk: 18 }, desc: '+18 ATK' },
+    { id: 'recurve_bow', name: 'Cung Cong', icon: '🏹', rarity: 'common', color: '#94a3b8', stats: { aspd: 0.22 }, desc: '+22% Tốc đánh' },
+    { id: 'chain_vest', name: 'Giáp Lưới', icon: '🛡️', rarity: 'common', color: '#94a3b8', stats: { armor: 18 }, desc: '+18 Giáp' },
+    { id: 'giants_belt', name: 'Đai Khổng Lồ', icon: '🧣', rarity: 'common', color: '#94a3b8', stats: { hp: 220 }, desc: '+220 HP' },
+    { id: 'tear', name: 'Nước Mắt Nữ Thần', icon: '💧', rarity: 'common', color: '#94a3b8', stats: { startMana: 35 }, desc: '+35 Mana khởi đầu' },
+    { id: 'brawler_gloves', name: 'Găng Đấu Sĩ', icon: '🥊', rarity: 'rare', color: '#38bdf8', stats: { crit: 0.18, atk: 10 }, desc: '+18% Chí mạng, +10 ATK' },
+    { id: 'infinity_edge', name: 'Vô Cực Kiếm', icon: '🗡️', rarity: 'epic', color: '#c084fc', stats: { atk: 34, crit: 0.28 }, desc: '+34 ATK, +28% Chí mạng' },
+    { id: 'bramble_vest', name: 'Áo Choàng Gai', icon: '🔰', rarity: 'epic', color: '#c084fc', stats: { hp: 320, armor: 34 }, desc: '+320 HP, +34 Giáp' },
+    { id: 'guinsoo', name: 'Cuồng Đao Guinsoo', icon: '⚡', rarity: 'epic', color: '#c084fc', stats: { atk: 20, aspd: 0.38 }, desc: '+20 ATK, +38% Tốc đánh' },
+    { id: 'archangel', name: 'Quyền Trượng Thiên Sứ', icon: '🔮', rarity: 'epic', color: '#c084fc', stats: { skillPower: 0.45, startMana: 45 }, desc: '+45% Sát thương chiêu, +45 Mana' },
+    { id: 'bloodthirster', name: 'Huyết Kiếm', icon: '🩸', rarity: 'legendary', color: '#f2c14e', stats: { atk: 42, lifesteal: 0.28, hp: 250 }, desc: '+42 ATK, +28% Hút máu, +250 HP' },
+    { id: 'warmog', name: 'Giáp Máu Warmog', icon: '💚', rarity: 'legendary', color: '#f2c14e', stats: { hp: 700, regen: 45 }, desc: '+700 HP, +45 Hồi máu/s' }
+  ];
+  const ITEM_MAP = Object.create(null);
+  const ITEMS_BY_RARITY = { common: [], rare: [], epic: [], legendary: [] };
+  ITEMS.forEach(function (it) { ITEM_MAP[it.id] = it; ITEMS_BY_RARITY[it.rarity].push(it); });
+
+  function rollItemDrop(tier, isMiniBoss, isBoss) {
+    const chance = isBoss ? 1 : isMiniBoss ? 0.55 : 0.24;
+    if (Math.random() > chance) return null;
+    const t = Math.max(1, Math.min(20, tier | 0));
+    const pLeg = (isBoss ? 0.14 : isMiniBoss ? 0.06 : 0.02) + (t - 1) * 0.012;
+    const pEpic = (isBoss ? 0.36 : isMiniBoss ? 0.22 : 0.10) + (t - 1) * 0.012;
+    const pRare = (isBoss ? 0.34 : isMiniBoss ? 0.32 : 0.24) + (t - 1) * 0.004;
+    const r = Math.random();
+    const bucket = r < pLeg ? 'legendary' : r < pLeg + pEpic ? 'epic' : r < pLeg + pEpic + pRare ? 'rare' : 'common';
+    const list = ITEMS_BY_RARITY[bucket];
+    return list[Math.floor(Math.random() * list.length)] || ITEMS[0];
+  }
+
+  function hexRgb(hex) {
+    const n = parseInt(String(hex).replace('#', ''), 16);
+    return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+  }
   function stageBgTex(tierIndex) {
     const idx = Math.max(0, Math.min(STAGE_THEMES.length - 1, tierIndex | 0));
     const key = 'stageBg_' + idx;
     if (texCache[key]) return texCache[key];
     if (!hasThree() || typeof document === 'undefined') return null;
-    const S = 256, c = makeCanvas(S), ctx = c.getContext('2d');
+    const theme = STAGE_THEMES[idx], S = 256, c = makeCanvas(S), ctx = c.getContext('2d');
+    const rimRgb = hexRgb('#' + theme.rimColor.toString(16).padStart(6, '0'));
+    const bcnRgb = hexRgb('#' + theme.beaconColor.toString(16).padStart(6, '0'));
     let seed = 701 + idx * 131;
     function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     const g = ctx.createLinearGradient(0, 0, 0, S);
-    if (idx === 0) {
-      g.addColorStop(0, '#050a16'); g.addColorStop(0.58, '#081428'); g.addColorStop(1, '#0d1e38');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-      const neb = ctx.createRadialGradient(S * 0.68, S * 0.34, 8, S * 0.68, S * 0.34, S * 0.56);
-      neb.addColorStop(0, 'rgba(10,200,185,0.22)'); neb.addColorStop(0.5, 'rgba(56,140,220,0.1)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = neb; ctx.fillRect(0, 0, S, S);
-      for (let i = 0; i < 68; i++) {
-        const x = rnd() * S, y = rnd() * S * 0.85, r = 0.6 + rnd() * 1.4;
-        ctx.fillStyle = rnd() > 0.25 ? 'rgba(225,244,255,' + (0.35 + rnd() * 0.6) + ')' : 'rgba(120,235,255,0.85)';
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (idx === 1) {
-      g.addColorStop(0, '#041510'); g.addColorStop(0.55, '#07241a'); g.addColorStop(1, '#0d3326');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    g.addColorStop(0, theme.bgTop); g.addColorStop(1, theme.bgBot);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    const p = theme.pattern;
+    if (p === 'aurora') {
       for (let i = 0; i < 3; i++) {
-        const ag = ctx.createLinearGradient(0, S * (0.1 + i * 0.14), S, S * (0.45 + i * 0.1));
-        ag.addColorStop(0, 'rgba(16,185,129,0)'); ag.addColorStop(0.45, 'rgba(52,211,153,0.16)');
-        ag.addColorStop(0.65, 'rgba(20,184,166,0.14)'); ag.addColorStop(1, 'rgba(16,185,129,0)');
+        const ag = ctx.createLinearGradient(0, S * (0.08 + i * 0.16), S, S * (0.45 + i * 0.12));
+        ag.addColorStop(0, 'rgba(' + bcnRgb + ',0)'); ag.addColorStop(0.5, 'rgba(' + rimRgb + ',0.2)'); ag.addColorStop(1, 'rgba(' + bcnRgb + ',0)');
         ctx.fillStyle = ag; ctx.fillRect(0, 0, S, S);
       }
-      for (let i = 0; i < 42; i++) {
-        const x = rnd() * S, y = S * 0.18 + rnd() * S * 0.78, r = 0.8 + rnd() * 1.8;
-        ctx.fillStyle = 'rgba(248,224,132,' + (0.35 + rnd() * 0.6) + ')';
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = 'rgba(248,236,165,' + (0.35 + rnd() * 0.55) + ')';
+        ctx.beginPath(); ctx.arc(rnd() * S, S * 0.15 + rnd() * S * 0.8, 0.8 + rnd() * 1.6, 0, Math.PI * 2); ctx.fill();
       }
-    } else if (idx === 2) {
-      g.addColorStop(0, '#160706'); g.addColorStop(0.58, '#280b08'); g.addColorStop(1, '#3b120c');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-      const hz = ctx.createRadialGradient(S * 0.5, S * 1.02, 12, S * 0.5, S * 0.96, S * 0.78);
-      hz.addColorStop(0, 'rgba(255,140,42,0.44)'); hz.addColorStop(0.45, 'rgba(220,68,26,0.2)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (p === 'embers' || p === 'desert') {
+      const hz = ctx.createRadialGradient(S * 0.5, S * 1.0, 12, S * 0.5, S * 0.96, S * 0.78);
+      hz.addColorStop(0, 'rgba(' + rimRgb + ',' + (p === 'embers' ? '0.45)' : '0.32)'));
+      hz.addColorStop(0.5, 'rgba(' + bcnRgb + ',0.16)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = hz; ctx.fillRect(0, 0, S, S);
-      for (let i = 0; i < 52; i++) {
-        const x = rnd() * S, y = S * 0.15 + rnd() * S * 0.85, r = 0.7 + rnd() * 1.6;
-        ctx.fillStyle = rnd() > 0.35 ? 'rgba(255,168,68,' + (0.4 + rnd() * 0.55) + ')' : 'rgba(255,232,165,0.85)';
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      if (p === 'desert') {
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.beginPath(); ctx.moveTo(0, S); ctx.quadraticCurveTo(S * 0.35, S * 0.74, S * 0.72, S * 0.86);
+        ctx.quadraticCurveTo(S * 0.88, S * 0.8, S, S * 0.84); ctx.lineTo(S, S); ctx.closePath(); ctx.fill();
+      }
+      for (let i = 0; i < 48; i++) {
+        ctx.fillStyle = 'rgba(255,220,130,' + (0.3 + rnd() * 0.6) + ')';
+        ctx.beginPath(); ctx.arc(rnd() * S, S * 0.15 + rnd() * S * 0.85, 0.7 + rnd() * 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (p === 'frost' || p === 'sakura') {
+      const hg = ctx.createRadialGradient(S * 0.5, S * 0.25, 10, S * 0.5, S * 0.35, S * 0.7);
+      hg.addColorStop(0, 'rgba(' + rimRgb + ',0.24)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = hg; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 50; i++) {
+        ctx.fillStyle = p === 'sakura' ? 'rgba(255,205,232,' + (0.4 + rnd() * 0.5) + ')' : 'rgba(230,246,255,' + (0.35 + rnd() * 0.55) + ')';
+        const x = rnd() * S, y = rnd() * S, r = 0.9 + rnd() * 2;
+        ctx.beginPath();
+        if (p === 'sakura') ctx.ellipse(x, y, r * 1.35, r * 0.75, rnd() * Math.PI, 0, Math.PI * 2);
+        else ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p === 'storm') {
+      ctx.strokeStyle = 'rgba(' + rimRgb + ',0.28)'; ctx.lineWidth = 2;
+      for (let b = 0; b < 3; b++) {
+        let bx = S * (0.2 + b * 0.3 + (rnd() - 0.5) * 0.1), by = 0;
+        ctx.beginPath(); ctx.moveTo(bx, by);
+        for (let s = 0; s < 5; s++) { bx += (rnd() - 0.5) * 26; by += S * 0.16; ctx.lineTo(bx, by); }
+        ctx.stroke();
+      }
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = 'rgba(220,238,255,' + (0.25 + rnd() * 0.45) + ')';
+        ctx.beginPath(); ctx.arc(rnd() * S, rnd() * S * 0.85, 0.7 + rnd() * 1.3, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (p === 'celestial') {
+      const sun = ctx.createRadialGradient(S * 0.5, S * 0.32, 8, S * 0.5, S * 0.32, S * 0.65);
+      sun.addColorStop(0, 'rgba(255,244,185,0.42)'); sun.addColorStop(0.42, 'rgba(' + bcnRgb + ',0.18)'); sun.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sun; ctx.fillRect(0, 0, S, S);
+      ctx.strokeStyle = 'rgba(255,235,165,0.18)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(S * 0.5, S * 0.32, S * 0.24, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 64; i++) {
+        ctx.fillStyle = rnd() > 0.3 ? 'rgba(255,248,215,' + (0.35 + rnd() * 0.6) + ')' : 'rgba(' + rimRgb + ',0.85)';
+        ctx.beginPath(); ctx.arc(rnd() * S, rnd() * S, 0.6 + rnd() * 1.5, 0, Math.PI * 2); ctx.fill();
       }
     } else {
-      g.addColorStop(0, '#0d051a'); g.addColorStop(0.55, '#1b092d'); g.addColorStop(1, '#2b0e44');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-      const vn = ctx.createRadialGradient(S * 0.5, S * 0.36, 10, S * 0.5, S * 0.42, S * 0.65);
-      vn.addColorStop(0, 'rgba(168,85,247,0.34)'); vn.addColorStop(0.5, 'rgba(242,193,78,0.1)'); vn.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = vn; ctx.fillRect(0, 0, S, S);
-      for (let i = 0; i < 64; i++) {
-        const x = rnd() * S, y = rnd() * S * 0.9, r = 0.6 + rnd() * 1.5;
-        ctx.fillStyle = rnd() > 0.3 ? 'rgba(232,205,255,' + (0.35 + rnd() * 0.6) + ')' : 'rgba(242,205,112,0.85)';
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      // stars / nebula / abyss
+      const neb = ctx.createRadialGradient(S * (0.35 + rnd() * 0.3), S * (0.3 + rnd() * 0.25), 10, S * 0.5, S * 0.42, S * 0.64);
+      neb.addColorStop(0, 'rgba(' + bcnRgb + ',0.32)'); neb.addColorStop(0.5, 'rgba(' + rimRgb + ',0.12)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = neb; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 60; i++) {
+        ctx.fillStyle = rnd() > 0.28 ? 'rgba(235,240,255,' + (0.3 + rnd() * 0.6) + ')' : 'rgba(' + rimRgb + ',0.82)';
+        ctx.beginPath(); ctx.arc(rnd() * S, rnd() * S * 0.9, 0.6 + rnd() * 1.4, 0, Math.PI * 2); ctx.fill();
       }
     }
     const THREE = global.THREE, tex = new THREE.CanvasTexture(c);
@@ -360,6 +443,10 @@
     THEME: THEME,
     TRAITS: TRAITS,
     STAGE_THEMES: STAGE_THEMES,
+    RARITY_META: RARITY_META,
+    ITEMS: ITEMS,
+    ITEM_MAP: ITEM_MAP,
+    rollItemDrop: rollItemDrop,
     sfx: sfx,
     glowTex: glowTex,
     ringTex: ringTex,

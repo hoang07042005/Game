@@ -18,7 +18,7 @@
     { id: "knife-hit", title: "Knife Hit — Phóng Dao Khúc Gỗ", category: "Hành động", badge: "36 Skin Dao", url: "games/knife-hit.html", logo: "images/hub/logo-knife-hit.jpg", banner: "images/hub/banner-knife-hit.jpg", icon: "images/hub/logo-knife-hit.jpg", image: "images/hub/banner-knife-hit.jpg" },
     { id: "suika-merge", title: "Suika Merge — Ghép Hoa Quả Vật Lý", category: "Giải đố", badge: "16 Bậc Quả", url: "games/suika-merge.html", logo: "images/hub/logo-suika-merge.jpg", banner: "images/hub/banner-suika-merge.jpg", icon: "images/hub/logo-suika-merge.jpg", image: "images/hub/banner-suika-merge.jpg" },
     { id: "evoclash", title: "EvoClash VN — Đấu Trường Tiến Hóa", category: "Hành động", badge: "36 Cấp Độ", url: "games/evoclash.html", logo: "images/hub/logo-evoclash.jpg", banner: "images/hub/banner-evoclash.jpg", icon: "images/hub/logo-evoclash.jpg", image: "images/hub/banner-evoclash.jpg" },
-    { id: "mini-auto-chess", title: "Cờ Nhân Phẩm Mini 3D", category: "Chiến thuật", badge: "10 Vòng + Boss", url: "games/mini-auto-chess.html", logo: "images/hub/logo-mini-auto-chess.jpg", banner: "images/hub/banner-mini-auto-chess.jpg", icon: "images/hub/logo-mini-auto-chess.jpg", image: "images/hub/banner-mini-auto-chess.jpg" },
+    { id: "mini-auto-chess", title: "Cờ Nhân Phẩm Mini 3D", category: "Chiến thuật", badge: "20 Cấp · 200 Màn", url: "games/mini-auto-chess.html", logo: "images/hub/logo-mini-auto-chess.jpg", banner: "images/hub/banner-mini-auto-chess.jpg", icon: "images/hub/logo-mini-auto-chess.jpg", image: "images/hub/banner-mini-auto-chess.jpg" },
   ];
 
   const nowMs = () => (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
