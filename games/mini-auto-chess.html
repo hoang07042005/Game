@@ -402,32 +402,31 @@
         } catch (e) {}
       }
 
-      // Three.js scene (fast mobile config: no real-time shadow map, uses MacModels contact shadows)
+      // Three.js scene (razor-sharp HiDPI, zero haze, rich bold colors)
       var canvas = document.getElementById('gameCanvas');
-      var isMobile = Math.min(window.innerWidth, window.innerHeight) < 700 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
-      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !isMobile, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = false;
       renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMapping = THREE.LinearToneMapping;
+      renderer.toneMappingExposure = 1.0;
 
       var scene = new THREE.Scene();
       scene.background = new THREE.Color(0x070d19);
-      scene.fog = new THREE.FogExp2(0x070d19, 0.026);
+      scene.fog = null;
 
       var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
       var camAngle = 0, camTargetAngle = 0, camShake = 0, camDist = 14.5, camElev = 11.2, camLookZ = 0.6;
       var camZoom = 1, camTargetZoom = 1;
       function clampZoom(z) { return Math.max(0.65, Math.min(1.55, z)); }
 
-      // Bright balanced Hextech 3-point lighting (vivid KayKit colors, no muddy dark sides)
-      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b4252, 0.95));
-      var keyLight = new THREE.DirectionalLight(0xfff5e4, 1.65);
-      keyLight.position.set(-6, 15, 12);
+      // Crisp high-contrast lighting (bold deep KayKit colors, sharp shading)
+      scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x1e2536, 0.58));
+      var keyLight = new THREE.DirectionalLight(0xfff4e0, 1.35);
+      keyLight.position.set(-6, 16, 12);
       scene.add(keyLight);
-      var rimLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
-      rimLight.position.set(8, 10, 8);
+      var rimLight = new THREE.DirectionalLight(0x60a5fa, 0.55);
+      rimLight.position.set(9, 9, -8);
       scene.add(rimLight);
 
       var arena = M.buildArena(scene, COLS, ROWS, TILE_SIZE);

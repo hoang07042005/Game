@@ -239,21 +239,24 @@
       var m = node.material.clone();
       if (m.map && global.THREE && THREE.sRGBEncoding !== undefined) {
         m.map.encoding = THREE.sRGBEncoding;
+        m.map.generateMipmaps = true;
+        m.map.anisotropy = 4;
         m.map.needsUpdate = true;
       }
-      if (typeof m.roughness === 'number') m.roughness = 0.58;
-      if (typeof m.metalness === 'number') m.metalness = 0.0;
+      if (typeof m.roughness === 'number') m.roughness = 0.62;
+      if (typeof m.metalness === 'number') m.metalness = 0.05;
       if (m.metalnessMap) m.metalnessMap = null;
-      if (def.tint && m.color) {
-        m.color.lerp(new THREE.Color(def.tint), 0.2);
+      if (m.color) {
+        if (def.tint) m.color.lerp(new THREE.Color(def.tint), 0.32);
+        else m.color.setHex(0xf5f5f5);
       }
       if (m.map) {
         m.emissiveMap = m.map;
         m.emissive = new THREE.Color(0xffffff);
-        m.emissiveIntensity = def.role === 'boss' ? 0.34 : 0.28;
+        m.emissiveIntensity = def.role === 'boss' ? 0.1 : 0.04;
       } else if (def.emissiveTint && m.emissive) {
         m.emissive.setHex(def.emissiveTint);
-        m.emissiveIntensity = def.role === 'boss' ? 0.34 : 0.2;
+        m.emissiveIntensity = def.role === 'boss' ? 0.1 : 0.04;
       }
       node.material = m;
       if (clonedMats) clonedMats.push(m);
@@ -276,8 +279,8 @@
     offRenderer.setSize(size, size);
     offRenderer.setPixelRatio(1);
     offRenderer.outputEncoding = THREE.sRGBEncoding;
-    offRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-    offRenderer.toneMappingExposure = 1.15;
+    offRenderer.toneMapping = THREE.LinearToneMapping;
+    offRenderer.toneMappingExposure = 1.0;
 
     var pScene = new THREE.Scene();
     var pCam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
