@@ -10,109 +10,337 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    /* ===== Self-contained CSS (zero reliance on missing Tailwind classes) ===== */
+    *, *::before, *::after { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       overflow: hidden; background: #090a0d;
-      font-family: 'Inter', sans-serif; color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
     }
-    #game-root { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
-    #webgl-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+    .dm-hidden { display: none !important; }
+    #game-root { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
+    #webgl-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 
+    /* Shared Glass / Cards / Buttons */
     .glass-panel {
-      background: rgba(15, 16, 20, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(13, 15, 22, 0.86);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      border-radius: 14px;
     }
     .card-dark {
-      background: rgba(23, 25, 31, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(23, 26, 35, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
     }
     .btn-fire {
-      background: linear-gradient(135deg, #FF4E00 0%, #FF6A1A 100%);
-      color: #fff;
-      font-weight: 800;
-      box-shadow: 0 4px 18px rgba(255, 78, 0, 0.38);
+      background: linear-gradient(135deg, #ff4e00 0%, #ff731c 100%);
+      color: #fff; font-weight: 800; border: none; border-radius: 10px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 78, 0, 0.38);
       transition: transform 0.12s ease, filter 0.15s ease;
     }
     .btn-fire:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
     .btn-fire:active:not(:disabled) { transform: translateY(1px); }
     .btn-fire:disabled { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.6); }
+    .btn-ghost {
+      background: rgba(23, 26, 35, 0.92); color: #e5e7eb; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .btn-ghost:hover { border-color: rgba(255, 106, 26, 0.7); color: #fff; background: rgba(38, 24, 18, 0.95); }
+    .hub-link {
+      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+      padding: 6px 10px; font-size: 11px; font-weight: 800; color: #fdba74;
+      background: rgba(23, 26, 35, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .hub-link:hover { border-color: rgba(255, 106, 26, 0.75); color: #fff; background: rgba(38, 24, 18, 0.94); }
 
+    /* World labels & drill progress */
+    #floating-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+    .world-label {
+      position: absolute; pointer-events: none; transform: translate(-50%, -50%);
+      font-weight: 800; font-size: 13px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      white-space: nowrap; z-index: 25;
+    }
+    #drill-progress-wrap {
+      position: absolute; pointer-events: none; transform: translate(-50%, -100%);
+      z-index: 24; display: none; min-width: 128px; padding: 6px 9px; text-align: center; border-radius: 10px;
+    }
+    #drill-target-name { font-size: 11px; font-weight: 800; color: #fcd34d; margin-bottom: 4px; }
+    .drill-bar-bg { width: 100%; height: 7px; background: rgba(0, 0, 0, 0.8); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16); }
+    #drill-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #fcd34d); }
+
+    /* Top HUD */
+    #hud-top {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 30;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    #hud-vitals {
+      pointer-events: auto; padding: 9px 11px; min-width: 230px; max-width: 270px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .vitals-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    #hud-depth { font-size: 17px; font-weight: 900; color: #fb923c; line-height: 1; }
+    #hud-stratum {
+      font-size: 10px; font-weight: 700; color: #e5e7eb; padding: 2px 7px;
+      border-radius: 99px; background: rgba(255, 255, 255, 0.1);
+      max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .vital-row { display: flex; flex-direction: column; gap: 2px; border-radius: 7px; padding: 2px 3px; border: 1px solid transparent; }
+    .vital-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; color: #e5e7eb; }
+    .vital-track { width: 100%; height: 8px; background: rgba(0, 0, 0, 0.78); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); }
+    #hud-o2-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #06b6d4, #7dd3fc); transition: width 0.1s linear; }
+    #hud-cargo-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.15s ease; }
+    .vitals-foot {
+      display: flex; justify-content: space-between; font-size: 10px; color: #9ca3af;
+      padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .lbl-cyan { color: #22d3ee; } .lbl-amber { color: #fbbf24; }
+    .lbl-emerald { color: #34d399; } .lbl-orange { color: #fb923c; }
+
+    /* Outpost prompt */
+    #outpost-prompt {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 33;
+      pointer-events: auto; display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px; border-color: rgba(249, 115, 22, 0.65); white-space: nowrap;
+    }
+    .ping-dot { width: 8px; height: 8px; border-radius: 50%; background: #f97316; animation: dmPing 1s infinite; flex-shrink: 0; }
+    .prompt-text { font-size: 11px; font-weight: 700; color: #ffedd5; }
+    .prompt-kbd { padding: 1px 5px; background: rgba(255, 255, 255, 0.16); border-radius: 4px; color: #fff; font-size: 10px; }
+    #btn-open-outpost { padding: 5px 10px; font-size: 11px; }
+
+    /* Top-right controls + minimap */
+    #hud-right { pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .top-btn-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+    #hud-money-box { padding: 4px 10px; border-radius: 10px; display: flex; align-items: baseline; gap: 5px; }
+    .money-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: #9ca3af; font-weight: 700; }
+    #hud-money { font-size: 15px; font-weight: 900; color: #34d399; line-height: 1.1; }
+    .top-tool-btn { padding: 6px 8px; font-size: 11px; border-radius: 10px; white-space: nowrap; }
+    #btn-autodrill { color: #67e8f9; }
+    #minimap-wrap { padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 12px; }
+    .radar-tip { display: flex; justify-content: space-between; width: 100%; font-size: 9px; font-weight: 700; color: #9ca3af; padding: 0 2px; gap: 8px; }
+    #minimap-canvas { display: block; width: 132px; height: 132px; border-radius: 9px; background: #07080c; border: 1px solid rgba(255, 255, 255, 0.12); }
+
+    /* Bottom 5-slot Gadget Hotbar */
+    #hud-bottom {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 30;
+      display: flex; align-items: center; gap: 6px; pointer-events: auto;
+    }
     .hotbar-btn {
-      background: rgba(18, 20, 26, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: all 0.14s ease;
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 66px; padding: 6px 8px; border-radius: 11px; cursor: pointer;
+      background: rgba(16, 18, 25, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); color: #f3f4f6;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
     }
-    .hotbar-btn:hover {
-      border-color: #FF5722;
-      background: rgba(38, 24, 18, 0.95);
-      transform: translateY(-2px);
-    }
+    .hotbar-btn:hover { border-color: #ff5722; background: rgba(38, 24, 18, 0.95); transform: translateY(-2px); }
     .hotbar-btn:active { transform: translateY(1px); }
+    .hb-key { position: absolute; top: 3px; left: 5px; font-size: 9px; font-weight: 900; color: #fb923c; }
+    .hb-icon { font-size: 18px; line-height: 1.1; }
+    .hb-label { font-size: 9px; font-weight: 700; color: #d1d5db; margin-top: 2px; white-space: nowrap; }
+    .hb-qty { font-size: 11px; font-weight: 900; color: #fff; line-height: 1.1; }
+
+    /* On-Screen Controls (Joystick + Action Cluster) */
+    #touch-controls { position: fixed; inset: 0; pointer-events: none; z-index: 29; }
+    #touch-controls.controls-off { display: none !important; }
+    #joystick-zone {
+      position: fixed; bottom: 14px; left: 14px; width: 116px; height: 116px;
+      pointer-events: auto; touch-action: none; border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 36, 52, 0.52) 0%, rgba(12, 15, 22, 0.72) 72%);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65), 0 6px 20px rgba(0, 0, 0, 0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #joystick-knob {
+      width: 46px; height: 46px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle at 35% 30%, #ff8542 0%, #ff4e00 72%, #b83200 100%);
+      border: 2px solid rgba(255, 232, 210, 0.75);
+      box-shadow: 0 4px 14px rgba(255, 78, 0, 0.55);
+      transform: translate(0px, 0px);
+    }
+    .joy-arrow { position: absolute; font-size: 10px; font-weight: 900; color: rgba(255, 255, 255, 0.45); pointer-events: none; }
+    .joy-n { top: 6px; left: 50%; transform: translateX(-50%); }
+    .joy-s { bottom: 6px; left: 50%; transform: translateX(-50%); }
+    .joy-w { left: 8px; top: 50%; transform: translateY(-50%); }
+    .joy-e { right: 8px; top: 50%; transform: translateY(-50%); }
+
+    #action-zone {
+      position: fixed; bottom: 14px; right: 14px; pointer-events: auto;
+      display: grid; grid-template-columns: 44px 44px 64px; grid-template-rows: 40px 64px;
+      gap: 6px; align-items: end; justify-items: center;
+    }
+    .touch-btn {
+      background: rgba(15, 19, 28, 0.74); border: 1.5px solid rgba(255, 255, 255, 0.24);
+      color: #f3f4f6; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; cursor: pointer; border-radius: 12px;
+      transition: background 0.1s ease, transform 0.08s ease, border-color 0.12s ease;
+    }
+    .touch-btn:active, .touch-btn.active { background: rgba(255, 87, 34, 0.78); border-color: #ffab73; transform: scale(0.93); }
+    #act-cam-l, #act-cam-r { width: 42px; height: 36px; font-size: 16px; }
+    #act-outpost {
+      grid-column: 1 / 3; width: 92px; height: 50px; font-size: 11px;
+      color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35);
+    }
+    #act-outpost.near-outpost {
+      background: rgba(234, 88, 12, 0.85); border-color: #fed7aa; color: #fff;
+      box-shadow: 0 0 18px rgba(255, 87, 34, 0.7);
+    }
+    #act-drill {
+      grid-column: 3; grid-row: 1 / 3; width: 64px; height: 64px; border-radius: 50%;
+      font-size: 11px; border: 2px solid rgba(251, 146, 60, 0.75);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 115, 28, 0.88), rgba(154, 52, 18, 0.86));
+      box-shadow: 0 6px 20px rgba(255, 78, 0, 0.45);
+    }
+
+    /* Fullscreen Modal Backdrops */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+      background: rgba(6, 8, 12, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      padding: 12px;
+    }
+    #webgl-fallback { z-index: 65; background: #090a0d; }
+    #rotate-hint {
+      position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
+      background: rgba(6, 8, 12, 0.92); backdrop-filter: blur(10px); padding: 18px;
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #rotate-hint.show-hint { display: flex; }
+    }
+    .rotate-card { max-width: 340px; width: 100%; padding: 24px; text-align: center; border-color: rgba(249, 115, 22, 0.5); }
+
+    /* Menu Card */
+    .menu-card {
+      max-width: 600px; width: 100%; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+      padding: 20px 22px; border-radius: 22px; border-color: rgba(249, 115, 22, 0.4);
+    }
+    .menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .menu-brand { display: flex; align-items: center; gap: 12px; }
+    .menu-logo {
+      width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
+    }
+    .menu-title { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.02em; color: #fff; line-height: 1.15; }
+    .menu-sub { margin: 2px 0 0; font-size: 11px; color: #d1d5db; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 14px 0; font-size: 11px; color: #d1d5db; line-height: 1.45; }
+    .menu-grid .card-dark { padding: 10px 11px; }
+    .menu-card-title { font-weight: 800; margin-bottom: 3px; font-size: 11px; }
+    .menu-actions { display: flex; gap: 10px; }
+    .menu-actions button { flex: 1; padding: 12px 14px; font-size: 14px; border-radius: 12px; }
+    #btn-continue { color: #fdba74; }
+
+    /* Outpost Modal */
+    .outpost-card {
+      max-width: 780px; width: 100%; max-height: 92vh; max-height: 92dvh;
+      display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; border-color: rgba(249, 115, 22, 0.42);
+    }
+    .outpost-head {
+      padding: 12px 16px; background: #101218; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .outpost-title { margin: 0; font-size: 16px; font-weight: 900; color: #fff; }
+    .outpost-sub { margin: 2px 0 0; font-size: 11px; color: #9ca3af; }
+    .outpost-head-right { display: flex; align-items: center; gap: 10px; }
+    #shop-money { font-size: 17px; font-weight: 900; color: #34d399; }
+    #btn-close-outpost { width: 34px; height: 34px; font-size: 15px; }
+    .outpost-tabs {
+      display: flex; gap: 6px; padding: 8px 14px 0; background: #13151c;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1); overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 8px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+      background: transparent; border: none; border-bottom: 2px solid transparent; color: #9ca3af;
+      border-radius: 8px 8px 0 0;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.tab-active { color: #fb923c; border-bottom-color: #f97316; background: rgba(249, 115, 22, 0.08); }
+    .outpost-body { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .section-title { margin: 0 0 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cargo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    #btn-sell-all { padding: 7px 14px; font-size: 12px; }
+    #cargo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; font-size: 12px; }
+    .cargo-item { background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .cargo-empty { grid-column: 1 / -1; color: #6b7280; font-style: italic; padding: 6px 0; }
+    #gadgets-list, #strata-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    #upgrades-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    .shop-row { padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .shop-row-info { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+    .shop-icon { font-size: 22px; line-height: 1; flex-shrink: 0; }
+    .shop-name { font-size: 13px; font-weight: 800; color: #fff; }
+    .shop-desc { font-size: 11px; color: #9ca3af; margin-top: 2px; line-height: 1.35; }
+    .shop-buy { padding: 7px 12px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+    .stratum-card { padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .stratum-current { border-color: rgba(249, 115, 22, 0.78); }
+    .outpost-foot {
+      padding: 10px 16px; background: #101218; border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    #btn-reset-save { background: none; border: none; color: #fb7185; font-size: 11px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    #btn-close-outpost-2 { padding: 8px 16px; font-size: 12px; }
+
+    /* Event / Fallback Cards */
+    .event-card { max-width: 410px; width: 100%; padding: 22px; text-align: center; border-radius: 18px; border-color: rgba(249, 115, 22, 0.45); }
+    .event-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .event-actions button, .event-actions a { padding: 10px 18px; font-size: 13px; }
 
     @keyframes pulseRed {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); border-color: rgba(239, 68, 68, 0.9); }
-      50% { box-shadow: 0 0 16px 3px rgba(239, 68, 68, 0.85); border-color: #f87171; }
+      50% { box-shadow: 0 0 14px 3px rgba(239, 68, 68, 0.85); border-color: #f87171; }
     }
     .o2-danger { animation: pulseRed 0.85s infinite; }
+    @keyframes dmPing { 0% { transform: scale(1); opacity: 1; } 75%, 100% { transform: scale(1.9); opacity: 0; } }
 
-    .world-label {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      font-weight: 800;
-      font-size: 13px;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
-      white-space: nowrap;
-      z-index: 25;
-    }
-
-    #drill-progress-wrap {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%);
-      z-index: 24;
-      display: none;
-    }
-
-    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #101116; }
     ::-webkit-scrollbar-thumb { background: #333845; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #FF5722; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff5722; }
 
-    .hub-link {
-      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    /* ===== Responsive Compact Landscape (640x360 - 915x412) ===== */
+    @media (max-height: 520px), (max-width: 900px) {
+      #hud-top { top: 6px; left: 6px; right: 6px; }
+      #hud-vitals { min-width: 168px; max-width: 184px; padding: 6px 8px; gap: 3px; border-radius: 11px; }
+      #hud-depth { font-size: 13px; }
+      #hud-stratum { font-size: 9px; max-width: 100px; padding: 1px 5px; }
+      .vital-labels { font-size: 9px; }
+      .vital-track { height: 6px; }
+      .vitals-foot { font-size: 9px; padding-top: 2px; }
+      #hud-money-box { padding: 3px 7px; }
+      .money-lbl { display: none; }
+      #hud-money { font-size: 13px; }
+      .hub-link { padding: 4px 7px; font-size: 10px; }
+      .top-tool-btn { padding: 4px 6px; font-size: 10px; }
+      #minimap-canvas { width: 92px; height: 92px; }
+      .radar-tip { display: none; }
+      #outpost-prompt { top: 44px; padding: 4px 8px; gap: 6px; }
+      .prompt-text { font-size: 10px; }
+      #hud-bottom { bottom: 6px; gap: 4px; }
+      .hotbar-btn { min-width: 48px; padding: 4px 5px; border-radius: 9px; }
+      .hb-icon { font-size: 15px; }
+      .hb-label { font-size: 8px; }
+      .hb-qty { font-size: 9px; }
+      #joystick-zone { bottom: 8px; left: 8px; width: 102px; height: 102px; }
+      #joystick-knob { width: 40px; height: 40px; }
+      #action-zone { bottom: 8px; right: 8px; grid-template-columns: 38px 38px 56px; grid-template-rows: 34px 56px; gap: 5px; }
+      #act-cam-l, #act-cam-r { width: 36px; height: 32px; font-size: 14px; }
+      #act-outpost { width: 80px; height: 44px; font-size: 10px; }
+      #act-drill { width: 56px; height: 56px; font-size: 10px; }
+      .menu-card { padding: 12px 14px; }
+      .menu-grid { margin: 8px 0; gap: 6px; font-size: 10px; }
+      .menu-title { font-size: 18px; }
+      .menu-actions button { padding: 9px 12px; font-size: 12px; }
+      .outpost-head { padding: 8px 12px; }
+      .outpost-body { padding: 10px 12px; }
+      .outpost-foot { padding: 7px 12px; }
     }
-    .hub-link:hover { border-color: rgba(255, 106, 26, 0.7); color: #fff; background: rgba(38, 24, 18, 0.92); }
-    .touch-btn {
-      background: rgba(15, 18, 26, 0.62); border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #f3f4f6; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      touch-action: none; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; transition: background 0.1s ease, transform 0.08s ease;
-    }
-    .touch-btn:active, .touch-btn.active { background: rgba(255, 87, 34, 0.72); border-color: #ffab73; transform: scale(0.94); }
-    #mobile-controls { display: none; }
-    @media (pointer: coarse), (max-width: 768px) {
-      #mobile-controls.show-mobile { display: flex; }
-    }
-    @media (max-width: 640px) {
-      #hud-top { top: 8px; left: 8px; right: 8px; gap: 6px; }
-      #hud-vitals { min-width: 172px !important; max-width: 56vw; padding: 8px 10px !important; gap: 5px !important; }
-      #hud-depth { font-size: 14px !important; }
-      #hud-stratum { font-size: 9px !important; padding: 1px 6px !important; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #minimap-canvas { width: 88px !important; height: 88px !important; }
-      #minimap-wrap { padding: 4px !important; }
-      #minimap-wrap .radar-tip { display: none; }
-      #hud-money-box { padding: 4px 8px !important; }
-      #hud-money { font-size: 14px !important; }
-      #outpost-prompt { position: fixed; top: 142px; left: 50%; transform: translateX(-50%); width: calc(100vw - 16px); max-width: 340px; padding: 6px 10px !important; z-index: 32; justify-content: space-between; }
-      #hud-bottom { bottom: 8px !important; gap: 4px !important; }
-      .hotbar-btn { min-width: 52px !important; padding: 6px 6px !important; }
-      .hotbar-btn .hb-label { font-size: 9px !important; }
+    @media (max-width: 560px) {
+      .menu-grid, #gadgets-list, #strata-list { grid-template-columns: 1fr; }
+      .menu-actions { flex-direction: column; }
     }
   </style>
 </head>
@@ -121,260 +349,238 @@
   <canvas id="webgl-canvas"></canvas>
 
   <!-- World-Space Floating Texts & Drill Progress Bar -->
-  <div id="floating-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-20"></div>
-  <div id="drill-progress-wrap" class="glass-panel rounded-lg px-2.5 py-1.5 min-w-[130px] text-center">
-    <div id="drill-target-name" class="text-[11px] font-extrabold text-amber-300 mb-1">Mạch Vàng</div>
-    <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden border border-white/15">
-      <div id="drill-progress-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-300" style="width: 0%"></div>
+  <div id="floating-layer"></div>
+  <div id="drill-progress-wrap" class="glass-panel">
+    <div id="drill-target-name">Mạch Vàng</div>
+    <div class="drill-bar-bg"><div id="drill-progress-bar"></div></div>
+  </div>
+
+  <!-- Portrait Rotate Hint (Mobile portrait only, dismissable) -->
+  <div id="rotate-hint" class="show-hint">
+    <div class="glass-panel rotate-card">
+      <div style="font-size:40px;margin-bottom:8px;">📱↻</div>
+      <h2 style="margin:0 0 6px;font-size:18px;font-weight:900;color:#fff;">Xoay ngang để chơi tốt nhất</h2>
+      <p style="margin:0 0 14px;font-size:12px;color:#d1d5db;line-height:1.45;">Thợ Mỏ Địa Tầng 3D được tối ưu cho màn hình ngang (Landscape) để nhìn hang động 3D rộng rãi và dễ điều khiển hơn.</p>
+      <div class="event-actions">
+        <button id="btn-force-landscape" class="btn-fire">Chế độ ngang</button>
+        <button id="btn-dismiss-rotate" class="btn-ghost">Chơi tạm</button>
+      </div>
     </div>
   </div>
 
   <!-- WebGL / CDN Fallback -->
-  <div id="webgl-fallback" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-[#090a0d] p-4">
-    <div class="glass-panel rounded-2xl max-w-md w-full p-6 text-center border-rose-500/40">
-      <div class="text-4xl mb-3">⚠️</div>
-      <h2 class="text-xl font-black text-white mb-2">Không thể tải đồ họa 3D</h2>
-      <p id="webgl-fallback-msg" class="text-sm text-gray-300 mb-5">Không tải được thư viện Three.js từ CDN hoặc trình duyệt không hỗ trợ WebGL. Vui lòng kiểm tra kết nối mạng và thử lại.</p>
-      <div class="flex gap-3 justify-center">
-        <button id="btn-retry-3d" onclick="location.reload()" class="btn-fire px-5 py-2.5 rounded-xl text-sm">Thử lại</button>
-        <a href="../index.html" class="hub-link card-dark px-5 py-2.5 rounded-xl text-sm font-bold text-gray-200">← Hub</a>
+  <div id="webgl-fallback" class="modal-backdrop dm-hidden">
+    <div class="glass-panel event-card" style="border-color:rgba(244,63,94,0.5);">
+      <div style="font-size:40px;margin-bottom:10px;">⚠️</div>
+      <h2 style="margin:0 0 8px;font-size:20px;font-weight:900;color:#fff;">Không thể tải đồ họa 3D</h2>
+      <p id="webgl-fallback-msg" style="margin:0 0 18px;font-size:13px;color:#d1d5db;line-height:1.45;">Không tải được thư viện Three.js từ CDN hoặc trình duyệt không hỗ trợ WebGL. Vui lòng kiểm tra kết nối mạng và thử lại.</p>
+      <div class="event-actions">
+        <button id="btn-retry-3d" onclick="location.reload()" class="btn-fire">Thử lại</button>
+        <a href="../index.html" class="hub-link" style="padding:10px 18px;font-size:13px;">← Hub</a>
       </div>
     </div>
   </div>
 
   <!-- TOP HUD -->
-  <div id="hud-top" class="hidden fixed top-3 left-3 right-3 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+  <div id="hud-top" class="dm-hidden">
     <!-- Left Vitals -->
-    <div id="hud-vitals" class="glass-panel rounded-2xl p-3 flex flex-col gap-2 min-w-[245px] sm:min-w-[275px] pointer-events-auto">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <a href="../index.html" class="hub-link card-dark px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-bold text-orange-300 shrink-0" title="Về GameHub">← Hub</a>
-          <span id="hud-depth" class="text-lg font-black text-orange-400 shrink-0">-20m</span>
-          <span id="hud-stratum" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-gray-200">Tầng 1: Hang Đất Đá</span>
-        </div>
+    <div id="hud-vitals" class="glass-panel">
+      <div class="vitals-head">
+        <span id="hud-depth">-20m</span>
+        <span id="hud-stratum">Tầng 1: Hang Đất Đá</span>
       </div>
-
-      <!-- O2 -->
-      <div id="hud-o2-wrap" class="rounded-lg p-1 -m-1 border border-transparent">
-        <div class="flex justify-between text-[11px] font-bold mb-0.5">
-          <span class="text-cyan-400">🫧 OXI (O₂)</span>
-          <span id="hud-o2-val" class="text-gray-200">100 / 100</span>
+      <div id="hud-o2-wrap" class="vital-row">
+        <div class="vital-labels">
+          <span class="lbl-cyan">🫧 OXI (O₂)</span>
+          <span id="hud-o2-val">100 / 100</span>
         </div>
-        <div class="w-full h-2.5 bg-black/75 rounded-full overflow-hidden border border-white/10">
-          <div id="hud-o2-bar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 transition-all duration-100" style="width: 100%"></div>
-        </div>
+        <div class="vital-track"><div id="hud-o2-bar"></div></div>
       </div>
-
-      <!-- Cargo -->
-      <div>
-        <div class="flex justify-between text-[11px] font-bold mb-0.5">
-          <span class="text-amber-400">🎒 TẢI TRỌNG QUẶNG</span>
-          <span id="hud-cargo-val" class="text-gray-200">0 / 24 kg</span>
+      <div class="vital-row">
+        <div class="vital-labels">
+          <span class="lbl-amber">🎒 QUẶNG</span>
+          <span id="hud-cargo-val">0 / 24 kg</span>
         </div>
-        <div class="w-full h-2 bg-black/75 rounded-full overflow-hidden border border-white/10">
-          <div id="hud-cargo-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width: 0%"></div>
-        </div>
+        <div class="vital-track"><div id="hud-cargo-bar"></div></div>
       </div>
-
-      <!-- Stability & Drill Tier -->
-      <div class="flex items-center justify-between text-[11px] pt-1 border-t border-white/10">
-        <span class="text-gray-400">Địa chất: <b id="hud-stability" class="text-emerald-400">Ổn định</b></span>
-        <span class="text-gray-400">Khoan: <b id="hud-drill-tier" class="text-orange-400">Cấp 1</b></span>
+      <div class="vitals-foot">
+        <span>Địa chất: <b id="hud-stability" class="lbl-emerald">Ổn định</b></span>
+        <span>Khoan: <b id="hud-drill-tier" class="lbl-orange">Cấp 1</b></span>
       </div>
     </div>
 
     <!-- Center Outpost Prompt -->
-    <div id="outpost-prompt" class="hidden glass-panel rounded-2xl px-4 py-2.5 border-orange-500/50 flex items-center gap-3 pointer-events-auto">
-      <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
-      <span class="text-xs sm:text-sm font-bold text-orange-100">Trạm Thang Máy — Nhấn <kbd class="px-1.5 py-0.5 bg-white/15 rounded text-white">E</kbd> để Nâng Cấp & Chuyển Tầng</span>
-      <button id="btn-open-outpost" class="btn-fire px-3.5 py-1.5 rounded-lg text-xs">Mở Trạm</button>
+    <div id="outpost-prompt" class="glass-panel dm-hidden">
+      <span class="ping-dot"></span>
+      <span class="prompt-text">Trạm Thang Máy <kbd class="prompt-kbd">E</kbd></span>
+      <button id="btn-open-outpost" class="btn-fire">Mở Trạm</button>
     </div>
 
-    <!-- Right Money + Minimap -->
-    <div class="flex flex-col items-end gap-1.5 sm:gap-2 pointer-events-auto">
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <div id="hud-money-box" class="glass-panel rounded-xl px-3.5 py-2 flex items-center gap-3">
-          <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-gray-400 font-bold hidden sm:block">Ngân sách</div>
-            <div id="hud-money" class="text-lg font-black text-emerald-400">$150</div>
-          </div>
+    <!-- Right Cluster + Toggleable Minimap -->
+    <div id="hud-right">
+      <div class="top-btn-row">
+        <a href="../index.html" class="hub-link" title="Về GameHub">← Hub</a>
+        <div id="hud-money-box" class="glass-panel">
+          <span class="money-lbl">Ngân sách</span>
+          <span id="hud-money">$150</span>
         </div>
-        <button id="btn-autodrill" title="Bật/Tắt Tự Động Khoan khi lại gần" class="glass-panel hover:border-orange-500/60 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold text-cyan-300">⛏️ Auto: BẬT</button>
-        <button id="btn-mute" title="Âm thanh" class="glass-panel hover:border-orange-500/60 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold">🔊</button>
+        <button id="btn-autodrill" class="btn-ghost top-tool-btn" title="Bật/Tắt Tự Động Khoan">⛏️ Auto: BẬT</button>
+        <button id="btn-toggle-map" class="btn-ghost top-tool-btn" title="Ẩn/Hiện Radar">🗺️</button>
+        <button id="btn-toggle-pad" class="btn-ghost top-tool-btn" title="Ẩn/Hiện phím điều khiển ảo">🎮</button>
+        <button id="btn-mute" class="btn-ghost top-tool-btn" title="Âm thanh">🔊</button>
       </div>
-
-      <!-- 2D Tactical Minimap -->
-      <div id="minimap-wrap" class="glass-panel rounded-2xl p-2 flex flex-col items-center gap-1">
-        <div class="radar-tip flex justify-between w-full text-[10px] font-bold text-gray-400 px-1">
+      <div id="minimap-wrap" class="glass-panel">
+        <div class="radar-tip">
           <span>RADAR HANG ĐỘNG</span>
-          <span class="text-cyan-400">Q/E xoay cam</span>
+          <span class="lbl-cyan">Q/E xoay cam</span>
         </div>
-        <canvas id="minimap-canvas" width="150" height="150" class="rounded-xl bg-[#07080b] border border-white/10"></canvas>
+        <canvas id="minimap-canvas" width="150" height="150"></canvas>
       </div>
     </div>
   </div>
 
-  <!-- MOBILE TOUCH CONTROLS (Touch/Narrow viewports only) -->
-  <div id="mobile-controls" class="fixed bottom-20 left-3 right-3 z-30 items-end justify-between pointer-events-none">
-    <div class="grid grid-cols-3 grid-rows-3 gap-1.5 pointer-events-auto" style="width:126px;height:126px;">
-      <div></div>
-      <button id="touch-up" class="touch-btn rounded-xl text-base" aria-label="Tiến">▲</button>
-      <div></div>
-      <button id="touch-left" class="touch-btn rounded-xl text-base" aria-label="Trái">◀</button>
-      <div class="rounded-full bg-white/5 border border-white/10 m-2"></div>
-      <button id="touch-right" class="touch-btn rounded-xl text-base" aria-label="Phải">▶</button>
-      <div></div>
-      <button id="touch-down" class="touch-btn rounded-xl text-base" aria-label="Lùi">▼</button>
-      <div></div>
+  <!-- ON-SCREEN CONTROLS (Virtual Joystick + Action Cluster) -->
+  <div id="touch-controls" class="dm-hidden">
+    <div id="joystick-zone" aria-label="Cần điều khiển di chuyển">
+      <span class="joy-arrow joy-n">▲</span>
+      <span class="joy-arrow joy-s">▼</span>
+      <span class="joy-arrow joy-w">◀</span>
+      <span class="joy-arrow joy-e">▶</span>
+      <div id="joystick-knob"></div>
     </div>
-    <button id="touch-drill" class="touch-btn pointer-events-auto rounded-full w-16 h-16 text-2xl border-orange-400/50 shadow-lg" aria-label="Khoan">⛏️</button>
+    <div id="action-zone">
+      <button id="act-cam-l" class="touch-btn" aria-label="Xoay camera trái">↺</button>
+      <button id="act-cam-r" class="touch-btn" aria-label="Xoay camera phải">↻</button>
+      <button id="act-drill" class="touch-btn" aria-label="Giữ để khoan"><span style="font-size:18px;line-height:1;">⛏️</span><span>KHOAN</span></button>
+      <button id="act-outpost" class="touch-btn" aria-label="Mở trạm thang máy">🏭 TRẠM [E]</button>
+    </div>
   </div>
 
   <!-- BOTTOM HOTBAR (5 Tactical Gadgets) -->
-  <div id="hud-bottom" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 sm:gap-2.5 px-2">
-    <button onclick="useGadget('pillar')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Đặt Cột Chống & Đèn chống sập đá">
-      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">1</span>
-      <span class="text-lg sm:text-xl leading-none">🏗️</span>
-      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Cột Chống</span>
-      <span id="qty-pillar" class="text-[11px] font-black text-white">3</span>
+  <div id="hud-bottom" class="dm-hidden">
+    <button onclick="useGadget('pillar')" class="hotbar-btn" title="Đặt Cột Chống & Đèn chống sập đá">
+      <span class="hb-key">1</span><span class="hb-icon">🏗️</span><span class="hb-label">Cột Chống</span><span id="qty-pillar" class="hb-qty">3</span>
     </button>
-    <button onclick="useGadget('dynamite')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Ném Thuốc Nổ phá đá cứng & vách ngăn">
-      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">2</span>
-      <span class="text-lg sm:text-xl leading-none">🧨</span>
-      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Thuốc Nổ</span>
-      <span id="qty-dynamite" class="text-[11px] font-black text-white">2</span>
+    <button onclick="useGadget('dynamite')" class="hotbar-btn" title="Ném Thuốc Nổ phá đá cứng & vách ngăn">
+      <span class="hb-key">2</span><span class="hb-icon">🧨</span><span class="hb-label">Thuốc Nổ</span><span id="qty-dynamite" class="hb-qty">2</span>
     </button>
-    <button onclick="useGadget('radar')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Quét Radar 3D phát hiện quặng & nguy hiểm">
-      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">3</span>
-      <span class="text-lg sm:text-xl leading-none">📡</span>
-      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Radar 3D</span>
-      <span id="qty-radar" class="text-[11px] font-black text-white">2</span>
+    <button onclick="useGadget('radar')" class="hotbar-btn" title="Quét Radar 3D phát hiện quặng & nguy hiểm">
+      <span class="hb-key">3</span><span class="hb-icon">📡</span><span class="hb-label">Radar 3D</span><span id="qty-radar" class="hb-qty">2</span>
     </button>
-    <button onclick="useGadget('o2pack')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Hồi ngay +45% Oxi">
-      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">4</span>
-      <span class="text-lg sm:text-xl leading-none">🫧</span>
-      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Bình O₂</span>
-      <span id="qty-o2pack" class="text-[11px] font-black text-white">1</span>
+    <button onclick="useGadget('o2pack')" class="hotbar-btn" title="Hồi ngay +45% Oxi">
+      <span class="hb-key">4</span><span class="hb-icon">🫧</span><span class="hb-label">Bình O₂</span><span id="qty-o2pack" class="hb-qty">1</span>
     </button>
-    <button onclick="useGadget('warp')" class="hotbar-btn rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col items-center min-w-[62px] sm:min-w-[82px] relative" title="Dịch chuyển tức thì về Trạm Thang Máy">
-      <span class="absolute top-1 left-1.5 text-[10px] font-black text-orange-400">5</span>
-      <span class="text-lg sm:text-xl leading-none">⚡</span>
-      <span class="hb-label text-[10px] font-bold text-gray-300 mt-1">Dịch Chuyển</span>
-      <span id="qty-warp" class="text-[11px] font-black text-white">1</span>
+    <button onclick="useGadget('warp')" class="hotbar-btn" title="Dịch chuyển tức thì về Trạm Thang Máy">
+      <span class="hb-key">5</span><span class="hb-icon">⚡</span><span class="hb-label">Dịch Chuyển</span><span id="qty-warp" class="hb-qty">1</span>
     </button>
   </div>
 
   <!-- START MENU OVERLAY (Live 3D Cavern rotates behind) -->
-  <div id="menu-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
-    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 border-orange-500/35 relative">
-      <div class="flex items-start justify-between gap-3 mb-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-2xl shadow-lg shadow-orange-600/40 shrink-0">⛏️</div>
+  <div id="menu-overlay" class="modal-backdrop">
+    <div class="glass-panel menu-card">
+      <div class="menu-head">
+        <div class="menu-brand">
+          <div class="menu-logo">⛏️</div>
           <div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">THỢ MỎ ĐỊA TẦNG <span class="text-orange-500">3D</span></h1>
-            <p class="text-xs sm:text-sm text-gray-300">Khám phá hang động 3D hữu cơ • 4 Địa tầng • Chiến thuật sinh tồn</p>
+            <h1 class="menu-title">THỢ MỎ ĐỊA TẦNG <span style="color:#f97316;">3D</span></h1>
+            <p class="menu-sub">Khám phá hang động 3D hữu cơ • 4 Địa tầng • Chiến thuật sinh tồn</p>
           </div>
         </div>
-        <a href="../index.html" class="hub-link card-dark px-3 py-1.5 rounded-xl text-xs font-bold text-orange-300 shrink-0">← Hub</a>
+        <a href="../index.html" class="hub-link">← Hub</a>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-xs text-gray-300">
-        <div class="card-dark rounded-xl p-3">
-          <div class="font-bold text-orange-400 mb-1">🎯 Nhiệm Vụ Chính</div>
+      <div class="menu-grid">
+        <div class="card-dark">
+          <div class="menu-card-title lbl-orange">🎯 Nhiệm Vụ Chính</div>
           Khai thác quặng, nâng cấp mũi khoan để mở khóa <b>4 địa tầng (-20m → -120m)</b>, phá hủy <b>Lõi Cổ Đại</b> ở tầng 4 và mang về Trạm.
         </div>
-        <div class="card-dark rounded-xl p-3">
-          <div class="font-bold text-cyan-400 mb-1">🎮 Điều Khiển Mượt Mà</div>
-          <b>WASD / Mũi tên</b>: Di chuyển 360°<br/>
-          <b>Space / Chuột Trái</b>: Khoan quặng<br/>
-          <b>Chuột Phải kéo / Q-E</b>: Xoay camera • <b>Cuộn</b>: Zoom
+        <div class="card-dark">
+          <div class="menu-card-title lbl-cyan">🎮 Điều Khiển Mượt Mà</div>
+          <b>WASD / Mũi tên / Joystick</b>: Di chuyển 360°<br/>
+          <b>Space / Chuột Trái / KHOAN</b>: Khoan quặng<br/>
+          <b>Chuột Phải / Q-E / ↺↻</b>: Xoay camera
         </div>
-        <div class="card-dark rounded-xl p-3">
-          <div class="font-bold text-amber-400 mb-1">🏗️ Sinh Tồn Chiến Thuật</div>
+        <div class="card-dark">
+          <div class="menu-card-title lbl-amber">🏗️ Sinh Tồn Chiến Thuật</div>
           Oxi tụt nhanh hơn ở tầng sâu & khí độc. Dùng <b>Cột Chống [1]</b> để chặn sập đá và chiếu sáng hang động.
         </div>
-        <div class="card-dark rounded-xl p-3">
-          <div class="font-bold text-emerald-400 mb-1">⚡ Công Cụ & Nâng Cấp</div>
-          Phím <b>1–5</b> kích hoạt công cụ. Đứng trên <b>Trạm Thang Máy</b> ở trung tâm nhấn <b>E</b> để bán quặng & nâng cấp.
+        <div class="card-dark">
+          <div class="menu-card-title lbl-emerald">⚡ Công Cụ & Nâng Cấp</div>
+          Phím <b>1–5</b> kích hoạt công cụ. Đứng trên <b>Trạm Thang Máy</b> nhấn <b>E / TRẠM</b> để bán quặng & nâng cấp.
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-3">
-        <button id="btn-start-new" class="btn-fire flex-1 py-3.5 rounded-xl text-base tracking-wide">BẮT ĐẦU KHAI THÁC</button>
-        <button id="btn-continue" class="hidden card-dark hover:border-orange-500/60 flex-1 py-3.5 rounded-xl text-base font-bold text-orange-300 transition">TIẾP TỤC LƯU CŨ</button>
+      <div class="menu-actions">
+        <button id="btn-start-new" class="btn-fire">BẮT ĐẦU KHAI THÁC</button>
+        <button id="btn-continue" class="btn-ghost dm-hidden">TIẾP TỤC LƯU CŨ</button>
       </div>
     </div>
   </div>
 
   <!-- OUTPOST MODAL (Sell / Upgrades / Gadgets / Elevator) -->
-  <div id="outpost-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5">
-    <div class="glass-panel rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col border-orange-500/35 overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-[#101218]">
+  <div id="outpost-modal" class="modal-backdrop dm-hidden">
+    <div class="glass-panel outpost-card">
+      <div class="outpost-head">
         <div>
-          <h2 class="text-lg sm:text-xl font-black text-white">🏭 TRẠM KHAI THÁC & THANG MÁY ĐỊA TẦNG</h2>
-          <p class="text-xs text-gray-400">Oxi đã được nạp đầy 100% • Tiến trình tự động lưu</p>
+          <h2 class="outpost-title">🏭 TRẠM KHAI THÁC & THANG MÁY ĐỊA TẦNG</h2>
+          <p class="outpost-sub">Oxi đã được nạp đầy 100% • Tiến trình tự động lưu</p>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="text-right">
-            <div class="text-[10px] text-gray-400 uppercase font-bold">Ngân sách</div>
-            <div id="shop-money" class="text-lg font-black text-emerald-400">$150</div>
+        <div class="outpost-head-right">
+          <div style="text-align:right;">
+            <div style="font-size:9px;color:#9ca3af;text-transform:uppercase;font-weight:700;">Ngân sách</div>
+            <div id="shop-money">$150</div>
           </div>
-          <button id="btn-close-outpost" class="card-dark hover:bg-white/10 w-9 h-9 rounded-lg font-bold text-gray-300">✕</button>
+          <button id="btn-close-outpost" class="btn-ghost">✕</button>
         </div>
       </div>
 
-      <!-- Tabs -->
-      <div class="flex border-b border-white/10 bg-[#13151c] px-4 pt-2 gap-1 sm:gap-2 overflow-x-auto">
-        <button id="tab-sell" onclick="switchTab('sell')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-orange-500 text-orange-400 whitespace-nowrap">💰 Bán Quặng & Công Cụ</button>
-        <button id="tab-upgrade" onclick="switchTab('upgrade')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">⚙️ Nâng Cấp Exo-Suit</button>
-        <button id="tab-elevator" onclick="switchTab('elevator')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">🛗 Thang Máy Địa Tầng</button>
+      <div class="outpost-tabs">
+        <button id="tab-sell" onclick="switchTab('sell')" class="tab-btn tab-active">💰 Bán Quặng & Công Cụ</button>
+        <button id="tab-upgrade" onclick="switchTab('upgrade')" class="tab-btn">⚙️ Nâng Cấp Exo-Suit</button>
+        <button id="tab-elevator" onclick="switchTab('elevator')" class="tab-btn">🛗 Thang Máy Địa Tầng</button>
       </div>
 
-      <!-- Body -->
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
-        <!-- TAB 1: SELL & GADGETS -->
-        <div id="panel-sell" class="space-y-5">
-          <div class="card-dark rounded-xl p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 class="text-sm font-extrabold text-amber-400 uppercase tracking-wider">🎒 Quặng Trong Khoang Chứa</h3>
-              <button id="btn-sell-all" class="btn-fire px-4 py-2 rounded-lg text-xs sm:text-sm">Bán Tất Cả (+$0)</button>
+      <div class="outpost-body">
+        <div id="panel-sell">
+          <div class="card-dark" style="padding:12px;margin-bottom:12px;">
+            <div class="cargo-head">
+              <h3 class="section-title lbl-amber" style="margin:0;">🎒 Quặng Trong Khoang Chứa</h3>
+              <button id="btn-sell-all" class="btn-fire">Bán Tất Cả (+$0)</button>
             </div>
-            <div id="cargo-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+            <div id="cargo-list"></div>
           </div>
           <div>
-            <h3 class="text-sm font-extrabold text-orange-400 uppercase tracking-wider mb-3">🛠️ Mua Công Cụ Chiến Thuật</h3>
-            <div id="gadgets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <h3 class="section-title lbl-orange">🛠️ Mua Công Cụ Chiến Thuật</h3>
+            <div id="gadgets-list"></div>
           </div>
         </div>
 
-        <!-- TAB 2: UPGRADES -->
-        <div id="panel-upgrade" class="hidden space-y-3">
-          <div id="upgrades-list" class="grid grid-cols-1 gap-3"></div>
+        <div id="panel-upgrade" class="dm-hidden">
+          <div id="upgrades-list"></div>
         </div>
 
-        <!-- TAB 3: ELEVATOR -->
-        <div id="panel-elevator" class="hidden space-y-3">
-          <p class="text-xs text-gray-400">Chọn địa tầng bạn muốn di chuyển xuống. Nâng cấp <b>Mũi Khoan</b> để mở khóa các tầng sâu hơn.</p>
-          <div id="strata-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="panel-elevator" class="dm-hidden">
+          <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">Chọn địa tầng bạn muốn di chuyển xuống. Nâng cấp <b>Mũi Khoan</b> để mở khóa các tầng sâu hơn.</p>
+          <div id="strata-list"></div>
         </div>
       </div>
 
-      <div class="p-3 sm:p-4 border-t border-white/10 bg-[#101218] flex items-center justify-between">
-        <button id="btn-reset-save" class="text-xs text-rose-400 hover:text-rose-300 font-semibold underline">Xóa lưu & chơi lại</button>
-        <button id="btn-close-outpost-2" class="btn-fire px-5 py-2 rounded-xl text-sm">Quay lại hang động [E]</button>
+      <div class="outpost-foot">
+        <button id="btn-reset-save">Xóa lưu & chơi lại</button>
+        <button id="btn-close-outpost-2" class="btn-fire">Quay lại hang động [E]</button>
       </div>
     </div>
   </div>
 
   <!-- EVENT MODAL (Rescue / Victory — No window.alert) -->
-  <div id="event-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="glass-panel rounded-2xl max-w-md w-full p-6 text-center border-orange-500/40">
-      <div id="event-icon" class="text-5xl mb-3">🚨</div>
-      <h2 id="event-title" class="text-2xl font-black text-white mb-2">THÔNG BÁO</h2>
-      <p id="event-desc" class="text-sm text-gray-300 mb-5 leading-relaxed"></p>
-      <div class="flex gap-3 justify-center">
-        <button id="event-btn-1" class="btn-fire px-6 py-2.5 rounded-xl text-sm">Tiếp tục</button>
-        <button id="event-btn-2" class="hidden card-dark hover:bg-white/10 px-5 py-2.5 rounded-xl text-sm font-bold text-gray-200">Chơi mới</button>
+  <div id="event-modal" class="modal-backdrop dm-hidden">
+    <div class="glass-panel event-card">
+      <div id="event-icon" style="font-size:44px;margin-bottom:8px;">🚨</div>
+      <h2 id="event-title" style="margin:0 0 8px;font-size:20px;font-weight:900;color:#fff;">THÔNG BÁO</h2>
+      <p id="event-desc" style="margin:0 0 18px;font-size:13px;color:#d1d5db;line-height:1.5;"></p>
+      <div class="event-actions">
+        <button id="event-btn-1" class="btn-fire">Tiếp tục</button>
+        <button id="event-btn-2" class="btn-ghost dm-hidden">Chơi mới</button>
       </div>
     </div>
   </div>
@@ -540,6 +746,7 @@ let state = {
 };
 
 const keys = { w: false, a: false, s: false, d: false, q: false, e: false, space: false };
+let joyX = 0, joyY = 0; // Analog virtual joystick vector (-1..1)
 let mouseDownLeft = false;
 let isRightDragging = false;
 let lastMouseX = 0;
@@ -1352,16 +1559,17 @@ function updateSimulation(dt, time) {
   if (keys.q) state.cameraYaw += 1.8 * dt;
   if (keys.e && Math.hypot(p.x, p.z) > OUTPOST_RADIUS + 0.5) state.cameraYaw -= 1.8 * dt;
 
-  // 2. Smooth 360-degree XZ Movement relative to Camera Yaw
-  let inX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
-  let inZ = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+  // 2. Smooth 360-degree XZ Movement relative to Camera Yaw (Keyboard + Analog Joystick)
+  let inX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + joyX;
+  let inZ = (keys.s ? 1 : 0) - (keys.w ? 1 : 0) + joyY;
   const len = Math.hypot(inX, inZ);
   const weightPenalty = 1 - 0.28 * Math.min(1, p.weight / stats.maxWeight);
   const maxSpd = stats.moveSpeed * weightPenalty;
 
   let targetVx = 0, targetVz = 0;
-  if (len > 0.01) {
-    inX /= len; inZ /= len;
+  if (len > 0.04) {
+    const mag = Math.min(1, len);
+    inX = (inX / len) * mag; inZ = (inZ / len) * mag;
     const cos = Math.cos(state.cameraYaw), sin = Math.sin(state.cameraYaw);
     targetVx = (inX * cos + inZ * sin) * maxSpd;
     targetVz = (-inX * sin + inZ * cos) * maxSpd;
@@ -1739,7 +1947,9 @@ function updateHUD() {
   }
 
   const onOutpost = Math.hypot(p.x, p.z) <= OUTPOST_RADIUS + 0.5;
-  document.getElementById('outpost-prompt').classList.toggle('hidden', !onOutpost);
+  document.getElementById('outpost-prompt').classList.toggle('dm-hidden', !onOutpost);
+  const actOutpost = document.getElementById('act-outpost');
+  if (actOutpost) actOutpost.classList.toggle('near-outpost', onOutpost);
 }
 
 function drawMinimap() {
@@ -1795,87 +2005,80 @@ function drawMinimap() {
 function openOutpost() {
   state.mode = 'OUTPOST';
   keys.w = keys.a = keys.s = keys.d = keys.space = false;
-  document.getElementById('outpost-modal').classList.remove('hidden');
+  joyX = 0; joyY = 0;
+  document.getElementById('outpost-modal').classList.remove('dm-hidden');
   renderOutpost();
 }
 function closeOutpost() {
   state.mode = 'PLAYING';
-  document.getElementById('outpost-modal').classList.add('hidden');
+  document.getElementById('outpost-modal').classList.add('dm-hidden');
   saveGame();
 }
 window.switchTab = function(t) {
   ['sell', 'upgrade', 'elevator'].forEach(id => {
-    document.getElementById('panel-' + id).classList.toggle('hidden', id !== t);
-    document.getElementById('tab-' + id).className = id === t
-      ? 'px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-orange-500 text-orange-400 whitespace-nowrap'
-      : 'px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap';
+    document.getElementById('panel-' + id).classList.toggle('dm-hidden', id !== t);
+    document.getElementById('tab-' + id).className = id === t ? 'tab-btn tab-active' : 'tab-btn';
   });
 };
 
 function renderOutpost() {
   document.getElementById('shop-money').textContent = `$${state.money.toLocaleString()}`;
 
-  // Cargo
   const cList = document.getElementById('cargo-list');
   cList.innerHTML = '';
   let total = 0;
   const entries = Object.entries(state.player.cargo);
   if (entries.length === 0) {
-    cList.innerHTML = '<div class="col-span-full text-gray-500 italic py-2">Khoang chứa đang trống. Hãy đi khoan các mạch tinh thể trong hang!</div>';
+    cList.innerHTML = '<div class="cargo-empty">Khoang chứa đang trống. Hãy đi khoan các mạch tinh thể trong hang!</div>';
   } else {
     for (const [k, qty] of entries) {
       const def = ORE_DEFS[k];
       const sub = def.val * qty; total += sub;
-      cList.innerHTML += `<div class="bg-black/40 border border-white/10 rounded-lg p-2 flex justify-between items-center">
-        <span class="font-bold text-gray-200">${def.name} ×${qty}</span>
-        <span class="font-black text-emerald-400">+$${sub}</span></div>`;
+      cList.innerHTML += `<div class="cargo-item"><span style="font-weight:700;color:#e5e7eb;">${def.name} ×${qty}</span><span class="lbl-emerald" style="font-weight:900;">+$${sub}</span></div>`;
     }
   }
   const btnSell = document.getElementById('btn-sell-all');
   btnSell.textContent = `Bán Tất Cả (+$${total.toLocaleString()})`;
   btnSell.disabled = total === 0;
 
-  // Gadgets
   const gList = document.getElementById('gadgets-list');
   gList.innerHTML = '';
   for (const g of GADGET_SHOP) {
-    gList.innerHTML += `<div class="card-dark rounded-xl p-3 flex items-center justify-between gap-3">
-      <div class="flex items-start gap-2.5"><span class="text-2xl">${g.icon}</span>
-      <div><div class="text-xs sm:text-sm font-bold text-white">${g.name} <span class="text-orange-400">(Có: ${state.player.items[g.id]})</span></div>
-      <div class="text-[11px] text-gray-400">${g.desc}</div></div></div>
-      <button onclick="buyGadget('${g.id}',${g.price})" ${state.money >= g.price ? '' : 'disabled'} class="btn-fire px-3 py-1.5 rounded-lg text-xs shrink-0">$${g.price}</button></div>`;
+    gList.innerHTML += `<div class="card-dark shop-row">
+      <div class="shop-row-info"><span class="shop-icon">${g.icon}</span>
+      <div><div class="shop-name">${g.name} <span class="lbl-orange">(Có: ${state.player.items[g.id]})</span></div>
+      <div class="shop-desc">${g.desc}</div></div></div>
+      <button onclick="buyGadget('${g.id}',${g.price})" ${state.money >= g.price ? '' : 'disabled'} class="btn-fire shop-buy">$${g.price}</button></div>`;
   }
 
-  // Upgrades
   const uList = document.getElementById('upgrades-list');
   uList.innerHTML = '';
   for (const u of UPGRADE_DEFS) {
     const lv = state.player.upgrades[u.id];
     const isMax = lv >= u.max;
     const cost = getUpgradeCost(u.id);
-    uList.innerHTML += `<div class="card-dark rounded-xl p-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3"><span class="text-2xl">${u.icon}</span>
-      <div><div class="text-sm font-bold text-white">${u.name} <span class="text-orange-400">Lv.${lv}/${u.max}</span></div>
-      <div class="text-xs text-gray-400">${u.desc(lv)}</div></div></div>
-      <button onclick="buyUpgrade('${u.id}')" ${(!isMax && state.money >= cost) ? '' : 'disabled'} class="btn-fire px-4 py-2 rounded-lg text-xs shrink-0">${isMax ? 'TỐI ĐA' : `Nâng cấp $${cost}`}</button></div>`;
+    uList.innerHTML += `<div class="card-dark shop-row">
+      <div class="shop-row-info"><span class="shop-icon">${u.icon}</span>
+      <div><div class="shop-name">${u.name} <span class="lbl-orange">Lv.${lv}/${u.max}</span></div>
+      <div class="shop-desc">${u.desc(lv)}</div></div></div>
+      <button onclick="buyUpgrade('${u.id}')" ${(!isMax && state.money >= cost) ? '' : 'disabled'} class="btn-fire shop-buy">${isMax ? 'TỐI ĐA' : `Nâng cấp $${cost}`}</button></div>`;
   }
 
-  // Elevator Strata
   const sList = document.getElementById('strata-list');
   sList.innerHTML = '';
   const drillTier = getStats().drillTier;
   for (const st of STRATA) {
     const unlocked = drillTier >= st.reqTier;
     const isCurrent = state.stratumIdx === st.id;
-    sList.innerHTML += `<div class="card-dark rounded-xl p-4 flex flex-col justify-between gap-3 ${isCurrent ? 'border-orange-500/70' : ''}">
+    sList.innerHTML += `<div class="card-dark stratum-card ${isCurrent ? 'stratum-current' : ''}">
       <div>
-        <div class="flex justify-between items-center mb-1">
-          <span class="font-extrabold text-sm text-white">${st.name}</span>
-          <span class="text-xs font-black text-orange-400">${st.depth}m</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span class="shop-name">${st.name}</span>
+          <span class="lbl-orange" style="font-size:12px;font-weight:900;">${st.depth}m</span>
         </div>
-        <p class="text-xs text-gray-400 leading-relaxed">${st.desc}</p>
+        <p class="shop-desc" style="margin:0;">${st.desc}</p>
       </div>
-      <button onclick="travelStratum(${st.id})" ${(!unlocked || isCurrent) ? 'disabled' : ''} class="btn-fire w-full py-2 rounded-lg text-xs">
+      <button onclick="travelStratum(${st.id})" ${(!unlocked || isCurrent) ? 'disabled' : ''} class="btn-fire shop-buy" style="width:100%;">
         ${isCurrent ? 'ĐANG Ở TẦNG NÀY' : unlocked ? `ĐI XUỐNG (${st.depth}m)` : `Cần Mũi Khoan Cấp ${st.reqTier}`}
       </button></div>`;
   }
@@ -1910,13 +2113,13 @@ function showEventModal(icon, title, desc, t1, fn1, t2 = null, fn2 = null) {
   document.getElementById('event-desc').innerHTML = desc;
   const b1 = document.getElementById('event-btn-1');
   b1.textContent = t1;
-  b1.onclick = () => { document.getElementById('event-modal').classList.add('hidden'); fn1(); };
+  b1.onclick = () => { document.getElementById('event-modal').classList.add('dm-hidden'); fn1(); };
   const b2 = document.getElementById('event-btn-2');
   if (t2) {
-    b2.classList.remove('hidden'); b2.textContent = t2;
-    b2.onclick = () => { document.getElementById('event-modal').classList.add('hidden'); fn2(); };
-  } else b2.classList.add('hidden');
-  document.getElementById('event-modal').classList.remove('hidden');
+    b2.classList.remove('dm-hidden'); b2.textContent = t2;
+    b2.onclick = () => { document.getElementById('event-modal').classList.add('dm-hidden'); fn2(); };
+  } else b2.classList.add('dm-hidden');
+  document.getElementById('event-modal').classList.remove('dm-hidden');
 }
 
 /* ============================================================================
@@ -1951,13 +2154,29 @@ function resetGame() {
   };
   buildStratumWorld(0);
   state.mode = 'PLAYING';
-  document.getElementById('outpost-modal').classList.add('hidden');
+  document.getElementById('outpost-modal').classList.add('dm-hidden');
   updateHUD();
+}
+
+function requestLandscapeMode() {
+  try {
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900)) {
+      el.requestFullscreen().then(() => {
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+      }).catch(() => {});
+    } else if (screen.orientation && screen.orientation.lock && window.innerWidth <= 900) {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (e) {}
 }
 
 function setupInputs() {
   window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k) || e.code === 'Space') {
+      if (state.mode === 'PLAYING') e.preventDefault();
+    }
     if (k === 'w' || e.key === 'ArrowUp') keys.w = true;
     if (k === 's' || e.key === 'ArrowDown') keys.s = true;
     if (k === 'a' || e.key === 'ArrowLeft') keys.a = true;
@@ -1988,12 +2207,19 @@ function setupInputs() {
     if (e.code === 'Space') keys.space = false;
   });
 
-  document.getElementById('btn-start-new').onclick = () => { sfx.init(); resetGame(); showHUD(); };
-  document.getElementById('btn-continue').onclick = () => { sfx.init(); loadGame(); state.mode = 'PLAYING'; showHUD(); };
+  document.getElementById('btn-start-new').onclick = () => { sfx.init(); requestLandscapeMode(); resetGame(); showHUD(); };
+  document.getElementById('btn-continue').onclick = () => { sfx.init(); requestLandscapeMode(); loadGame(); state.mode = 'PLAYING'; showHUD(); };
   document.getElementById('btn-open-outpost').onclick = openOutpost;
   document.getElementById('btn-close-outpost').onclick = closeOutpost;
   document.getElementById('btn-close-outpost-2').onclick = closeOutpost;
   document.getElementById('btn-reset-save').onclick = resetGame;
+  document.getElementById('btn-force-landscape').onclick = () => {
+    requestLandscapeMode();
+    document.getElementById('rotate-hint').classList.remove('show-hint');
+  };
+  document.getElementById('btn-dismiss-rotate').onclick = () => {
+    document.getElementById('rotate-hint').classList.remove('show-hint');
+  };
   document.getElementById('btn-sell-all').onclick = () => {
     let earned = 0;
     for (const [k, q] of Object.entries(state.player.cargo)) earned += (ORE_DEFS[k]?.val || 0) * q;
@@ -2006,30 +2232,72 @@ function setupInputs() {
     state.autoDrill = !state.autoDrill;
     document.getElementById('btn-autodrill').textContent = state.autoDrill ? '⛏️ Auto: BẬT' : '⛏️ Auto: TẮT';
   };
+  document.getElementById('btn-toggle-map').onclick = () => {
+    document.getElementById('minimap-wrap').classList.toggle('dm-hidden');
+  };
+  document.getElementById('btn-toggle-pad').onclick = () => {
+    document.getElementById('touch-controls').classList.toggle('controls-off');
+  };
   document.getElementById('btn-mute').onclick = () => {
     sfx.muted = !sfx.muted;
     document.getElementById('btn-mute').textContent = sfx.muted ? '🔇' : '🔊';
   };
 
-  // Mobile virtual D-pad & Drill button bindings
-  const bindTouch = (id, keyName) => {
+  // Virtual Analog Joystick (Multi-touch Pointer Capture)
+  const joyZone = document.getElementById('joystick-zone');
+  const joyKnob = document.getElementById('joystick-knob');
+  let activeJoyId = null;
+  const updateJoy = (clientX, clientY) => {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    let dx = clientX - cx, dy = clientY - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+    joyX = dx / maxR; joyY = dy / maxR;
+    joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+  };
+  const resetJoy = () => { activeJoyId = null; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(0px, 0px)'; };
+  joyZone.addEventListener('pointerdown', e => {
+    e.preventDefault(); sfx.init();
+    activeJoyId = e.pointerId;
+    if (joyZone.setPointerCapture) joyZone.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyZone.addEventListener('pointermove', e => { if (e.pointerId === activeJoyId) { e.preventDefault(); updateJoy(e.clientX, e.clientY); } });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => joyZone.addEventListener(ev, e => { if (e.pointerId === activeJoyId) resetJoy(); }));
+
+  // Action Buttons (Drill, Outpost, Camera Rotate)
+  const bindHold = (id, keyName) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const on = (e) => { e.preventDefault(); keys[keyName] = true; el.classList.add('active'); sfx.init(); };
-    const off = (e) => { e.preventDefault(); keys[keyName] = false; el.classList.remove('active'); };
-    el.addEventListener('pointerdown', on);
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, off));
+    let pid = null;
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); sfx.init(); pid = e.pointerId;
+      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      keys[keyName] = true; el.classList.add('active');
+    });
+    const off = e => { if (pid !== null && e.pointerId !== pid) return; pid = null; keys[keyName] = false; el.classList.remove('active'); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, off));
   };
-  bindTouch('touch-up', 'w'); bindTouch('touch-down', 's');
-  bindTouch('touch-left', 'a'); bindTouch('touch-right', 'd');
-  bindTouch('touch-drill', 'space');
+  bindHold('act-drill', 'space');
+  bindHold('act-cam-l', 'q');
+  bindHold('act-cam-r', 'e');
+  document.getElementById('act-outpost').addEventListener('click', () => {
+    if (state.mode === 'PLAYING' && Math.hypot(state.player.x, state.player.z) <= OUTPOST_RADIUS + 0.5) openOutpost();
+    else addWorldLabel('Hãy đi về Trạm trung tâm!', state.player.x, 2.4, state.player.z, '#fb923c');
+  });
 }
 
 function showHUD() {
-  document.getElementById('menu-overlay').classList.add('hidden');
-  document.getElementById('hud-top').classList.remove('hidden');
-  document.getElementById('hud-bottom').classList.remove('hidden');
-  document.getElementById('mobile-controls').classList.add('show-mobile');
+  document.getElementById('menu-overlay').classList.add('dm-hidden');
+  document.getElementById('hud-top').classList.remove('dm-hidden');
+  document.getElementById('hud-bottom').classList.remove('dm-hidden');
+  const tc = document.getElementById('touch-controls');
+  tc.classList.remove('dm-hidden');
+  const isTouch = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
+  tc.classList.toggle('controls-off', !isTouch);
+  if (window.innerHeight <= 500) document.getElementById('minimap-wrap').classList.add('dm-hidden');
   updateHUD();
 }
 
@@ -2114,8 +2382,8 @@ function animate(now) {
 
 window.onload = function() {
   if (!window.THREE) {
-    document.getElementById('menu-overlay').classList.add('hidden');
-    document.getElementById('webgl-fallback').classList.remove('hidden');
+    document.getElementById('menu-overlay').classList.add('dm-hidden');
+    document.getElementById('webgl-fallback').classList.remove('dm-hidden');
     return;
   }
   try {
@@ -2123,13 +2391,13 @@ window.onload = function() {
     buildStratumWorld(0);
     setupInputs();
     if (localStorage.getItem(SAVE_KEY)) {
-      document.getElementById('btn-continue').classList.remove('hidden');
+      document.getElementById('btn-continue').classList.remove('dm-hidden');
     }
     requestAnimationFrame(animate);
   } catch (err) {
-    document.getElementById('menu-overlay').classList.add('hidden');
+    document.getElementById('menu-overlay').classList.add('dm-hidden');
     document.getElementById('webgl-fallback-msg').textContent = 'Lỗi khởi tạo WebGL: ' + (err?.message || err);
-    document.getElementById('webgl-fallback').classList.remove('hidden');
+    document.getElementById('webgl-fallback').classList.remove('dm-hidden');
   }
 };
 </script>
@@ -2150,7 +2418,7 @@ if (window.CloudSave) {
     onCloudLoaded: () => {
       if (localStorage.getItem(SAVE_KEY)) {
         const cont = document.getElementById('btn-continue');
-        if (cont) cont.classList.remove('hidden');
+        if (cont) cont.classList.remove('dm-hidden');
         if (state.mode === 'PLAYING' || state.mode === 'OUTPOST') { loadGame(); updateHUD(); }
       }
     }
