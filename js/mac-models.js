@@ -241,14 +241,19 @@
         m.map.encoding = THREE.sRGBEncoding;
         m.map.needsUpdate = true;
       }
-      if (typeof m.roughness === 'number') m.roughness = 0.55;
-      if (typeof m.metalness === 'number') m.metalness = 0.04;
+      if (typeof m.roughness === 'number') m.roughness = 0.58;
+      if (typeof m.metalness === 'number') m.metalness = 0.0;
+      if (m.metalnessMap) m.metalnessMap = null;
       if (def.tint && m.color) {
-        m.color.lerp(new THREE.Color(def.tint), 0.28);
+        m.color.lerp(new THREE.Color(def.tint), 0.2);
       }
-      if (def.emissiveTint && m.emissive) {
+      if (m.map) {
+        m.emissiveMap = m.map;
+        m.emissive = new THREE.Color(0xffffff);
+        m.emissiveIntensity = def.role === 'boss' ? 0.34 : 0.28;
+      } else if (def.emissiveTint && m.emissive) {
         m.emissive.setHex(def.emissiveTint);
-        m.emissiveIntensity = def.role === 'boss' ? 0.42 : 0.2;
+        m.emissiveIntensity = def.role === 'boss' ? 0.34 : 0.2;
       }
       node.material = m;
       if (clonedMats) clonedMats.push(m);
@@ -534,8 +539,11 @@
       model.scale.setScalar(scaleMul);
     }
 
-    if (team === 'player') holder.rotation.y = Math.PI;
+    // Keep native +Z forward on model/holder so group.rotation.y = atan2(dx, dz) always faces target
+    holder.rotation.y = 0;
     holder.add(model);
+    if (team === 'player' && !opts.onBench) group.rotation.y = Math.PI;
+    else group.rotation.y = 0;
 
     var hitMat = new THREE.SpriteMaterial({
       map: getHelperTex('glowTex'),
