@@ -207,12 +207,91 @@
     });
   }
 
+  function hexTileTex(kind) {
+    const k = kind === 'enemy' ? 'enemy' : kind === 'bench' ? 'bench' : 'player';
+    return makeTex('hex_' + k, function () {
+      const S = 256, c = makeCanvas(S), ctx = c.getContext('2d'), h = S / 2;
+      const base = k === 'enemy' ? ['#2a1b38', '#1b1126', '#120a1b']
+        : k === 'bench' ? ['#1f2d44', '#131d2d', '#0c1320']
+        : ['#1a3152', '#102138', '#0a1526'];
+      const rim = k === 'enemy' ? 'rgba(239,98,98,0.72)' : k === 'bench' ? 'rgba(200,170,110,0.72)' : 'rgba(10,200,185,0.72)';
+      const rim2 = k === 'enemy' ? 'rgba(242,193,78,0.38)' : 'rgba(200,170,110,0.48)';
+      const g = ctx.createRadialGradient(h, h * 0.92, S * 0.06, h, h, S * 0.52);
+      g.addColorStop(0, base[0]); g.addColorStop(0.68, base[1]); g.addColorStop(1, base[2]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      // Subtle carved stone veins & speckles (deterministic)
+      let seed = k === 'enemy' ? 91 : k === 'bench' ? 53 : 17;
+      function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      ctx.strokeStyle = k === 'enemy' ? 'rgba(190,130,220,0.11)' : 'rgba(170,215,245,0.11)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        let px = rnd() * S, py = rnd() * S;
+        ctx.moveTo(px, py);
+        for (let s = 0; s < 4; s++) { px += (rnd() - 0.5) * 70; py += (rnd() - 0.5) * 70; ctx.lineTo(px, py); }
+        ctx.stroke();
+      }
+      for (let i = 0; i < 90; i++) {
+        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)';
+        const sz = 2 + rnd() * 5; ctx.fillRect(rnd() * S, rnd() * S, sz, sz);
+      }
+      // Crisp beveled inner ring / hex filigree matching CylinderGeometry cap UVs
+      ctx.save(); ctx.translate(h, h);
+      ctx.strokeStyle = rim; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, S * 0.435, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = rim2; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        const px = Math.cos(a) * S * 0.37, py = Math.sin(a) * S * 0.37;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.restore();
+      return c;
+    });
+  }
+  function arenaDeckTex() {
+    if (texCache.deck) return texCache.deck;
+    if (!hasThree() || typeof document === 'undefined') return null;
+    const S = 256, c = makeCanvas(S), ctx = c.getContext('2d');
+    ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, S, S);
+    let seed = 409;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    // Carved dark obsidian flagstones with faint gold filigree seams
+    const rows = 4, cols = 4, ch = S / rows, cw = S / cols;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (cw * 0.5);
+      for (let col = -1; col <= cols; col++) {
+        const x = col * cw + off, y = r * ch;
+        const v = Math.floor((rnd() - 0.5) * 14);
+        ctx.fillStyle = 'rgb(' + (13 + v) + ',' + (20 + v) + ',' + (35 + v) + ')';
+        ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+        ctx.strokeStyle = 'rgba(200,170,110,0.08)'; ctx.lineWidth = 1;
+        ctx.strokeRect(x + 4, y + 4, cw - 8, ch - 8);
+      }
+    }
+    for (let i = 0; i < 120; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(180,200,240,0.025)' : 'rgba(0,0,0,0.09)';
+      const sz = 2 + rnd() * 5; ctx.fillRect(rnd() * S, rnd() * S, sz, sz);
+    }
+    const THREE = global.THREE, tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    texCache.deck = tex;
+    return tex;
+  }
+
   global.MacAssets = {
     THEME: THEME,
     TRAITS: TRAITS,
     sfx: sfx,
     glowTex: glowTex,
     ringTex: ringTex,
-    shadowTex: shadowTex
+    shadowTex: shadowTex,
+    hexTileTex: hexTileTex,
+    arenaDeckTex: arenaDeckTex
   };
 })(window);

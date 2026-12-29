@@ -396,22 +396,22 @@
       renderer.shadowMap.enabled = false;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.2;
+      renderer.toneMappingExposure = 1.05;
 
       var scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x071020);
-      scene.fog = new THREE.FogExp2(0x081224, 0.024);
+      scene.background = new THREE.Color(0x070d19);
+      scene.fog = new THREE.FogExp2(0x070d19, 0.026);
 
       var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
       var camAngle = 0, camTargetAngle = 0, camShake = 0, camDist = 14.5, camElev = 11.2, camLookZ = 0.6;
 
-      // Crisp 3-point Hextech lighting (zero shadow-map stalls)
-      scene.add(new THREE.HemisphereLight(0xaad2ff, 0x261d14, 0.95));
-      var keyLight = new THREE.DirectionalLight(0xfff0d6, 1.35);
-      keyLight.position.set(8, 16, 11);
+      // High-contrast 3-point Hextech lighting (deep crevices, sculpted highlights)
+      scene.add(new THREE.HemisphereLight(0x8cb8e8, 0x1a1410, 0.50));
+      var keyLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
+      keyLight.position.set(-7, 16, 11);
       scene.add(keyLight);
       var rimLight = new THREE.DirectionalLight(0x38bdf8, 0.72);
-      rimLight.position.set(-9, 9, -10);
+      rimLight.position.set(9, 9, -10);
       scene.add(rimLight);
 
       var arena = M.buildArena(scene, COLS, ROWS, TILE_SIZE);
@@ -1293,6 +1293,10 @@
         sb.disabled = false;
         sb.textContent = 'Chơi ngay';
         spawnEnemyPreview(1);
+        if (M && typeof M.renderPortraits === 'function') {
+          try { M.renderPortraits(); } catch (e) {}
+        }
+        if (state.shop.length > 0) renderShop();
       }
       var preloadSafety = setTimeout(finishPreload, 12000);
       if (M && typeof M.preload === 'function') {
