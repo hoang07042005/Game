@@ -1,5 +1,6 @@
 package com.gamehub.app;
 
+import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -22,8 +23,18 @@ public class MainActivity extends BridgeActivity {
             this.bridge.getWebView().addJavascriptInterface(new Object() {
                 @JavascriptInterface
                 public void setDarkMode(boolean isDark) { applySystemBarTheme(isDark); }
+                @JavascriptInterface
+                public void setOrientation(String mode) { applyOrientation(mode); }
             }, "GameHubNative");
         }
+    }
+
+    private void applyOrientation(String mode) {
+        runOnUiThread(() -> {
+            if ("landscape".equalsIgnoreCase(mode)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            else if ("portrait".equalsIgnoreCase(mode)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            else setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        });
     }
 
     private void applySystemBarTheme(boolean isDark) {

@@ -1212,6 +1212,7 @@
         return loadHubStats();
       });
     }
+    try { window.GameHubNative?.setOrientation?.('auto'); screen.orientation?.unlock?.(); } catch {}
   </script>
   <script src="js/ota-updater.js"></script>
 </body>

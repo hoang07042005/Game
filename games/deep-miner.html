@@ -21,11 +21,6 @@
     }
     .dm-hidden { display: none !important; }
     #game-root { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
-    #game-root.force-landscape {
-      position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw;
-      width: 100dvh; height: 100dvw;
-      transform: rotate(90deg); transform-origin: top left; overflow: hidden;
-    }
     #webgl-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 
     /* Shared Glass / Cards / Buttons */
@@ -375,6 +370,12 @@
     @media (max-width: 560px) {
       .menu-grid, #gadgets-list, #strata-list { grid-template-columns: 1fr; }
       .menu-actions { flex-direction: column; }
+    }
+    /* Clean fallback layout when browser stays upright portrait (e.g. iOS Safari) */
+    @media (orientation: portrait) and (max-width: 600px) {
+      #hud-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ctrl-bottom) + 148px); }
+      #hud-vitals { max-width: 48vw; }
+      #hud-right .top-btn-row { flex-wrap: wrap; justify-content: flex-end; max-width: 49vw; }
     }
   </style>
 </head>
@@ -822,8 +823,7 @@ const keys = { w: false, a: false, s: false, d: false, q: false, e: false, space
 let joyX = 0, joyY = 0; // Analog virtual joystick vector (-1..1)
 let mouseDownLeft = false;
 let isRightDragging = false;
-let lastMouseX = 0, lastMouseY = 0;
-let isForceLandscape = false;
+let lastMouseX = 0;
 let landscapeAttempted = false;
 const CTRL_CFG_KEY = 'deep_miner_ctrl_cfg_v1';
 const CTRL_DEFAULTS = { scale: 1.1, bottom: 26, side: 18, opacity: 0.92, swap: false, mode: 'joy' };
@@ -833,9 +833,7 @@ function isMobileLike() {
   return window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 900;
 }
 function getViewportSize() {
-  if (isForceLandscape) return { w: window.innerHeight, h: window.innerWidth };
-  const root = document.getElementById('game-root');
-  return { w: (root && root.clientWidth) || window.innerWidth, h: (root && root.clientHeight) || window.innerHeight };
+  return { w: window.innerWidth, h: window.innerHeight };
 }
 function resizeRenderer() {
   if (!camera || !renderer) return;
@@ -843,13 +841,6 @@ function resizeRenderer() {
   camera.aspect = vp.w / Math.max(1, vp.h);
   camera.updateProjectionMatrix();
   renderer.setSize(vp.w, vp.h);
-}
-function updateForceLandscape() {
-  const root = document.getElementById('game-root');
-  if (!root) return;
-  isForceLandscape = isMobileLike() && window.innerHeight > window.innerWidth;
-  root.classList.toggle('force-landscape', isForceLandscape);
-  resizeRenderer();
 }
 
 function getStats() {
@@ -932,7 +923,7 @@ function initThree() {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('mousedown', e => {
     if (e.button === 0) mouseDownLeft = true;
-    if (e.button === 2) { isRightDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY; }
+    if (e.button === 2) { isRightDragging = true; lastMouseX = e.clientX; }
   });
   window.addEventListener('mouseup', e => {
     if (e.button === 0) mouseDownLeft = false;
@@ -940,19 +931,18 @@ function initThree() {
   });
   window.addEventListener('mousemove', e => {
     if (isRightDragging) {
-      const delta = isForceLandscape ? (e.clientY - lastMouseY) : (e.clientX - lastMouseX);
-      state.cameraYaw -= delta * 0.007;
-      lastMouseX = e.clientX; lastMouseY = e.clientY;
+      state.cameraYaw -= (e.clientX - lastMouseX) * 0.007;
+      lastMouseX = e.clientX;
     }
   });
   canvas.addEventListener('wheel', e => {
     state.cameraDist = Math.max(11, Math.min(26, state.cameraDist + e.deltaY * 0.01));
   }, { passive: true });
 
-  window.addEventListener('resize', updateForceLandscape);
+  window.addEventListener('resize', resizeRenderer);
   window.addEventListener('orientationchange', () => {
-    updateForceLandscape();
-    setTimeout(updateForceLandscape, 220);
+    resizeRenderer();
+    setTimeout(resizeRenderer, 220);
   });
 }
 
@@ -2298,19 +2288,28 @@ function applyCtrlCfg() {
 
 function requestLandscapeMode() {
   try {
+    if (window.GameHubNative && typeof window.GameHubNative.setOrientation === 'function') {
+      window.GameHubNative.setOrientation('landscape');
+    }
+  } catch (e) {}
+  try {
     if (isMobileLike()) {
       const el = document.documentElement;
       if (el.requestFullscreen && !document.fullscreenElement) {
         el.requestFullscreen().then(() => {
           if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-          updateForceLandscape();
+          resizeRenderer();
         }).catch(() => {});
       } else if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock('landscape').catch(() => {});
       }
     }
   } catch (e) {}
-  updateForceLandscape();
+  resizeRenderer();
+}
+function restoreOrientation() {
+  try { if (window.GameHubNative && typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('auto'); } catch (e) {}
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
 }
 
 function setupInputs() {
@@ -2398,26 +2397,25 @@ function setupInputs() {
   document.getElementById('opt-mode-joy').onclick = () => { ctrlCfg.mode = 'joy'; applyCtrlCfg(); saveCtrlCfg(); };
   document.getElementById('opt-mode-dpad').onclick = () => { ctrlCfg.mode = 'dpad'; applyCtrlCfg(); saveCtrlCfg(); };
 
-  // Auto-request landscape once on first pointer/touch gesture on mobile
+  // Auto-request landscape once on first pointer/touch gesture on mobile; restore on exit
   const firstGesture = () => {
     if (landscapeAttempted) return;
     landscapeAttempted = true;
     if (isMobileLike()) requestLandscapeMode();
   };
   window.addEventListener('pointerdown', firstGesture, { once: true, passive: true });
+  window.addEventListener('pagehide', restoreOrientation);
+  document.querySelectorAll('a.hub-link').forEach(a => a.addEventListener('click', restoreOrientation));
 
-  // Virtual Analog Joystick (Multi-touch Pointer Capture + 90deg CW force-landscape mapping)
+  // Virtual Analog Joystick (Multi-touch Pointer Capture, normal viewport coords)
   const joyZone = document.getElementById('joystick-zone');
   const joyKnob = document.getElementById('joystick-knob');
   let activeJoyId = null;
   const updateJoy = (clientX, clientY) => {
     const rect = joyZone.getBoundingClientRect();
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    const screenDx = clientX - cx, screenDy = clientY - cy;
-    let dx = isForceLandscape ? screenDy : screenDx;
-    let dy = isForceLandscape ? -screenDx : screenDy;
-    const baseR = (isForceLandscape ? rect.height : rect.width) * 0.36;
-    const maxR = Math.max(24, baseR);
+    let dx = clientX - cx, dy = clientY - cy;
+    const maxR = Math.max(24, rect.width * 0.36);
     const d = Math.hypot(dx, dy);
     if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
     joyX = dx / maxR; joyY = dy / maxR;
@@ -2553,10 +2551,7 @@ function animate(now) {
 window.onload = function() {
   loadCtrlCfg();
   applyCtrlCfg();
-  updateForceLandscape();
-  if (isMobileLike() && screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock('landscape').catch(() => {});
-  }
+  requestLandscapeMode();
   if (!window.THREE) {
     document.getElementById('menu-overlay').classList.add('dm-hidden');
     document.getElementById('webgl-fallback').classList.remove('dm-hidden');
@@ -2564,7 +2559,7 @@ window.onload = function() {
   }
   try {
     initThree();
-    updateForceLandscape();
+    resizeRenderer();
     buildStratumWorld(0);
     setupInputs();
     if (localStorage.getItem(SAVE_KEY)) {
