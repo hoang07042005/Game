@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cờ Nhân Phẩm Mini 3D — GameHub</title>
+  <meta name="description" content="Cờ Nhân Phẩm Mini 3D: Game chiến thuật auto-battler 5×6 đồ họa 3D bàn cờ đá cẩm thạch & gỗ óc chó. Ghép tướng 3 sao, kích hoạt 7 tộc/hệ và chinh phục 10 vòng đấu cùng Hắc Long Chúa Tể.">
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-gamehub.svg">
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261229" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: rgba(14, 18, 28, 0.86);
+      --panel-strong: rgba(10, 14, 22, 0.94);
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.35);
+      --gold-dim: rgba(234, 179, 8, 0.16);
+      --border: rgba(212, 175, 55, 0.32);
+      --border-soft: rgba(148, 163, 184, 0.2);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --bad: #ef4444;
+      --mana: #38bdf8;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-fantasy { font-family: 'Cinzel', Georgia, serif; }
+    .hidden { display: none !important; }
+    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+    /* Overlay layers */
+    #hudOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+    #unitBarsLayer, #floatTextLayer { position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+
+    .glass {
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52);
+    }
+    .interactive { pointer-events: auto; }
+
+    /* Top bar */
+    #topBar {
+      position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      z-index: 14; pointer-events: none; flex-wrap: nowrap;
+    }
+    .pill-group { display: flex; align-items: center; gap: 6px; pointer-events: auto; flex-wrap: nowrap; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+      color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+      background: var(--panel); border: 1px solid var(--border-soft);
+      transition: border-color .15s, transform .12s, background .15s;
+    }
+    .icon-btn:hover { border-color: var(--gold); background: rgba(30, 36, 52, 0.92); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.active { border-color: var(--gold); color: #fde047; background: rgba(234, 179, 8, 0.16); }
+
+    .status-pill {
+      padding: 5px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .stat-item { display: inline-flex; align-items: center; gap: 4px; }
+    .stat-hp { color: #fb7185; }
+    .stat-gold { color: #fde047; }
+    .stat-round { color: #e2e8f0; }
+    .stat-cap { color: #38bdf8; }
+    .phase-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .phase-badge.combat { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+    /* Trait panel (left side) */
+    #traitPanel {
+      position: fixed; left: 8px; top: 56px; z-index: 12; width: 148px; max-height: calc(100vh - 220px);
+      overflow-y: auto; display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
+    }
+    .trait-chip {
+      display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 9px;
+      background: rgba(12, 16, 26, 0.82); border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 11px; line-height: 1.15; cursor: default; transition: border-color .15s;
+    }
+    .trait-chip.tier-1 { border-color: rgba(217, 119, 6, 0.6); background: rgba(120, 53, 15, 0.26); }
+    .trait-chip.tier-2 { border-color: rgba(250, 204, 21, 0.82); background: rgba(161, 98, 7, 0.34); box-shadow: 0 0 12px rgba(234, 179, 8, 0.2); }
+    .trait-icon { font-size: 13px; width: 18px; text-align: center; flex-shrink: 0; }
+    .trait-name { font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .trait-count { font-size: 10px; color: var(--muted); }
+    .trait-chip.tier-1 .trait-count, .trait-chip.tier-2 .trait-count { color: #fde047; font-weight: 700; }
+
+    /* Right quick camera + controls */
+    #sideControls {
+      position: fixed; right: 8px; top: 56px; z-index: 12; display: flex; flex-direction: column; gap: 5px; pointer-events: auto;
+    }
+
+    /* Selected unit inspector */
+    #unitInspector {
+      position: fixed; right: 8px; bottom: 148px; width: 210px; z-index: 15; border-radius: 14px;
+      padding: 10px; pointer-events: auto; font-size: 12px;
+    }
+    .sell-btn {
+      width: 100%; margin-top: 8px; padding: 6px 8px; border-radius: 9px; border: 1px solid rgba(239, 68, 68, 0.55);
+      background: rgba(185, 28, 28, 0.28); color: #fecaca; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .sell-btn:hover { background: rgba(220, 38, 38, 0.48); }
+
+    /* Sell drop zone while dragging */
+    #sellZone {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 146px; z-index: 20;
+      padding: 10px 24px; border-radius: 14px; font-weight: 800; font-size: 13px; color: #fecaca;
+      background: rgba(127, 29, 29, 0.85); border: 2px dashed rgba(248, 113, 113, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); pointer-events: auto; transition: transform .12s, background .12s;
+    }
+    #sellZone.active { transform: translateX(-50%) scale(1.06); background: rgba(185, 28, 28, 0.94); border-color: #fde047; }
+
+    /* Center toast */
+    #toastBanner {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 25;
+      padding: 7px 16px; border-radius: 999px; font-weight: 800; font-size: 13px; color: #fef08a;
+      background: rgba(15, 20, 32, 0.92); border: 1px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(234, 179, 8, 0.28);
+      pointer-events: none; transition: opacity .22s ease, transform .22s ease; white-space: nowrap; max-width: 92vw;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Bottom Dock (Economy + Shop + Fight button) */
+    #bottomDock {
+      position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
+      z-index: 15; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    #dockInner {
+      max-width: 1080px; width: 100%; margin: 0 auto; border-radius: 16px; padding: 8px;
+      display: grid; grid-template-columns: 162px 1fr 122px; gap: 8px; align-items: stretch; pointer-events: auto;
+    }
+    .econ-col { display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+    .xp-bar-wrap { width: 100%; height: 6px; background: rgba(30, 41, 59, 0.9); border-radius: 999px; overflow: hidden; }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); transition: width .25s ease; }
+    .action-btn {
+      border-radius: 10px; border: 1px solid var(--border-soft); background: rgba(30, 38, 56, 0.92);
+      color: var(--ink); font-size: 11px; font-weight: 700; padding: 6px 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px; transition: border-color .15s, background .15s;
+    }
+    .action-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(45, 55, 78, 0.95); }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .action-btn .cost { color: #fde047; font-weight: 800; }
+
+    #shopRow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .shop-card {
+      position: relative; border-radius: 11px; padding: 7px 6px; text-align: left; cursor: pointer;
+      background: linear-gradient(160deg, rgba(24, 30, 46, 0.96), rgba(14, 18, 28, 0.96));
+      border: 1.5px solid rgba(148, 163, 184, 0.25); display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 92px; transition: transform .12s, border-color .15s, box-shadow .15s; overflow: hidden;
+    }
+    .shop-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--tier-color, #64748b); }
+    .shop-card:hover:not(.sold):not(.unaffordable) { transform: translateY(-2px); border-color: var(--tier-color, var(--gold)); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
+    .shop-card.sold { opacity: 0.22; cursor: default; filter: grayscale(1); }
+    .shop-card.unaffordable { opacity: 0.62; }
+    .shop-card.pair-hint { box-shadow: 0 0 0 1.5px #fde047, 0 0 14px rgba(250, 204, 21, 0.4); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+    .card-name { font-size: 11px; font-weight: 800; color: #f8fafc; line-height: 1.15; }
+    .card-cost { font-size: 11px; font-weight: 800; color: #fde047; flex-shrink: 0; }
+    .card-traits { font-size: 9.5px; color: #cbd5e1; margin-top: 3px; line-height: 1.2; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 9.5px; color: var(--muted); }
+    .card-swatch { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.45); flex-shrink: 0; }
+    .merge-badge {
+      position: absolute; top: 5px; right: 5px; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 5px;
+      background: #eab308; color: #0b0e14;
+    }
+
+    .fight-col { display: flex; flex-direction: column; gap: 5px; justify-content: space-between; }
+    #fightBtn {
+      flex: 1; border: none; border-radius: 12px; cursor: pointer; font-weight: 800; font-size: 13px; color: #0b0e14;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 60%, #d97706 100%);
+      box-shadow: 0 6px 20px rgba(234, 179, 8, 0.42), inset 0 1px 0 rgba(255,255,255,0.5);
+      transition: transform .12s, filter .15s;
+    }
+    #fightBtn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    #fightBtn:active:not(:disabled) { transform: scale(0.96); }
+    #fightBtn:disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.4); }
+    .sub-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+    /* Unit floating HP bars */
+    .u-bar {
+      position: absolute; left: 0; top: 0; width: 56px; transform: translate(-50%, -100%);
+      pointer-events: none; will-change: transform;
+    }
+    .u-stars { text-align: center; font-size: 9px; line-height: 1; margin-bottom: 1px; text-shadow: 0 1px 3px #000; letter-spacing: -1px; }
+    .u-hp-track {
+      position: relative; width: 100%; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25); overflow: hidden;
+    }
+    .u-hp-fill { height: 100%; background: #22c55e; transition: width .08s linear; }
+    .u-hp-fill.enemy { background: #ef4444; }
+    .u-hp-fill.boss { background: linear-gradient(90deg, #dc2626, #f97316); }
+    .u-shield-fill { position: absolute; top: 0; right: 0; height: 100%; background: rgba(248, 250, 252, 0.8); }
+    .u-mana-track { width: 100%; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.72); margin-top: 1px; overflow: hidden; }
+    .u-mana-fill { height: 100%; background: #38bdf8; }
+    .u-bar.boss { width: 84px; }
+    .u-bar.boss .u-hp-track { height: 8px; }
+
+    /* Floating combat numbers */
+    .dmg-num {
+      position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+      font-weight: 900; font-size: 13px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
+      pointer-events: none; will-change: transform, opacity; white-space: nowrap;
+    }
+
+    /* Fullscreen overlays (Welcome / Victory / Defeat) */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: radial-gradient(circle at 50% 40%, rgba(30, 24, 18, 0.65), rgba(6, 9, 15, 0.92));
+    }
+    .modal-card {
+      width: 100%; max-width: 460px; border-radius: 22px; padding: 26px 22px; text-align: center;
+      background: linear-gradient(170deg, rgba(20, 24, 36, 0.96), rgba(10, 13, 20, 0.98));
+      border: 1.5px solid var(--gold); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 36px rgba(234, 179, 8, 0.16);
+    }
+    .modal-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+      padding: 12px 18px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer;
+      text-decoration: none; border: none; transition: transform .12s, filter .15s;
+    }
+    .modal-btn:active { transform: scale(0.97); }
+    .modal-btn-gold {
+      color: #0b0e14; background: linear-gradient(135deg, #fde047, #f59e0b 65%, #d97706);
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.4);
+    }
+    .modal-btn-ghost {
+      color: var(--ink); background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border-soft); margin-top: 8px;
+    }
+    .mini-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: rgba(234, 179, 8, 0.14); color: #fde68a; border: 1px solid var(--gold-soft);
+    }
+
+    /* Mobile responsive layout */
+    @media (max-width: 780px) {
+      #dockInner { grid-template-columns: 1fr; padding: 6px; gap: 5px; }
+      .econ-col { flex-direction: row; align-items: center; flex-wrap: nowrap; }
+      .econ-col .xp-meta { display: none; }
+      .econ-col .action-btn { flex: 1; padding: 5px 6px; font-size: 10.5px; }
+      .shop-card { min-height: 74px; padding: 5px 4px; }
+      .card-name { font-size: 10px; }
+      .card-traits { display: none; }
+      .card-meta { font-size: 9px; margin-top: 2px; }
+      .fight-col { flex-direction: row; align-items: stretch; }
+      #fightBtn { padding: 8px 10px; font-size: 12px; }
+      .sub-btns { width: 116px; }
+      #traitPanel { width: 116px; top: 52px; }
+      .trait-chip { padding: 3px 5px; font-size: 10px; }
+      .status-pill { padding: 4px 8px; font-size: 11px; gap: 6px; }
+      .phase-badge { display: none; }
+      #unitInspector { right: 8px; left: 8px; width: auto; bottom: 184px; padding: 8px 10px; }
+      #sellZone { bottom: 186px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="unitBarsLayer"></div>
+  <div id="floatTextLayer"></div>
+
+  <div id="hudOverlay">
+    <!-- Top bar -->
+    <div id="topBar">
+      <div class="pill-group">
+        <a href="../index.html" class="icon-btn" title="Về GameHub" aria-label="Về GameHub">←</a>
+        <div class="status-pill glass">
+          <span class="stat-item stat-round">Vòng <span id="hudRound">1</span>/10</span>
+          <span class="stat-item stat-hp">❤ <span id="hudHp">100</span></span>
+          <span class="stat-item stat-gold">🪙 <span id="hudGold">10</span></span>
+          <span class="stat-item stat-cap">⚔ <span id="hudCap">0/3</span></span>
+          <span id="phaseBadge" class="phase-badge">Chuẩn bị</span>
+        </div>
+      </div>
+      <div class="pill-group">
+        <button id="speedBtn" class="icon-btn" title="Tốc độ chiến đấu">1x</button>
+        <button id="pauseBtn" class="icon-btn" title="Tạm dừng">⏸</button>
+        <button id="muteBtn" class="icon-btn" title="Âm thanh">🔊</button>
+      </div>
+    </div>
+
+    <!-- Left trait synergies -->
+    <div id="traitPanel"></div>
+
+    <!-- Right camera controls -->
+    <div id="sideControls">
+      <button id="camLeftBtn" class="icon-btn" title="Xoay trái">↺</button>
+      <button id="camRightBtn" class="icon-btn" title="Xoay phải">↻</button>
+      <button id="camResetBtn" class="icon-btn" title="Góc chuẩn">⌖</button>
+      <button id="autoTimerBtn" class="icon-btn" title="Tự động đếm giờ chuẩn bị">⏱</button>
+    </div>
+
+    <!-- Toast banner -->
+    <div id="toastBanner" class="hidden"></div>
+
+    <!-- Sell drop zone -->
+    <div id="sellZone" class="hidden">🗑 Thả vào đây để bán (+<span id="sellZoneValue">0</span>g)</div>
+
+    <!-- Selected unit inspector -->
+    <div id="unitInspector" class="glass hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong id="inspName" style="font-size:12.5px;color:#fef08a;">—</strong>
+        <span id="inspStars" style="font-size:11px;color:#fde047;">★</span>
+      </div>
+      <div id="inspTraits" style="font-size:10px;color:#cbd5e1;margin-top:2px;"></div>
+      <div id="inspStats" style="font-size:10.5px;color:#94a3b8;margin-top:5px;line-height:1.4;"></div>
+      <div id="inspSkill" style="font-size:10px;color:#7dd3fc;margin-top:4px;line-height:1.3;"></div>
+      <button id="inspSellBtn" class="sell-btn">Bán tướng (+<span id="inspSellVal">1</span>g)</button>
+    </div>
+
+    <!-- Bottom dock -->
+    <div id="bottomDock">
+      <div id="dockInner" class="glass">
+        <div class="econ-col">
+          <div class="xp-meta">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
+              <span>Lv <span id="hudLevel">3</span></span>
+              <span style="color:#94a3b8;"><span id="hudXp">0</span>/<span id="hudXpNeed">6</span> XP</span>
+            </div>
+            <div class="xp-bar-wrap" style="margin-top:3px;"><div id="xpFill" class="xp-bar-fill" style="width:0%"></div></div>
+            <div id="oddsText" style="font-size:9px;color:#94a3b8;margin-top:2px;">1g:75% 2g:25% 3g:0% 4g:0%</div>
+          </div>
+          <button id="buyXpBtn" class="action-btn"><span>⬆ Mua XP</span><span class="cost">4g</span></button>
+          <button id="rollBtn" class="action-btn"><span>🎲 Đổi</span><span class="cost">2g</span></button>
+        </div>
+
+        <div id="shopRow"></div>
+
+        <div class="fight-col">
+          <button id="fightBtn">Chiến đấu!</button>
+          <div class="sub-btns">
+            <button id="lockBtn" class="action-btn" style="justify-content:center;" title="Khóa cửa hàng">🔓</button>
+            <button id="prepTimerText" class="action-btn" style="justify-content:center;cursor:default;" title="Đếm giờ">∞</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome Overlay -->
+  <div id="welcomeOverlay" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <span class="mini-chip">3D Auto-Battler</span>
+        <span class="mini-chip">10 Vòng + Boss</span>
+        <span class="mini-chip">7 Tộc / Hệ</span>
+      </div>
+      <h1 class="font-fantasy" style="margin:0;font-size:28px;color:#fde047;letter-spacing:0.04em;">Cờ Nhân Phẩm Mini 3D</h1>
+      <p style="margin:10px 0 14px;font-size:13px;color:#cbd5e1;line-height:1.5;">
+        Chiêu mộ tượng tướng 3D trên bàn cờ đá cẩm thạch, ghép 3 quân giống nhau lên <b>2★ / 3★</b>, kích hoạt tộc/hệ và đánh bại <b>Hắc Long Chúa Tể</b> ở vòng 10!
+      </p>
+      <div id="bestStatsRow" style="margin-bottom:14px;font-size:12px;color:#94a3b8;">Kỷ lục: Vòng <span id="bestRoundText">1</span> • Thắng <span id="bestWinsText">0</span> trận</div>
+      <button id="startBtn" class="modal-btn modal-btn-gold">Chơi ngay</button>
+      <a href="../index.html" class="modal-btn modal-btn-ghost">Về GameHub</a>
+    </div>
+  </div>
+
+  <!-- Result Overlay (Victory / Defeat) -->
+  <div id="resultOverlay" class="modal-bg hidden">
+    <div class="modal-card">
+      <div id="resultEmoji" style="font-size:44px;margin-bottom:6px;">🏆</div>
+      <h2 id="resultTitle" class="font-fantasy" style="margin:0;font-size:26px;color:#fde047;">Chiến thắng!</h2>
+      <p id="resultDesc" style="margin:10px 0 16px;font-size:13px;color:#cbd5e1;line-height:1.5;"></p>
+      <div id="resultSummary" style="display:flex;justify-content:center;gap:12px;margin-bottom:18px;font-size:12px;font-weight:700;color:#e2e8f0;"></div>
+      <button id="restartBtn" class="modal-btn modal-btn-gold">Chơi lại</button>
+      <a href="../index.html" class="modal-btn modal-btn-ghost">Về GameHub</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="../js/mac-assets.js?v=20261229"></script>
+  <script src="../js/mac-models.js?v=20261229"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/cloud-save.js?v=20261228c"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var ROWS = 6, COLS = 5, BENCH_SIZE = 6, TILE_SIZE = 1.45, MAX_ROUND = 10;
+      var SAVE_KEY = 'mac_3d_save_v1';
+
+      var TRAIT_DEFS = {
+        'hoang-gia': { name: 'Hoàng Gia', icon: '👑', tiers: [2, 3], desc: { 2: '+25 Giáp, +180 Khiên', 3: '+55 Giáp, +420 Khiên' } },
+        'bong-dem': { name: 'Bóng Đêm', icon: '🌙', tiers: [2, 3], desc: { 2: '+25% Tốc đánh, +20% Chí mạng', 3: '+50% Tốc đánh, +40% Chí mạng' } },
+        'rung-xanh': { name: 'Rừng Xanh', icon: '🌿', tiers: [2, 3], desc: { 2: 'Hồi 28 HP/s', 3: 'Hồi 65 HP/s' } },
+        'hoa-nguc': { name: 'Hỏa Ngục', icon: '🔥', tiers: [2, 3], desc: { 2: '+22% ATK & đốt cháy', 3: '+50% ATK & nổ lửa' } },
+        'ho-ve': { name: 'Hộ Vệ', icon: '🛡', tiers: [2, 3], desc: { 2: '+220 HP, giảm 15% ST', 3: '+520 HP, giảm 30% ST' } },
+        'xa-thu': { name: 'Xạ Thủ', icon: '🏹', tiers: [2, 3], desc: { 2: '+25% Tốc đánh, +15% Chí mạng', 3: '+55% Tốc đánh, +30% Chí mạng' } },
+        'phap-su': { name: 'Pháp Sư', icon: '✨', tiers: [2, 3], desc: { 2: '+30% ST kỹ năng, hồi mana nhanh', 3: '+70% ST kỹ năng, hồi mana x2' } }
+      };
+
+      var SHOP_ODDS = {
+        2: [100, 0, 0, 0],
+        3: [75, 25, 0, 0],
+        4: [55, 32, 13, 0],
+        5: [40, 35, 20, 5],
+        6: [28, 34, 28, 10],
+        7: [20, 30, 32, 18]
+      };
+      var XP_NEED = { 2: 4, 3: 6, 4: 10, 5: 16, 6: 24, 7: 0 };
+      var TIER_COLORS = { 1: '#94a3b8', 2: '#22c55e', 3: '#38bdf8', 4: '#c084fc' };
+
+      // 10 handcrafted escalating rounds (boss at 5, 8, 10)
+      var WAVES = [
+        [{ id: 'goblin_raider', r: 1, c: 2, star: 1 }, { id: 'goblin_raider', r: 1, c: 3, star: 1 }],
+        [{ id: 'goblin_raider', r: 1, c: 1, star: 1 }, { id: 'skeleton_knight', r: 1, c: 3, star: 1 }, { id: 'shadow_archer', r: 0, c: 2, star: 1 }],
+        [{ id: 'skeleton_knight', r: 2, c: 1, star: 1 }, { id: 'skeleton_knight', r: 2, c: 3, star: 1 }, { id: 'shadow_archer', r: 0, c: 2, star: 1 }],
+        [{ id: 'goblin_raider', r: 2, c: 0, star: 2 }, { id: 'skeleton_knight', r: 2, c: 2, star: 1 }, { id: 'shadow_archer', r: 0, c: 4, star: 1 }, { id: 'shadow_archer', r: 0, c: 1, star: 1 }],
+        [{ id: 'obsidian_golem', r: 1, c: 2, star: 1 }, { id: 'shadow_archer', r: 0, c: 0, star: 1 }, { id: 'shadow_archer', r: 0, c: 4, star: 1 }],
+        [{ id: 'skeleton_knight', r: 2, c: 1, star: 2 }, { id: 'goblin_raider', r: 2, c: 3, star: 2 }, { id: 'shadow_archer', r: 0, c: 1, star: 2 }, { id: 'shadow_archer', r: 0, c: 3, star: 1 }],
+        [{ id: 'obsidian_golem', r: 2, c: 2, star: 1 }, { id: 'skeleton_knight', r: 2, c: 0, star: 2 }, { id: 'skeleton_knight', r: 2, c: 4, star: 1 }, { id: 'shadow_archer', r: 0, c: 2, star: 2 }],
+        [{ id: 'obsidian_golem', r: 2, c: 1, star: 1 }, { id: 'obsidian_golem', r: 2, c: 3, star: 1 }, { id: 'shadow_archer', r: 0, c: 0, star: 2 }, { id: 'shadow_archer', r: 0, c: 4, star: 2 }],
+        [{ id: 'skeleton_knight', r: 2, c: 0, star: 2 }, { id: 'obsidian_golem', r: 2, c: 2, star: 2 }, { id: 'skeleton_knight', r: 2, c: 4, star: 2 }, { id: 'shadow_archer', r: 0, c: 1, star: 2 }, { id: 'shadow_archer', r: 0, c: 3, star: 2 }],
+        [{ id: 'dragon_boss', r: 1, c: 2, star: 1 }, { id: 'skeleton_knight', r: 2, c: 0, star: 2 }, { id: 'skeleton_knight', r: 2, c: 4, star: 2 }, { id: 'shadow_archer', r: 0, c: 0, star: 2 }, { id: 'shadow_archer', r: 0, c: 4, star: 2 }]
+      ];
+
+      var UNIT_DEFS = (window.MacModels && window.MacModels.UNIT_DEFS) || {};
+      var CHAMPION_IDS = Object.keys(UNIT_DEFS).filter(function (k) { return !UNIT_DEFS[k].isEnemy && UNIT_DEFS[k].cost > 0; });
+
+      // State
+      var state = {
+        phase: 'welcome', // welcome | prep | combat | roundEnd | gameover | victory
+        round: 1, hp: 100, gold: 10, level: 3, xp: 0,
+        streak: 0, // positive win streak, negative loss streak
+        shop: [], shopLocked: false,
+        speed: 1, paused: false, autoTimer: false, prepTimer: 30,
+        playerUnits: [], // { uid, id, star, loc:'board'|'bench', row, col, benchIdx, rig, barEl }
+        enemyPreview: [], // preview meshes on enemy side during prep
+        combatUnits: [], // active battle clones
+        selectedUid: null,
+        dragging: null, // { unit, startX, startY, moved }
+        nextUid: 1,
+        winsCount: 0, mergesCount: 0,
+        roundEndTimer: 0,
+        activeTraits: {}
+      };
+
+      var saveData = { bestRound: 1, wins: 0 };
+      function loadSave() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+          if (raw && typeof raw === 'object') {
+            saveData.bestRound = Math.max(1, Number(raw.bestRound) || 1);
+            saveData.wins = Math.max(0, Number(raw.wins) || 0);
+          }
+        } catch (e) {}
+        var br = document.getElementById('bestRoundText');
+        var bw = document.getElementById('bestWinsText');
+        if (br) br.textContent = String(saveData.bestRound);
+        if (bw) bw.textContent = String(saveData.wins);
+      }
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+          if (window.CloudSave && typeof CloudSave.scheduleSave === 'function') CloudSave.scheduleSave();
+        } catch (e) {}
+      }
+
+      // Three.js scene
+      var canvas = document.getElementById('gameCanvas');
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.16;
+
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b0e16);
+      scene.fog = new THREE.FogExp2(0x0d111b, 0.032);
+
+      var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      var camAngle = 0, camTargetAngle = 0, camShake = 0;
+
+      // Lighting
+      var hemi = new THREE.HemisphereLight(0x8fa8d8, 0x261d14, 0.72);
+      scene.add(hemi);
+      var keyLight = new THREE.DirectionalLight(0xffe8c2, 1.38);
+      keyLight.position.set(8, 16, 10);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 2;
+      keyLight.shadow.camera.far = 42;
+      var sCam = 9.5;
+      keyLight.shadow.camera.left = -sCam; keyLight.shadow.camera.right = sCam;
+      keyLight.shadow.camera.top = sCam; keyLight.shadow.camera.bottom = -sCam;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      var rimLight = new THREE.DirectionalLight(0x6ea8fe, 0.55);
+      rimLight.position.set(-9, 10, -10);
+      scene.add(rimLight);
+
+      var arena = window.MacModels.buildArena(scene, COLS, ROWS, TILE_SIZE);
+      var unitsGroup = new THREE.Group();
+      var vfxGroup = new THREE.Group();
+      scene.add(unitsGroup);
+      scene.add(vfxGroup);
+
+      var tileMeshes = [];
+      for (var rr = 0; rr < ROWS; rr++) {
+        for (var cc = 0; cc < COLS; cc++) tileMeshes.push(arena.boardTiles[rr][cc].mesh);
+      }
+      for (var bi = 0; bi < arena.benchTiles.length; bi++) tileMeshes.push(arena.benchTiles[bi].mesh);
+
+      var raycaster = new THREE.Raycaster();
+      var pointerNDC = new THREE.Vector2();
+      var dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.35);
+
+      function updateCameraTransform() {
+        var aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        var isPortrait = aspect < 0.85;
+        var dist = isPortrait ? 19.5 : (aspect < 1.2 ? 15.8 : 13.6);
+        var elev = isPortrait ? 14.2 : 10.6;
+        var lookZ = isPortrait ? 1.5 : 0.75;
+        camera.fov = isPortrait ? 48 : 41;
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        var sx = Math.sin(camAngle) * dist;
+        var cz = Math.cos(camAngle) * dist + lookZ;
+        var shakeX = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+        var shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+        camera.position.set(sx + shakeX, elev + shakeY, cz);
+        camera.lookAt(0, 0.2, lookZ);
+      }
+      function onResize() {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        updateCameraTransform();
+      }
+      window.addEventListener('resize', onResize);
+      onResize();
+
+      // SFX helper
+      function playSfx(name) {
+        try { if (window.MacAssets && MacAssets.sfx && typeof MacAssets.sfx[name] === 'function') MacAssets.sfx[name](); } catch (e) {}
+      }
+
+      // Toast
+      var toastTimer = null;
+      function showToast(msg, duration) {
+        var el = document.getElementById('toastBanner');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, duration || 2200);
+      }
+
+      // VFX pools
+      var vfxList = [];
+      var projectiles = [];
+      var floatTexts = [];
+      var glowTex = (window.MacAssets && MacAssets.glowSprite && MacAssets.glowSprite()) || null;
+      var runeTex = (window.MacAssets && MacAssets.runeRing && MacAssets.runeRing()) || null;
+
+      function spawnPillarVfx(pos, colorHex, dur) {
+        var geo = new THREE.CylinderGeometry(0.18, 0.65, 3.8, 16, 1, true);
+        var mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(pos.x, 1.9, pos.z);
+        vfxGroup.add(mesh);
+        vfxList.push({ mesh: mesh, age: 0, life: dur || 0.75, type: 'pillar' });
+
+        if (runeTex) {
+          var rGeo = new THREE.PlaneGeometry(2.1, 2.1);
+          var rMat = new THREE.MeshBasicMaterial({ map: runeTex, color: colorHex, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
+          var ring = new THREE.Mesh(rGeo, rMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.set(pos.x, 0.06, pos.z);
+          vfxGroup.add(ring);
+          vfxList.push({ mesh: ring, age: 0, life: (dur || 0.75) * 1.2, type: 'ring' });
+        }
+      }
+
+      function spawnShockwave(pos, radius, colorHex, dur) {
+        var geo = new THREE.RingGeometry(0.18, 0.42, 24);
+        var mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(pos.x, 0.1, pos.z);
+        vfxGroup.add(mesh);
+        vfxList.push({ mesh: mesh, age: 0, life: dur || 0.45, type: 'wave', maxScale: radius * 2.1 });
+      }
+
+      function spawnBurst(pos, colorHex, count) {
+        for (var i = 0; i < (count || 8); i++) {
+          var mat = glowTex
+            ? new THREE.SpriteMaterial({ map: glowTex, color: colorHex, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+            : new THREE.SpriteMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
+          var sp = new THREE.Sprite(mat);
+          sp.position.set(pos.x, pos.y + 0.65, pos.z);
+          var sc = 0.28 + Math.random() * 0.22;
+          sp.scale.set(sc, sc, sc);
+          vfxGroup.add(sp);
+          var ang = Math.random() * Math.PI * 2;
+          var spd = 1.2 + Math.random() * 2.2;
+          vfxList.push({ mesh: sp, age: 0, life: 0.42 + Math.random() * 0.2, type: 'spark', vx: Math.cos(ang) * spd, vy: 1.8 + Math.random() * 2.0, vz: Math.sin(ang) * spd });
+        }
+      }
+
+      function spawnProjectile(fromPos, toUnit, colorHex, kind, onHit) {
+        var mesh;
+        if (kind === 'arrow') {
+          var g = new THREE.ConeGeometry(0.08, 0.55, 6);
+          g.rotateX(Math.PI / 2);
+          mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: colorHex }));
+        } else {
+          var mat = glowTex
+            ? new THREE.SpriteMaterial({ map: glowTex, color: colorHex, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false })
+            : new THREE.SpriteMaterial({ color: colorHex });
+          mesh = new THREE.Sprite(mat);
+          mesh.scale.set(kind === 'skill' ? 0.92 : 0.55, kind === 'skill' ? 0.92 : 0.55, 1);
+        }
+        var start = new THREE.Vector3(fromPos.x, fromPos.y + 0.95, fromPos.z);
+        mesh.position.copy(start);
+        vfxGroup.add(mesh);
+        projectiles.push({ mesh: mesh, start: start, target: toUnit, t: 0, dur: kind === 'arrow' ? 0.28 : 0.36, arc: kind === 'arrow' ? 0.8 : 0.35, kind: kind, onHit: onHit });
+      }
+
+      var floatLayer = document.getElementById('floatTextLayer');
+      var barsLayer = document.getElementById('unitBarsLayer');
+
+      function projectToScreen(pos) {
+        var v = pos.clone().project(camera);
+        return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, z: v.z };
+      }
+
+      function spawnFloatText(worldPos, text, color, scale) {
+        var el = document.createElement('div');
+        el.className = 'dmg-num';
+        el.textContent = text;
+        el.style.color = color || '#fff';
+        el.style.fontSize = Math.round(13 * (scale || 1)) + 'px';
+        floatLayer.appendChild(el);
+        floatTexts.push({ el: el, pos: worldPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.45, 1.55, 0)), age: 0, life: 0.78 });
+      }
+
+      // Helpers for stats & costs
+      function getUnitSellValue(u) {
+        var def = UNIT_DEFS[u.id];
+        if (!def) return 1;
+        if (u.star === 1) return Math.max(1, def.cost);
+        if (u.star === 2) return Math.max(2, def.cost * 3 - 1);
+        return Math.max(5, def.cost * 6);
+      }
+
+      function getDeployedPlayerUnits() {
+        return state.playerUnits.filter(function (u) { return u.loc === 'board'; });
+      }
+
+      function getFreeBenchSlot() {
+        var used = {};
+        state.playerUnits.forEach(function (u) { if (u.loc === 'bench') used[u.benchIdx] = true; });
+        for (var i = 0; i < BENCH_SIZE; i++) if (!used[i]) return i;
+        return -1;
+      }
+
+      function getUnitAtBoard(r, c) {
+        return state.playerUnits.find(function (u) { return u.loc === 'board' && u.row === r && u.col === c; }) || null;
+      }
+      function getUnitAtBench(idx) {
+        return state.playerUnits.find(function (u) { return u.loc === 'bench' && u.benchIdx === idx; }) || null;
+      }
+
+      function positionUnitRig(u) {
+        if (!u.rig) return;
+        if (u.loc === 'board') {
+          var t = arena.boardTiles[u.row][u.col];
+          u.rig.group.position.copy(t.center);
+        } else {
+          var bt = arena.benchTiles[u.benchIdx];
+          u.rig.group.position.copy(bt.center);
+        }
+        u.rig.group.rotation.y = 0;
+      }
+
+      function createBarEl(isEnemy, isBoss, star) {
+        var el = document.createElement('div');
+        el.className = 'u-bar' + (isBoss ? ' boss' : '');
+        var stars = '';
+        for (var s = 0; s < star; s++) stars += '★';
+        var starColor = star >= 3 ? '#fde047' : (star === 2 ? '#e2e8f0' : '#cd7f32');
+        el.innerHTML =
+          '<div class="u-stars" style="color:' + starColor + '">' + stars + '</div>' +
+          '<div class="u-hp-track"><div class="u-hp-fill' + (isBoss ? ' boss' : (isEnemy ? ' enemy' : '')) + '" style="width:100%"></div><div class="u-shield-fill" style="width:0%"></div></div>' +
+          '<div class="u-mana-track"><div class="u-mana-fill" style="width:0%"></div></div>';
+        barsLayer.appendChild(el);
+        return el;
+      }
+
+      function syncBarEl(barEl, hp, maxHp, shield, mana, maxMana, worldPos, yOffset) {
+        if (!barEl) return;
+        var p = projectToScreen(new THREE.Vector3(worldPos.x, worldPos.y + yOffset, worldPos.z));
+        if (p.z > 1) { barEl.style.display = 'none'; return; }
+        barEl.style.display = 'block';
+        barEl.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(-50%,-100%)';
+        var hpFill = barEl.querySelector('.u-hp-fill');
+        var shFill = barEl.querySelector('.u-shield-fill');
+        var mnFill = barEl.querySelector('.u-mana-fill');
+        var ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+        var shRatio = Math.max(0, Math.min(1, shield / Math.max(1, maxHp)));
+        if (hpFill) hpFill.style.width = (ratio * 100).toFixed(1) + '%';
+        if (shFill) shFill.style.width = (shRatio * 100).toFixed(1) + '%';
+        if (mnFill) mnFill.style.width = (Math.max(0, Math.min(1, mana / Math.max(1, maxMana))) * 100).toFixed(1) + '%';
+      }
+
+      function createPlayerUnit(id, star, loc, row, col, benchIdx) {
+        var rig = window.MacModels.buildUnitMesh(id, { star: star, team: 'player' });
+        unitsGroup.add(rig.group);
+        var u = { uid: state.nextUid++, id: id, star: star, loc: loc, row: row, col: col, benchIdx: benchIdx, rig: rig, barEl: createBarEl(false, false, star) };
+        positionUnitRig(u);
+        state.playerUnits.push(u);
+        return u;
+      }
+
+      function removePlayerUnit(u) {
+        if (u.rig) unitsGroup.remove(u.rig.group);
+        if (u.barEl && u.barEl.parentNode) u.barEl.parentNode.removeChild(u.barEl);
+        state.playerUnits = state.playerUnits.filter(function (x) { return x.uid !== u.uid; });
+        if (state.selectedUid === u.uid) { state.selectedUid = null; renderInspector(); }
+      }
+
+      function computeTraits(unitList) {
+        var seen = {};
+        var counts = {};
+        unitList.forEach(function (u) {
+          if (seen[u.id]) return;
+          seen[u.id] = true;
+          var def = UNIT_DEFS[u.id];
+          if (!def) return;
+          (def.origins || []).concat(def.classes || []).forEach(function (tr) {
+            counts[tr] = (counts[tr] || 0) + 1;
+          });
+        });
+        var result = {};
+        Object.keys(counts).forEach(function (tr) {
+          var tDef = TRAIT_DEFS[tr];
+          if (!tDef) return;
+          var c = counts[tr];
+          var tier = 0;
+          if (c >= tDef.tiers[1]) tier = 2;
+          else if (c >= tDef.tiers[0]) tier = 1;
+          result[tr] = { count: c, tier: tier, activeThreshold: tier === 2 ? tDef.tiers[1] : (tier === 1 ? tDef.tiers[0] : 0) };
+        });
+        return result;
+      }
+
+      function renderTraits() {
+        var panel = document.getElementById('traitPanel');
+        var deployed = getDeployedPlayerUnits();
+        state.activeTraits = computeTraits(deployed);
+        var keys = Object.keys(state.activeTraits).sort(function (a, b) {
+          var ta = state.activeTraits[a], tb = state.activeTraits[b];
+          if (tb.tier !== ta.tier) return tb.tier - ta.tier;
+          return tb.count - ta.count;
+        });
+        panel.innerHTML = keys.map(function (k) {
+          var def = TRAIT_DEFS[k];
+          var info = state.activeTraits[k];
+          var cls = info.tier === 2 ? 'trait-chip tier-2' : (info.tier === 1 ? 'trait-chip tier-1' : 'trait-chip');
+          var tip = def.name + ': ' + def.tiers[0] + ' (' + def.desc[def.tiers[0]] + ') | ' + def.tiers[1] + ' (' + def.desc[def.tiers[1]] + ')';
+          return '<div class="' + cls + '" title="' + tip + '">' +
+            '<span class="trait-icon">' + def.icon + '</span>' +
+            '<div style="min-width:0;flex:1;">' +
+            '<div class="trait-name">' + def.name + '</div>' +
+            '<div class="trait-count">' + info.count + '/' + def.tiers[0] + '/' + def.tiers[1] + '</div>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      // Auto-merge 3 identical (id, star) units
+      function checkAndPerformMerges() {
+        var mergedAny = true;
+        while (mergedAny) {
+          mergedAny = false;
+          var groups = {};
+          for (var i = 0; i < state.playerUnits.length; i++) {
+            var u = state.playerUnits[i];
+            if (u.star >= 3) continue;
+            var key = u.id + '_' + u.star;
+            if (!groups[key]) groups[key] = [];
+            groups[key].push(u);
+          }
+          var keys = Object.keys(groups);
+          for (var k = 0; k < keys.length; k++) {
+            var list = groups[keys[k]];
+            if (list.length >= 3) {
+              // Prefer keeping a board unit's position
+              list.sort(function (a, b) { return (a.loc === 'board' ? 0 : 1) - (b.loc === 'board' ? 0 : 1); });
+              var keeper = list[0];
+              var f1 = list[1], f2 = list[2];
+              var newStar = keeper.star + 1;
+              var keepLoc = keeper.loc, keepRow = keeper.row, keepCol = keeper.col, keepBench = keeper.benchIdx;
+              var id = keeper.id;
+              removePlayerUnit(keeper);
+              removePlayerUnit(f1);
+              removePlayerUnit(f2);
+              var upgraded = createPlayerUnit(id, newStar, keepLoc, keepRow, keepCol, keepBench);
+              var def = UNIT_DEFS[id];
+              spawnPillarVfx(upgraded.rig.group.position, newStar >= 3 ? 0xfde047 : 0x38bdf8, 0.9);
+              spawnBurst(upgraded.rig.group.position, 0xfde047, 14);
+              playSfx('merge');
+              showToast('★ Ghép thành công: ' + def.name + ' ' + newStar + '★!', 2400);
+              state.mergesCount++;
+              mergedAny = true;
+              break;
+            }
+          }
+        }
+      }
+
+      // Economy & Shop
+      function rollShop(free) {
+        if (!free) {
+          if (state.gold < 2) { showToast('Không đủ vàng (cần 2g)', 1300); return; }
+          state.gold -= 2;
+          playSfx('roll');
+        }
+        var odds = SHOP_ODDS[state.level] || SHOP_ODDS[7];
+        state.shop = [];
+        for (var i = 0; i < 5; i++) {
+          var r = Math.random() * 100;
+          var cost = 1;
+          var acc = 0;
+          for (var t = 0; t < 4; t++) {
+            acc += odds[t];
+            if (r < acc) { cost = t + 1; break; }
+          }
+          var pool = CHAMPION_IDS.filter(function (id) { return UNIT_DEFS[id].cost === cost; });
+          if (!pool.length) pool = CHAMPION_IDS;
+          var pick = pool[Math.floor(Math.random() * pool.length)];
+          state.shop.push({ id: pick, sold: false });
+        }
+        renderShop();
+        renderHud();
+      }
+
+      function buyShopSlot(idx) {
+        if (state.phase === 'gameover' || state.phase === 'victory') return;
+        var slot = state.shop[idx];
+        if (!slot || slot.sold) return;
+        var def = UNIT_DEFS[slot.id];
+        if (!def) return;
+        if (state.gold < def.cost) { showToast('Không đủ vàng!', 1200); return; }
+
+        // Allow buying even with full bench if it immediately completes a 3-of-a-kind merge
+        var sameStar1 = state.playerUnits.filter(function (u) { return u.id === slot.id && u.star === 1; }).length;
+        var freeBench = getFreeBenchSlot();
+        if (freeBench === -1 && sameStar1 < 2) {
+          showToast('Hàng chờ đã đầy! Hãy bán hoặc kéo tướng lên bàn.', 1800);
+          return;
+        }
+        state.gold -= def.cost;
+        slot.sold = true;
+        playSfx('buy');
+        if (freeBench !== -1) {
+          createPlayerUnit(slot.id, 1, 'bench', -1, -1, freeBench);
+        } else {
+          // Temporary slot 0 for instant merge
+          createPlayerUnit(slot.id, 1, 'bench', -1, -1, 0);
+        }
+        checkAndPerformMerges();
+        renderShop();
+        renderTraits();
+        renderHud();
+      }
+
+      function buyXp() {
+        if (state.level >= 7) { showToast('Đã đạt cấp tối đa (Lv 7)!', 1400); return; }
+        if (state.gold < 4) { showToast('Không đủ vàng (cần 4g)', 1200); return; }
+        state.gold -= 4;
+        addXp(4);
+        renderHud();
+        renderShop();
+      }
+
+      function addXp(amount) {
+        if (state.level >= 7) return;
+        state.xp += amount;
+        while (state.level < 7 && state.xp >= XP_NEED[state.level]) {
+          state.xp -= XP_NEED[state.level];
+          state.level++;
+          playSfx('levelUp');
+          showToast('⬆ Lên cấp Lv ' + state.level + '! Tối đa ' + state.level + ' tướng.', 2000);
+        }
+      }
+
+      function renderShop() {
+        var row = document.getElementById('shopRow');
+        var counts = {};
+        state.playerUnits.forEach(function (u) { if (u.star === 1) counts[u.id] = (counts[u.id] || 0) + 1; });
+
+        row.innerHTML = state.shop.map(function (slot, i) {
+          if (slot.sold) return '<div class="shop-card sold"></div>';
+          var def = UNIT_DEFS[slot.id];
+          var tc = TIER_COLORS[def.cost] || '#94a3b8';
+          var unaff = state.gold < def.cost ? ' unaffordable' : '';
+          var pair = counts[slot.id] >= 2 ? ' pair-hint' : '';
+          var traitsText = (def.origins || []).concat(def.classes || []).map(function (t) { return TRAIT_DEFS[t] ? TRAIT_DEFS[t].icon + ' ' + TRAIT_DEFS[t].name : t; }).join(' • ');
+          var badge = counts[slot.id] >= 2 ? '<span class="merge-badge">Lên 2★!</span>' : (counts[slot.id] === 1 ? '<span class="merge-badge" style="background:#38bdf8;">Có 1</span>' : '');
+          var swatchHex = '#' + def.color.toString(16).padStart(6, '0');
+          return '<button type="button" class="shop-card' + unaff + pair + '" style="--tier-color:' + tc + ';" data-shop-idx="' + i + '">' +
+            badge +
+            '<div class="card-top"><span class="card-name">' + def.name + '</span><span class="card-cost">' + def.cost + 'g</span></div>' +
+            '<div class="card-traits">' + traitsText + '</div>' +
+            '<div class="card-meta"><span class="card-swatch" style="background:' + swatchHex + ';"></span><span>❤' + def.hp + ' ⚔' + def.atk + '</span></div>' +
+            '</button>';
+        }).join('');
+
+        row.querySelectorAll('[data-shop-idx]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            buyShopSlot(Number(btn.getAttribute('data-shop-idx')));
+          });
+        });
+      }
+
+      function renderHud() {
+        document.getElementById('hudRound').textContent = String(state.round);
+        document.getElementById('hudHp').textContent = String(Math.max(0, Math.round(state.hp)));
+        document.getElementById('hudGold').textContent = String(state.gold);
+        document.getElementById('hudCap').textContent = getDeployedPlayerUnits().length + '/' + state.level;
+        document.getElementById('hudLevel').textContent = String(state.level);
+        var need = XP_NEED[state.level] || 0;
+        document.getElementById('hudXp').textContent = String(state.xp);
+        document.getElementById('hudXpNeed').textContent = need > 0 ? String(need) : 'MAX';
+        document.getElementById('xpFill').style.width = need > 0 ? Math.min(100, (state.xp / need) * 100) + '%' : '100%';
+        var odds = SHOP_ODDS[state.level] || SHOP_ODDS[7];
+        document.getElementById('oddsText').textContent = '1g:' + odds[0] + '% 2g:' + odds[1] + '% 3g:' + odds[2] + '% 4g:' + odds[3] + '%';
+
+        var badge = document.getElementById('phaseBadge');
+        if (state.phase === 'combat') { badge.textContent = 'Giao tranh'; badge.classList.add('combat'); }
+        else if (state.phase === 'prep') { badge.textContent = 'Chuẩn bị'; badge.classList.remove('combat'); }
+        else { badge.textContent = state.phase === 'victory' ? 'Thắng!' : 'Kết thúc'; badge.classList.remove('combat'); }
+
+        var fightBtn = document.getElementById('fightBtn');
+        fightBtn.disabled = state.phase !== 'prep';
+        fightBtn.textContent = state.phase === 'combat' ? 'Đang đánh...' : ('Chiến đấu! (' + state.round + ')');
+        document.getElementById('lockBtn').textContent = state.shopLocked ? '🔒' : '🔓';
+        document.getElementById('buyXpBtn').disabled = state.level >= 7;
+        document.getElementById('prepTimerText').textContent = state.autoTimer && state.phase === 'prep' ? Math.ceil(state.prepTimer) + 's' : '∞';
+        document.getElementById('autoTimerBtn').classList.toggle('active', state.autoTimer);
+        document.getElementById('speedBtn').textContent = state.speed + 'x';
+        document.getElementById('speedBtn').classList.toggle('active', state.speed > 1);
+        document.getElementById('pauseBtn').classList.toggle('active', state.paused);
+      }
+
+      function renderInspector() {
+        var box = document.getElementById('unitInspector');
+        var u = state.playerUnits.find(function (x) { return x.uid === state.selectedUid; });
+        if (!u || state.phase === 'combat') { box.classList.add('hidden'); return; }
+        var def = UNIT_DEFS[u.id];
+        var hpMult = Math.pow(1.75, u.star - 1);
+        var atkMult = Math.pow(1.65, u.star - 1);
+        document.getElementById('inspName').textContent = def.name;
+        document.getElementById('inspStars').textContent = '★'.repeat(u.star);
+        document.getElementById('inspTraits').textContent = (def.origins || []).concat(def.classes || []).map(function (t) { return TRAIT_DEFS[t] ? TRAIT_DEFS[t].icon + ' ' + TRAIT_DEFS[t].name : t; }).join(' • ');
+        document.getElementById('inspStats').innerHTML =
+          'HP: <b>' + Math.round(def.hp * hpMult) + '</b> • ATK: <b>' + Math.round(def.atk * atkMult) + '</b><br>' +
+          'Giáp: <b>' + def.armor + '</b> • Tầm: <b>' + def.range + '</b> • Tốc: <b>' + def.aspd.toFixed(2) + '</b>';
+        document.getElementById('inspSkill').innerHTML = '<b>' + def.skillName + ':</b> ' + def.skillDesc;
+        document.getElementById('inspSellVal').textContent = String(getUnitSellValue(u));
+        box.classList.remove('hidden');
+      }
+
+      // Enemy preview during prep
+      function clearEnemyPreview() {
+        state.enemyPreview.forEach(function (e) {
+          if (e.rig) unitsGroup.remove(e.rig.group);
+          if (e.barEl && e.barEl.parentNode) e.barEl.parentNode.removeChild(e.barEl);
+        });
+        state.enemyPreview = [];
+      }
+
+      function spawnEnemyPreviewForRound(roundNum) {
+        clearEnemyPreview();
+        var wave = WAVES[Math.min(WAVES.length - 1, Math.max(0, roundNum - 1))];
+        wave.forEach(function (entry) {
+          var rig = window.MacModels.buildUnitMesh(entry.id, { star: entry.star || 1, team: 'enemy' });
+          var tile = arena.boardTiles[entry.r][entry.c];
+          rig.group.position.copy(tile.center);
+          unitsGroup.add(rig.group);
+          var isBoss = entry.id === 'dragon_boss';
+          state.enemyPreview.push({ id: entry.id, r: entry.r, c: entry.c, star: entry.star || 1, rig: rig, barEl: createBarEl(true, isBoss, entry.star || 1) });
+        });
+      }
+
+      // Auto-deploy helper if player clicks Fight with 0 units on board
+      function ensureSomeUnitOnBoard() {
+        if (getDeployedPlayerUnits().length > 0) return;
+        for (var i = 0; i < state.playerUnits.length && getDeployedPlayerUnits().length < state.level; i++) {
+          var u = state.playerUnits[i];
+          if (u.loc === 'bench') {
+            var r = 4, c = 2;
+            var found = false;
+            for (var rr = 5; rr >= 3 && !found; rr--) {
+              for (var cc = 0; cc < COLS && !found; cc++) {
+                if (!getUnitAtBoard(rr, cc)) { r = rr; c = cc; found = true; }
+              }
+            }
+            if (found) { u.loc = 'board'; u.row = r; u.col = c; u.benchIdx = -1; positionUnitRig(u); }
+          }
+        }
+      }
+
+      // Combat engine
+      function clearCombatUnits() {
+        state.combatUnits.forEach(function (cu) {
+          if (cu.rig) unitsGroup.remove(cu.rig.group);
+          if (cu.barEl && cu.barEl.parentNode) cu.barEl.parentNode.removeChild(cu.barEl);
+        });
+        state.combatUnits = [];
+        projectiles.forEach(function (p) { vfxGroup.remove(p.mesh); });
+        projectiles = [];
+      }
+
+      function buildCombatActor(id, star, team, row, col, traits) {
+        var def = UNIT_DEFS[id];
+        var hpMult = Math.pow(1.75, star - 1);
+        var atkMult = Math.pow(1.65, star - 1);
+        var maxHp = Math.round(def.hp * hpMult);
+        var atk = Math.round(def.atk * atkMult);
+        var armor = def.armor;
+        var aspd = def.aspd;
+        var critChance = 0.08;
+        var dmgReduce = 0;
+        var regen = 0;
+        var shield = 0;
+        var skillMult = 1;
+        var manaGainMult = 1;
+        var burnDps = 0;
+        var fireExplode = false;
+
+        if (team === 'player' && traits) {
+          var hg = traits['hoang-gia'];
+          if (hg && hg.tier === 1) { armor += 25; shield += 180; }
+          if (hg && hg.tier === 2) { armor += 55; shield += 420; }
+          var bd = traits['bong-dem'];
+          if (bd && bd.tier === 1) { aspd *= 1.25; critChance += 0.20; }
+          if (bd && bd.tier === 2) { aspd *= 1.50; critChance += 0.40; }
+          var rx = traits['rung-xanh'];
+          if (rx && rx.tier === 1) regen += 28;
+          if (rx && rx.tier === 2) regen += 65;
+          var hn = traits['hoa-nguc'];
+          if (hn && hn.tier === 1) { atk = Math.round(atk * 1.22); burnDps = 18; }
+          if (hn && hn.tier === 2) { atk = Math.round(atk * 1.50); burnDps = 36; fireExplode = true; }
+          var hv = traits['ho-ve'];
+          if (hv && hv.tier === 1) { maxHp += 220; dmgReduce += 0.15; }
+          if (hv && hv.tier === 2) { maxHp += 520; dmgReduce += 0.30; }
+          var xt = traits['xa-thu'];
+          if (xt && xt.tier === 1) { aspd *= 1.25; critChance += 0.15; }
+          if (xt && xt.tier === 2) { aspd *= 1.55; critChance += 0.30; }
+          var ps = traits['phap-su'];
+          if (ps && ps.tier === 1) { skillMult = 1.30; manaGainMult = 1.45; }
+          if (ps && ps.tier === 2) { skillMult = 1.70; manaGainMult = 2.0; }
+        }
+
+        var rig = window.MacModels.buildUnitMesh(id, { star: star, team: team });
+        var pos = arena.boardTiles[row][col].center.clone();
+        rig.group.position.copy(pos);
+        unitsGroup.add(rig.group);
+        var isBoss = id === 'dragon_boss';
+        return {
+          uid: state.nextUid++, id: id, def: def, star: star, team: team, isBoss: isBoss,
+          hp: maxHp, maxHp: maxHp, shield: shield, atk: atk, armor: armor, aspd: aspd,
+          range: def.range, mana: 0, maxMana: def.mana || 80,
+          critChance: critChance, dmgReduce: dmgReduce, regen: regen,
+          skillMult: skillMult, manaGainMult: manaGainMult, burnDps: burnDps, fireExplode: fireExplode,
+          burnTimer: 0, burnTick: 0, stunTimer: 0,
+          attackCd: 0.3 + Math.random() * 0.25, moveSpeed: def.role === 'boss' ? 1.8 : 2.35,
+          pos: pos, homePos: pos.clone(), rig: rig, barEl: createBarEl(team === 'enemy', isBoss, star),
+          alive: true, lungeT: 0
+        };
+      }
+
+      function startCombat() {
+        if (state.phase !== 'prep') return;
+        ensureSomeUnitOnBoard();
+        var deployed = getDeployedPlayerUnits();
+        if (!deployed.length) { showToast('Hãy mua và đặt ít nhất 1 tướng lên bàn!', 1800); return; }
+
+        state.selectedUid = null;
+        renderInspector();
+        state.phase = 'combat';
+        state.activeTraits = computeTraits(deployed);
+        renderTraits();
+        clearEnemyPreview();
+
+        // Hide player board units during combat (bench remains visible!)
+        deployed.forEach(function (u) {
+          u.rig.group.visible = false;
+          if (u.barEl) u.barEl.style.display = 'none';
+        });
+
+        clearCombatUnits();
+        deployed.forEach(function (u) {
+          state.combatUnits.push(buildCombatActor(u.id, u.star, 'player', u.row, u.col, state.activeTraits));
+        });
+        var wave = WAVES[Math.min(WAVES.length - 1, Math.max(0, state.round - 1))];
+        wave.forEach(function (e) {
+          state.combatUnits.push(buildCombatActor(e.id, e.star || 1, 'enemy', e.r, e.c, null));
+        });
+
+        playSfx('place');
+        showToast('⚔ Vòng ' + state.round + (state.round === MAX_ROUND ? ' — BOSS: Hắc Long Chúa Tể!' : ' bắt đầu!'), 1800);
+        renderHud();
+      }
+
+      function applyDamage(attacker, target, rawDmg, isMagic, label) {
+        if (!target || !target.alive) return;
+        var dmg = rawDmg;
+        var isCrit = false;
+        if (!isMagic && attacker && Math.random() < attacker.critChance) {
+          dmg *= 1.65;
+          isCrit = true;
+        }
+        var armorMit = isMagic ? 0.85 : (100 / (100 + Math.max(0, target.armor)));
+        dmg = Math.max(8, Math.round(dmg * armorMit * (1 - target.dmgReduce)));
+
+        if (target.shield > 0) {
+          var absorb = Math.min(target.shield, dmg);
+          target.shield -= absorb;
+          dmg -= absorb;
+        }
+        target.hp -= dmg;
+        target.mana = Math.min(target.maxMana, target.mana + 7 * target.manaGainMult);
+        if (target.rig && target.rig.setState) target.rig.setState('hit');
+
+        var col = isCrit ? '#fde047' : (isMagic ? '#c084fc' : (target.team === 'enemy' ? '#f8fafc' : '#fca5a5'));
+        spawnFloatText(target.pos, (isCrit ? '💥' : '') + (label || '') + dmg, col, isCrit ? 1.28 : 1.0);
+        if (isCrit) { playSfx('crit'); camShake = Math.max(camShake, 0.14); }
+        else playSfx('hit');
+
+        if (attacker && attacker.burnDps > 0 && target.alive) {
+          target.burnTimer = Math.max(target.burnTimer, 3.0);
+          target.burnTick = Math.max(target.burnTick, attacker.burnDps);
+        }
+
+        if (target.hp <= 0) {
+          target.hp = 0;
+          target.alive = false;
+          if (target.rig && target.rig.setState) target.rig.setState('dead');
+          if (target.barEl) target.barEl.style.display = 'none';
+          spawnBurst(target.pos, target.team === 'enemy' ? 0xf97316 : 0x60a5fa, target.isBoss ? 22 : 10);
+          if (attacker && attacker.fireExplode) {
+            spawnShockwave(target.pos, 1.8, 0xf97316, 0.45);
+            state.combatUnits.forEach(function (other) {
+              if (other.alive && other.team === target.team && other.pos.distanceTo(target.pos) < 2.2) {
+                applyDamage(null, other, 95, true);
+              }
+            });
+          }
+        }
+      }
+
+      function castSkill(actor, target) {
+        actor.mana = 0;
+        if (actor.rig && actor.rig.setState) actor.rig.setState('cast');
+        var mult = actor.skillMult || 1;
+        playSfx('spell');
+        spawnPillarVfx(actor.pos, actor.def.accentColor || 0xfde047, 0.55);
+
+        if (actor.id === 'vanguard' || actor.id === 'paladin') {
+          var sh = Math.round((actor.id === 'paladin' ? 280 : 180) * Math.pow(1.4, actor.star - 1));
+          actor.shield += sh;
+          spawnFloatText(actor.pos, '+' + sh + ' Khiên', '#e2e8f0', 1.05);
+          applyDamage(actor, target, actor.atk * (actor.id === 'paladin' ? 2.1 : 1.7) * mult, false);
+          if (actor.id === 'paladin') target.stunTimer = Math.max(target.stunTimer, 0.9);
+          spawnShockwave(target.pos, 1.2, 0xfde047, 0.35);
+        } else if (actor.id === 'treant' || actor.id === 'sylvan_queen') {
+          var healAmt = Math.round((actor.id === 'sylvan_queen' ? 210 : 160) * Math.pow(1.5, actor.star - 1));
+          state.combatUnits.forEach(function (ally) {
+            if (ally.alive && ally.team === actor.team) {
+              if (actor.id === 'sylvan_queen' || ally.pos.distanceTo(actor.pos) < 2.8) {
+                ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
+                spawnFloatText(ally.pos, '+' + healAmt, '#4ade80', 1.05);
+                spawnBurst(ally.pos, 0x4ade80, 6);
+              }
+            }
+          });
+          if (actor.id === 'sylvan_queen' && target) {
+            spawnShockwave(target.pos, 2.2, 0x34d399, 0.55);
+            state.combatUnits.forEach(function (en) {
+              if (en.alive && en.team !== actor.team && en.pos.distanceTo(target.pos) < 2.5) {
+                applyDamage(actor, en, actor.atk * 1.9 * mult, true);
+              }
+            });
+          }
+        } else if (actor.id === 'archer' || actor.id === 'fire_ranger') {
+          var shots = actor.id === 'archer' ? 3 : 2;
+          for (var s = 0; s < shots; s++) {
+            (function (delayIdx) {
+              setTimeout(function () {
+                if (!actor.alive || !target.alive || state.phase !== 'combat') return;
+                spawnProjectile(actor.pos, target, actor.id === 'fire_ranger' ? 0xf97316 : 0x34d399, 'arrow', function () {
+                  applyDamage(actor, target, actor.atk * (actor.id === 'fire_ranger' ? 1.55 : 0.95) * mult, false);
+                });
+              }, delayIdx * 90);
+            })(s);
+          }
+        } else if (actor.id === 'assassin') {
+          applyDamage(actor, target, actor.atk * 2.4 * mult, false, '⚡');
+          spawnBurst(target.pos, 0xc084fc, 10);
+        } else if (actor.id === 'pyromancer' || actor.id === 'shadow_mage' || actor.id === 'imp') {
+          var color = actor.id === 'shadow_mage' ? 0xc084fc : 0xf97316;
+          spawnProjectile(actor.pos, target, color, 'skill', function () {
+            spawnShockwave(target.pos, 1.85, color, 0.48);
+            camShake = Math.max(camShake, 0.14);
+            var dmg = actor.atk * (actor.id === 'imp' ? 1.8 : 2.35) * mult;
+            state.combatUnits.forEach(function (en) {
+              if (en.alive && en.team !== actor.team && en.pos.distanceTo(target.pos) < (actor.id === 'imp' ? 1.3 : 2.3)) {
+                applyDamage(actor, en, dmg, true);
+              }
+            });
+          });
+        } else if (actor.id === 'dragon_boss') {
+          camShake = Math.max(camShake, 0.3);
+          spawnShockwave(actor.pos, 3.6, 0xf97316, 0.65);
+          state.combatUnits.forEach(function (en) {
+            if (en.alive && en.team !== actor.team) {
+              applyDamage(actor, en, actor.atk * 1.45, true, '🔥');
+            }
+          });
+        } else {
+          applyDamage(actor, target, actor.atk * 1.65, false);
+          spawnShockwave(target.pos, 1.4, actor.def.accentColor || 0xa855f7, 0.4);
+        }
+      }
+
+      function findNearestEnemy(actor) {
+        var best = null, bestD = 9999;
+        for (var i = 0; i < state.combatUnits.length; i++) {
+          var o = state.combatUnits[i];
+          if (!o.alive || o.team === actor.team) continue;
+          var d = actor.pos.distanceTo(o.pos);
+          if (d < bestD) { bestD = d; best = o; }
+        }
+        return best;
+      }
+
+      function stepCombat(dt) {
+        var pAlive = 0, eAlive = 0;
+        for (var i = 0; i < state.combatUnits.length; i++) {
+          var a = state.combatUnits[i];
+          if (!a.alive) continue;
+          if (a.team === 'player') pAlive++; else eAlive++;
+
+          if (a.regen > 0 && a.hp < a.maxHp) a.hp = Math.min(a.maxHp, a.hp + a.regen * dt);
+          if (a.burnTimer > 0) {
+            a.burnTimer -= dt;
+            a.hp -= a.burnTick * dt;
+            if (a.hp <= 0) { applyDamage(null, a, 1, true); continue; }
+          }
+          if (a.stunTimer > 0) { a.stunTimer -= dt; continue; }
+
+          var target = findNearestEnemy(a);
+          if (!target) { if (a.rig && a.rig.setState) a.rig.setState('victory'); continue; }
+
+          var dx = target.pos.x - a.pos.x;
+          var dz = target.pos.z - a.pos.z;
+          var dist = Math.hypot(dx, dz);
+          var desiredYaw = Math.atan2(dx, dz) + Math.PI;
+          a.rig.group.rotation.y = desiredYaw;
+
+          var reach = a.range <= 1 ? 1.55 : a.range * TILE_SIZE * 0.92;
+          if (dist > reach) {
+            var step = Math.min(dist - reach + 0.05, a.moveSpeed * dt);
+            a.pos.x += (dx / dist) * step;
+            a.pos.z += (dz / dist) * step;
+            a.rig.group.position.copy(a.pos);
+            if (a.rig.setState) a.rig.setState('move');
+          } else {
+            a.attackCd -= dt;
+            if (a.attackCd <= 0) {
+              a.attackCd = 1 / Math.max(0.25, a.aspd);
+              if (a.mana >= a.maxMana) {
+                castSkill(a, target);
+              } else {
+                a.mana = Math.min(a.maxMana, a.mana + 14 * a.manaGainMult);
+                if (a.rig.setState) a.rig.setState('attack');
+                if (a.def.role === 'ranged' || a.def.role === 'mage' || a.def.role === 'boss') {
+                  var pKind = a.def.role === 'ranged' ? 'arrow' : 'orb';
+                  var pColor = a.def.accentColor || (a.team === 'player' ? 0x38bdf8 : 0xf43f5e);
+                  if (a.def.role === 'ranged') playSfx('arrow'); else playSfx('spell');
+                  (function (att, tar) {
+                    spawnProjectile(att.pos, tar, pColor, pKind, function () { applyDamage(att, tar, att.atk, att.def.role === 'mage'); });
+                  })(a, target);
+                } else {
+                  playSfx('sword');
+                  applyDamage(a, target, a.atk, false);
+                }
+              }
+            } else {
+              if (a.rig.setState) a.rig.setState('idle');
+            }
+          }
+        }
+
+        if (pAlive === 0 || eAlive === 0) {
+          resolveRound(eAlive === 0, eAlive);
+        }
+      }
+
+      function resolveRound(won, enemiesLeft) {
+        state.phase = 'roundEnd';
+        state.roundEndTimer = 1.65;
+        var interest = Math.min(5, Math.floor(state.gold / 10));
+        var baseGold = Math.min(8, 4 + Math.floor((state.round + 1) / 2));
+
+        if (won) {
+          state.streak = state.streak > 0 ? state.streak + 1 : 1;
+          var sBonus = Math.min(3, Math.floor(Math.abs(state.streak) / 2));
+          var gain = baseGold + interest + sBonus + 1;
+          state.gold += gain;
+          playSfx('win');
+          showToast('🏆 Thắng Vòng ' + state.round + '! +' + gain + 'g (Lãi +' + interest + 'g)', 2400);
+          saveData.bestRound = Math.max(saveData.bestRound, Math.min(MAX_ROUND, state.round));
+          if (state.round >= MAX_ROUND) {
+            state.winsCount++;
+            saveData.wins++;
+            persistSave();
+            setTimeout(showVictory, 900);
+            return;
+          }
+        } else {
+          state.streak = state.streak < 0 ? state.streak - 1 : -1;
+          var lsBonus = Math.min(3, Math.floor(Math.abs(state.streak) / 2));
+          var lGain = baseGold + interest + lsBonus;
+          state.gold += lGain;
+          var hpLoss = Math.max(6, 4 + enemiesLeft * 4 + Math.floor(state.round * 1.2));
+          state.hp = Math.max(0, state.hp - hpLoss);
+          playSfx('lose');
+          showToast('💔 Thua Vòng ' + state.round + '! -' + hpLoss + ' HP | +' + lGain + 'g', 2400);
+          saveData.bestRound = Math.max(saveData.bestRound, state.round);
+          if (state.hp <= 0) {
+            persistSave();
+            setTimeout(showDefeat, 900);
+            return;
+          }
+        }
+        persistSave();
+        renderHud();
+      }
+
+      function beginNextPrepRound() {
+        clearCombatUnits();
+        state.round++;
+        state.phase = 'prep';
+        state.prepTimer = 30;
+        addXp(2);
+        state.playerUnits.forEach(function (u) {
+          if (u.rig) u.rig.group.visible = true;
+          if (u.barEl) u.barEl.style.display = 'block';
+          positionUnitRig(u);
+          if (u.rig && u.rig.setState) u.rig.setState('idle');
+        });
+        spawnEnemyPreviewForRound(state.round);
+        if (!state.shopLocked) rollShop(true);
+        else { state.shopLocked = false; renderShop(); }
+        renderTraits();
+        renderHud();
+      }
+
+      function showVictory() {
+        state.phase = 'victory';
+        document.getElementById('resultEmoji').textContent = '👑';
+        document.getElementById('resultTitle').textContent = 'Chinh Phục Hắc Long!';
+        document.getElementById('resultDesc').textContent = 'Bạn đã vượt qua cả 10 vòng đấu và hạ gục Hắc Long Chúa Tể!';
+        document.getElementById('resultSummary').innerHTML = '<span>HP còn: ' + Math.round(state.hp) + '</span><span>•</span><span>Ghép sao: ' + state.mergesCount + '</span><span>•</span><span>Lv ' + state.level + '</span>';
+        document.getElementById('resultOverlay').classList.remove('hidden');
+      }
+
+      function showDefeat() {
+        state.phase = 'gameover';
+        document.getElementById('resultEmoji').textContent = '💀';
+        document.getElementById('resultTitle').textContent = 'Thất Bại!';
+        document.getElementById('resultDesc').textContent = 'Đội hình của bạn đã gục ngã ở Vòng ' + state.round + '/10. Hãy thử kết hợp Tộc/Hệ khác!';
+        document.getElementById('resultSummary').innerHTML = '<span>Vòng: ' + state.round + '/10</span><span>•</span><span>Ghép sao: ' + state.mergesCount + '</span><span>•</span><span>Lv ' + state.level + '</span>';
+        document.getElementById('resultOverlay').classList.remove('hidden');
+      }
+
+      function resetGame() {
+        clearCombatUnits();
+        clearEnemyPreview();
+        state.playerUnits.slice().forEach(removePlayerUnit);
+        state.round = 1; state.hp = 100; state.gold = 10; state.level = 3; state.xp = 0;
+        state.streak = 0; state.shopLocked = false; state.selectedUid = null;
+        state.mergesCount = 0; state.prepTimer = 30; state.phase = 'prep';
+        state.paused = false;
+
+        // Starter unit on board so player has instant visual presence
+        createPlayerUnit('vanguard', 1, 'board', 4, 2, -1);
+        spawnEnemyPreviewForRound(1);
+        rollShop(true);
+        renderTraits();
+        renderInspector();
+        renderHud();
+        document.getElementById('welcomeOverlay').classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
+        showToast('Mua thêm tướng và bấm "Chiến đấu!"', 2400);
+      }
+
+      // Tile highlights
+      function clearTileHighlights() {
+        for (var r = 0; r < ROWS; r++) {
+          for (var c = 0; c < COLS; c++) {
+            var hl = arena.boardTiles[r][c].highlightMesh;
+            if (hl) hl.visible = false;
+          }
+        }
+        for (var i = 0; i < arena.benchTiles.length; i++) {
+          if (arena.benchTiles[i].highlightMesh) arena.benchTiles[i].highlightMesh.visible = false;
+        }
+      }
+
+      function setTileHighlight(kind, r, c, idx, colorHex) {
+        var mesh = kind === 'board' ? arena.boardTiles[r][c].highlightMesh : arena.benchTiles[idx].highlightMesh;
+        if (!mesh) return;
+        if (mesh.material && colorHex !== undefined) mesh.material.color.setHex(colorHex);
+        mesh.visible = true;
+      }
+
+      function raycastTile(clientX, clientY) {
+        var rect = canvas.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        var hits = raycaster.intersectObjects(tileMeshes, false);
+        if (!hits.length) return null;
+        return hits[0].object.userData;
+      }
+
+      function moveUnitToSlot(unit, targetData) {
+        if (!unit || !targetData) return false;
+        if (targetData.kind === 'board') {
+          if (targetData.row < 3) { showToast('Chỉ được xếp tướng ở 3 hàng dưới (phe ta)!', 1500); return false; }
+          var occupant = getUnitAtBoard(targetData.row, targetData.col);
+          if (occupant && occupant.uid === unit.uid) return true;
+          if (!occupant && unit.loc === 'bench' && getDeployedPlayerUnits().length >= state.level) {
+            showToast('Đủ giới hạn đội hình (' + state.level + ')! Mua XP để tăng cấp.', 1700);
+            return false;
+          }
+          if (occupant) {
+            occupant.loc = unit.loc; occupant.row = unit.row; occupant.col = unit.col; occupant.benchIdx = unit.benchIdx;
+            positionUnitRig(occupant);
+          }
+          unit.loc = 'board'; unit.row = targetData.row; unit.col = targetData.col; unit.benchIdx = -1;
+          positionUnitRig(unit);
+          playSfx('place');
+          renderTraits(); renderHud();
+          return true;
+        }
+        if (targetData.kind === 'bench') {
+          var bOcc = getUnitAtBench(targetData.index);
+          if (bOcc && bOcc.uid === unit.uid) return true;
+          if (bOcc) {
+            bOcc.loc = unit.loc; bOcc.row = unit.row; bOcc.col = unit.col; bOcc.benchIdx = unit.benchIdx;
+            positionUnitRig(bOcc);
+          }
+          unit.loc = 'bench'; unit.row = -1; unit.col = -1; unit.benchIdx = targetData.index;
+          positionUnitRig(unit);
+          playSfx('place');
+          renderTraits(); renderHud();
+          return true;
+        }
+        return false;
+      }
+
+      function sellUnit(u) {
+        if (!u || state.phase === 'combat') return;
+        var val = getUnitSellValue(u);
+        state.gold += val;
+        spawnFloatText(u.rig.group.position, '+' + val + 'g', '#fde047', 1.2);
+        removePlayerUnit(u);
+        playSfx('sell');
+        renderTraits();
+        renderShop();
+        renderHud();
+      }
+
+      // Pointer input: click-to-select/move + drag-and-drop + right-click orbit
+      var orbitDrag = null;
+      canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (window.MacAssets && MacAssets.sfx && MacAssets.sfx.unlock) MacAssets.sfx.unlock();
+        if (e.button === 2) { orbitDrag = { x: e.clientX, angle: camTargetAngle }; return; }
+        if (state.phase !== 'prep') return;
+
+        var tile = raycastTile(e.clientX, e.clientY);
+        if (!tile) { state.selectedUid = null; renderInspector(); clearTileHighlights(); return; }
+        var clickedUnit = tile.kind === 'board' ? getUnitAtBoard(tile.row, tile.col) : getUnitAtBench(tile.index);
+
+        if (clickedUnit) {
+          state.selectedUid = clickedUnit.uid;
+          renderInspector();
+          state.dragging = { unit: clickedUnit, startX: e.clientX, startY: e.clientY, moved: false };
+          document.getElementById('sellZoneValue').textContent = String(getUnitSellValue(clickedUnit));
+        } else if (state.selectedUid !== null) {
+          var sel = state.playerUnits.find(function (u) { return u.uid === state.selectedUid; });
+          if (sel && moveUnitToSlot(sel, tile)) {
+            state.selectedUid = null;
+            renderInspector();
+            clearTileHighlights();
+          }
+        }
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (orbitDrag) {
+          var dx = e.clientX - orbitDrag.x;
+          camTargetAngle = orbitDrag.angle - dx * 0.006;
+          return;
+        }
+        if (!state.dragging || state.phase !== 'prep') return;
+        var dist = Math.hypot(e.clientX - state.dragging.startX, e.clientY - state.dragging.startY);
+        if (dist > 6) state.dragging.moved = true;
+        if (!state.dragging.moved) return;
+
+        document.getElementById('sellZone').classList.remove('hidden');
+        var rect = canvas.getBoundingClientRect();
+        pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        var pt = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(dragPlane, pt)) {
+          state.dragging.unit.rig.group.position.set(pt.x, 0.48, pt.z);
+        }
+
+        clearTileHighlights();
+        var tile = raycastTile(e.clientX, e.clientY);
+        if (tile) {
+          var ok = tile.kind === 'bench' || tile.row >= 3;
+          setTileHighlight(tile.kind, tile.row, tile.col, tile.index, ok ? 0xfde047 : 0xef4444);
+        }
+        var szRect = document.getElementById('sellZone').getBoundingClientRect();
+        var overSell = e.clientX >= szRect.left && e.clientX <= szRect.right && e.clientY >= szRect.top && e.clientY <= szRect.bottom;
+        document.getElementById('sellZone').classList.toggle('active', overSell);
+      });
+
+      window.addEventListener('pointerup', function (e) {
+        if (orbitDrag) { orbitDrag = null; return; }
+        if (!state.dragging) return;
+        var drag = state.dragging;
+        state.dragging = null;
+        var sellEl = document.getElementById('sellZone');
+        var szRect = sellEl.getBoundingClientRect();
+        var overSell = drag.moved && !sellEl.classList.contains('hidden') && e.clientX >= szRect.left && e.clientX <= szRect.right && e.clientY >= szRect.top && e.clientY <= szRect.bottom;
+        sellEl.classList.add('hidden');
+        sellEl.classList.remove('active');
+        clearTileHighlights();
+
+        if (!drag.moved) {
+          // Click-select: highlight valid tiles subtly
+          if (drag.unit.loc === 'board') setTileHighlight('board', drag.unit.row, drag.unit.col, 0, 0x38bdf8);
+          else setTileHighlight('bench', 0, 0, drag.unit.benchIdx, 0x38bdf8);
+          return;
+        }
+        if (overSell) {
+          sellUnit(drag.unit);
+          return;
+        }
+        var tile = raycastTile(e.clientX, e.clientY);
+        if (!tile || !moveUnitToSlot(drag.unit, tile)) {
+          positionUnitRig(drag.unit);
+        }
+      });
+
+      // UI Button Bindings
+      document.getElementById('startBtn').addEventListener('click', function () { playSfx('click'); resetGame(); });
+      document.getElementById('restartBtn').addEventListener('click', function () { playSfx('click'); resetGame(); });
+      document.getElementById('rollBtn').addEventListener('click', function () { rollShop(false); });
+      document.getElementById('buyXpBtn').addEventListener('click', buyXp);
+      document.getElementById('fightBtn').addEventListener('click', startCombat);
+      document.getElementById('lockBtn').addEventListener('click', function () { state.shopLocked = !state.shopLocked; playSfx('click'); renderHud(); });
+      document.getElementById('inspSellBtn').addEventListener('click', function () {
+        var u = state.playerUnits.find(function (x) { return x.uid === state.selectedUid; });
+        if (u) sellUnit(u);
+      });
+      document.getElementById('speedBtn').addEventListener('click', function () { state.speed = state.speed === 1 ? 2 : 1; playSfx('click'); renderHud(); });
+      document.getElementById('pauseBtn').addEventListener('click', function () { state.paused = !state.paused; playSfx('click'); renderHud(); });
+      document.getElementById('muteBtn').addEventListener('click', function () {
+        if (!window.MacAssets || !MacAssets.sfx) return;
+        var next = !MacAssets.sfx.isMuted();
+        MacAssets.sfx.setMuted(next);
+        document.getElementById('muteBtn').textContent = next ? '🔇' : '🔊';
+      });
+      document.getElementById('camLeftBtn').addEventListener('click', function () { camTargetAngle -= 0.42; playSfx('click'); });
+      document.getElementById('camRightBtn').addEventListener('click', function () { camTargetAngle += 0.42; playSfx('click'); });
+      document.getElementById('camResetBtn').addEventListener('click', function () { camTargetAngle = 0; playSfx('click'); });
+      document.getElementById('autoTimerBtn').addEventListener('click', function () { state.autoTimer = !state.autoTimer; state.prepTimer = 30; playSfx('click'); renderHud(); });
+
+      // Main Loop
+      var lastTs = performance.now(), elapsed = 0;
+      function animate(ts) {
+        requestAnimationFrame(animate);
+        var rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        var dt = state.paused ? 0 : rawDt * state.speed;
+        elapsed += rawDt;
+
+        // Smooth camera orbit + shake decay
+        camAngle += (camTargetAngle - camAngle) * Math.min(1, rawDt * 8);
+        if (camShake > 0) camShake = Math.max(0, camShake - rawDt * 1.1);
+        updateCameraTransform();
+
+        // Arena braziers & dust animation
+        if (arena.braziers) {
+          for (var b = 0; b < arena.braziers.length; b++) {
+            var bz = arena.braziers[b];
+            var flick = 1 + Math.sin(elapsed * 9 + b * 2.1) * 0.14 + Math.cos(elapsed * 15 + b) * 0.08;
+            if (bz.flame) bz.flame.scale.set(flick * 0.96, flick, flick * 0.96);
+            if (bz.light) bz.light.intensity = 1.15 * flick;
+          }
+        }
+        if (arena.dustPoints) arena.dustPoints.rotation.y = elapsed * 0.04;
+
+        // Update player units (visible in prep or on bench during combat)
+        for (var p = 0; p < state.playerUnits.length; p++) {
+          var pu = state.playerUnits[p];
+          if (pu.rig && pu.rig.group.visible && pu.rig.update) pu.rig.update(elapsed, rawDt);
+          if (pu.barEl && pu.rig && pu.rig.group.visible && state.phase !== 'welcome') {
+            var defP = UNIT_DEFS[pu.id];
+            syncBarEl(pu.barEl, defP.hp, defP.hp, 0, 0, defP.mana || 80, pu.rig.group.position, 1.95 * (defP.scale || 1));
+          } else if (pu.barEl) {
+            pu.barEl.style.display = 'none';
+          }
+        }
+
+        // Enemy preview idle animation
+        for (var ep = 0; ep < state.enemyPreview.length; ep++) {
+          var eu = state.enemyPreview[ep];
+          if (eu.rig && eu.rig.update) eu.rig.update(elapsed, rawDt);
+          var defE = UNIT_DEFS[eu.id];
+          syncBarEl(eu.barEl, defE.hp, defE.hp, 0, 0, defE.mana || 80, eu.rig.group.position, 1.95 * (defE.scale || 1));
+        }
+
+        // Prep auto timer
+        if (state.phase === 'prep' && state.autoTimer && !state.paused) {
+          state.prepTimer -= rawDt;
+          document.getElementById('prepTimerText').textContent = Math.max(0, Math.ceil(state.prepTimer)) + 's';
+          if (state.prepTimer <= 0) startCombat();
+        }
+
+        // Combat simulation
+        if (state.phase === 'combat') {
+          if (dt > 0) stepCombat(dt);
+          for (var c = 0; c < state.combatUnits.length; c++) {
+            var cu = state.combatUnits[c];
+            if (!cu.alive) continue;
+            if (cu.rig && cu.rig.update) cu.rig.update(elapsed, rawDt * state.speed);
+            syncBarEl(cu.barEl, cu.hp, cu.maxHp, cu.shield, cu.mana, cu.maxMana, cu.pos, 1.95 * (cu.def.scale || 1));
+          }
+        }
+
+        if (state.phase === 'roundEnd' && !state.paused) {
+          state.roundEndTimer -= rawDt;
+          if (state.roundEndTimer <= 0) beginNextPrepRound();
+        }
+
+        // Projectiles
+        for (var pr = projectiles.length - 1; pr >= 0; pr--) {
+          var pj = projectiles[pr];
+          pj.t += dt / pj.dur;
+          var endPos = pj.target && pj.target.pos ? pj.target.pos.clone().add(new THREE.Vector3(0, 0.9, 0)) : pj.start;
+          if (pj.t >= 1) {
+            vfxGroup.remove(pj.mesh);
+            projectiles.splice(pr, 1);
+            if (pj.onHit) pj.onHit();
+          } else {
+            pj.mesh.position.lerpVectors(pj.start, endPos, pj.t);
+            pj.mesh.position.y += Math.sin(pj.t * Math.PI) * pj.arc;
+          }
+        }
+
+        // VFX
+        for (var vi = vfxList.length - 1; vi >= 0; vi--) {
+          var vf = vfxList[vi];
+          vf.age += rawDt;
+          var prog = vf.age / vf.life;
+          if (prog >= 1) {
+            vfxGroup.remove(vf.mesh);
+            vfxList.splice(vi, 1);
+            continue;
+          }
+          if (vf.type === 'pillar') {
+            vf.mesh.scale.set(1 + prog * 0.6, 1, 1 + prog * 0.6);
+            vf.mesh.material.opacity = (1 - prog) * 0.72;
+          } else if (vf.type === 'ring') {
+            vf.mesh.scale.setScalar(0.8 + prog * 1.4);
+            vf.mesh.rotation.z = prog * 2.5;
+            vf.mesh.material.opacity = (1 - prog) * 0.9;
+          } else if (vf.type === 'wave') {
+            var sc = 0.5 + prog * (vf.maxScale || 3.2);
+            vf.mesh.scale.set(sc, sc, 1);
+            vf.mesh.material.opacity = (1 - prog) * 0.85;
+          } else if (vf.type === 'spark') {
+            vf.mesh.position.x += vf.vx * rawDt;
+            vf.mesh.position.y += vf.vy * rawDt;
+            vf.mesh.position.z += vf.vz * rawDt;
+            vf.vy -= 5.2 * rawDt;
+            vf.mesh.material.opacity = 1 - prog;
+          }
+        }
+
+        // Floating numbers
+        for (var fi = floatTexts.length - 1; fi >= 0; fi--) {
+          var ft = floatTexts[fi];
+          ft.age += rawDt;
+          var fp = ft.age / ft.life;
+          if (fp >= 1) {
+            if (ft.el.parentNode) ft.el.parentNode.removeChild(ft.el);
+            floatTexts.splice(fi, 1);
+            continue;
+          }
+          ft.pos.y += rawDt * 1.35;
+          var sp = projectToScreen(ft.pos);
+          ft.el.style.transform = 'translate(' + sp.x.toFixed(1) + 'px,' + sp.y.toFixed(1) + 'px) translate(-50%,-50%)';
+          ft.el.style.opacity = String(1 - Math.pow(fp, 1.8));
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      loadSave();
+      spawnEnemyPreviewForRound(1);
+      renderHud();
+      requestAnimationFrame(animate);
+
+      if (window.CloudSave) {
+        CloudSave.init({
+          gameId: 'mini-auto-chess',
+          storageKeys: [SAVE_KEY],
+          getProgressScore: function (keys) {
+            try { var d = JSON.parse(keys[SAVE_KEY] || '{}'); return (d.wins || 0) * 100 + (d.bestRound || 1); } catch (e) { return 0; }
+          },
+          onCloudLoaded: loadSave
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
