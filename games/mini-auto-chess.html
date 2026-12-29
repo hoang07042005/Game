@@ -464,43 +464,55 @@
         } catch (e) {}
       }
 
-      // Three.js scene
+      // Three.js scene (mobile-first 60 FPS config)
       var canvas = document.getElementById('gameCanvas');
-      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      var isLowResMobile = Math.min(window.innerWidth, window.innerHeight) < 700 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !isLowResMobile, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowResMobile ? 1.25 : 1.5));
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.16;
+      renderer.toneMappingExposure = 1.22;
 
       var scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b0e16);
-      scene.fog = new THREE.FogExp2(0x0d111b, 0.032);
+      scene.background = new THREE.Color(0x0d111a);
+      scene.fog = new THREE.FogExp2(0x0e131e, 0.028);
 
       var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
       var camAngle = 0, camTargetAngle = 0, camShake = 0;
+      var camDist = 13.6, camElev = 10.6, camLookZ = 0.75;
 
-      // Lighting
-      var hemi = new THREE.HemisphereLight(0x8fa8d8, 0x261d14, 0.72);
+      // Crisp tabletop-miniature lighting (1 shadow key + hemi + cool rim, NO brazier shadow casting)
+      var hemi = new THREE.HemisphereLight(0xaec6f0, 0x35291e, 0.88);
       scene.add(hemi);
-      var keyLight = new THREE.DirectionalLight(0xffe8c2, 1.38);
+      var keyLight = new THREE.DirectionalLight(0xffedd2, 1.48);
       keyLight.position.set(8, 16, 10);
       keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.mapSize.set(1024, 1024);
       keyLight.shadow.camera.near = 2;
-      keyLight.shadow.camera.far = 42;
-      var sCam = 9.5;
+      keyLight.shadow.camera.far = 38;
+      var sCam = 9.0;
       keyLight.shadow.camera.left = -sCam; keyLight.shadow.camera.right = sCam;
       keyLight.shadow.camera.top = sCam; keyLight.shadow.camera.bottom = -sCam;
-      keyLight.shadow.bias = -0.0005;
+      keyLight.shadow.bias = -0.0008;
       scene.add(keyLight);
 
-      var rimLight = new THREE.DirectionalLight(0x6ea8fe, 0.55);
+      var rimLight = new THREE.DirectionalLight(0x7fb4ff, 0.68);
       rimLight.position.set(-9, 10, -10);
       scene.add(rimLight);
 
       var arena = window.MacModels.buildArena(scene, COLS, ROWS, TILE_SIZE);
+      if (arena.braziers) {
+        for (var li = 0; li < arena.braziers.length; li++) {
+          if (arena.braziers[li].light) arena.braziers[li].light.castShadow = false;
+        }
+      }
+      if (arena.fireLights) {
+        for (var fi2 = 0; fi2 < arena.fireLights.length; fi2++) {
+          arena.fireLights[fi2].castShadow = false;
+        }
+      }
       var unitsGroup = new THREE.Group();
       var vfxGroup = new THREE.Group();
       scene.add(unitsGroup);
@@ -517,23 +529,24 @@
       var dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.35);
 
       function updateCameraTransform() {
-        var aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        var sx = Math.sin(camAngle) * camDist;
+        var cz = Math.cos(camAngle) * camDist + camLookZ;
+        var shakeX = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+        var shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+        camera.position.set(sx + shakeX, camElev + shakeY, cz);
+        camera.lookAt(0, 0.2, camLookZ);
+      }
+      function onResize() {
+        var w = window.innerWidth, h = Math.max(1, window.innerHeight);
+        var aspect = w / h;
         var isPortrait = aspect < 0.85;
-        var dist = isPortrait ? 19.5 : (aspect < 1.2 ? 15.8 : 13.6);
-        var elev = isPortrait ? 14.2 : 10.6;
-        var lookZ = isPortrait ? 1.5 : 0.75;
+        camDist = isPortrait ? 19.5 : (aspect < 1.2 ? 15.8 : 13.6);
+        camElev = isPortrait ? 14.2 : 10.6;
+        camLookZ = isPortrait ? 1.5 : 0.75;
         camera.fov = isPortrait ? 48 : 41;
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
-        var sx = Math.sin(camAngle) * dist;
-        var cz = Math.cos(camAngle) * dist + lookZ;
-        var shakeX = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
-        var shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
-        camera.position.set(sx + shakeX, elev + shakeY, cz);
-        camera.lookAt(0, 0.2, lookZ);
-      }
-      function onResize() {
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setSize(w, h);
         updateCameraTransform();
       }
       window.addEventListener('resize', onResize);
@@ -554,25 +567,31 @@
         toastTimer = setTimeout(function () { el.classList.add('hidden'); }, duration || 2200);
       }
 
-      // VFX pools
+      // Shared VFX geometries + reusable scratch vectors (zero per-frame alloc)
       var vfxList = [];
       var projectiles = [];
       var floatTexts = [];
       var glowTex = (window.MacAssets && MacAssets.glowSprite && MacAssets.glowSprite()) || null;
       var runeTex = (window.MacAssets && MacAssets.runeRing && MacAssets.runeRing()) || null;
+      var _pillarGeo = new THREE.CylinderGeometry(0.18, 0.65, 3.8, 12, 1, true);
+      var _runeGeo = new THREE.PlaneGeometry(2.1, 2.1);
+      var _waveGeo = new THREE.RingGeometry(0.18, 0.42, 18);
+      var _arrowGeo = new THREE.ConeGeometry(0.08, 0.55, 5);
+      _arrowGeo.rotateX(Math.PI / 2);
+      var _projVec = new THREE.Vector3();
+      var _endVec = new THREE.Vector3();
+      var MAX_VFX = 38;
 
       function spawnPillarVfx(pos, colorHex, dur) {
-        var geo = new THREE.CylinderGeometry(0.18, 0.65, 3.8, 16, 1, true);
         var mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-        var mesh = new THREE.Mesh(geo, mat);
+        var mesh = new THREE.Mesh(_pillarGeo, mat);
         mesh.position.set(pos.x, 1.9, pos.z);
         vfxGroup.add(mesh);
         vfxList.push({ mesh: mesh, age: 0, life: dur || 0.75, type: 'pillar' });
 
         if (runeTex) {
-          var rGeo = new THREE.PlaneGeometry(2.1, 2.1);
           var rMat = new THREE.MeshBasicMaterial({ map: runeTex, color: colorHex, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
-          var ring = new THREE.Mesh(rGeo, rMat);
+          var ring = new THREE.Mesh(_runeGeo, rMat);
           ring.rotation.x = -Math.PI / 2;
           ring.position.set(pos.x, 0.06, pos.z);
           vfxGroup.add(ring);
@@ -581,9 +600,8 @@
       }
 
       function spawnShockwave(pos, radius, colorHex, dur) {
-        var geo = new THREE.RingGeometry(0.18, 0.42, 24);
         var mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-        var mesh = new THREE.Mesh(geo, mat);
+        var mesh = new THREE.Mesh(_waveGeo, mat);
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(pos.x, 0.1, pos.z);
         vfxGroup.add(mesh);
@@ -591,7 +609,8 @@
       }
 
       function spawnBurst(pos, colorHex, count) {
-        for (var i = 0; i < (count || 8); i++) {
+        var n = Math.min(count || 6, Math.max(0, MAX_VFX - vfxList.length));
+        for (var i = 0; i < n; i++) {
           var mat = glowTex
             ? new THREE.SpriteMaterial({ map: glowTex, color: colorHex, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
             : new THREE.SpriteMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
@@ -602,16 +621,14 @@
           vfxGroup.add(sp);
           var ang = Math.random() * Math.PI * 2;
           var spd = 1.2 + Math.random() * 2.2;
-          vfxList.push({ mesh: sp, age: 0, life: 0.42 + Math.random() * 0.2, type: 'spark', vx: Math.cos(ang) * spd, vy: 1.8 + Math.random() * 2.0, vz: Math.sin(ang) * spd });
+          vfxList.push({ mesh: sp, age: 0, life: 0.38 + Math.random() * 0.18, type: 'spark', vx: Math.cos(ang) * spd, vy: 1.8 + Math.random() * 2.0, vz: Math.sin(ang) * spd });
         }
       }
 
       function spawnProjectile(fromPos, toUnit, colorHex, kind, onHit) {
         var mesh;
         if (kind === 'arrow') {
-          var g = new THREE.ConeGeometry(0.08, 0.55, 6);
-          g.rotateX(Math.PI / 2);
-          mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: colorHex }));
+          mesh = new THREE.Mesh(_arrowGeo, new THREE.MeshBasicMaterial({ color: colorHex }));
         } else {
           var mat = glowTex
             ? new THREE.SpriteMaterial({ map: glowTex, color: colorHex, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false })
@@ -622,25 +639,28 @@
         var start = new THREE.Vector3(fromPos.x, fromPos.y + 0.95, fromPos.z);
         mesh.position.copy(start);
         vfxGroup.add(mesh);
-        projectiles.push({ mesh: mesh, start: start, target: toUnit, t: 0, dur: kind === 'arrow' ? 0.28 : 0.36, arc: kind === 'arrow' ? 0.8 : 0.35, kind: kind, onHit: onHit });
+        projectiles.push({ mesh: mesh, start: start, target: toUnit, t: 0, dur: kind === 'arrow' ? 0.26 : 0.34, arc: kind === 'arrow' ? 0.8 : 0.35, kind: kind, onHit: onHit });
       }
 
       var floatLayer = document.getElementById('floatTextLayer');
       var barsLayer = document.getElementById('unitBarsLayer');
+      var _prepTimerEl = document.getElementById('prepTimerText');
+      var _lastPrepSec = -1;
 
-      function projectToScreen(pos) {
-        var v = pos.clone().project(camera);
-        return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, z: v.z };
+      function projectToScreen(x, y, z) {
+        _projVec.set(x, y, z).project(camera);
+        return { x: (_projVec.x * 0.5 + 0.5) * window.innerWidth, y: (-_projVec.y * 0.5 + 0.5) * window.innerHeight, z: _projVec.z };
       }
 
       function spawnFloatText(worldPos, text, color, scale) {
+        if (floatTexts.length > 20) return;
         var el = document.createElement('div');
         el.className = 'dmg-num';
         el.textContent = text;
         el.style.color = color || '#fff';
         el.style.fontSize = Math.round(13 * (scale || 1)) + 'px';
         floatLayer.appendChild(el);
-        floatTexts.push({ el: el, pos: worldPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.45, 1.55, 0)), age: 0, life: 0.78 });
+        floatTexts.push({ el: el, pos: worldPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.45, 1.55, 0)), age: 0, life: 0.72 });
       }
 
       // Helpers for stats & costs
@@ -693,23 +713,33 @@
           '<div class="u-hp-track"><div class="u-hp-fill' + (isBoss ? ' boss' : (isEnemy ? ' enemy' : '')) + '" style="width:100%"></div><div class="u-shield-fill" style="width:0%"></div></div>' +
           '<div class="u-mana-track"><div class="u-mana-fill" style="width:0%"></div></div>';
         barsLayer.appendChild(el);
+        el._cache = {
+          hpFill: el.querySelector('.u-hp-fill'),
+          shFill: el.querySelector('.u-shield-fill'),
+          mnFill: el.querySelector('.u-mana-fill'),
+          hpPct: 100, shPct: 0, mnPct: 0, vis: true
+        };
         return el;
       }
 
       function syncBarEl(barEl, hp, maxHp, shield, mana, maxMana, worldPos, yOffset) {
         if (!barEl) return;
-        var p = projectToScreen(new THREE.Vector3(worldPos.x, worldPos.y + yOffset, worldPos.z));
-        if (p.z > 1) { barEl.style.display = 'none'; return; }
-        barEl.style.display = 'block';
-        barEl.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(-50%,-100%)';
-        var hpFill = barEl.querySelector('.u-hp-fill');
-        var shFill = barEl.querySelector('.u-shield-fill');
-        var mnFill = barEl.querySelector('.u-mana-fill');
-        var ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
-        var shRatio = Math.max(0, Math.min(1, shield / Math.max(1, maxHp)));
-        if (hpFill) hpFill.style.width = (ratio * 100).toFixed(1) + '%';
-        if (shFill) shFill.style.width = (shRatio * 100).toFixed(1) + '%';
-        if (mnFill) mnFill.style.width = (Math.max(0, Math.min(1, mana / Math.max(1, maxMana))) * 100).toFixed(1) + '%';
+        var cache = barEl._cache;
+        var p = projectToScreen(worldPos.x, worldPos.y + yOffset, worldPos.z);
+        if (p.z > 1) {
+          if (cache && cache.vis) { barEl.style.display = 'none'; cache.vis = false; }
+          return;
+        }
+        if (cache && !cache.vis) { barEl.style.display = 'block'; cache.vis = true; }
+        barEl.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+        if (!cache) return;
+        var invHp = 100 / Math.max(1, maxHp);
+        var hpPct = Math.round(Math.max(0, Math.min(100, hp * invHp)));
+        var shPct = Math.round(Math.max(0, Math.min(100, shield * invHp)));
+        var mnPct = Math.round(Math.max(0, Math.min(100, (mana / Math.max(1, maxMana)) * 100)));
+        if (hpPct !== cache.hpPct) { cache.hpPct = hpPct; if (cache.hpFill) cache.hpFill.style.width = hpPct + '%'; }
+        if (shPct !== cache.shPct) { cache.shPct = shPct; if (cache.shFill) cache.shFill.style.width = shPct + '%'; }
+        if (mnPct !== cache.mnPct) { cache.mnPct = mnPct; if (cache.mnFill) cache.mnFill.style.width = mnPct + '%'; }
       }
 
       function createPlayerUnit(id, star, loc, row, col, benchIdx) {
@@ -1017,7 +1047,7 @@
           if (cu.barEl && cu.barEl.parentNode) cu.barEl.parentNode.removeChild(cu.barEl);
         });
         state.combatUnits = [];
-        projectiles.forEach(function (p) { vfxGroup.remove(p.mesh); });
+        projectiles.forEach(function (p) { vfxGroup.remove(p.mesh); if (p.mesh.material) p.mesh.material.dispose(); });
         projectiles = [];
       }
 
@@ -1270,7 +1300,7 @@
           a.rig.group.rotation.y = desiredYaw;
 
           var reach = a.range <= 1 ? 1.55 : a.range * TILE_SIZE * 0.92;
-          if (dist > reach) {
+          if (dist > reach && dist > 0.001) {
             var step = Math.min(dist - reach + 0.05, a.moveSpeed * dt);
             a.pos.x += (dx / dist) * step;
             a.pos.z += (dz / dist) * step;
@@ -1597,11 +1627,13 @@
       document.getElementById('camResetBtn').addEventListener('click', function () { camTargetAngle = 0; playSfx('click'); });
       document.getElementById('autoTimerBtn').addEventListener('click', function () { state.autoTimer = !state.autoTimer; state.prepTimer = 30; playSfx('click'); renderHud(); });
 
-      // Main Loop
+      // Main Loop (pauses when tab hidden, zero per-frame matrix/DOM thrash)
       var lastTs = performance.now(), elapsed = 0;
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) lastTs = performance.now(); });
       function animate(ts) {
         requestAnimationFrame(animate);
-        var rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+        if (document.hidden) return;
+        var rawDt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
         lastTs = ts;
         var dt = state.paused ? 0 : rawDt * state.speed;
         elapsed += rawDt;
@@ -1629,8 +1661,9 @@
           if (pu.barEl && pu.rig && pu.rig.group.visible && state.phase !== 'welcome') {
             var defP = UNIT_DEFS[pu.id];
             syncBarEl(pu.barEl, defP.hp, defP.hp, 0, 0, defP.mana || 80, pu.rig.group.position, 1.95 * (defP.scale || 1));
-          } else if (pu.barEl) {
+          } else if (pu.barEl && (!pu.barEl._cache || pu.barEl._cache.vis)) {
             pu.barEl.style.display = 'none';
+            if (pu.barEl._cache) pu.barEl._cache.vis = false;
           }
         }
 
@@ -1642,10 +1675,11 @@
           syncBarEl(eu.barEl, defE.hp, defE.hp, 0, 0, defE.mana || 80, eu.rig.group.position, 1.95 * (defE.scale || 1));
         }
 
-        // Prep auto timer
+        // Prep auto timer (update DOM only when integer second changes)
         if (state.phase === 'prep' && state.autoTimer && !state.paused) {
           state.prepTimer -= rawDt;
-          document.getElementById('prepTimerText').textContent = Math.max(0, Math.ceil(state.prepTimer)) + 's';
+          var secLeft = Math.max(0, Math.ceil(state.prepTimer));
+          if (secLeft !== _lastPrepSec) { _lastPrepSec = secLeft; _prepTimerEl.textContent = secLeft + 's'; }
           if (state.prepTimer <= 0) startCombat();
         }
 
@@ -1665,28 +1699,31 @@
           if (state.roundEndTimer <= 0) beginNextPrepRound();
         }
 
-        // Projectiles
+        // Projectiles (reuse scratch vector & dispose material)
         for (var pr = projectiles.length - 1; pr >= 0; pr--) {
           var pj = projectiles[pr];
           pj.t += dt / pj.dur;
-          var endPos = pj.target && pj.target.pos ? pj.target.pos.clone().add(new THREE.Vector3(0, 0.9, 0)) : pj.start;
+          if (pj.target && pj.target.pos) _endVec.set(pj.target.pos.x, pj.target.pos.y + 0.9, pj.target.pos.z);
+          else _endVec.copy(pj.start);
           if (pj.t >= 1) {
             vfxGroup.remove(pj.mesh);
+            if (pj.mesh.material) pj.mesh.material.dispose();
             projectiles.splice(pr, 1);
             if (pj.onHit) pj.onHit();
           } else {
-            pj.mesh.position.lerpVectors(pj.start, endPos, pj.t);
+            pj.mesh.position.lerpVectors(pj.start, _endVec, pj.t);
             pj.mesh.position.y += Math.sin(pj.t * Math.PI) * pj.arc;
           }
         }
 
-        // VFX
+        // VFX (dispose per-instance material on expire)
         for (var vi = vfxList.length - 1; vi >= 0; vi--) {
           var vf = vfxList[vi];
           vf.age += rawDt;
           var prog = vf.age / vf.life;
           if (prog >= 1) {
             vfxGroup.remove(vf.mesh);
+            if (vf.mesh.material) vf.mesh.material.dispose();
             vfxList.splice(vi, 1);
             continue;
           }
@@ -1710,7 +1747,7 @@
           }
         }
 
-        // Floating numbers
+        // Floating numbers (GPU-composited translate3d)
         for (var fi = floatTexts.length - 1; fi >= 0; fi--) {
           var ft = floatTexts[fi];
           ft.age += rawDt;
@@ -1721,8 +1758,8 @@
             continue;
           }
           ft.pos.y += rawDt * 1.35;
-          var sp = projectToScreen(ft.pos);
-          ft.el.style.transform = 'translate(' + sp.x.toFixed(1) + 'px,' + sp.y.toFixed(1) + 'px) translate(-50%,-50%)';
+          var sp = projectToScreen(ft.pos.x, ft.pos.y, ft.pos.z);
+          ft.el.style.transform = 'translate3d(' + sp.x.toFixed(1) + 'px,' + sp.y.toFixed(1) + 'px,0) translate(-50%,-50%)';
           ft.el.style.opacity = String(1 - Math.pow(fp, 1.8));
         }
 
