@@ -611,21 +611,28 @@
 
   <div id="toastBar" class="toast-bar hidden"></div>
 
+  <script src="js/game-health.js"></script>
   <script>
-    const GAMES = [
-      { id: "fruit-ninja", title: "Chém Hoa Quả", category: "Hành động", url: "games/fruit-ninja.html", logo: "images/hub/logo-fruit-ninja.jpg", presets: { hard: "Màn 40 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
-      { id: "arrow-escape", title: "Arrow Escape", category: "Giải đố", url: "games/arrow-escape.html", logo: "images/hub/logo-arrow-escape.svg", presets: { hard: "Level 60 (Khó)", extreme: "Level 100 (Siêu khó)", normal: "Level 1" } },
-      { id: "candy-kingdom", title: "Candy Kingdom", category: "Giải đố", url: "games/candy-kingdom.html", logo: "images/hub/logo-candy-kingdom.svg", presets: { hard: "Màn 1000 (Khó)", extreme: "Màn 1950 (Siêu khó)", normal: "Màn 1" } },
-      { id: "classic-animal-matching", title: "Nối Thú Cổ Điển", category: "Cổ điển", url: "games/classic-animal-matching-game.html", logo: "images/hub/logo-classic-animal.svg", presets: { hard: "Level 500 (Khó)", extreme: "Level 990 (Siêu khó)", normal: "Level 1" } },
-      { id: "blockudoku", title: "Blockudoku", category: "Giải đố", url: "games/blockudoku.html", logo: "images/hub/logo-blockudoku.svg", presets: { hard: "Màn 35 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
-      { id: "parking-jam", title: "Parking Jam", category: "Giải đố", url: "games/parking-jam.html", logo: "images/hub/logo-parking-jam.svg", presets: { hard: "Bãi 35 (Khó)", extreme: "Bãi 50 (Siêu khó)", normal: "Bãi 1" } },
-      { id: "water-sort", title: "Water Sort", category: "Giải đố", url: "games/water-sort.html", logo: "images/hub/logo-water-sort.svg", presets: { hard: "Cấp 180 (Khó)", extreme: "Cấp 290 (Siêu khó)", normal: "Cấp 1" } },
-      { id: "tower-defense", title: "Tower Defense 3D", category: "Chiến thuật", url: "games/tower-defense.html", logo: "images/hub/logo-tower-defense.png", presets: { hard: "Màn 15 (Khó)", extreme: "Màn 20 (Siêu khó)", normal: "Màn 1" } },
-      { id: "vua-tu-vung", title: "Vua Từ Vựng", category: "Trí tuệ", url: "games/vua-tu-vung.html", logo: "images/hub/logo-vua-tu-vung.jpg", presets: { hard: "Nối từ Khó (12s)", extreme: "Điền từ Tự gõ", normal: "Nối từ Dễ (25s)" } },
-      { id: "knife-hit", title: "Knife Hit", category: "Hành động", url: "games/knife-hit.html", logo: "images/hub/logo-knife-hit.jpg", presets: { hard: "Boss Màn 10 (Khó)", extreme: "Boss Màn 20 (Siêu khó)", normal: "Màn 1" } },
-      { id: "suika-merge", title: "Suika Merge", category: "Giải đố", url: "games/suika-merge.html", logo: "images/hub/logo-suika-merge.jpg", presets: { hard: "Mục tiêu 256đ (Khó)", extreme: "Mục tiêu 512đ (Siêu khó)", normal: "Mục tiêu 64đ" } },
-      { id: "evoclash", title: "EvoClash VN", category: "Hành động", url: "games/evoclash.html", logo: "images/hub/logo-evoclash.jpg", presets: { hard: "Đạt Cấp 5 (Khó)", extreme: "Đạt Cấp 8 (Siêu khó)", normal: "Đạt Cấp 3" } }
-    ];
+    const DEFAULT_PRESETS = { hard: "Khó", extreme: "Siêu khó", normal: "Tiêu chuẩn" };
+    const ROOM_PRESETS = {
+      "fruit-ninja": { title: "Chém Hoa Quả", presets: { hard: "Màn 40 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
+      "arrow-escape": { presets: { hard: "Level 60 (Khó)", extreme: "Level 100 (Siêu khó)", normal: "Level 1" } },
+      "candy-kingdom": { presets: { hard: "Màn 1000 (Khó)", extreme: "Màn 1950 (Siêu khó)", normal: "Màn 1" } },
+      "classic-animal-matching": { presets: { hard: "Level 500 (Khó)", extreme: "Level 990 (Siêu khó)", normal: "Level 1" } },
+      "blockudoku": { title: "Blockudoku", presets: { hard: "Màn 35 (Khó)", extreme: "Màn 50 (Siêu khó)", normal: "Cổ điển" } },
+      "parking-jam": { title: "Parking Jam", presets: { hard: "Bãi 35 (Khó)", extreme: "Bãi 50 (Siêu khó)", normal: "Bãi 1" } },
+      "water-sort": { title: "Water Sort", presets: { hard: "Cấp 180 (Khó)", extreme: "Cấp 290 (Siêu khó)", normal: "Cấp 1" } },
+      "tower-defense": { title: "Tower Defense 3D", presets: { hard: "Màn 15 (Khó)", extreme: "Màn 20 (Siêu khó)", normal: "Màn 1" } },
+      "vua-tu-vung": { title: "Vua Từ Vựng", presets: { hard: "Nối từ Khó (12s)", extreme: "Điền từ Tự gõ", normal: "Nối từ Dễ (25s)" } },
+      "knife-hit": { title: "Knife Hit", presets: { hard: "Boss Màn 10 (Khó)", extreme: "Boss Màn 20 (Siêu khó)", normal: "Màn 1" } },
+      "suika-merge": { title: "Suika Merge", presets: { hard: "Mục tiêu 256đ (Khó)", extreme: "Mục tiêu 512đ (Siêu khó)", normal: "Mục tiêu 64đ" } },
+      "evoclash": { title: "EvoClash VN", presets: { hard: "Đạt Cấp 5 (Khó)", extreme: "Đạt Cấp 8 (Siêu khó)", normal: "Đạt Cấp 3" } },
+      "mini-auto-chess": { title: "Cờ Nhân Phẩm Mini 3D", presets: { hard: "Cấp 5 (Khó)", extreme: "Cấp 10 (Siêu khó)", normal: "Cấp 1" } }
+    };
+    const GAMES = (window.GameHealth?.GAMES || []).map(g => {
+      const cfg = ROOM_PRESETS[g.id];
+      return { id: g.id, title: cfg?.title || g.title, category: g.category || "Khác", url: g.url, logo: g.logo || g.icon, presets: cfg?.presets || DEFAULT_PRESETS };
+    });
 
     const ROOMS_KEY = "gamehub_rooms_v1";
     const PROFILE_KEY = "gamehub_room_profile_v1";
