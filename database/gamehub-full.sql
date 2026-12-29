@@ -360,7 +360,7 @@ BEGIN
   IF p_game_id IS NULL OR p_game_id NOT IN (
     'fruit-ninja', 'arrow-escape', 'candy-kingdom', 'classic-animal-matching',
     'blockudoku', 'parking-jam', 'water-sort', 'tower-defense',
-    'vua-tu-vung', 'knife-hit', 'suika-merge', 'evoclash', 'mini-auto-chess', 'deep-miner'
+    'vua-tu-vung', 'knife-hit', 'suika-merge', 'evoclash', 'mini-auto-chess', 'deep-miner', 'quiz-arena'
   ) THEN
     RAISE EXCEPTION 'Unknown game_id: %', p_game_id USING ERRCODE = '22023';
   END IF;
@@ -472,7 +472,7 @@ BEGIN
   IF p_game_id IS NULL OR p_game_id NOT IN (
     'fruit-ninja', 'arrow-escape', 'candy-kingdom', 'classic-animal-matching',
     'blockudoku', 'parking-jam', 'water-sort', 'tower-defense',
-    'vua-tu-vung', 'knife-hit', 'suika-merge', 'evoclash', 'mini-auto-chess', 'deep-miner'
+    'vua-tu-vung', 'knife-hit', 'suika-merge', 'evoclash', 'mini-auto-chess', 'deep-miner', 'quiz-arena'
   ) THEN
     RAISE EXCEPTION 'Unknown game_id: %', p_game_id USING ERRCODE = '22023';
   END IF;

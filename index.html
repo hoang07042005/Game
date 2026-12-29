@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GameHub — Kho Trò Chơi Web</title>
-  <meta name="description" content="GameHub: Kho 14 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
+  <meta name="description" content="GameHub: Kho 15 trò chơi web miễn phí với hơn 5.000 màn chơi, hỗ trợ lưu tiến độ đám mây và chơi cùng bạn bè." />
   <link rel="icon" type="image/svg+xml" href="images/hub/logo-gamehub.svg" />
   <link rel="stylesheet" href="styles/tailwind.css?v=20261217" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -146,7 +146,7 @@
     <section id="chartsSection" class="space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-lg sm:text-xl font-bold tracking-tight">Bảng xếp hạng trò chơi</h2>
-        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">14 trò chơi</span>
+        <span id="chartsCountLabel" class="text-xs font-semibold play-muted">15 trò chơi</span>
       </div>
       <div id="chartsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5"></div>
     </section>
@@ -640,6 +640,30 @@
           "Di chuyển và điều khiển hướng đào bằng phím WASD / mũi tên hoặc cụm nút cảm ứng.",
           "Đào mạch quặng để thu thập tài nguyên rồi quay lên mặt đất trước khi cạn O2.",
           "Mở trạm nâng cấp để bán khoáng sản và cải thiện trang bị."
+        ]
+      },
+      {
+        id: "quiz-arena",
+        title: "Quiz Arena — Đấu Trường Trắc Nghiệm",
+        category: "Trí tuệ",
+        rating: "4.9",
+        reviews: "Mới",
+        badge: "PIN • AI",
+        description: "Đấu trường trắc nghiệm kiểu Quiz.com: Chơi đơn tính điểm tốc độ + chuỗi thắng, Phòng mã PIN 6 số trực tiếp, Bình chọn (Vote Mode) và Tạo Quiz AI.",
+        story: "Thử thách kiến thức qua 5 chủ đề đa dạng, lập phòng mã PIN 6 số đấu trực tiếp cùng bạn bè hoặc bot, bình chọn bộ đề trong 15 giây và tự tạo bộ câu hỏi từ ghi chú bằng AI Studio.",
+        url: "games/quiz-arena.html",
+        banner: "images/hub/banner-quiz-arena.svg",
+        logo: "images/hub/logo-quiz-arena.svg",
+        tags: ["Trắc nghiệm", "Nhiều người", "PIN 6 số", "Tạo Quiz AI"],
+        highlights: [
+          { icon: "👥", title: "Phòng PIN 6 Số", desc: "Tạo/tham gia phòng trực tiếp qua BroadcastChannel & Supabase Realtime." },
+          { icon: "🗳️", title: "Chế Độ Bình Chọn", desc: "Vote 1 trong 4 bộ đề trong 15 giây, bộ nhiều phiếu tự khởi chạy." },
+          { icon: "✨", title: "AI Studio & Editor", desc: "Tự sinh bộ câu hỏi JSON từ văn bản/chủ đề, chỉnh sửa và xuất/nhập JSON." }
+        ],
+        controls: [
+          "Chọn 1 trong 4 đáp án màu sắc trước khi hết giờ để nhận điểm tốc độ + thưởng chuỗi thắng.",
+          "Dùng tab Phòng PIN 6 số để làm Host hoặc nhập PIN tham gia.",
+          "Dùng tab Tạo Quiz / AI để biên soạn và lưu bộ câu hỏi riêng."
         ]
       }
     ];

@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'room.html', 'profile.html', 'game-health.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html', 'games/mini-auto-chess.html', 'games/deep-miner.html'];
+const HTML_FILES = ['index.html', 'room.html', 'profile.html', 'game-health.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html', 'games/mini-auto-chess.html', 'games/deep-miner.html', 'games/quiz-arena.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -77,16 +77,17 @@ const GAME_FILES = [
   'games/evoclash.html',
   'games/mini-auto-chess.html',
   'games/deep-miner.html',
+  'games/quiz-arena.html',
 ];
 
-test('index.html: all 14 game entries, room.html, URLs, tags, and counts are valid', () => {
+test('index.html: all 15 game entries, room.html, URLs, tags, and counts are valid', () => {
   const html = readHtml('index.html');
   for (const target of GAME_FILES) {
     assert.ok(html.includes(`url: "${target}"`), `index.html missing game URL: ${target}`);
     assert.ok(fs.existsSync(path.join(ROOT, target)), `Missing target HTML file: ${target}`);
   }
   assert.ok(html.includes('room.html'), 'index.html should reference room.html');
-  assert.ok(html.includes('14 trò chơi'), 'index.html should display 14 trò chơi');
+  assert.ok(html.includes('15 trò chơi'), 'index.html should display 15 trò chơi');
   assert.ok(html.includes('5.000+ Màn Chơi'), 'index.html should display 5.000+ Màn Chơi');
   assert.ok(html.includes('2.000 màn chơi'), 'index.html should describe Arrow Escape with 2.000 màn chơi');
   assert.ok(!html.includes('ta\\u0309i xu\\u00f4\\u0301ng.webp'), 'index.html should not reference accented Vietnamese image path');
@@ -224,10 +225,10 @@ test('index.html & profile.html: profile nav, hidden widget, and gated admin hea
   assert.match(profileHtml, /<a\b[^>]*id="profileHealthItem"[^>]*href="game-health\.html"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'profile.html #profileHealthItem must start hidden and link to game-health.html');
 });
 
-test('js/game-health.js: 14 matching games, computeHealth, summarize, and probeAll', async () => {
+test('js/game-health.js: 15 matching games, computeHealth, summarize, and probeAll', async () => {
   const gh = require(path.join(ROOT, 'js/game-health.js'));
   const indexIds = [...readHtml('index.html').matchAll(/^\s*id:\s*"([a-z0-9-]+)",/gm)].map(m => m[1]);
-  assert.equal(gh.GAMES.length, 14, 'Expected 14 games in GameHealth.GAMES');
+  assert.equal(gh.GAMES.length, 15, 'Expected 15 games in GameHealth.GAMES');
   assert.deepEqual(gh.GAMES.map(g => g.id), indexIds, 'GameHealth.GAMES IDs must match index.html');
 
   const healthy = gh.computeHealth({ statusCode: 200, httpOk: true, latencyMs: 50, sizeKB: 80, iconOk: true, hasCloudSave: true, hasResponsiveViewport: true, plays: 500, online: 2, ratingAvg: 4.8, ratingCount: 10, statsAvailable: true });
