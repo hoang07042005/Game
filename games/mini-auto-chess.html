@@ -63,9 +63,16 @@
     }
     .phase-pill.combat { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border-color: rgba(239, 68, 68, 0.55); }
 
-    /* Left Synergy Medallions */
+    /* Left Synergy Medallions (collapsible) */
+    #traitWrap { position: fixed; left: 8px; top: 54px; z-index: 12; display: flex; flex-direction: column; gap: 4px; pointer-events: auto; align-items: flex-start; }
+    #traitToggleBtn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px;
+      background: rgba(11, 22, 42, 0.94); border: 1.5px solid rgba(200, 170, 110, 0.48);
+      color: var(--gold-bright); font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    #traitToggleBtn:hover { border-color: var(--cyan); }
     #traitPanel {
-      position: fixed; left: 8px; top: 54px; z-index: 12; width: 146px; max-height: calc(100vh - 200px);
+      width: 146px; max-height: calc(100vh - 230px);
       overflow-y: auto; display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
     }
     .trait-row {
@@ -200,7 +207,9 @@
       .fight-col { flex-direction: row; }
       #fightBtn { padding: 8px 10px; font-size: 12px; }
       .sub-btns { width: 108px; }
-      #traitPanel { width: 108px; top: 50px; }
+      #traitWrap { top: 50px; }
+      #traitPanel { width: 108px; }
+      #traitToggleBtn { font-size: 9.5px; padding: 3px 6px; }
       .trait-row { padding: 3px 5px; gap: 4px; font-size: 9.5px; }
       .trait-hex { width: 20px; height: 20px; font-size: 11px; }
       #traitTip { left: 120px; top: 54px; max-width: 200px; }
@@ -235,14 +244,19 @@
     </div>
   </div>
 
-  <!-- Left Synergy Medallions -->
-  <div id="traitPanel"></div>
+  <!-- Left Synergy Medallions (collapsible) -->
+  <div id="traitWrap">
+    <button id="traitToggleBtn" type="button" title="Ẩn/Hiện Tộc/Hệ">Tộc/Hệ ◀</button>
+    <div id="traitPanel"></div>
+  </div>
   <div id="traitTip" class="hex-panel hidden"></div>
 
   <!-- Right Camera Controls -->
   <div id="sideControls">
     <button id="camLeftBtn" class="icon-btn" title="Xoay trái">↺</button>
     <button id="camRightBtn" class="icon-btn" title="Xoay phải">↻</button>
+    <button id="zoomInBtn" class="icon-btn" title="Phóng to">+</button>
+    <button id="zoomOutBtn" class="icon-btn" title="Thu nhỏ">−</button>
     <button id="camResetBtn" class="icon-btn" title="Góc chuẩn">⌖</button>
   </div>
 
@@ -404,6 +418,8 @@
 
       var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
       var camAngle = 0, camTargetAngle = 0, camShake = 0, camDist = 14.5, camElev = 11.2, camLookZ = 0.6;
+      var camZoom = 1, camTargetZoom = 1;
+      function clampZoom(z) { return Math.max(0.65, Math.min(1.55, z)); }
 
       // Bright balanced Hextech 3-point lighting (vivid KayKit colors, no muddy dark sides)
       scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3b4252, 0.95));
@@ -430,11 +446,13 @@
       var _canvasRect = canvas.getBoundingClientRect();
 
       function updateCameraTransform() {
-        var sx = Math.sin(camAngle) * camDist;
-        var cz = Math.cos(camAngle) * camDist + camLookZ;
+        var d = camDist * camZoom;
+        var el = camElev * camZoom;
+        var sx = Math.sin(camAngle) * d;
+        var cz = Math.cos(camAngle) * d + camLookZ;
         var shx = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
         var shy = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
-        camera.position.set(sx + shx, camElev + shy, cz);
+        camera.position.set(sx + shx, el + shy, cz);
         camera.lookAt(0, 0.15, camLookZ);
       }
       function onResize() {
@@ -1121,11 +1139,35 @@
         removePlayerUnit(u); playSfx('sell'); renderTraits(); renderShop(); renderHud();
       }
 
-      // Pointer drag-and-drop (rAF-throttled) + right-click orbit
+      // Pointer drag-and-drop (rAF-throttled) + right-click orbit + wheel/pinch zoom
       var orbitDrag = null, _pendingDrag = null, sellZoneEl = document.getElementById('sellZone');
+      var activePointers = {};
+      var pinchStartDist = 0, pinchStartZoom = 1, isPinching = false;
+      function getPointerPairDist() {
+        var ids = Object.keys(activePointers);
+        if (ids.length < 2) return 0;
+        var a = activePointers[ids[0]], b = activePointers[ids[1]];
+        return Math.hypot(b.x - a.x, b.y - a.y);
+      }
       canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        camTargetZoom = clampZoom(camTargetZoom + (e.deltaY > 0 ? 0.08 : -0.08));
+      }, { passive: false });
       canvas.addEventListener('pointerdown', function (e) {
         if (A && A.sfx && A.sfx.unlock) A.sfx.unlock();
+        activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        if (Object.keys(activePointers).length >= 2) {
+          isPinching = true;
+          pinchStartDist = getPointerPairDist();
+          pinchStartZoom = camTargetZoom;
+          if (state.dragging) {
+            if (state.dragging.unit) positionRig(state.dragging.unit);
+            state.dragging = null; _pendingDrag = null;
+            sellZoneEl.classList.add('hidden'); sellZoneEl.classList.remove('active'); clearHighlights();
+          }
+          return;
+        }
         if (e.button === 2) { orbitDrag = { x: e.clientX, angle: camTargetAngle }; return; }
         if (state.phase !== 'prep') return;
         var tile = raycastTile(e.clientX, e.clientY);
@@ -1141,6 +1183,12 @@
         }
       });
       window.addEventListener('pointermove', function (e) {
+        if (activePointers[e.pointerId]) activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        if (isPinching && Object.keys(activePointers).length >= 2) {
+          var pd = getPointerPairDist();
+          if (pinchStartDist > 10 && pd > 10) camTargetZoom = clampZoom(pinchStartZoom * (pinchStartDist / pd));
+          return;
+        }
         if (orbitDrag) { camTargetAngle = orbitDrag.angle - (e.clientX - orbitDrag.x) * 0.006; return; }
         if (!state.dragging || state.phase !== 'prep') return;
         if (!state.dragging.moved && Math.hypot(e.clientX - state.dragging.sx, e.clientY - state.dragging.sy) > 6) state.dragging.moved = true;
@@ -1160,7 +1208,9 @@
         var r = sellZoneEl.getBoundingClientRect();
         sellZoneEl.classList.toggle('active', pd.x >= r.left && pd.x <= r.right && pd.y >= r.top && pd.y <= r.bottom);
       }
-      window.addEventListener('pointerup', function (e) {
+      function endPointer(e) {
+        delete activePointers[e.pointerId];
+        if (Object.keys(activePointers).length < 2) { isPinching = false; pinchStartDist = 0; }
         if (orbitDrag) { orbitDrag = null; return; }
         if (!state.dragging) return;
         var drag = state.dragging; state.dragging = null; _pendingDrag = null;
@@ -1175,7 +1225,9 @@
         if (overSell) { sellUnit(drag.unit); return; }
         var tile = raycastTile(e.clientX, e.clientY);
         if (!tile || !moveUnit(drag.unit, tile)) positionRig(drag.unit);
-      });
+      }
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
 
       // Buttons
       document.getElementById('startBtn').addEventListener('click', function () { playSfx('click'); resetGame(); });
@@ -1190,7 +1242,15 @@
       document.getElementById('muteBtn').addEventListener('click', function () { if (!A || !A.sfx) return; var n = !A.sfx.isMuted(); A.sfx.setMuted(n); document.getElementById('muteBtn').textContent = n ? '🔇' : '🔊'; });
       document.getElementById('camLeftBtn').addEventListener('click', function () { camTargetAngle -= 0.42; playSfx('click'); });
       document.getElementById('camRightBtn').addEventListener('click', function () { camTargetAngle += 0.42; playSfx('click'); });
-      document.getElementById('camResetBtn').addEventListener('click', function () { camTargetAngle = 0; playSfx('click'); });
+      document.getElementById('zoomInBtn').addEventListener('click', function () { camTargetZoom = clampZoom(camTargetZoom - 0.14); playSfx('click'); });
+      document.getElementById('zoomOutBtn').addEventListener('click', function () { camTargetZoom = clampZoom(camTargetZoom + 0.14); playSfx('click'); });
+      document.getElementById('camResetBtn').addEventListener('click', function () { camTargetAngle = 0; camTargetZoom = 1; playSfx('click'); });
+      document.getElementById('traitToggleBtn').addEventListener('click', function () {
+        var collapsed = traitPanelEl.classList.toggle('hidden');
+        if (collapsed) traitTipEl.classList.add('hidden');
+        document.getElementById('traitToggleBtn').textContent = collapsed ? 'Tộc/Hệ ▶' : 'Tộc/Hệ ◀';
+        playSfx('click');
+      });
       document.getElementById('inspSellBtn').addEventListener('click', function () { var u = state.playerUnits.find(function (x) { return x.uid === state.selectedUid; }); if (u) sellUnit(u); });
 
       // Main 60 FPS loop
@@ -1206,6 +1266,7 @@
 
         if (_pendingDrag) processPendingDrag();
         camAngle += (camTargetAngle - camAngle) * Math.min(1, rawDt * 8);
+        camZoom += (camTargetZoom - camZoom) * Math.min(1, rawDt * 10);
         if (camShake > 0) camShake = Math.max(0, camShake - rawDt * 1.1);
         updateCameraTransform();
         if (arena.dustPoints) arena.dustPoints.rotation.y = elapsed * 0.04;

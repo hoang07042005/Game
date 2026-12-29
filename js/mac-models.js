@@ -654,15 +654,6 @@
     rim.rotation.set(Math.PI * 0.5, 0, Math.PI / 8); rim.position.y = -0.09;
     group.add(rim);
 
-    // Midline gold divider between enemy rows (0..2) and player rows (3..5)
-    var midBar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.036, 0.036, boardW + 0.5, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf0c45c })
-    );
-    midBar.rotation.z = Math.PI * 0.5;
-    midBar.position.set(0, 0.025, 0);
-    group.add(midBar);
-
     var hexRadius = tileSize * 0.51;
     var tileGeo = new THREE.CylinderGeometry(hexRadius * 0.94, hexRadius, 0.16, 6);
     var hlGeo = new THREE.RingGeometry(hexRadius * 0.66, hexRadius * 0.93, 6);
