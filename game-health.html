@@ -610,6 +610,7 @@
     }
 
     /* ==================== RENDERING ==================== */
+    const starSvg = (size = 13) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
     function renderSummary(list) {
       const s = window.GameHealth?.summarize ? window.GameHealth.summarize(list) : {
         total: list.length,
@@ -628,7 +629,7 @@
       $("kpiAvgScore").textContent = list.length ? `${s.avgScore}` : "—";
       $("kpiTotalPlays").textContent = list.length ? fmtNum(s.totalPlays) : "—";
       $("kpiTotalOnline").textContent = list.length ? fmtNum(s.totalOnline) : "—";
-      $("kpiAvgRating").innerHTML = Number.isFinite(s.avgRating) && s.avgRating > 0 ? `<span style="color:#f59e0b;">★</span> ${s.avgRating.toFixed(1)}` : "—";
+      $("kpiAvgRating").innerHTML = Number.isFinite(s.avgRating) && s.avgRating > 0 ? `<span class="inline-flex items-center gap-1">${starSvg(18)} ${s.avgRating.toFixed(1)}</span>` : "—";
       renderIssuesSummary(list);
       renderDebugCounters(list);
     }
@@ -760,7 +761,7 @@
         const playsCell = Number.isFinite(m.plays) ? fmtNum(m.plays) : "—";
         const onlineCell = Number.isFinite(m.online) && m.online > 0 ? `<span class="online-dot"></span>${fmtNum(m.online)}` : (Number.isFinite(m.online) ? "0" : "—");
         const ratingCell = Number.isFinite(m.ratingAvg) && (m.ratingCount || 0) > 0
-          ? `<span style="color:#d97706;font-weight:700;">★ ${m.ratingAvg.toFixed(1)}</span> <span class="play-muted text-xs">(${fmtNum(m.ratingCount)})</span>`
+          ? `<span class="inline-flex items-center gap-1" style="color:#d97706;font-weight:700;">${starSvg(12)} ${m.ratingAvg.toFixed(1)}</span> <span class="play-muted text-xs">(${fmtNum(m.ratingCount)})</span>`
           : `<span class="play-muted">—</span>`;
         const issueBadge = issueCount > 0
           ? `<span class="issue-chip" style="background:var(--warn-bg);color:var(--warn-fg);">${issueCount} mục</span>`

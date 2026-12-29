@@ -926,7 +926,7 @@
           <h3 id="csRateTitle" style="margin:0;font-size:17px;font-weight:800;">Bạn vừa qua màn!</h3>
           <p id="csRateSub" style="margin:6px 0 14px;font-size:13px;color:#94a3b8;">Đánh giá nhanh trải nghiệm của bạn cho trò chơi này nhé.</p>
           <div id="csRateStars" style="display:flex;justify-content:center;gap:8px;margin-bottom:6px;">
-            ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="${n} sao" style="background:none;border:none;font-size:32px;line-height:1;cursor:pointer;color:#475569;transition:transform .12s,color .12s;padding:2px;">★</button>`).join("")}
+            ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="${n} sao" style="background:none;border:none;line-height:1;cursor:pointer;transition:transform .12s;padding:2px;display:inline-flex;align-items:center;justify-content:center;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" style="display:block;pointer-events:none;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>`).join("")}
           </div>
           <div id="csRateLabel" style="font-size:12px;font-weight:700;color:#fbbf24;min-height:18px;margin-bottom:10px;">Chọn số sao</div>
           <textarea id="csRateComment" rows="2" maxlength="300" placeholder="Nhận xét ngắn (không bắt buộc)..." style="width:100%;box-sizing:border-box;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:9px 11px;font-size:13px;resize:none;outline:none;margin-bottom:10px;"></textarea>
@@ -957,8 +957,10 @@
     const paint = (val) => {
       stars.forEach(btn => {
         const n = Number(btn.dataset.star);
-        btn.style.color = n <= val ? "#facc15" : "#475569";
-        btn.style.transform = n <= val ? "scale(1.1)" : "scale(1)";
+        const active = n <= val;
+        const svg = btn.querySelector("svg");
+        if (svg) svg.setAttribute("fill", active ? "#f59e0b" : "none");
+        btn.style.transform = active ? "scale(1.1)" : "scale(1)";
       });
       labelEl.textContent = val ? `${val}/5 • ${starLabels[val]}` : "Chọn số sao";
     };
