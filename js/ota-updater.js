@@ -104,7 +104,7 @@
         const info = await updater.current();
         nativeVersion = info?.native || '';
         const bundleVer = info?.bundle?.version;
-        currentVersion = bundleVer && bundleVer !== 'builtin' ? bundleVer : (nativeVersion || FALLBACK_VERSION);
+        currentVersion = bundleVer && bundleVer !== 'builtin' ? bundleVer : FALLBACK_VERSION;
       } catch (_e) {}
 
       const res = await fetch(`${VERSION_URL}?t=${Date.now()}`, { cache: 'no-store' });

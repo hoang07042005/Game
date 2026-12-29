@@ -83,7 +83,7 @@ jobs:
 
       - name: Build OTA bundle, APK, and version manifest
         env:
-          OTA_VERSION: 1.0.${{ github.run_number }}
+          OTA_RUN: ${{ github.run_number }}
           OTA_NOTES: ${{ github.event.head_commit.message }}
         run: |
           mkdir -p _site/ota
@@ -96,7 +96,7 @@ jobs:
             const apkVersion = match[1];
             fs.copyFileSync(`android/app/build/outputs/apk/debug/GameHub-v${apkVersion}-debug.apk`, "_site/ota/GameHub-latest.apk");
             const manifest = {
-              version: process.env.OTA_VERSION,
+              version: `${apkVersion}.${process.env.OTA_RUN}`,
               url: "https://hoang07042005.github.io/Game/ota/bundle.zip",
               apkVersion,
               apkUrl: "https://hoang07042005.github.io/Game/ota/GameHub-latest.apk",
