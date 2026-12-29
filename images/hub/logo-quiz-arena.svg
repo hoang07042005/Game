@@ -1,26 +1,72 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e1b4b"/>
-      <stop offset="55%" stop-color="#312e81"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+    <linearGradient id="qaBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="52%" stop-color="#6C5CE7"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#f59e0b"/>
+    <radialGradient id="qaWarm" cx="18%" cy="88%" r="55%">
+      <stop offset="0%" stop-color="#FF5C5C" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FF5C5C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="qaGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="55%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
-    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#a855f7"/>
+    <linearGradient id="qaQ" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6C5CE7"/>
+      <stop offset="100%" stop-color="#2563EB"/>
     </linearGradient>
+    <filter id="qaSh" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#1E1B4B" flood-opacity="0.32"/>
+    </filter>
+    <filter id="qaSoft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <circle cx="64" cy="64" r="46" fill="none" stroke="#818cf8" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="8 6"/>
-  <rect x="20" y="76" width="38" height="32" rx="9" fill="#ef4444"/>
-  <rect x="70" y="76" width="38" height="32" rx="9" fill="#10b981"/>
-  <rect x="20" y="20" width="38" height="48" rx="9" fill="#3b82f6"/>
-  <rect x="70" y="20" width="38" height="48" rx="9" fill="#f59e0b"/>
-  <circle cx="64" cy="64" r="27" fill="#0f172a" stroke="url(#gold)" stroke-width="4"/>
-  <text x="64" y="75" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="34" font-weight="900" fill="url(#gold)">?</text>
-  <polygon points="94,14 82,36 93,36 86,54 106,30 95,30" fill="url(#bolt)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <rect width="128" height="128" rx="30" fill="url(#qaBg)"/>
+  <rect width="128" height="128" rx="30" fill="url(#qaWarm)"/>
+  <circle cx="24" cy="24" r="20" fill="#FFFFFF" opacity="0.12"/>
+  <circle cx="108" cy="104" r="26" fill="#FEF08A" opacity="0.14"/>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.34"/>
+
+  <!-- 2×2 Chunky 3D Answer Tiles -->
+  <g filter="url(#qaSoft)">
+    <!-- A: Coral-Red (▲) -->
+    <rect x="17" y="25" width="43" height="40" rx="10" fill="#C92A47"/>
+    <rect x="17" y="20" width="43" height="39" rx="10" fill="#FF4D6D"/>
+    <polygon points="33,31 41,45 25,45" fill="#FFFFFF" opacity="0.96"/>
+    <!-- B: Vivid Blue (◆) -->
+    <rect x="68" y="25" width="43" height="40" rx="10" fill="#1D4ED8"/>
+    <rect x="68" y="20" width="43" height="39" rx="10" fill="#2563EB"/>
+    <polygon points="95,30 103,38 95,46 87,38" fill="#FFFFFF" opacity="0.96"/>
+    <!-- C: Sunny Amber (●) -->
+    <rect x="17" y="72" width="43" height="40" rx="10" fill="#B45309"/>
+    <rect x="17" y="67" width="43" height="39" rx="10" fill="#F59E0B"/>
+    <circle cx="33" cy="87" r="7.5" fill="#FFFFFF" opacity="0.96"/>
+    <!-- D: Fresh Emerald (■) -->
+    <rect x="68" y="72" width="43" height="40" rx="10" fill="#047857"/>
+    <rect x="68" y="67" width="43" height="39" rx="10" fill="#10B981"/>
+    <rect x="88" y="80" width="14" height="14" rx="3" fill="#FFFFFF" opacity="0.96"/>
+  </g>
+
+  <!-- Crisp White Center Question Badge -->
+  <g filter="url(#qaSh)">
+    <circle cx="64" cy="66" r="27" fill="#E2E8F0"/>
+    <circle cx="64" cy="63" r="27" fill="#FFFFFF" stroke="#EDE9FE" stroke-width="2.5"/>
+    <text x="64" y="75" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="36" font-weight="900" fill="url(#qaQ)">?</text>
+  </g>
+
+  <!-- Gold Crown perched on badge -->
+  <g transform="translate(64,28) rotate(-8)" filter="url(#qaSoft)">
+    <path d="M-13,8 L-15,-4 L-6,2 L0,-8 L6,2 L15,-4 L13,8 Z" fill="url(#qaGold)" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round"/>
+    <circle cx="-15" cy="-4.5" r="2" fill="#FEF08A"/>
+    <circle cx="0" cy="-8.5" r="2.2" fill="#FEF08A"/>
+    <circle cx="15" cy="-4.5" r="2" fill="#FEF08A"/>
+  </g>
+
+  <!-- Energetic Gold Lightning Accent -->
+  <polygon points="103,14 91,34 100,34 94,50 113,28 103,28" fill="url(#qaGold)" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" filter="url(#qaSoft)"/>
 </svg>

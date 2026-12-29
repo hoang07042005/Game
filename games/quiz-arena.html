@@ -6,162 +6,428 @@
   <meta name="description" content="Quiz Arena - Đấu trường trắc nghiệm trực tuyến với Chơi đơn, Phòng mã PIN 6 số, Bình chọn (Vote Mode) và Tạo Quiz AI." />
   <link rel="icon" type="image/svg+xml" href="../images/hub/logo-quiz-arena.svg" />
   <title>Quiz Arena — Đấu Trường Trắc Nghiệm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles/tailwind.css" />
+  <script>try{if(localStorage.getItem('quiz_arena_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch{}</script>
   <style>
     :root {
-      --qa-bg: #0b1020;
-      --qa-card: rgba(20, 27, 50, 0.92);
-      --qa-card2: rgba(15, 23, 42, 0.96);
-      --qa-border: rgba(129, 140, 248, 0.24);
+      --qa-bg: #f4f6fb;
+      --qa-surface: rgba(255, 255, 255, 0.88);
+      --qa-card: #ffffff;
+      --qa-card2: #f8fafc;
+      --qa-input-bg: #f8fafc;
+      --qa-border: #e2e8f0;
+      --qa-border-strong: #cbd5e1;
+      --qa-text: #1e293b;
+      --qa-muted: #64748b;
+      --qa-accent: #6c5ce7;
+      --qa-accent-dark: #4f46e5;
+      --qa-accent-soft: #eef2ff;
+      --qa-accent-text: #4f46e5;
+      --qa-gold: #f59e0b;
+      --qa-gold-text: #b45309;
+      --qa-gold-soft: #fef3c7;
+      --qa-ok: #10b981;
+      --qa-ok-text: #047857;
+      --qa-err: #ef4444;
+      --qa-err-text: #b91c1c;
+      --qa-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --qa-shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --qa-pill-bg: #eef2ff;
+      --qa-pill-border: #c7d2fe;
+      --qa-pill-text: #4338ca;
+      --qa-track: #e2e8f0;
+      --qa-opt-a: #ff4d6d; --qa-opt-a-b: #c92a47;
+      --qa-opt-b: #2563eb; --qa-opt-b-b: #1d4ed8;
+      --qa-opt-c: #f59e0b; --qa-opt-c-b: #b45309;
+      --qa-opt-d: #10b981; --qa-opt-d-b: #047857;
+    }
+    html[data-theme="dark"] {
+      --qa-bg: #0f172a;
+      --qa-surface: rgba(15, 23, 42, 0.88);
+      --qa-card: #1e293b;
+      --qa-card2: #162032;
+      --qa-input-bg: #0f172a;
+      --qa-border: rgba(148, 163, 184, 0.2);
+      --qa-border-strong: rgba(148, 163, 184, 0.34);
       --qa-text: #f1f5f9;
       --qa-muted: #94a3b8;
-      --qa-accent: #6366f1;
+      --qa-accent: #7c6cf0;
+      --qa-accent-dark: #4f46e5;
+      --qa-accent-soft: rgba(108, 92, 231, 0.2);
+      --qa-accent-text: #c4b5fd;
       --qa-gold: #fbbf24;
-      --qa-ok: #10b981;
-      --qa-err: #ef4444;
-      --qa-blue: #3b82f6;
-      --qa-warn: #f59e0b;
+      --qa-gold-text: #fcd34d;
+      --qa-gold-soft: rgba(245, 158, 11, 0.16);
+      --qa-ok-text: #34d399;
+      --qa-err-text: #f87171;
+      --qa-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --qa-shadow-sm: 0 4px 14px rgba(2, 6, 23, 0.3);
+      --qa-pill-bg: rgba(108, 92, 231, 0.18);
+      --qa-pill-border: rgba(165, 180, 252, 0.28);
+      --qa-pill-text: #e0e7ff;
+      --qa-track: #0f172a;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh;
-      background: radial-gradient(circle at 20% 0%, #1e1b4b 0%, #0b1020 55%, #070b14 100%);
-      color: var(--qa-text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--qa-bg);
+      background-image:
+        radial-gradient(circle at 8% 4%, rgba(219, 234, 254, 0.85) 0%, transparent 38%),
+        radial-gradient(circle at 92% 8%, rgba(237, 233, 254, 0.85) 0%, transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(254, 243, 199, 0.65) 0%, transparent 42%);
+      background-attachment: fixed;
+      color: var(--qa-text);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    html[data-theme="dark"] body {
+      background-image:
+        radial-gradient(circle at 10% 4%, rgba(56, 189, 248, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 90% 8%, rgba(124, 58, 237, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(245, 158, 11, 0.08) 0%, transparent 42%);
     }
     .qa-hidden { display: none !important; }
-    .qa-app { max-width: 1040px; margin: 0 auto; padding: 12px 14px 36px; }
+    .qa-app { max-width: 1080px; margin: 0 auto; padding: 0 16px 48px; }
+
+    /* Top Bar */
     .qa-top {
       position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 10px 14px; margin: -12px -14px 16px;
-      background: rgba(11, 16, 32, 0.88); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; margin: 0 -16px 18px;
+      background: var(--qa-surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--qa-border);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
     }
     .qa-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .qa-brand img { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
-    .qa-brand h1 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: 0.3px; }
-    .qa-brand p { margin: 0; font-size: 11px; color: var(--qa-muted); }
-    .qa-top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .qa-brand img { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+    .qa-brand h1 {
+      margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #6c5ce7, #4f46e5 55%, #ec4899);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    html[data-theme="dark"] .qa-brand h1 { background: linear-gradient(135deg, #a5b4fc, #c4b5fd 55%, #f9a8d4); -webkit-background-clip: text; background-clip: text; }
+    .qa-brand p { margin: 0; font-size: 11px; font-weight: 600; color: var(--qa-muted); }
+    .qa-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Tactile 3D Buttons */
     .qa-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--qa-border);
-      background: rgba(30, 41, 59, 0.88); color: var(--qa-text);
-      font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
-      transition: transform .12s, filter .15s, border-color .15s;
+      padding: 10px 16px; border-radius: 12px;
+      border: 1.5px solid var(--qa-border-strong); border-bottom: 4px solid var(--qa-border-strong);
+      background: var(--qa-card); color: var(--qa-text);
+      font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; text-decoration: none;
+      transition: transform .08s ease, filter .15s ease, border-color .15s ease, box-shadow .15s ease;
     }
-    .qa-btn:hover:not(:disabled) { border-color: #818cf8; filter: brightness(1.08); }
-    .qa-btn:active:not(:disabled) { transform: translateY(1px); }
-    .qa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .qa-btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: #a5b4fc; color: #fff; }
-    .qa-btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); border-color: #fde68a; color: #111827; }
-    .qa-btn-ok { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; }
-    .qa-btn-danger { background: rgba(153, 27, 27, 0.85); border-color: #f87171; color: #fff; }
-    .qa-btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .qa-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .qa-btn:hover:not(:disabled) { filter: brightness(1.03); border-color: var(--qa-accent); }
+    .qa-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+    .qa-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .qa-btn-primary {
+      background: linear-gradient(180deg, #7c6cf0, #6c5ce7);
+      border-color: #4f46e5; border-bottom-color: #3730a3; color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    .qa-btn-coral {
+      background: linear-gradient(180deg, #ff7070, #ff5c5c);
+      border-color: #e11d48; border-bottom-color: #be123c; color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 92, 92, 0.3);
+    }
+    .qa-btn-gold {
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+      border-color: #d97706; border-bottom-color: #b45309; color: #1e293b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+    .qa-btn-ok {
+      background: linear-gradient(180deg, #34d399, #10b981);
+      border-color: #059669; border-bottom-color: #047857; color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+    .qa-btn-danger {
+      background: linear-gradient(180deg, #ff6b6b, #ef4444);
+      border-color: #dc2626; border-bottom-color: #991b1b; color: #fff;
+    }
+    .qa-btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; border-bottom-width: 3px; }
+    .qa-btn-icon { padding: 7px 10px; min-width: 36px; font-size: 14px; }
+
+    /* Segmented Pill Nav */
+    .qa-nav-wrap { display: flex; justify-content: center; margin-bottom: 20px; }
+    .qa-nav {
+      display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+      padding: 5px; border-radius: 999px;
+      background: var(--qa-card); border: 1px solid var(--qa-border);
+      box-shadow: var(--qa-shadow-sm);
+    }
     .qa-tab {
-      padding: 9px 14px; border-radius: 12px; border: 1px solid var(--qa-border);
-      background: rgba(15, 23, 42, 0.85); color: var(--qa-muted);
-      font-size: 13px; font-weight: 800; cursor: pointer;
+      padding: 9px 18px; border-radius: 999px; border: none;
+      background: transparent; color: var(--qa-muted);
+      font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      transition: background .18s ease, color .18s ease, box-shadow .18s ease;
     }
-    .qa-tab.active { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-color: #a5b4fc; }
+    .qa-tab:hover:not(.active) { color: var(--qa-text); background: var(--qa-card2); }
+    .qa-tab.active {
+      background: linear-gradient(135deg, #6c5ce7, #4f46e5); color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Cards & Grids */
     .qa-card {
       background: var(--qa-card); border: 1px solid var(--qa-border);
-      border-radius: 16px; padding: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border-radius: 20px; padding: 20px; box-shadow: var(--qa-shadow);
     }
-    .qa-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .qa-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .qa-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .qa-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    /* Inputs */
     .qa-input, .qa-select, .qa-textarea {
-      width: 100%; padding: 9px 12px; border-radius: 10px;
-      background: rgba(7, 11, 22, 0.85); border: 1px solid rgba(148, 163, 184, 0.3);
-      color: var(--qa-text); font-size: 13px; font-family: inherit;
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: var(--qa-input-bg); border: 1.5px solid var(--qa-border);
+      color: var(--qa-text); font-size: 13.5px; font-weight: 600; font-family: inherit;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
     }
-    .qa-textarea { resize: vertical; min-height: 92px; }
-    .qa-label { display: block; font-size: 11px; font-weight: 800; color: var(--qa-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+    .qa-input:focus, .qa-select:focus, .qa-textarea:focus {
+      outline: none; border-color: var(--qa-accent); background: var(--qa-card);
+      box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.16);
+    }
+    .qa-textarea { resize: vertical; min-height: 98px; line-height: 1.5; }
+    .qa-label { display: block; font-size: 11px; font-weight: 800; color: var(--qa-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+
+    /* Pills */
     .qa-pill {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
-      border-radius: 999px; font-size: 11px; font-weight: 800;
-      background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(129, 140, 248, 0.35); color: #c7d2fe;
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: var(--qa-pill-bg); border: 1px solid var(--qa-pill-border); color: var(--qa-pill-text);
     }
+    .qa-pill-gold { background: var(--qa-gold-soft); border-color: rgba(245, 158, 11, 0.45); color: var(--qa-gold-text); }
+    .qa-pill-ok { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: var(--qa-ok-text); }
+    .qa-pill-ai { background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35); color: #7e22ce; }
+    html[data-theme="dark"] .qa-pill-ai { color: #d8b4fe; }
+
+    /* Hero Banner */
+    .qa-hero {
+      position: relative; overflow: hidden;
+      border-radius: 24px; padding: 26px 28px; margin-bottom: 18px;
+      background: linear-gradient(135deg, #6c5ce7 0%, #4f46e5 52%, #2563eb 100%);
+      color: #fff; box-shadow: 0 16px 38px rgba(79, 70, 229, 0.28);
+      display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap;
+    }
+    .qa-hero::before, .qa-hero::after {
+      content: ''; position: absolute; border-radius: 999px; pointer-events: none;
+    }
+    .qa-hero::before { width: 240px; height: 240px; top: -90px; right: -60px; background: rgba(255, 255, 255, 0.12); }
+    .qa-hero::after { width: 160px; height: 160px; bottom: -70px; left: 32%; background: rgba(251, 191, 36, 0.22); }
+    .qa-hero-copy { position: relative; z-index: 1; flex: 1; min-width: 240px; }
+    .qa-hero-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; margin-bottom: 10px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px);
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.03em;
+    }
+    .qa-hero h2 { margin: 0 0 6px; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+    .qa-hero p { margin: 0; font-size: 13.5px; opacity: 0.92; font-weight: 500; max-width: 460px; }
+    .qa-quick-pin {
+      position: relative; z-index: 1;
+      background: rgba(255, 255, 255, 0.96); color: #1e293b;
+      border-radius: 18px; padding: 14px; min-width: 270px; max-width: 340px; flex: 0 0 auto;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.2);
+    }
+    html[data-theme="dark"] .qa-quick-pin { background: #0f172a; color: #f1f5f9; border: 1px solid rgba(148,163,184,0.28); }
+    .qa-quick-pin-label { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--qa-muted); margin-bottom: 8px; }
+    .qa-quick-pin-row { display: flex; gap: 8px; }
+    .qa-quick-pin-row .qa-input { font-size: 18px; font-weight: 900; letter-spacing: 4px; text-align: center; padding: 10px; }
+
+    /* Filter Toolbar */
+    .qa-filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .qa-search-wrap { flex: 1; min-width: 220px; max-width: 360px; }
+    .qa-cat-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .qa-chip {
+      padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--qa-border);
+      background: var(--qa-card); color: var(--qa-muted);
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      transition: all .15s ease;
+    }
+    .qa-chip:hover { border-color: var(--qa-accent); color: var(--qa-text); }
+    .qa-chip.active { background: var(--qa-accent); border-color: var(--qa-accent-dark); color: #fff; box-shadow: 0 4px 10px rgba(108, 92, 231, 0.25); }
+
+    /* Quiz Cards */
     .qa-quiz-card {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      background: var(--qa-card2); border: 1px solid rgba(129, 140, 248, 0.2);
-      border-radius: 14px; padding: 14px; transition: border-color .15s, transform .12s;
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+      background: var(--qa-card); border: 1.5px solid var(--qa-border);
+      border-radius: 20px; box-shadow: var(--qa-shadow-sm);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
     }
-    .qa-quiz-card:hover { border-color: #818cf8; transform: translateY(-2px); }
-    .qa-quiz-title { font-size: 15px; font-weight: 900; margin: 0 0 4px; }
-    .qa-quiz-meta { font-size: 11.5px; color: var(--qa-muted); display: flex; flex-wrap: wrap; gap: 8px; }
-    .qa-q-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .qa-timer-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 14px; }
-    .qa-timer-fill { height: 100%; background: linear-gradient(90deg, #10b981, #fbbf24, #ef4444); transition: width .12s linear; }
+    .qa-quiz-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12); border-color: var(--qa-accent); }
+    .qa-quiz-banner {
+      position: relative; height: 92px; padding: 12px 14px;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      color: #fff; overflow: hidden;
+    }
+    .qa-quiz-banner::after {
+      content: ''; position: absolute; width: 110px; height: 110px; border-radius: 999px;
+      right: -24px; bottom: -38px; background: rgba(255, 255, 255, 0.18); pointer-events: none;
+    }
+    .qa-quiz-emoji {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.24); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 25px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+    .qa-cat-general { background: linear-gradient(135deg, #f59e0b, #fb923c); }
+    .qa-cat-tech { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .qa-cat-history { background: linear-gradient(135deg, #10b981, #14b8a6); }
+    .qa-cat-game { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+    .qa-cat-math { background: linear-gradient(135deg, #6c5ce7, #4f46e5); }
+    .qa-quiz-tag {
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(255, 255, 255, 0.26); color: #fff; backdrop-filter: blur(4px);
+    }
+    .qa-quiz-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between; }
+    .qa-quiz-cat-label { font-size: 11px; font-weight: 800; color: var(--qa-accent-text); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+    .qa-quiz-title { font-size: 16px; font-weight: 900; margin: 0 0 8px; line-height: 1.3; color: var(--qa-text); }
+    .qa-quiz-meta { font-size: 12px; font-weight: 700; color: var(--qa-muted); display: flex; flex-wrap: wrap; gap: 10px; }
+    .qa-quiz-actions { display: flex; gap: 8px; margin-top: 2px; }
+
+    /* Editor Question Card */
+    .qa-editor-card {
+      display: flex; flex-direction: column; gap: 10px;
+      background: var(--qa-card2); border: 1.5px solid var(--qa-border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+
+    /* Play Arena */
+    .qa-stage { max-width: 820px; margin: 0 auto; }
+    .qa-q-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .qa-timer-track {
+      width: 100%; height: 12px; border-radius: 999px;
+      background: var(--qa-track); overflow: hidden; margin-bottom: 18px;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
+    }
+    .qa-timer-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 55%, #ff4d6d 100%);
+      transition: width .12s linear;
+    }
     .qa-question-box {
-      background: rgba(7, 11, 22, 0.85); border: 1px solid var(--qa-border);
-      border-radius: 16px; padding: 20px 18px; text-align: center; margin-bottom: 14px;
+      background: var(--qa-card2); border: 2px solid var(--qa-border);
+      border-radius: 22px; padding: 30px 24px; text-align: center; margin-bottom: 18px;
+      box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.03);
     }
-    .qa-question-text { font-size: 20px; font-weight: 900; line-height: 1.4; margin: 0; }
-    .qa-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .qa-question-text { font-size: 23px; font-weight: 900; line-height: 1.42; margin: 0; color: var(--qa-text); }
+    .qa-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .qa-opt {
-      display: flex; align-items: center; gap: 12px; padding: 14px 16px;
-      border-radius: 14px; border: 2px solid rgba(255,255,255,0.18);
-      color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; text-align: left;
-      transition: transform .1s, filter .15s, opacity .2s;
+      display: flex; align-items: center; gap: 14px; padding: 18px 20px;
+      border-radius: 16px; border: 2px solid transparent; border-bottom: 5px solid transparent;
+      color: #fff; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; text-align: left;
+      transition: transform .08s ease, filter .14s ease, opacity .2s ease, box-shadow .15s ease;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
     }
-    .qa-opt:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .qa-opt:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-2px); }
+    .qa-opt:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
     .qa-opt:disabled { cursor: default; }
-    .qa-opt-0 { background: #dc2626; }
-    .qa-opt-1 { background: #2563eb; }
-    .qa-opt-2 { background: #d97706; }
-    .qa-opt-3 { background: #059669; }
-    .qa-opt.selected { border-color: #fde047; box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45); }
-    .qa-opt.correct { border-color: #a7f3d0; box-shadow: 0 0 18px rgba(16, 185, 129, 0.65); }
-    .qa-opt.dim { opacity: 0.4; }
+    .qa-opt-0 { background: var(--qa-opt-a); border-bottom-color: var(--qa-opt-a-b); }
+    .qa-opt-1 { background: var(--qa-opt-b); border-bottom-color: var(--qa-opt-b-b); }
+    .qa-opt-2 { background: var(--qa-opt-c); border-bottom-color: var(--qa-opt-c-b); }
+    .qa-opt-3 { background: var(--qa-opt-d); border-bottom-color: var(--qa-opt-d-b); }
+    .qa-opt.selected { border-color: #fde047; box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.5); }
+    .qa-opt.correct { border-color: #a7f3d0; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45), 0 8px 22px rgba(16, 185, 129, 0.38); }
+    .qa-opt.dim { opacity: 0.38; filter: grayscale(0.2); }
     .qa-shape {
-      width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.2);
-      display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.24);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
     }
-    .qa-stat-bar { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 6px; }
-    .qa-stat-track { flex: 1; height: 14px; background: rgba(15,23,42,0.85); border-radius: 999px; overflow: hidden; }
+
+    /* Result Reveal */
+    .qa-result-box {
+      margin-top: 18px; padding: 18px; border-radius: 18px;
+      background: var(--qa-card2); border: 1.5px solid var(--qa-border);
+      box-shadow: var(--qa-shadow-sm);
+    }
+    .qa-stat-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 8px; }
+    .qa-stat-track { flex: 1; height: 16px; background: var(--qa-track); border-radius: 999px; overflow: hidden; }
     .qa-stat-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+
+    /* PIN & Lobby */
     .qa-pin {
-      font-size: 36px; font-weight: 900; letter-spacing: 6px; color: var(--qa-gold);
-      background: rgba(7, 11, 22, 0.9); border: 2px dashed rgba(251, 191, 36, 0.6);
-      border-radius: 14px; padding: 10px 18px; display: inline-block; user-select: text;
+      font-size: 40px; font-weight: 900; letter-spacing: 8px; color: var(--qa-accent-text);
+      background: var(--qa-accent-soft); border: 2.5px dashed var(--qa-accent);
+      border-radius: 18px; padding: 12px 24px; display: inline-block; user-select: text;
+      margin: 6px 0;
     }
     .qa-player-chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
-      border-radius: 999px; background: rgba(51, 65, 85, 0.8); border: 1px solid var(--qa-border);
-      font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-radius: 999px; background: var(--qa-card2); border: 1.5px solid var(--qa-border);
+      font-size: 13.5px; font-weight: 800; box-shadow: var(--qa-shadow-sm);
     }
-    .qa-podium { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin: 18px 0; }
+
+    /* 3D Podium Top 3 */
+    .qa-podium { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 22px 0 20px; padding-top: 10px; }
     .qa-podium-slot {
-      width: 120px; border-radius: 14px 14px 8px 8px; text-align: center; padding: 12px 8px;
-      background: var(--qa-card2); border: 2px solid var(--qa-border);
+      width: 138px; border-radius: 18px 18px 10px 10px; text-align: center; padding: 14px 10px 16px;
+      border: 2px solid var(--qa-border); border-bottom-width: 6px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
     }
-    .qa-podium-1 { min-height: 150px; border-color: #fbbf24; background: linear-gradient(180deg, rgba(251,191,36,0.22), rgba(15,23,42,0.96)); }
-    .qa-podium-2 { min-height: 122px; border-color: #cbd5e1; }
-    .qa-podium-3 { min-height: 100px; border-color: #d97706; }
+    .qa-podium-1 {
+      min-height: 178px; border-color: #f59e0b; border-bottom-color: #b45309;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%); color: #78350f;
+    }
+    .qa-podium-2 {
+      min-height: 142px; border-color: #94a3b8; border-bottom-color: #64748b;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); color: #334155;
+    }
+    .qa-podium-3 {
+      min-height: 118px; border-color: #fb923c; border-bottom-color: #c2410c;
+      background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%); color: #7c2d12;
+    }
+    html[data-theme="dark"] .qa-podium-1 { background: linear-gradient(180deg, rgba(245, 158, 11, 0.34), rgba(180, 83, 9, 0.25)); color: #fef3c7; }
+    html[data-theme="dark"] .qa-podium-2 { background: linear-gradient(180deg, rgba(148, 163, 184, 0.28), rgba(71, 85, 105, 0.25)); color: #f1f5f9; }
+    html[data-theme="dark"] .qa-podium-3 { background: linear-gradient(180deg, rgba(251, 146, 60, 0.28), rgba(154, 52, 18, 0.25)); color: #ffedd5; }
+    .qa-podium-score { font-size: 13px; font-weight: 900; margin-top: 4px; opacity: 0.9; }
+
+    /* Leaderboard Rows */
     .qa-lb-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 12px; border-radius: 10px; background: rgba(7, 11, 22, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.16); margin-bottom: 6px; font-size: 13.5px;
+      padding: 11px 14px; border-radius: 12px; background: var(--qa-card2);
+      border: 1.5px solid var(--qa-border); margin-bottom: 8px; font-size: 14px; font-weight: 700;
     }
-    .qa-lb-row.me { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+    .qa-lb-row.me { border-color: #f59e0b; background: var(--qa-gold-soft); }
+
+    /* Vote Cards */
     .qa-vote-card {
       position: relative; overflow: hidden; text-align: left; width: 100%;
-      padding: 14px; border-radius: 14px; border: 2px solid var(--qa-border);
-      background: var(--qa-card2); color: var(--qa-text); cursor: pointer;
+      padding: 16px; border-radius: 16px; border: 2px solid var(--qa-border); border-bottom-width: 4px;
+      background: var(--qa-card2); color: var(--qa-text); font-family: inherit; cursor: pointer;
+      transition: transform .1s ease, border-color .15s ease, box-shadow .15s ease;
     }
-    .qa-vote-card.voted { border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
-    .qa-vote-fill { position: absolute; inset: 0 auto 0 0; background: rgba(99, 102, 241, 0.25); transition: width .25s; pointer-events: none; }
+    .qa-vote-card:hover { border-color: var(--qa-accent); transform: translateY(-2px); }
+    .qa-vote-card.voted { border-color: var(--qa-accent); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.25); }
+    .qa-vote-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, rgba(108, 92, 231, 0.16), rgba(37, 99, 235, 0.16)); transition: width .28s ease; pointer-events: none; }
+
+    /* Toast */
     .qa-toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 60;
-      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
-      background: #1e293b; border: 1px solid #818cf8; color: #fff; box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60;
+      padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 800;
+      background: #1e293b; border: 1.5px solid rgba(165, 180, 252, 0.45); color: #fff;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
     }
-    @media (max-width: 720px) {
+
+    @media (max-width: 760px) {
       .qa-grid-3, .qa-grid-2, .qa-options { grid-template-columns: 1fr; }
-      .qa-question-text { font-size: 17px; }
-      .qa-pin { font-size: 28px; letter-spacing: 4px; }
-      .qa-podium-slot { width: 96px; }
+      .qa-hero { padding: 20px 18px; }
+      .qa-hero h2 { font-size: 22px; }
+      .qa-quick-pin { width: 100%; max-width: none; min-width: 0; }
+      .qa-question-text { font-size: 18px; }
+      .qa-question-box { padding: 22px 16px; }
+      .qa-opt { padding: 14px 16px; font-size: 15px; }
+      .qa-pin { font-size: 30px; letter-spacing: 5px; padding: 10px 16px; }
+      .qa-podium-slot { width: 102px; padding: 10px 6px; }
+      .qa-tab { padding: 8px 13px; font-size: 12.5px; }
+    }
+    @media (max-width: 420px) {
+      .qa-brand p { display: none; }
+      .qa-top { gap: 8px; padding: 10px 12px; }
+      .qa-podium { gap: 8px; }
+      .qa-podium-slot { width: 92px; }
     }
   </style>
 </head>
@@ -177,28 +443,44 @@
       </div>
     </div>
     <div class="qa-top-actions">
-      <span class="qa-pill">🏆 Kỷ lục: <b id="hdrBest">0</b></span>
+      <span class="qa-pill qa-pill-gold">🏆 Kỷ lục: <b id="hdrBest">0</b></span>
       <span class="qa-pill">🎮 <b id="hdrPlays">0</b> trận</span>
-      <button id="btnMute" type="button" class="qa-btn qa-btn-sm" title="Bật/Tắt âm thanh">🔊</button>
+      <button id="btnTheme" type="button" class="qa-btn qa-btn-sm qa-btn-icon" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">🌙</button>
+      <button id="btnMute" type="button" class="qa-btn qa-btn-sm qa-btn-icon" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">🔊</button>
     </div>
   </header>
 
-  <nav class="qa-nav" id="mainNav">
-    <button type="button" class="qa-tab active" data-view="home">🏠 Thư viện Quiz</button>
-    <button type="button" class="qa-tab" data-view="multi">👥 Phòng PIN 6 số</button>
-    <button type="button" class="qa-tab" data-view="vote">🗳️ Bình chọn (Vote)</button>
-    <button type="button" class="qa-tab" data-view="studio">✨ Tạo Quiz / AI</button>
-  </nav>
+  <div class="qa-nav-wrap">
+    <nav class="qa-nav" id="mainNav">
+      <button type="button" class="qa-tab active" data-view="home">🏠 Thư viện</button>
+      <button type="button" class="qa-tab" data-view="multi">👥 Phòng PIN</button>
+      <button type="button" class="qa-tab" data-view="vote">🗳️ Bình chọn</button>
+      <button type="button" class="qa-tab" data-view="studio">✨ Tạo / AI</button>
+    </nav>
+  </div>
 
   <!-- VIEW 1: HOME / LIBRARY -->
   <section id="viewHome">
-    <div class="qa-card" style="margin-bottom:14px;">
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-        <div style="flex:1;min-width:200px;">
-          <input id="searchInput" class="qa-input" type="text" placeholder="🔍 Tìm bộ câu hỏi theo tên, chủ đề..." />
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="catFilterBar"></div>
+    <div class="qa-hero">
+      <div class="qa-hero-copy">
+        <div class="qa-hero-badge">⚡ ĐẤU TRƯỜNG TRẮC NGHIỆM TRỰC TUYẾN</div>
+        <h2>Chơi vui, đua tốc độ &amp; thách đấu bạn bè!</h2>
+        <p>Chọn bộ câu hỏi yêu thích để chơi đơn, mở phòng PIN 6 số đấu trực tiếp hoặc tạo Quiz nhanh bằng AI Studio.</p>
       </div>
+      <div class="qa-quick-pin">
+        <div class="qa-quick-pin-label">🔑 Vào nhanh phòng PIN 6 số</div>
+        <div class="qa-quick-pin-row">
+          <input id="quickJoinPin" class="qa-input" maxlength="6" inputmode="numeric" placeholder="000000" aria-label="Nhập mã PIN 6 số" />
+          <button id="btnQuickJoin" type="button" class="qa-btn qa-btn-coral">Vào ngay</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="qa-filter-bar">
+      <div class="qa-search-wrap">
+        <input id="searchInput" class="qa-input" type="text" placeholder="🔍 Tìm bộ câu hỏi theo tên, chủ đề..." />
+      </div>
+      <div class="qa-cat-chips" id="catFilterBar"></div>
     </div>
     <div id="quizGrid" class="qa-grid-3"></div>
   </section>
@@ -253,17 +535,17 @@
     <div class="qa-card">
       <div class="qa-q-head">
         <div>
-          <h2 style="margin:0;font-size:19px;">🗳️ Chế độ Bình chọn (Vote Mode)</h2>
-          <p style="margin:2px 0 0;font-size:12.5px;color:var(--qa-muted);">Chọn bộ câu hỏi bạn muốn chơi. Hết giờ, bộ nhiều phiếu nhất tự động bắt đầu!</p>
+          <h2 style="margin:0;font-size:20px;font-weight:900;">🗳️ Chế độ Bình chọn (Vote Mode)</h2>
+          <p style="margin:3px 0 0;font-size:13px;color:var(--qa-muted);">Chọn bộ câu hỏi bạn muốn chơi. Hết giờ, bộ nhiều phiếu nhất tự động bắt đầu!</p>
         </div>
-        <span class="qa-pill" style="font-size:15px;color:#fde047;">⏱ <b id="voteTimer">15</b>s</span>
+        <span class="qa-pill qa-pill-gold" style="font-size:15px;">⏱ <b id="voteTimer">15</b>s</span>
       </div>
-      <div id="voteGrid" class="qa-grid-2" style="margin-bottom:12px;"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
-        <span id="voteStatus" style="font-size:12.5px;color:var(--qa-muted);"></span>
+      <div id="voteGrid" class="qa-grid-2" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+        <span id="voteStatus" style="font-size:13px;font-weight:600;color:var(--qa-muted);"></span>
         <div style="display:flex;gap:8px;">
           <button id="btnVoteReroll" type="button" class="qa-btn qa-btn-sm">🔄 Đổi 4 bộ khác</button>
-          <button id="btnVoteStartNow" type="button" class="qa-btn qa-btn-primary qa-btn-sm">▶ Bắt đầu ngay</button>
+          <button id="btnVoteStartNow" type="button" class="qa-btn qa-btn-coral qa-btn-sm">▶ Bắt đầu ngay</button>
         </div>
       </div>
     </div>
@@ -328,15 +610,15 @@
 
   <!-- VIEW 5: GAME ARENA (QUESTION -> RESULT -> LEADERBOARD -> FINISHED) -->
   <section id="viewPlay" class="qa-hidden">
-    <div class="qa-card">
+    <div class="qa-card qa-stage">
       <div class="qa-q-head">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="qa-pill" id="playQuizName">Quiz</span>
           <span class="qa-pill" id="playProgress">Câu 1/5</span>
-          <span class="qa-pill" id="playStreak">🔥 Chuỗi: 0</span>
+          <span class="qa-pill qa-pill-gold" id="playStreak">🔥 Chuỗi: 0</span>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span class="qa-pill" style="color:#fde047;font-size:14px;">⭐ <b id="playScore">0</b></span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="qa-pill qa-pill-gold" style="font-size:14px;">⭐ <b id="playScore">0</b></span>
           <span class="qa-pill" style="font-size:14px;">⏱ <b id="playTimer">15</b>s</span>
           <button id="btnExitPlay" type="button" class="qa-btn qa-btn-sm qa-btn-danger">Thoát</button>
         </div>
@@ -349,11 +631,11 @@
           <p id="questionText" class="qa-question-text"></p>
         </div>
         <div id="optionsGrid" class="qa-options"></div>
-        <div id="resultBox" class="qa-hidden" style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(7,11,22,0.85);border:1px solid var(--qa-border);">
-          <div id="resultHeadline" style="font-size:16px;font-weight:900;margin-bottom:6px;"></div>
-          <div id="resultExplain" style="font-size:13px;color:#cbd5e1;margin-bottom:10px;"></div>
+        <div id="resultBox" class="qa-result-box qa-hidden">
+          <div id="resultHeadline" style="font-size:18px;font-weight:900;margin-bottom:6px;"></div>
+          <div id="resultExplain" style="font-size:13.5px;font-weight:600;color:var(--qa-muted);margin-bottom:12px;"></div>
           <div id="resultBars"></div>
-          <div style="margin-top:10px;text-align:right;">
+          <div style="margin-top:12px;text-align:right;">
             <button id="btnNextPhase" type="button" class="qa-btn qa-btn-primary">Bảng xếp hạng →</button>
           </div>
         </div>
@@ -361,25 +643,25 @@
 
       <!-- Phase: LEADERBOARD -->
       <div id="phaseLeaderboard" class="qa-hidden">
-        <h3 style="margin:0 0 10px;text-align:center;font-size:19px;">📊 Bảng xếp hạng hiện tại</h3>
+        <h3 style="margin:0 0 14px;text-align:center;font-size:21px;font-weight:900;">📊 Bảng xếp hạng hiện tại</h3>
         <div id="lbList"></div>
-        <div style="margin-top:12px;text-align:center;">
+        <div style="margin-top:14px;text-align:center;">
           <button id="btnNextQuestion" type="button" class="qa-btn qa-btn-gold">Câu tiếp theo →</button>
         </div>
       </div>
 
       <!-- Phase: FINISHED (PODIUM) -->
       <div id="phaseFinished" class="qa-hidden" style="text-align:center;">
-        <h2 style="margin:0 0 4px;font-size:24px;">🏆 Kết thúc trận đấu!</h2>
-        <div id="finishedSub" style="font-size:13px;color:var(--qa-muted);margin-bottom:10px;"></div>
+        <h2 style="margin:0 0 4px;font-size:26px;font-weight:900;">🏆 Kết thúc trận đấu!</h2>
+        <div id="finishedSub" style="font-size:13.5px;font-weight:700;color:var(--qa-muted);margin-bottom:10px;"></div>
         <div id="podiumBox" class="qa-podium"></div>
-        <div id="finalLbList" style="max-width:520px;margin:0 auto 14px;text-align:left;"></div>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
-          <span style="font-size:12.5px;color:var(--qa-muted);align-self:center;">Đánh giá bộ Quiz:</span>
+        <div id="finalLbList" style="max-width:520px;margin:0 auto 16px;text-align:left;"></div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+          <span style="font-size:13px;font-weight:700;color:var(--qa-muted);align-self:center;">Đánh giá bộ Quiz:</span>
           <div id="rateStars" style="display:flex;gap:4px;"></div>
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button id="btnPlayAgain" type="button" class="qa-btn qa-btn-gold">🔄 Chơi lại</button>
+          <button id="btnPlayAgain" type="button" class="qa-btn qa-btn-coral">🔄 Chơi lại</button>
           <button id="btnBackHome" type="button" class="qa-btn qa-btn-primary">🏠 Về thư viện</button>
         </div>
       </div>
@@ -399,7 +681,14 @@
   const SUPABASE_URL = 'https://awcaxcsdjavfteaqatqz.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_H751Wve-85FWqw7dBGkMZg_Iz3VzehC';
   const SHAPES = ['▲', '◆', '●', '■'];
-  const COLORS = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981'];
+  const COLORS = ['#ff4d6d', '#2563eb', '#f59e0b', '#10b981'];
+  const CAT_STYLE = {
+    'Kiến thức chung': { cls: 'qa-cat-general', emoji: '🌟' },
+    'Khoa học & Công nghệ': { cls: 'qa-cat-tech', emoji: '🔬' },
+    'Lịch sử & Địa lý': { cls: 'qa-cat-history', emoji: '🌍' },
+    'Giải trí & Game': { cls: 'qa-cat-game', emoji: '🎮' },
+    'Toán logic': { cls: 'qa-cat-math', emoji: '🧩' },
+  };
   const BOT_NAMES = ['MinhAnh', 'TuanPro', 'HaVy_VN', 'KhoaLogic', 'LinhQuiz'];
   const CATEGORIES = ['Tất cả', 'Kiến thức chung', 'Khoa học & Công nghệ', 'Lịch sử & Địa lý', 'Giải trí & Game', 'Toán logic'];
 
@@ -521,7 +810,7 @@
     CATEGORIES.forEach((c) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'qa-btn qa-btn-sm' + (activeCat === c ? ' qa-btn-primary' : '');
+      b.className = 'qa-chip' + (activeCat === c ? ' active' : '');
       b.textContent = c;
       b.onclick = () => { activeCat = c; renderCatBar(); renderLibrary(); };
       bar.appendChild(b);
@@ -537,30 +826,35 @@
     const grid = document.getElementById('quizGrid');
     grid.innerHTML = '';
     if (!list.length) {
-      grid.innerHTML = '<div class="qa-card" style="grid-column:1/-1;text-align:center;color:var(--qa-muted);">Không tìm thấy bộ câu hỏi phù hợp.</div>';
+      grid.innerHTML = '<div class="qa-card" style="grid-column:1/-1;text-align:center;color:var(--qa-muted);font-weight:700;">Không tìm thấy bộ câu hỏi phù hợp.</div>';
       return;
     }
     list.forEach((qz) => {
       const plays = (qz.playCount || 0) + (save.playCounts[qz.id] || 0);
       const stars = save.ratings[qz.id] || qz.ratingAvg || 5;
+      const st = CAT_STYLE[qz.category] || { cls: 'qa-cat-math', emoji: '📚' };
+      const tagHtml = qz.isAIGenerated ? '<span class="qa-quiz-tag">✨ AI</span>' : qz.isBuiltIn ? '<span class="qa-quiz-tag">Chính thức</span>' : '<span class="qa-quiz-tag">Custom</span>';
       const card = document.createElement('div');
       card.className = 'qa-quiz-card';
       card.innerHTML = `
-        <div>
-          <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;">
-            <span class="qa-pill">${esc(qz.category)}</span>
-            ${qz.isAIGenerated ? '<span class="qa-pill" style="color:#c4b5fd;">✨ AI</span>' : qz.isBuiltIn ? '' : '<span class="qa-pill" style="color:#6ee7b7;">Custom</span>'}
-          </div>
-          <h3 class="qa-quiz-title">${esc(qz.title)}</h3>
-          <div class="qa-quiz-meta">
-            <span>❓ ${qz.questions.length} câu</span>
-            <span>⭐ ${Number(stars).toFixed(1)}</span>
-            <span>▶ ${plays}</span>
-          </div>
+        <div class="qa-quiz-banner ${st.cls}">
+          <div class="qa-quiz-emoji">${st.emoji}</div>
+          ${tagHtml}
         </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="qa-btn qa-btn-primary qa-btn-sm" style="flex:1;" data-play="${esc(qz.id)}">▶ Chơi đơn</button>
-          <button type="button" class="qa-btn qa-btn-sm" data-host="${esc(qz.id)}" title="Mở phòng PIN">👥 Host</button>
+        <div class="qa-quiz-body">
+          <div>
+            <div class="qa-quiz-cat-label">${esc(qz.category)}</div>
+            <h3 class="qa-quiz-title">${esc(qz.title)}</h3>
+            <div class="qa-quiz-meta">
+              <span>❓ ${qz.questions.length} câu</span>
+              <span>⭐ ${Number(stars).toFixed(1)}</span>
+              <span>▶ ${plays}</span>
+            </div>
+          </div>
+          <div class="qa-quiz-actions">
+            <button type="button" class="qa-btn qa-btn-primary qa-btn-sm" style="flex:1;" data-play="${esc(qz.id)}">▶ Chơi đơn</button>
+            <button type="button" class="qa-btn qa-btn-sm" data-host="${esc(qz.id)}" title="Mở phòng PIN">👥 Host</button>
+          </div>
         </div>`;
       card.querySelector('[data-play]').onclick = () => startSoloMatch(qz);
       card.querySelector('[data-host]').onclick = () => {
@@ -771,8 +1065,8 @@
       b.classList.toggle('dim', idx !== res.correctOptionId && idx !== match.myAnswer);
     });
     const head = document.getElementById('resultHeadline');
-    if (me.lastOk) { head.style.color = '#34d399'; head.textContent = `✅ Chính xác! +${me.lastPts} điểm`; tone(587, 880, 0.16, 'triangle', 0.11); }
-    else { head.style.color = '#f87171'; head.textContent = match.myAnswer === null ? '⏰ Hết giờ! +0 điểm' : '❌ Chưa đúng! +0 điểm'; tone(240, 140, 0.2, 'sawtooth', 0.08); }
+    if (me.lastOk) { head.style.color = 'var(--qa-ok-text)'; head.textContent = `✅ Chính xác! +${me.lastPts} điểm`; tone(587, 880, 0.16, 'triangle', 0.11); }
+    else { head.style.color = 'var(--qa-err-text)'; head.textContent = match.myAnswer === null ? '⏰ Hết giờ! +0 điểm' : '❌ Chưa đúng! +0 điểm'; tone(240, 140, 0.2, 'sawtooth', 0.08); }
     document.getElementById('resultExplain').textContent = res.explain ? `💡 ${res.explain}` : '';
     const total = Math.max(1, res.counts.reduce((s, x) => s + x, 0));
     const bars = document.getElementById('resultBars');
@@ -794,8 +1088,8 @@
     const list = document.getElementById('lbList');
     list.innerHTML = match.lastResult.standings.map((p, i) => `
       <div class="qa-lb-row ${p.id === room.playerId ? 'me' : ''}">
-        <span><b>#${i + 1}</b> ${esc(p.name)} ${p.streak >= 2 ? `<span style="color:#fb923c;">🔥${p.streak}</span>` : ''}</span>
-        <span style="font-weight:900;color:#fde047;">${p.score.toLocaleString('vi-VN')} đ</span>
+        <span><b>#${i + 1}</b> ${esc(p.name)} ${p.streak >= 2 ? `<span style="color:#ea580c;">🔥${p.streak}</span>` : ''}</span>
+        <span style="font-weight:900;color:var(--qa-gold-text);">${p.score.toLocaleString('vi-VN')} đ</span>
       </div>`).join('');
     const btn = document.getElementById('btnNextQuestion');
     const isLast = match.qIndex + 1 >= (match.currentPublicQ?.total || 1);
@@ -813,8 +1107,8 @@
     if (me && me.score > (save.bestScore || 0)) { save.bestScore = me.score; persistSave(); }
     document.getElementById('finishedSub').textContent = me ? `Điểm của bạn: ${me.score.toLocaleString('vi-VN')} • Đúng ${me.correct}/${match.currentPublicQ?.total || 0} câu` : '';
     const [p1, p2, p3] = [standings[0], standings[1], standings[2]];
-    const slot = (p, cls, medal) => p ? `<div class="qa-podium-slot ${cls}"><div style="font-size:26px;">${medal}</div><div style="font-weight:900;font-size:13px;word-break:break-word;">${esc(p.name)}</div><div style="font-size:12px;color:#fde047;font-weight:800;">${p.score.toLocaleString('vi-VN')}</div></div>` : '';
-    document.getElementById('podiumBox').innerHTML = slot(p2, 'qa-podium-2', '🥈') + slot(p1, 'qa-podium-1', '🥇') + slot(p3, 'qa-podium-3', '🥉');
+    const slot = (p, cls, medal) => p ? `<div class="qa-podium-slot ${cls}"><div style="font-size:32px;line-height:1.1;margin-bottom:4px;">${medal}</div><div style="font-weight:900;font-size:14px;word-break:break-word;">${esc(p.name)}</div><div class="qa-podium-score">${p.score.toLocaleString('vi-VN')} đ</div></div>` : '';
+    document.getElementById('podiumBox').innerHTML = slot(p2, 'qa-podium-2', '🥈') + slot(p1, 'qa-podium-1', '👑') + slot(p3, 'qa-podium-3', '🥉');
     document.getElementById('finalLbList').innerHTML = standings.map((p, i) => `
       <div class="qa-lb-row ${p.id === room.playerId ? 'me' : ''}">
         <span><b>#${i + 1}</b> ${esc(p.name)}</span><span><b>${p.score.toLocaleString('vi-VN')}</b> đ</span>
@@ -930,12 +1224,12 @@
       b.className = 'qa-vote-card' + (voteState.myChoice === q.id ? ' voted' : '');
       b.innerHTML = `<div class="qa-vote-fill" style="width:${pct}%;"></div>
         <div style="position:relative;z-index:1;">
-          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center;">
             <span class="qa-pill">${esc(q.category)}</span>
-            <b style="color:#fde047;">${cnt} phiếu (${pct}%)</b>
+            <b style="color:var(--qa-gold-text);">${cnt} phiếu (${pct}%)</b>
           </div>
-          <div style="font-size:15px;font-weight:900;">${esc(q.title)}</div>
-          <div style="font-size:11.5px;color:var(--qa-muted);">${q.questions.length} câu hỏi</div>
+          <div style="font-size:15.5px;font-weight:900;margin-bottom:2px;">${esc(q.title)}</div>
+          <div style="font-size:12px;font-weight:600;color:var(--qa-muted);">${q.questions.length} câu hỏi</div>
         </div>`;
       b.onclick = () => {
         if (voteState.myChoice) voteState.votes[voteState.myChoice] = Math.max(0, (voteState.votes[voteState.myChoice] || 1) - 1);
@@ -974,14 +1268,13 @@
     wrap.innerHTML = '';
     editingQuestions.forEach((q, idx) => {
       const box = document.createElement('div');
-      box.className = 'qa-quiz-card';
-      box.style.marginBottom = '10px';
+      box.className = 'qa-editor-card';
       box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b style="font-size:13px;color:#c7d2fe;">Câu ${idx + 1}</b>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <b style="font-size:13.5px;color:var(--qa-accent-text);">Câu ${idx + 1}</b>
           <div style="display:flex;gap:6px;align-items:center;">
-            <label style="font-size:11px;color:var(--qa-muted);">Giây:</label>
-            <input type="number" min="5" max="60" value="${q.timeLimit || 15}" data-t="${idx}" class="qa-input" style="width:66px;padding:4px 6px;" />
+            <label style="font-size:11.5px;font-weight:700;color:var(--qa-muted);">Giây:</label>
+            <input type="number" min="5" max="60" value="${q.timeLimit || 15}" data-t="${idx}" class="qa-input" style="width:68px;padding:5px 8px;" />
             <button type="button" class="qa-btn qa-btn-sm qa-btn-danger" data-del="${idx}">Xoá</button>
           </div>
         </div>
@@ -1072,6 +1365,22 @@
     toast(`Đã sinh ${out.length} câu hỏi! Hãy kiểm tra & bấm Lưu.`);
   }
 
+  // Theme toggle (Light default / optional Dark)
+  const THEME_KEY = 'quiz_arena_theme';
+  function applyTheme(t) {
+    const isDark = t === 'dark';
+    if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    const bt = document.getElementById('btnTheme');
+    if (bt) bt.textContent = isDark ? '☀️' : '🌙';
+  }
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  document.getElementById('btnTheme').onclick = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+  };
+
   // Event bindings
   document.querySelectorAll('.qa-tab').forEach((b) => { b.onclick = () => showView(b.dataset.view); });
   document.getElementById('searchInput').oninput = renderLibrary;
@@ -1079,6 +1388,20 @@
     muted = !muted;
     document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊';
   };
+  const qPin = document.getElementById('quickJoinPin');
+  qPin.oninput = () => {
+    qPin.value = qPin.value.replace(/\D/g, '').slice(0, 6);
+    document.getElementById('joinPinInput').value = qPin.value;
+  };
+  document.getElementById('btnQuickJoin').onclick = () => {
+    const pin = qPin.value.trim();
+    document.getElementById('joinPinInput').value = pin;
+    if (!/^\d{6}$/.test(pin)) { toast('Nhập đủ 6 chữ số mã PIN nhé!'); qPin.focus(); return; }
+    showView('multi');
+    if (document.getElementById('joinNameInput').value.trim()) document.getElementById('btnJoinRoom').click();
+    else { document.getElementById('joinNameInput').focus(); toast('Nhập biệt danh rồi bấm Vào Phòng!'); }
+  };
+  qPin.onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('btnQuickJoin').click(); };
 
   document.getElementById('btnCreateRoom').onclick = () => {
     const qid = document.getElementById('hostQuizSelect').value;
