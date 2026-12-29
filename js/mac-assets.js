@@ -284,14 +284,88 @@
     return tex;
   }
 
+  const STAGE_THEMES = [
+    { tier: 1, name: 'Cấp 1 — Đêm Sao', dustColor: 0x7be8ff, beaconColor: 0x0ac8b9, rimColor: 0x56c8f5, keyColor: 0xfff5e4, bgFallback: '#081224' },
+    { tier: 2, name: 'Cấp 2 — Rừng Ngọc', dustColor: 0xf7e38d, beaconColor: 0x10b981, rimColor: 0x34d399, keyColor: 0xfff6e0, bgFallback: '#082018' },
+    { tier: 3, name: 'Cấp 3 — Dung Nham', dustColor: 0xffa64d, beaconColor: 0xf97316, rimColor: 0xff6b3d, keyColor: 0xffeedb, bgFallback: '#240b09' },
+    { tier: 4, name: 'Cấp 4 — Hư Không', dustColor: 0xd8b4fe, beaconColor: 0xa855f7, rimColor: 0xc084fc, keyColor: 0xfef3dc, bgFallback: '#18082b' }
+  ];
+
+  function stageBgTex(tierIndex) {
+    const idx = Math.max(0, Math.min(STAGE_THEMES.length - 1, tierIndex | 0));
+    const key = 'stageBg_' + idx;
+    if (texCache[key]) return texCache[key];
+    if (!hasThree() || typeof document === 'undefined') return null;
+    const S = 256, c = makeCanvas(S), ctx = c.getContext('2d');
+    let seed = 701 + idx * 131;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    const g = ctx.createLinearGradient(0, 0, 0, S);
+    if (idx === 0) {
+      g.addColorStop(0, '#050a16'); g.addColorStop(0.58, '#081428'); g.addColorStop(1, '#0d1e38');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      const neb = ctx.createRadialGradient(S * 0.68, S * 0.34, 8, S * 0.68, S * 0.34, S * 0.56);
+      neb.addColorStop(0, 'rgba(10,200,185,0.22)'); neb.addColorStop(0.5, 'rgba(56,140,220,0.1)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = neb; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 68; i++) {
+        const x = rnd() * S, y = rnd() * S * 0.85, r = 0.6 + rnd() * 1.4;
+        ctx.fillStyle = rnd() > 0.25 ? 'rgba(225,244,255,' + (0.35 + rnd() * 0.6) + ')' : 'rgba(120,235,255,0.85)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (idx === 1) {
+      g.addColorStop(0, '#041510'); g.addColorStop(0.55, '#07241a'); g.addColorStop(1, '#0d3326');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 3; i++) {
+        const ag = ctx.createLinearGradient(0, S * (0.1 + i * 0.14), S, S * (0.45 + i * 0.1));
+        ag.addColorStop(0, 'rgba(16,185,129,0)'); ag.addColorStop(0.45, 'rgba(52,211,153,0.16)');
+        ag.addColorStop(0.65, 'rgba(20,184,166,0.14)'); ag.addColorStop(1, 'rgba(16,185,129,0)');
+        ctx.fillStyle = ag; ctx.fillRect(0, 0, S, S);
+      }
+      for (let i = 0; i < 42; i++) {
+        const x = rnd() * S, y = S * 0.18 + rnd() * S * 0.78, r = 0.8 + rnd() * 1.8;
+        ctx.fillStyle = 'rgba(248,224,132,' + (0.35 + rnd() * 0.6) + ')';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (idx === 2) {
+      g.addColorStop(0, '#160706'); g.addColorStop(0.58, '#280b08'); g.addColorStop(1, '#3b120c');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      const hz = ctx.createRadialGradient(S * 0.5, S * 1.02, 12, S * 0.5, S * 0.96, S * 0.78);
+      hz.addColorStop(0, 'rgba(255,140,42,0.44)'); hz.addColorStop(0.45, 'rgba(220,68,26,0.2)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = hz; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 52; i++) {
+        const x = rnd() * S, y = S * 0.15 + rnd() * S * 0.85, r = 0.7 + rnd() * 1.6;
+        ctx.fillStyle = rnd() > 0.35 ? 'rgba(255,168,68,' + (0.4 + rnd() * 0.55) + ')' : 'rgba(255,232,165,0.85)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      g.addColorStop(0, '#0d051a'); g.addColorStop(0.55, '#1b092d'); g.addColorStop(1, '#2b0e44');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      const vn = ctx.createRadialGradient(S * 0.5, S * 0.36, 10, S * 0.5, S * 0.42, S * 0.65);
+      vn.addColorStop(0, 'rgba(168,85,247,0.34)'); vn.addColorStop(0.5, 'rgba(242,193,78,0.1)'); vn.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = vn; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 64; i++) {
+        const x = rnd() * S, y = rnd() * S * 0.9, r = 0.6 + rnd() * 1.5;
+        ctx.fillStyle = rnd() > 0.3 ? 'rgba(232,205,255,' + (0.35 + rnd() * 0.6) + ')' : 'rgba(242,205,112,0.85)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const THREE = global.THREE, tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.ClampToEdgeWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+    if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    texCache[key] = tex;
+    return tex;
+  }
+
   global.MacAssets = {
     THEME: THEME,
     TRAITS: TRAITS,
+    STAGE_THEMES: STAGE_THEMES,
     sfx: sfx,
     glowTex: glowTex,
     ringTex: ringTex,
     shadowTex: shadowTex,
     hexTileTex: hexTileTex,
-    arenaDeckTex: arenaDeckTex
+    arenaDeckTex: arenaDeckTex,
+    stageBgTex: stageBgTex
   };
 })(window);

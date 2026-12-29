@@ -757,14 +757,21 @@
     }
     var dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-    var dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    var dustMat = new THREE.PointsMaterial({
       color: 0xf0d78c, map: getHelperTex('glowTex'), size: 0.16,
       transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false
-    }));
+    });
+    var dustPoints = new THREE.Points(dustGeo, dustMat);
     group.add(dustPoints);
 
+    function setStageTheme(theme) {
+      if (!theme) return;
+      if (theme.dustColor !== undefined && dustMat.color) dustMat.color.set(theme.dustColor);
+      if (theme.beaconColor !== undefined && glowSpriteMat.color) glowSpriteMat.color.set(theme.beaconColor);
+    }
+
     if (scene && typeof scene.add === 'function') scene.add(group);
-    return { group: group, boardTiles: boardTiles, benchTiles: benchTiles, dustPoints: dustPoints };
+    return { group: group, boardTiles: boardTiles, benchTiles: benchTiles, dustPoints: dustPoints, setStageTheme: setStageTheme };
   }
 
   function drawPortrait(canvas, unitId) {
