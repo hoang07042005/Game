@@ -75,18 +75,26 @@
 
       let listener = null;
       try {
-        if (typeof updater.addListener === 'function') {
-          listener = await updater.addListener('download', (ev) => {
-            const pct = typeof ev?.percent === 'number' ? Math.max(0, Math.min(100, Math.round(ev.percent))) : null;
-            if (pct !== null) statusEl.textContent = `Đang tải bản cập nhật (${pct}%)...`;
-          });
-        }
-        const bundle = await updater.download({ url: data.url, version: data.version });
+        try {
+          if (typeof updater.addListener === 'function') {
+            listener = await updater.addListener('download', (ev) => {
+              const pct = typeof ev?.percent === 'number' ? Math.max(0, Math.min(100, Math.round(ev.percent))) : null;
+              if (pct !== null) statusEl.textContent = `Đang tải bản cập nhật (${pct}%)...`;
+            });
+          }
+        } catch (_le) {}
+        const opts = { url: data.url, version: data.version };
+        if (data.checksum) opts.checksum = data.checksum;
+        const bundle = await updater.download(opts);
         statusEl.textContent = 'Đang áp dụng bản cập nhật...';
         await updater.set({ id: bundle.id });
-      } catch (_err) {
+      } catch (err) {
+        const detail = [err?.code, err?.message].filter(Boolean).join(': ') || (err ? String(err) : '');
         statusEl.style.color = '#d93025';
-        statusEl.textContent = 'Không thể cập nhật lúc này. Vui lòng thử lại sau.';
+        statusEl.textContent = detail
+          ? `Không thể cập nhật lúc này (${detail}).`
+          : 'Không thể cập nhật lúc này. Vui lòng thử lại sau.';
+        console.error('[OTA] update failed:', err);
         laterBtn.disabled = false;
         updateBtn.disabled = false;
         updateBtn.textContent = 'Thử lại';

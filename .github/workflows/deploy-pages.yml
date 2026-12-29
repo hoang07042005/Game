@@ -90,14 +90,17 @@ jobs:
           (cd _site && zip -rq ota/bundle.zip . -x "ota/*" "ota")
           node -e '
             const fs = require("node:fs");
+            const crypto = require("node:crypto");
             const gradle = fs.readFileSync("android/app/build.gradle", "utf8");
             const match = gradle.match(/versionName\s+"([^"]+)"/);
             if (!match) throw new Error("versionName not found in android/app/build.gradle");
             const apkVersion = match[1];
+            const checksum = crypto.createHash("sha256").update(fs.readFileSync("_site/ota/bundle.zip")).digest("hex");
             fs.copyFileSync(`android/app/build/outputs/apk/debug/GameHub-v${apkVersion}-debug.apk`, "_site/ota/GameHub-latest.apk");
             const manifest = {
               version: `${apkVersion}.${process.env.OTA_RUN}`,
               url: "https://hoang07042005.github.io/Game/ota/bundle.zip",
+              checksum,
               apkVersion,
               apkUrl: "https://hoang07042005.github.io/Game/ota/GameHub-latest.apk",
               notes: (process.env.OTA_NOTES || "").split("\n")[0].trim(),
