@@ -1,44 +1,47 @@
-# GameHub — Kho Trò Chơi Web
+# GameHub
 
-Kho 8 trò chơi web chạy tĩnh (HTML/JS/Tailwind CSS) kèm tính năng tạo phòng chơi trực tiếp (`room.html`) và đồng bộ Cloud Save qua Supabase (`js/cloud-save.js`).
+Kho **12 trò chơi web tĩnh** (HTML/JS/Tailwind CSS), hỗ trợ **phòng chơi trực tiếp**, **Cloud Save / đánh giá / bình luận** qua Supabase và **tải app Android (APK) trực tiếp** (đóng gói bằng Capacitor).
 
-## Cấu trúc thư mục
+## Trang chính
+
+- `index.html` — Trang chủ (tìm kiếm, lọc danh mục, bảng xếp hạng theo lượt chơi & sao, chi tiết game, đánh giá 1–5★, bình luận).
+- `room.html` — Phòng chơi trực tiếp (mã 8 ký tự, tối đa 20 người).
+- `profile.html` — Hồ sơ người chơi, đăng nhập Cloud Save, bật/tắt giao diện Sáng / Tối.
+- `game-health.html` — Kiểm tra sức khỏe 12 game & thống kê trực tiếp (Admin).
+
+## Danh sách 12 trò chơi (`games/`)
+
+`arrow-escape.html` · `blockudoku.html` · `candy-kingdom.html` · `classic-animal-matching-game.html` · `evoclash.html` · `fruit-ninja.html` · `knife-hit.html` · `parking-jam.html` · `suika-merge.html` · `tower-defense.html` · `vua-tu-vung.html` · `water-sort.html`
+
+## Cấu trúc dự án
 
 ```text
-.
-├── .github/workflows/deploy-pages.yml
-├── index.html                  # Trang chủ GameHub
-├── room.html                   # Tạo & chơi phòng trực tiếp (mã 8 ký tự, tối đa 20 người)
-├── games/                      # 8 trò chơi web
-│   ├── arrow-escape.html
-│   ├── blockudoku.html
-│   ├── candy-kingdom.html
-│   ├── classic-animal-matching-game.html
-│   ├── fruit-ninja.html
-│   ├── parking-jam.html
-│   ├── tower-defense.html
-│   └── water-sort.html
+├── index.html, room.html, profile.html, game-health.html
+├── games/                  # 12 trò chơi web
 ├── js/
-│   ├── cloud-save.js           # Đồng bộ tiến độ Supabase
-│   └── ui-helpers.js           # Toast & confirm modal dùng chung
-├── styles/
-│   ├── input.css
-│   └── tailwind.css
-├── images/
-│   ├── hub/                    # logo-gamehub.svg, banner-*, logo-*
-│   ├── arrow-escape/           # lv01–lv30
-│   ├── tower-defense/          # td-*
-│   ├── fruit-ninja/            # bg-fruit-ninja-*
-│   └── candy-kingdom/          # candy-kingdom-bg.webp
-├── tests/smoke.test.mjs        # Kiểm thử tự động
-├── package.json
-├── tailwind.config.js
-└── README.md
+│   ├── cloud-save.js       # Supabase Auth, Cloud Save, rating, comment & realtime
+│   ├── game-health.js      # Kiểm tra sức khỏe & chấm điểm game
+│   ├── ui-helpers.js       # Toast & confirm modal dùng chung
+│   └── vi-dict.js          # Từ điển tiếng Việt (Vua Từ Vựng)
+├── database/gamehub-full.sql
+├── styles/                 # input.css, tailwind.css
+├── images/                 # hub, arrow-escape, candy-kingdom, fruit-ninja, parking-jam, tower-defense
+├── scripts/prepare-www.mjs # Chuẩn bị www/ cho Capacitor
+├── android/                # Dự án Android (Capacitor)
+├── tests/smoke.test.mjs    # Kiểm thử tự động
+└── .github/workflows/deploy-pages.yml
 ```
 
 ## Lệnh thường dùng
 
 ```bash
-npm test         # Chạy node --test tests/smoke.test.mjs
-npm run build:css # Build lại styles/tailwind.css (cần Tailwind CLI v3)
+npm test             # Chạy tests/smoke.test.mjs
+npm run build:css    # Build styles/tailwind.css (Tailwind CLI v3)
+npm run cap:prepare  # Tạo thư mục www/ cho Capacitor
+npm run cap:sync     # Prepare www/ + npx cap sync android
+npm run apk:debug    # Sync Android + build APK debug (android/app/build/outputs/apk/debug/app-debug.apk)
 ```
+
+## Tải app Android (APK)
+
+- Có thể tải và cài đặt trực tiếp file **APK** trên thiết bị Android (bật *Cài đặt từ nguồn không xác định* nếu được hỏi), hoặc tự build bằng lệnh `npm run apk:debug`.

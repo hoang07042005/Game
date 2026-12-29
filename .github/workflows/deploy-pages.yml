@@ -43,6 +43,24 @@ jobs:
           cp -r games js images _site/
           cp styles/tailwind.css _site/styles/
 
+      - name: Build OTA bundle and version manifest
+        env:
+          OTA_VERSION: 1.0.${{ github.run_number }}
+          OTA_NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p _site/ota
+          (cd _site && zip -rq ota/bundle.zip . -x "ota/*" "ota")
+          node -e '
+            const fs = require("node:fs");
+            const manifest = {
+              version: process.env.OTA_VERSION,
+              url: "https://hoang07042005.github.io/Game/ota/bundle.zip",
+              notes: (process.env.OTA_NOTES || "").split("\n")[0].trim(),
+              releasedAt: new Date().toISOString(),
+            };
+            fs.writeFileSync("_site/ota/version.json", JSON.stringify(manifest, null, 2) + "\n");
+          '
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

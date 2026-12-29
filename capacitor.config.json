@@ -3,11 +3,15 @@
   "appName": "GameHub",
   "webDir": "www",
   "server": {
-    "url": "https://hoang07042005.github.io/Game/",
     "androidScheme": "https",
     "allowNavigation": [
       "hoang07042005.github.io",
       "*.supabase.co"
     ]
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false
+    }
   }
 }
