@@ -144,9 +144,75 @@
     lose: function () { [392, 349, 311, 262].forEach(function (f, i) { tone(f, f * 0.96, 0.3, 'sawtooth', 0.08, i * 0.12); }); }
   };
 
+  // ===== Lightweight Cached Three.js VFX/Decal Textures =====
+  const texCache = Object.create(null);
+  function hasThree() { return typeof global.THREE === 'object' && global.THREE !== null && !!global.THREE.CanvasTexture; }
+  function makeCanvas(size) { const c = document.createElement('canvas'); c.width = size; c.height = size; return c; }
+  function makeTex(key, fn) {
+    if (texCache[key]) return texCache[key];
+    if (!hasThree() || typeof document === 'undefined') return null;
+    const THREE = global.THREE, tex = new THREE.CanvasTexture(fn());
+    tex.wrapS = THREE.ClampToEdgeWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    texCache[key] = tex;
+    return tex;
+  }
+  function glowTex() {
+    return makeTex('glow', function () {
+      const S = 64, c = makeCanvas(S), ctx = c.getContext('2d'), h = S / 2;
+      const g = ctx.createRadialGradient(h, h, 0, h, h, h);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.28, 'rgba(255,250,235,0.8)');
+      g.addColorStop(0.6, 'rgba(255,235,200,0.22)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      return c;
+    });
+  }
+  function ringTex() {
+    return makeTex('ring', function () {
+      const S = 128, c = makeCanvas(S), ctx = c.getContext('2d'), h = S / 2;
+      ctx.clearRect(0, 0, S, S);
+      const bg = ctx.createRadialGradient(h, h, S * 0.24, h, h, S * 0.49);
+      bg.addColorStop(0, 'rgba(255,255,255,0)');
+      bg.addColorStop(0.55, 'rgba(255,240,190,0.12)');
+      bg.addColorStop(0.78, 'rgba(255,245,210,0.45)');
+      bg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+      ctx.save(); ctx.translate(h, h);
+      ctx.strokeStyle = 'rgba(255,248,225,0.95)';
+      ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, S * 0.42, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, S * 0.34, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * S * 0.34, Math.sin(a) * S * 0.34);
+        ctx.lineTo(Math.cos(a) * S * 0.42, Math.sin(a) * S * 0.42);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return c;
+    });
+  }
+  function shadowTex() {
+    return makeTex('shadow', function () {
+      const S = 64, c = makeCanvas(S), ctx = c.getContext('2d'), h = S / 2;
+      const g = ctx.createRadialGradient(h, h, S * 0.08, h, h, h);
+      g.addColorStop(0, 'rgba(4,6,14,0.68)');
+      g.addColorStop(0.55, 'rgba(4,6,14,0.34)');
+      g.addColorStop(0.85, 'rgba(4,6,14,0.08)');
+      g.addColorStop(1, 'rgba(4,6,14,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      return c;
+    });
+  }
+
   global.MacAssets = {
     THEME: THEME,
     TRAITS: TRAITS,
-    sfx: sfx
+    sfx: sfx,
+    glowTex: glowTex,
+    ringTex: ringTex,
+    shadowTex: shadowTex
   };
 })(window);
