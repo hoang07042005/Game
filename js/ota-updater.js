@@ -23,9 +23,14 @@
 
   const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const showUpdateModal = (data) => {
+  const showUpdateModal = (data, isApk = false) => {
     if (document.getElementById('ota-update-modal')) return;
-    const versionLabel = String(data.version || '').replace(/^v/i, '');
+    const rawVer = isApk ? data.apkVersion : data.version;
+    const versionLabel = String(rawVer || '').replace(/^v/i, '');
+    const title = isApk ? `Có phiên bản app mới (v${versionLabel})` : `Có bản cập nhật mới (v${versionLabel})`;
+    const apkHintHtml = isApk
+      ? '<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--play-text,#202124);">Bản cập nhật này có thay đổi ở phần ứng dụng (native). Nhấn Cập nhật để tải file .apk mới về cài đặt (dữ liệu của bạn vẫn được giữ nguyên).</p>'
+      : '';
     const notesHtml = data.notes
       ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--play-muted,#5f6368);white-space:pre-line;">${escapeHtml(data.notes)}</p>`
       : '';
@@ -37,7 +42,8 @@
     overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.55);backdrop-filter:blur(2px);';
     overlay.innerHTML = `
       <div style="width:100%;max-width:360px;background:var(--play-bg,#ffffff);color:var(--play-text,#202124);border:1px solid var(--play-border,#e0e3e7);border-radius:18px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.22);">
-        <div style="font-size:17px;font-weight:700;line-height:1.35;">Có bản cập nhật mới (v${escapeHtml(versionLabel)})</div>
+        <div style="font-size:17px;font-weight:700;line-height:1.35;">${escapeHtml(title)}</div>
+        ${apkHintHtml}
         ${notesHtml}
         <div id="ota-update-status" style="display:none;margin-top:12px;font-size:13px;color:var(--play-muted,#5f6368);"></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
@@ -55,6 +61,12 @@
     laterBtn.addEventListener('click', () => overlay.remove());
 
     updateBtn.addEventListener('click', async () => {
+      if (isApk) {
+        window.open(data.apkUrl, '_blank', 'noopener');
+        overlay.remove();
+        return;
+      }
+
       laterBtn.disabled = true;
       updateBtn.disabled = true;
       updateBtn.textContent = 'Đang tải...';
@@ -86,23 +98,28 @@
 
   const checkForUpdate = async () => {
     try {
+      let nativeVersion = '';
       let currentVersion = FALLBACK_VERSION;
       try {
         const info = await updater.current();
+        nativeVersion = info?.native || '';
         const bundleVer = info?.bundle?.version;
-        currentVersion = bundleVer && bundleVer !== 'builtin' ? bundleVer : (info?.native || FALLBACK_VERSION);
+        currentVersion = bundleVer && bundleVer !== 'builtin' ? bundleVer : (nativeVersion || FALLBACK_VERSION);
       } catch (_e) {}
 
       const res = await fetch(`${VERSION_URL}?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
-      if (!data?.version || !data?.url) return;
-      if (!isNewer(data.version, currentVersion)) return;
+      if (!data) return;
 
+      const hasApkUpdate = Boolean(data.apkVersion && data.apkUrl && nativeVersion && isNewer(data.apkVersion, nativeVersion));
+      if (!hasApkUpdate && (!data.version || !data.url || !isNewer(data.version, currentVersion))) return;
+
+      const openModal = () => showUpdateModal(data, hasApkUpdate);
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => showUpdateModal(data), { once: true });
+        document.addEventListener('DOMContentLoaded', openModal, { once: true });
       } else {
-        showUpdateModal(data);
+        openModal();
       }
     } catch (_err) {
       // Fail silently on network/parse errors so startup is never blocked.
