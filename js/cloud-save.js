@@ -1248,17 +1248,31 @@
   }
 
   async function fetchRecentTopRatings(limit = 20) {
+    const myLocalAv = () => (typeof window !== "undefined" && window.UserAvatar?.get ? window.UserAvatar.get(currentUser) : (currentUser?.avatar_url || ""));
     if (LOCAL_ONLY_MODE) {
+      const users = new Map(readJsonLS(LOCAL_KEYS.users, []).map((u) => [u.id, u]));
       const ratings = readJsonLS(LOCAL_KEYS.ratings, []);
       return ratings
         .filter((r) => Number(r?.rating) >= 4)
         .sort((a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0))
-        .slice(0, limit);
+        .slice(0, limit)
+        .map((r) => {
+          const u = users.get(r.user_id);
+          const isMine = Boolean(currentUser && r.user_id === currentUser.id);
+          return { ...r, display_name: r.display_name || u?.display_name || "Người chơi", avatar_url: (isMine ? myLocalAv() : "") || u?.avatar_url || r.avatar_url || "", is_mine: isMine };
+        });
     }
     if (!sb) return [];
     try {
       const { data, error } = await sb.rpc("get_recent_top_ratings", { p_limit: limit });
-      if (!error && Array.isArray(data)) return data;
+      if (!error && Array.isArray(data)) {
+        const myAv = myLocalAv();
+        const myName = String(currentDisplayName || "").trim().toLowerCase();
+        return data.map((r) => {
+          const isMine = Boolean(currentUser && ((r.user_id && r.user_id === currentUser.id) || (!r.user_id && myName && String(r.display_name || "").trim().toLowerCase() === myName)));
+          return isMine && myAv ? { ...r, avatar_url: myAv, is_mine: true } : r;
+        });
+      }
     } catch {}
     try {
       const { data, error } = await sb.from("game_ratings").select("id, game_id, rating, comment, updated_at").gte("rating", 4).order("updated_at", { ascending: false }).limit(limit);
@@ -1270,14 +1284,21 @@
   async function fetchGameComments(gameId) {
     const gid = normGameId(gameId);
     if (!gid) return { items: [], error: "Thiếu gameId" };
+    const myLocalAv = () => (typeof window !== "undefined" && window.UserAvatar?.get ? window.UserAvatar.get(currentUser) : (currentUser?.avatar_url || ""));
     if (LOCAL_ONLY_MODE) {
+      const users = new Map(readJsonLS(LOCAL_KEYS.users, []).map((u) => [u.id, u]));
       const comments = readJsonLS(LOCAL_KEYS.comments, []).filter((c) => normGameId(c.game_id) === gid);
       const likes = readJsonLS(LOCAL_KEYS.commentLikes, []);
       const items = comments
         .map((c) => {
           const cLikes = likes.filter((l) => l.comment_id === c.id);
+          const u = users.get(c.user_id);
+          const isMine = Boolean(currentUser && c.user_id === currentUser.id);
           return {
             ...c,
+            display_name: c.display_name || u?.display_name || "Người chơi",
+            avatar_url: (isMine ? myLocalAv() : "") || u?.avatar_url || c.avatar_url || "",
+            is_mine: isMine,
             like_count: cLikes.length,
             liked_by_me: Boolean(currentUser && cLikes.some((l) => l.user_id === currentUser.id)),
           };
@@ -1288,7 +1309,12 @@
     if (!sb) return { items: [], error: "Chưa cấu hình Supabase" };
     try {
       const { data, error } = await sb.rpc("get_game_comments", { p_game_id: gid });
-      return { items: Array.isArray(data) ? data : [], error: error ? error.message : null };
+      const rows = Array.isArray(data) ? data : [];
+      const myAv = myLocalAv();
+      const items = myAv && currentUser
+        ? rows.map((c) => (c.user_id === currentUser.id ? { ...c, avatar_url: myAv, is_mine: true } : c))
+        : rows;
+      return { items, error: error ? error.message : null };
     } catch (err) {
       return { items: [], error: err?.message || String(err) };
     }

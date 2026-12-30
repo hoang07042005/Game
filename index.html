@@ -1246,6 +1246,53 @@
       const [bg, fg] = avatarPalette(seed || name);
       return `<span class="rounded-full font-bold flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px;background:${bg};color:${fg};">${initial}</span>`;
     };
+    let currentRatings = [];
+    const resolveAuthorAvatar = (item) => {
+      const me = window.CloudSave?.getUser?.();
+      if (me && window.UserAvatar?.get) {
+        const myName = String(window.CloudSave?.getSyncInfo?.()?.displayName || me?.user_metadata?.display_name || me?.email?.split("@")[0] || "").trim().toLowerCase();
+        const isMine = Boolean(item?.is_mine || (item?.user_id && item.user_id === me.id) || (!item?.user_id && myName && String(item?.display_name || "").trim().toLowerCase() === myName));
+        if (isMine) { const myAv = window.UserAvatar.get(me); if (myAv) return myAv; }
+      }
+      return item?.avatar_url || "";
+    };
+    function renderRatingsList(items) {
+      const listEl = document.getElementById("recentTopRatingsList");
+      if (!listEl) return;
+      currentRatings = Array.isArray(items) ? items : [];
+      if (!currentRatings.length) {
+        listEl.innerHTML = `<div class="text-xs play-muted py-3 sm:col-span-2">Chưa có đánh giá 4–5★ nào. Hãy là người đầu tiên!</div>`;
+        return;
+      }
+      listEl.innerHTML = currentRatings.slice(0, 20).map(item => {
+        const g = GAMES.find(x => x.id === item.game_id);
+        const rating = Math.min(5, Math.max(1, Number(item.rating) || 5));
+        const reviewer = item.display_name || "Người chơi";
+        const rawComment = (item.comment || "").trim();
+        const rel = fmtRelTime(item.updated_at);
+        return `<article class="play-review-item">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${renderAvatar(reviewer, resolveAuthorAvatar(item), 30, item.user_id || reviewer)}
+              <span class="text-[13.5px] font-bold truncate">${escHtml(reviewer)}</span>
+            </div>
+            <button type="button" data-open-rating="${escHtml(item.game_id)}" class="play-game-chip shrink-0" title="Mở ${escHtml(g ? g.title : item.game_id)}">
+              ${g ? `<img src="${escHtml(g.logo)}" alt="${escHtml(g.title)}" class="w-5 h-5 rounded-md shrink-0" style="width:20px;height:20px;object-fit:cover;border-radius:6px;" loading="lazy" />` : `<span class="text-[11px] shrink-0">🎮</span>`}
+              <span class="text-[11px] font-semibold truncate">${escHtml(g ? g.title : item.game_id)}</span>
+              <span class="text-xs play-muted shrink-0 leading-none">›</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2" style="margin-top:6px;">
+            <span class="inline-flex items-center gap-0.5" aria-label="${rating} sao">${renderStarsSvg(rating)}</span>
+            <span class="text-[11px] play-muted tabular-nums">${escHtml(rel)}</span>
+          </div>
+          <p class="${rawComment ? "" : "play-muted italic"}" style="margin-top:6px;font-size:13.5px;line-height:1.45;word-break:break-word;">${escHtml(rawComment || `Đánh giá ${rating} sao`)}</p>
+        </article>`;
+      }).join("");
+      listEl.querySelectorAll("[data-open-rating]").forEach(btn => {
+        btn.addEventListener("click", () => openGameDetail(btn.dataset.openRating));
+      });
+    }
     async function loadRecentTopRatings() {
       const listEl = document.getElementById("recentTopRatingsList");
       if (!listEl || isLayoutHidden("recentRatings")) return;
@@ -1253,39 +1300,7 @@
       try {
         const rawItems = await window.CloudSave.fetchRecentTopRatings(20);
         const items = Array.isArray(rawItems) ? rawItems.filter(item => isVisibleGame(item.game_id)) : [];
-        if (!items.length) {
-          listEl.innerHTML = `<div class="text-xs play-muted py-3 sm:col-span-2">Chưa có đánh giá 4–5★ nào. Hãy là người đầu tiên!</div>`;
-          return;
-        }
-        listEl.innerHTML = items.slice(0, 20).map(item => {
-          const g = GAMES.find(x => x.id === item.game_id);
-          const rating = Math.min(5, Math.max(1, Number(item.rating) || 5));
-          const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
-          const reviewer = item.display_name || "Người chơi";
-          const rawComment = (item.comment || "").trim();
-          const rel = fmtRelTime(item.updated_at);
-          return `<article class="play-review-item">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                ${renderAvatar(reviewer, item.avatar_url, 30, item.user_id || reviewer)}
-                <span class="text-[13.5px] font-bold truncate">${escHtml(reviewer)}</span>
-              </div>
-              <button type="button" data-open-rating="${escHtml(item.game_id)}" class="play-game-chip shrink-0" title="Mở ${escHtml(g ? g.title : item.game_id)}">
-                ${g ? `<img src="${escHtml(g.logo)}" alt="${escHtml(g.title)}" class="w-5 h-5 rounded-md shrink-0" style="width:20px;height:20px;object-fit:cover;border-radius:6px;" loading="lazy" />` : `<span class="text-[11px] shrink-0">🎮</span>`}
-                <span class="text-[11px] font-semibold truncate">${escHtml(g ? g.title : item.game_id)}</span>
-                <span class="text-xs play-muted shrink-0 leading-none">›</span>
-              </button>
-            </div>
-            <div class="flex items-center gap-2" style="margin-top:6px;">
-              <span class="inline-flex items-center gap-0.5" aria-label="${rating} sao">${renderStarsSvg(rating)}</span>
-              <span class="text-[11px] play-muted tabular-nums">${escHtml(rel)}</span>
-            </div>
-            <p class="${rawComment ? "" : "play-muted italic"}" style="margin-top:6px;font-size:13.5px;line-height:1.45;word-break:break-word;">${escHtml(rawComment || `Đánh giá ${rating} sao`)}</p>
-          </article>`;
-        }).join("");
-        listEl.querySelectorAll("[data-open-rating]").forEach(btn => {
-          btn.addEventListener("click", () => openGameDetail(btn.dataset.openRating));
-        });
+        renderRatingsList(items);
       } catch (_err) {
         listEl.innerHTML = `<div class="text-xs play-muted py-3">Chưa thể tải đánh giá lúc này.</div>`;
       }
@@ -1309,7 +1324,7 @@
       if (isReply) {
         return `<div class="play-cmt-reply">
           <div class="flex items-center gap-2 min-w-0">
-            ${renderAvatar(name, c.avatar_url, 22, c.user_id || name)}
+            ${renderAvatar(name, resolveAuthorAvatar(c), 22, c.user_id || name)}
             <span class="text-xs font-bold truncate">${escHtml(name)}</span>
             <span class="text-[11px] play-muted shrink-0 tabular-nums">· ${rel}</span>
           </div>
@@ -1321,7 +1336,7 @@
         </div>`;
       }
       return `<div class="flex items-start gap-2.5">
-        ${renderAvatar(name, c.avatar_url, 32, c.user_id || name)}
+        ${renderAvatar(name, resolveAuthorAvatar(c), 32, c.user_id || name)}
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-[13.5px] font-bold truncate">${escHtml(name)}</span>
@@ -1473,9 +1488,14 @@
       if (dotEl) dotEl.classList.toggle("hidden", !u);
     };
     const syncProfileAuthDot = (user) => syncProfileNavAvatar(user);
-    window.addEventListener("storage", (e) => { if (!e.key || e.key === "gamehub_avatar_v1") syncProfileNavAvatar(); });
-    window.addEventListener("pageshow", () => syncProfileNavAvatar());
-    window.addEventListener("gamehub:avatar-changed", () => syncProfileNavAvatar());
+    const refreshAvatarsInView = () => {
+      syncProfileNavAvatar();
+      if (typeof currentRatings !== "undefined" && currentRatings.length) renderRatingsList(currentRatings);
+      if (typeof currentComments !== "undefined" && currentComments.length) renderGameComments(currentComments);
+    };
+    window.addEventListener("storage", (e) => { if (!e.key || e.key === "gamehub_avatar_v1") refreshAvatarsInView(); });
+    window.addEventListener("pageshow", () => refreshAvatarsInView());
+    window.addEventListener("gamehub:avatar-changed", () => refreshAvatarsInView());
     if (window.CloudSave) {
       syncProfileAuthDot(window.CloudSave.getUser?.());
       syncCommentComposer();
