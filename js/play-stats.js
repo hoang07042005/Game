@@ -134,6 +134,46 @@
     return cur;
   }
 
+  function formatHours(seconds) {
+    const h = nonNegInt(seconds) / 3600;
+    return `${h.toFixed(1)} giờ`;
+  }
+
+  function getAdminGameBreakdown(gameIds) {
+    const all = getAll();
+    const seen = new Set();
+    const list = [];
+    const push = (rawId) => {
+      const id = normId(rawId);
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      const s = all[id] || { totalSeconds: 0, sessions: 0, lastPlayedAt: null };
+      const totalSeconds = nonNegInt(s.totalSeconds);
+      list.push({ gameId: id, totalSeconds, hours: Math.round((totalSeconds / 3600) * 100) / 100, sessions: nonNegInt(s.sessions), lastPlayedAt: s.lastPlayedAt || null });
+    };
+    if (Array.isArray(gameIds)) gameIds.forEach(push);
+    Object.keys(all).forEach(push);
+    return list.sort((a, b) => (b.totalSeconds - a.totalSeconds) || (b.sessions - a.sessions) || a.gameId.localeCompare(b.gameId));
+  }
+
+  function getAdminWeeklyTotals() {
+    const all = getAll();
+    const entries = Object.values(all);
+    const today = new Date();
+    const out = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const dk = dateKey(d);
+      let seconds = 0, sessions = 0;
+      for (const e of entries) {
+        const row = e.daily && e.daily[dk];
+        if (row) { seconds += nonNegInt(row.seconds); sessions += nonNegInt(row.sessions); }
+      }
+      out.push({ date: dk, label: WEEKDAYS[d.getDay()], dayNum: d.getDate(), seconds, hours: Math.round((seconds / 3600) * 100) / 100, sessions });
+    }
+    return out;
+  }
+
   function formatDuration(seconds) {
     const s = nonNegInt(seconds);
     if (s < 60) return `${s} giây`;
@@ -186,5 +226,5 @@
     };
   }
 
-  window.PlayStats = { STORAGE_KEY, GAME_META, getAll, getPlayedGames, getGameStats, getWeeklyData, recordOpen, addDuration, formatDuration, formatLastPlayed, getGameMeta, startTracking };
+  window.PlayStats = { STORAGE_KEY, GAME_META, getAll, getPlayedGames, getGameStats, getWeeklyData, getAdminGameBreakdown, getAdminWeeklyTotals, recordOpen, addDuration, formatDuration, formatHours, formatLastPlayed, getGameMeta, startTracking };
 })();
