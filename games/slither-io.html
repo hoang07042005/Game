@@ -1870,5 +1870,10 @@
   requestAnimationFrame(loop);
 })();
 </script>
+<script>
+if (window.CloudSave && typeof window.CloudSave.init === 'function') {
+  window.CloudSave.init({ gameId: 'slither-io', storageKeys: ['slither_best_score'], hideFloatingWidget: true });
+}
+</script>
 </body>
 </html>
