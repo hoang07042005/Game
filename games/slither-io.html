@@ -49,13 +49,28 @@
   .change-skin-btn{position:fixed;bottom:14px;left:16px;z-index:25;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;transition:transform .15s}
   .change-skin-btn:hover{transform:translateY(-3px) scale(1.06)}
   .change-skin-lbl{font-size:14px;font-weight:900;color:#8cff66;text-shadow:0 2px 6px rgba(0,0,0,.85),-1px -1px 0 #102b14,1px 1px 0 #102b14}
-  .skin-modal-backdrop{position:fixed;inset:0;z-index:35;background:rgba(4,10,8,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px}
-  .skin-modal{width:100%;max-width:440px;max-height:calc(100vh - 28px);overflow-y:auto;border-radius:18px;padding:16px 16px 14px;text-align:center}
-  .skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  .skin-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:12px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;font-size:11px;font-weight:600;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
-  .skin-btn:hover{background:rgba(30,41,59,.85);transform:translateY(-1px)}
-  .skin-btn.selected{border-color:#22d3ee;background:rgba(14,116,144,.28);color:#fff;box-shadow:0 0 14px rgba(34,211,238,.32)}
-  .skin-preview{width:100%;height:34px;display:block}
+  .skin-modal-backdrop{position:fixed;inset:0;z-index:35;background:rgba(4,10,8,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px}
+  .skin-modal{width:100%;max-width:560px;max-height:calc(100vh - 20px);display:flex;flex-direction:column;gap:8px;border-radius:18px;padding:14px;text-align:center}
+  .skin-tabs{display:flex;gap:6px;background:rgba(2,6,23,.55);padding:4px;border-radius:12px;border:1px solid rgba(148,163,184,.18)}
+  .skin-tab{flex:1;padding:7px 10px;border:none;border-radius:9px;background:transparent;color:#94a3b8;font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,color .15s}
+  .skin-tab.active{background:linear-gradient(135deg,rgba(34,211,238,.28),rgba(139,92,246,.32));color:#fff;box-shadow:0 2px 10px rgba(34,211,238,.22)}
+  .skin-hero-preview{width:100%;height:76px;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(22,52,44,.65),rgba(6,13,18,.9));border:1px solid rgba(148,163,184,.2);display:block}
+  .skin-scroll{overflow-y:auto;max-height:min(46vh,320px);padding-right:3px}
+  .skin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:2px}
+  .skin-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 5px;border-radius:11px;background:rgba(15,23,42,.68);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;font-size:10.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+  .skin-btn:hover{background:rgba(30,41,59,.9);transform:translateY(-1px)}
+  .skin-btn.selected{border-color:#4ade80;background:rgba(20,83,45,.42);color:#fff;box-shadow:0 0 12px rgba(74,222,128,.36)}
+  .skin-preview{width:100%;height:30px;display:block}
+  .builder-sec{text-align:left;margin-bottom:8px}
+  .builder-lbl{font-size:10.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .color-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .color-swatch{width:32px;height:28px;padding:0;border:2px solid rgba(255,255,255,.35);border-radius:8px;background:none;cursor:pointer;overflow:hidden}
+  .mini-act-btn{padding:5px 9px;border-radius:8px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.82);color:#e2e8f0;font-size:11px;font-weight:700;cursor:pointer}
+  .mini-act-btn:hover{background:rgba(30,41,59,.98);color:#fff}
+  .opt-pills{display:flex;flex-wrap:wrap;gap:5px}
+  .opt-pill{padding:5px 9px;border-radius:9999px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.72);color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+  .opt-pill.active{border-color:#22d3ee;background:rgba(14,116,144,.42);color:#fff;box-shadow:0 0 8px rgba(34,211,238,.28)}
+  .glow-row{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#e2e8f0}
   .btn-primary{width:100%;padding:13px 18px;border-radius:14px;border:none;font-size:16px;font-weight:800;letter-spacing:.3px;color:#041019;cursor:pointer;background:linear-gradient(135deg,#22d3ee,#38bdf8 55%,#a78bfa);box-shadow:0 8px 24px rgba(34,211,238,.35);transition:transform .12s,filter .15s}
   .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
   .btn-primary:active{transform:translateY(1px)}
@@ -108,10 +123,16 @@
     .change-skin-btn{bottom:8px;left:10px;padding:2px 4px}
     .change-skin-btn svg{width:46px;height:34px}
     .change-skin-lbl{font-size:11.5px}
-    .skin-modal{max-width:520px;padding:11px 12px}
-    .skin-grid{grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
-    .skin-btn{padding:4px 3px 3px;font-size:9.5px;border-radius:9px}
-    .skin-preview{height:24px}
+    .skin-modal{max-width:600px;max-height:calc(100vh - 12px);padding:9px 11px;gap:5px}
+    .skin-hero-preview{height:52px}
+    .skin-scroll{max-height:calc(100vh - 164px)}
+    .skin-tab{padding:5px 8px;font-size:11px}
+    .skin-grid{grid-template-columns:repeat(5,1fr);gap:4px;margin-top:2px}
+    .skin-btn{padding:4px 2px 3px;font-size:9px;border-radius:8px}
+    .skin-preview{height:22px}
+    .builder-sec{margin-bottom:5px}
+    .opt-pill,.mini-act-btn{padding:3px 7px;font-size:10px}
+    .color-swatch{width:26px;height:22px}
     .btn-primary{padding:9px 14px;font-size:13.5px;border-radius:10px}
     .btn-secondary{padding:8px 12px;font-size:12px;border-radius:10px}
     .go-stats{gap:6px;margin:8px 0 10px}
@@ -246,9 +267,39 @@
 
   <div id="skinModal" class="skin-modal-backdrop hidden-ui">
     <div class="skin-modal glass">
-      <div style="font-size:16px;font-weight:900;color:#8cff66;letter-spacing:.3px">Chọn Skin Rắn</div>
-      <div id="skinGrid" class="skin-grid"></div>
-      <button id="btnCloseSkins" class="btn-primary" type="button" style="margin-top:12px">Xong</button>
+      <div class="skin-tabs">
+        <button id="tabBtnGallery" class="skin-tab active" type="button">Bộ sưu tập (22)</button>
+        <button id="tabBtnBuilder" class="skin-tab" type="button">Tự tạo skin</button>
+      </div>
+      <canvas id="skinMainPreview" class="skin-hero-preview" width="520" height="84"></canvas>
+      <div id="tabGallery" class="skin-scroll">
+        <div id="skinGrid" class="skin-grid"></div>
+      </div>
+      <div id="tabBuilder" class="skin-scroll hidden-ui">
+        <div class="builder-sec">
+          <div class="builder-lbl"><span>Màu thân rắn (1–6 màu)</span><span style="display:flex;gap:4px"><button id="btnAddColor" class="mini-act-btn" type="button">+ Màu</button><button id="btnRemColor" class="mini-act-btn" type="button">− Màu</button><button id="btnRandSkin" class="mini-act-btn" type="button">🎲 Ngẫu nhiên</button></span></div>
+          <div id="builderColors" class="color-row"></div>
+        </div>
+        <div class="builder-sec">
+          <div class="builder-lbl">Họa tiết</div>
+          <div id="builderPatterns" class="opt-pills"></div>
+        </div>
+        <div class="builder-sec">
+          <div class="builder-lbl">Kiểu mắt</div>
+          <div id="builderEyes" class="opt-pills"></div>
+        </div>
+        <div class="builder-sec">
+          <div class="builder-lbl">Phụ kiện đầu</div>
+          <div id="builderAccessories" class="opt-pills"></div>
+        </div>
+        <div class="builder-sec" style="margin-bottom:2px">
+          <div class="glow-row">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input id="builderGlowToggle" type="checkbox" checked> Hào quang</label>
+            <input id="builderGlowColor" class="color-swatch" type="color" value="#22d3ee" title="Màu hào quang">
+          </div>
+        </div>
+      </div>
+      <button id="btnCloseSkins" class="btn-primary" type="button" style="padding:10px 14px;font-size:14px">Xong</button>
     </div>
   </div>
 </div>
@@ -285,18 +336,47 @@
   const BEST_KEY = 'slither_io_best';
   const NAME_KEY = 'slither_io_name';
   const SKIN_KEY = 'slither_io_skin';
+  const CUSTOM_SKIN_KEY = 'slither_io_custom_skin';
   const MUTE_KEY = 'slither_io_mute';
   const TAU = Math.PI * 2;
   const FEELER_ANGLES = [-0.88, -0.44, 0, 0.44, 0.88];
 
+  const PATTERN_OPTS = [
+    { id: 'solid', label: 'Trơn' }, { id: 'stripe', label: 'Sọc' }, { id: 'gradient', label: 'Chuyển màu' },
+    { id: 'spot', label: 'Chấm bi' }, { id: 'scales', label: 'Vảy' }, { id: 'zigzag', label: 'Ziczac' }, { id: 'glow', label: 'Phát sáng' },
+  ];
+  const EYE_OPTS = [
+    { id: 'classic', label: 'Cổ điển' }, { id: 'fierce', label: 'Giận dữ' }, { id: 'cute', label: 'Dễ thương' },
+    { id: 'cyber', label: 'Cyber' }, { id: 'star', label: 'Ngôi sao' }, { id: 'sleepy', label: 'Ngầu' },
+  ];
+  const ACC_OPTS = [
+    { id: 'none', label: 'Không' }, { id: 'crown', label: 'Vương miện' }, { id: 'horns', label: 'Sừng' },
+    { id: 'ears', label: 'Tai mèo' }, { id: 'halo', label: 'Vòng sáng' }, { id: 'sunglasses', label: 'Kính râm' },
+  ];
+
   const SKINS = [
-    { id: 'neon', name: 'Neon Xanh', colors: ['#22d3ee', '#0ea5e9', '#38bdf8'], glow: '#22d3ee', eye: '#e0f2fe', mode: 'pulse' },
-    { id: 'striped', name: 'Sọc Vàng', colors: ['#facc15', '#1e293b', '#f59e0b', '#0f172a'], glow: '#facc15', eye: '#fef9c3', mode: 'stripe' },
-    { id: 'rainbow', name: 'Cầu Vồng', colors: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'], glow: '#e879f9', eye: '#ffffff', mode: 'rainbow' },
-    { id: 'magma', name: 'Dung Nham', colors: ['#fb923c', '#ef4444', '#7f1d1d', '#facc15'], glow: '#f97316', eye: '#fef08a', mode: 'magma' },
-    { id: 'emerald', name: 'Ngọc Lục', colors: ['#34d399', '#10b981', '#047857', '#6ee7b7'], glow: '#34d399', eye: '#d1fae5', mode: 'pulse' },
-    { id: 'cyber', name: 'Tím Cyber', colors: ['#e879f9', '#a855f7', '#6366f1', '#22d3ee'], glow: '#c084fc', eye: '#f5d0fe', mode: 'stripe' },
-    { id: 'frost', name: 'Băng Giá', colors: ['#f8fafc', '#7dd3fc', '#38bdf8', '#0284c7'], glow: '#7dd3fc', eye: '#ffffff', mode: 'pulse' },
+    { id: 'neon', name: 'Neon Xanh', colors: ['#22d3ee', '#0ea5e9', '#38bdf8'], glow: '#22d3ee', eye: '#e0f2fe', pattern: 'glow', eyeStyle: 'classic', accessory: 'none' },
+    { id: 'tiger', name: 'Hổ Vằn', colors: ['#fb923c', '#1e1b18', '#f97316', '#292524'], glow: '#f97316', eye: '#fef08a', pattern: 'stripe', eyeStyle: 'fierce', accessory: 'none' },
+    { id: 'bumblebee', name: 'Ong Vàng', colors: ['#facc15', '#111827', '#fde047', '#090d16'], glow: '#facc15', eye: '#fef9c3', pattern: 'stripe', eyeStyle: 'cute', accessory: 'none' },
+    { id: 'rainbow', name: 'Cầu Vồng', colors: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'], glow: '#e879f9', eye: '#ffffff', pattern: 'rainbow', eyeStyle: 'classic', accessory: 'none' },
+    { id: 'magma', name: 'Dung Nham', colors: ['#fb923c', '#ef4444', '#7f1d1d', '#facc15'], glow: '#f97316', eye: '#fef08a', pattern: 'zigzag', eyeStyle: 'fierce', accessory: 'horns' },
+    { id: 'galaxy', name: 'Ngân Hà', colors: ['#312e81', '#7c3aed', '#db2777', '#38bdf8'], glow: '#a855f7', eye: '#f5d0fe', pattern: 'gradient', eyeStyle: 'star', accessory: 'none' },
+    { id: 'frost', name: 'Băng Tuyết', colors: ['#f8fafc', '#bae6fd', '#38bdf8', '#0284c7'], glow: '#7dd3fc', eye: '#ffffff', pattern: 'gradient', eyeStyle: 'classic', accessory: 'none' },
+    { id: 'candy', name: 'Kẹo Mút', colors: ['#f472b6', '#ffffff', '#67e8f9', '#fef08a'], glow: '#f472b6', eye: '#ffffff', pattern: 'stripe', eyeStyle: 'cute', accessory: 'none' },
+    { id: 'cobra', name: 'Hổ Mang', colors: ['#65a30d', '#365314', '#bef264'], glow: '#a3e635', eye: '#fef08a', pattern: 'scales', eyeStyle: 'fierce', accessory: 'none' },
+    { id: 'emerald', name: 'Lục Bảo', colors: ['#34d399', '#10b981', '#047857', '#6ee7b7'], glow: '#34d399', eye: '#d1fae5', pattern: 'scales', eyeStyle: 'classic', accessory: 'none' },
+    { id: 'sakura', name: 'Hồng Đào', colors: ['#f9a8d4', '#f472b6', '#fbcfe8'], glow: '#f472b6', eye: '#fff1f2', pattern: 'spot', eyeStyle: 'cute', accessory: 'none' },
+    { id: 'royal', name: 'Hoàng Gia', colors: ['#fde047', '#f59e0b', '#b45309'], glow: '#facc15', eye: '#fffbeb', pattern: 'gradient', eyeStyle: 'classic', accessory: 'crown' },
+    { id: 'demon', name: 'Ác Quỷ', colors: ['#dc2626', '#18181b', '#ef4444', '#27272a'], glow: '#ef4444', eye: '#fef08a', pattern: 'stripe', eyeStyle: 'fierce', accessory: 'horns' },
+    { id: 'angel', name: 'Thiên Thần', colors: ['#f8fafc', '#e0f2fe', '#fef3c7'], glow: '#fef08a', eye: '#ffffff', pattern: 'glow', eyeStyle: 'cute', accessory: 'halo' },
+    { id: 'cyberpunk', name: 'Cyberpunk', colors: ['#e879f9', '#22d3ee', '#7c3aed', '#facc15'], glow: '#22d3ee', eye: '#67e8f9', pattern: 'zigzag', eyeStyle: 'cyber', accessory: 'none' },
+    { id: 'matrix', name: 'Ma Trận', colors: ['#052e16', '#22c55e', '#14532d', '#4ade80'], glow: '#22c55e', eye: '#86efac', pattern: 'spot', eyeStyle: 'cyber', accessory: 'none' },
+    { id: 'ocean', name: 'Đại Dương', colors: ['#0284c7', '#06b6d4', '#14b8a6', '#38bdf8'], glow: '#06b6d4', eye: '#e0f2fe', pattern: 'gradient', eyeStyle: 'classic', accessory: 'none' },
+    { id: 'kitty', name: 'Mèo Tím', colors: ['#c084fc', '#a855f7', '#f5d0fe'], glow: '#c084fc', eye: '#ffffff', pattern: 'spot', eyeStyle: 'cute', accessory: 'ears' },
+    { id: 'shark', name: 'Cá Mập', colors: ['#64748b', '#94a3b8', '#475569'], glow: '#94a3b8', eye: '#e2e8f0', pattern: 'solid', eyeStyle: 'fierce', accessory: 'none' },
+    { id: 'phoenix', name: 'Phượng Hoàng', colors: ['#ef4444', '#f97316', '#facc15', '#fb7185'], glow: '#fb923c', eye: '#fef08a', pattern: 'rainbow', eyeStyle: 'star', accessory: 'crown' },
+    { id: 'vn', name: 'Sao Vàng', colors: ['#da251d', '#da251d', '#ffdf00'], glow: '#ffdf00', eye: '#fef08a', pattern: 'stripe', eyeStyle: 'star', accessory: 'none' },
+    { id: 'obsidian', name: 'Sát Thủ Đen', colors: ['#18181b', '#3f3f46', '#09090b'], glow: '#94a3b8', eye: '#f8fafc', pattern: 'solid', eyeStyle: 'sleepy', accessory: 'sunglasses' },
   ];
 
   const BOT_NAMES = [
@@ -336,14 +416,39 @@
   const boostTouchBtn = document.getElementById('boostTouchBtn');
   const settingsPopover = document.getElementById('settingsPopover');
   const skinModal = document.getElementById('skinModal');
+  const skinMainPreview = document.getElementById('skinMainPreview');
+  const skinMainCtx = skinMainPreview.getContext('2d');
+  const tabBtnGallery = document.getElementById('tabBtnGallery');
+  const tabBtnBuilder = document.getElementById('tabBtnBuilder');
+  const tabGallery = document.getElementById('tabGallery');
+  const tabBuilder = document.getElementById('tabBuilder');
+  const btnCloseSkins = document.getElementById('btnCloseSkins');
+  const builderColorsEl = document.getElementById('builderColors');
+  const builderPatternsEl = document.getElementById('builderPatterns');
+  const builderEyesEl = document.getElementById('builderEyes');
+  const builderAccessoriesEl = document.getElementById('builderAccessories');
+  const builderGlowToggle = document.getElementById('builderGlowToggle');
+  const builderGlowColor = document.getElementById('builderGlowColor');
+  const skinIconSvg = document.getElementById('skinIconSvg');
   const skinIconBodyA = document.getElementById('skinIconBodyA');
   const skinIconBodyB = document.getElementById('skinIconBodyB');
   const skinIconHead = document.getElementById('skinIconHead');
 
   let viewW = window.innerWidth, viewH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
   let state = 'MENU'; // MENU | PLAYING | GAME_OVER
+  let activeSkinTab = 'gallery';
+  let customSkin = { id: 'custom', name: 'Skin Tự Tạo', colors: ['#22d3ee', '#a855f7', '#f472b6'], glow: '#22d3ee', glowOn: true, eye: '#ffffff', pattern: 'gradient', eyeStyle: 'classic', accessory: 'crown' };
+  try {
+    const rawCustom = localStorage.getItem(CUSTOM_SKIN_KEY);
+    if (rawCustom) {
+      const parsed = JSON.parse(rawCustom);
+      if (Array.isArray(parsed.colors) && parsed.colors.length >= 1) {
+        customSkin = { ...customSkin, ...parsed, id: 'custom', name: 'Skin Tự Tạo', colors: parsed.colors.slice(0, 6) };
+      }
+    }
+  } catch (e) {}
   let selectedSkinId = localStorage.getItem(SKIN_KEY) || SKINS[0].id;
-  if (!SKINS.some(s => s.id === selectedSkinId)) selectedSkinId = SKINS[0].id;
+  if (selectedSkinId !== 'custom' && !SKINS.some(s => s.id === selectedSkinId)) selectedSkinId = SKINS[0].id;
   let bestScore = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
   let muted = localStorage.getItem(MUTE_KEY) === '1';
   const savedName = localStorage.getItem(NAME_KEY);
@@ -483,34 +588,92 @@
     while (a < -Math.PI) a += TAU;
     return a;
   }
-  function getSkin(id) { return SKINS.find(s => s.id === id) || SKINS[0]; }
+  function getSkin(id) {
+    if (id === 'custom') return customSkin;
+    return SKINS.find(s => s.id === id) || SKINS[0];
+  }
+  function hexToRgb(hex) {
+    const h = String(hex || '#22d3ee').replace('#', '');
+    const n = h.length === 3 ? h[0]+h[0]+h[1]+h[1]+h[2]+h[2] : h.padEnd(6, '0');
+    const v = parseInt(n, 16) || 0;
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function getRgbPalette(skin) {
+    const key = skin.colors.join('|');
+    if (skin._rgbKey !== key) { skin._rgbKey = key; skin._rgb = skin.colors.map(hexToRgb); }
+    return skin._rgb;
+  }
+  function getSegColor(skin, i, total, time, rainbowShift) {
+    const cols = skin.colors;
+    const len = cols.length;
+    if (len === 1) return cols[0];
+    const pat = skin.pattern || 'solid';
+    if (pat === 'rainbow') return cols[(i + rainbowShift) % len];
+    if (pat === 'stripe') return cols[Math.floor(i / 2) % len];
+    if (pat === 'zigzag') return (i % 4 === 2) ? cols[len > 1 ? 1 : 0] : cols[(Math.floor(i / 4)) % len];
+    if (pat === 'gradient') {
+      const rgb = getRgbPalette(skin);
+      const pos = ((i / Math.max(1, total)) * (len - 1) + (len - 1) * 0.001) % Math.max(1, len - 1);
+      const idx = Math.floor(pos), frac = pos - idx;
+      const a = rgb[idx % len], b = rgb[(idx + 1) % len];
+      return `rgb(${(a[0] + (b[0] - a[0]) * frac) | 0},${(a[1] + (b[1] - a[1]) * frac) | 0},${(a[2] + (b[2] - a[2]) * frac) | 0})`;
+    }
+    return cols[i % len];
+  }
   function cellKey(cx, cy) { return ((cx + 512) << 11) | (cy + 512); }
 
   function calcRadius(score) { return clamp(12 + Math.log2(1 + score / 45) * 3.8, 12, 32); }
   function calcTargetLength(score) { return Math.floor(14 + Math.pow(Math.max(0, score), 0.72) * 1.4); }
   function calcTurnSpeed(radius) { return 4.2 / (1 + (radius - 12) * 0.048); }
 
-  // Skin selector cards with live mini preview
+  function saveCustomSkin() {
+    try { localStorage.setItem(CUSTOM_SKIN_KEY, JSON.stringify({ colors: customSkin.colors, glow: customSkin.glow, glowOn: customSkin.glowOn !== false, eye: customSkin.eye, pattern: customSkin.pattern, eyeStyle: customSkin.eyeStyle, accessory: customSkin.accessory })); } catch (e) {}
+  }
+
+  // Skin selector cards + Custom Skin Builder
   function updateSkinIcon() {
     const sk = getSkin(selectedSkinId);
     skinIconBodyA.setAttribute('stroke', sk.colors[0]);
     skinIconBodyB.setAttribute('stroke', sk.colors[1] || sk.colors[0]);
     skinIconHead.setAttribute('fill', sk.colors[2] || sk.colors[0]);
+    skinIconSvg.style.filter = sk.glowOn === false ? 'none' : `drop-shadow(0 0 8px ${sk.glow || sk.colors[0]})`;
   }
-  const skinPreviews = [];
+  function renderCardPreview(skin, cv) {
+    const pctx = cv.getContext('2d');
+    pctx.clearRect(0, 0, cv.width, cv.height);
+    const segs = 9;
+    for (let i = segs; i >= 0; i--) {
+      const x = 14 + (segs - i) * 7.2;
+      const y = 16 + Math.sin(i * 0.65) * 4;
+      const r = i === 0 ? 8.2 : 6.6 + (1 - i / segs) * 1.1;
+      if (i === 0 && skin.glowOn !== false) {
+        pctx.fillStyle = skin.glow + '38';
+        pctx.beginPath(); pctx.arc(x, y, r + 3.5, 0, TAU); pctx.fill();
+      }
+      pctx.fillStyle = getSegColor(skin, i, segs, 0, 0);
+      pctx.beginPath(); pctx.arc(x, y, r, 0, TAU); pctx.fill();
+      if (skin.pattern === 'spot' && i % 2 === 1 && i > 0) {
+        pctx.fillStyle = 'rgba(255,255,255,0.48)';
+        pctx.beginPath(); pctx.arc(x, y, r * 0.34, 0, TAU); pctx.fill();
+      }
+    }
+    drawEyes(pctx, 14 + segs * 7.2, 16, 8.2, 0, 0, skin.eye, 0.95, skin.eyeStyle);
+    drawAccessory(pctx, 14 + segs * 7.2, 16, 8.2, 0, skin.accessory);
+  }
   function buildSkinSelector() {
     skinGrid.innerHTML = '';
-    skinPreviews.length = 0;
-    for (const skin of SKINS) {
+    const list = [customSkin, ...SKINS];
+    for (const skin of list) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'skin-btn' + (skin.id === selectedSkinId ? ' selected' : '');
       btn.dataset.skin = skin.id;
       const cv = document.createElement('canvas');
-      cv.className = 'skin-preview'; cv.width = 112; cv.height = 38;
+      cv.className = 'skin-preview'; cv.width = 96; cv.height = 32;
       const lbl = document.createElement('span');
-      lbl.textContent = skin.name;
+      lbl.textContent = skin.id === 'custom' ? '★ Tự Tạo' : skin.name;
       btn.appendChild(cv); btn.appendChild(lbl);
+      renderCardPreview(skin, cv);
       btn.addEventListener('click', () => {
         AudioFX.unlock();
         selectedSkinId = skin.id;
@@ -519,36 +682,93 @@
         updateSkinIcon();
       });
       skinGrid.appendChild(btn);
-      skinPreviews.push({ skin, cv, pctx: cv.getContext('2d') });
     }
     updateSkinIcon();
   }
+  function renderPillGroup(container, opts, current, onPick) {
+    container.innerHTML = '';
+    for (const opt of opts) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-pill' + (opt.id === current ? ' active' : '');
+      b.textContent = opt.label;
+      b.addEventListener('click', () => { AudioFX.unlock(); onPick(opt.id); });
+      container.appendChild(b);
+    }
+  }
+  function renderBuilderUI() {
+    builderColorsEl.innerHTML = '';
+    customSkin.colors.forEach((col, idx) => {
+      const inp = document.createElement('input');
+      inp.type = 'color'; inp.className = 'color-swatch'; inp.value = col;
+      inp.addEventListener('input', () => {
+        customSkin.colors[idx] = inp.value;
+        saveCustomSkin(); updateSkinIcon();
+        const cCard = skinGrid.querySelector('.skin-btn[data-skin="custom"] canvas');
+        if (cCard) renderCardPreview(customSkin, cCard);
+      });
+      builderColorsEl.appendChild(inp);
+    });
+    renderPillGroup(builderPatternsEl, PATTERN_OPTS, customSkin.pattern, id => { customSkin.pattern = id; saveCustomSkin(); renderBuilderUI(); buildSkinSelector(); });
+    renderPillGroup(builderEyesEl, EYE_OPTS, customSkin.eyeStyle, id => { customSkin.eyeStyle = id; saveCustomSkin(); renderBuilderUI(); buildSkinSelector(); });
+    renderPillGroup(builderAccessoriesEl, ACC_OPTS, customSkin.accessory, id => { customSkin.accessory = id; saveCustomSkin(); renderBuilderUI(); buildSkinSelector(); });
+    builderGlowToggle.checked = customSkin.glowOn !== false;
+    builderGlowColor.value = customSkin.glow || customSkin.colors[0];
+  }
+  function setSkinTab(tab) {
+    activeSkinTab = tab;
+    const isB = tab === 'builder';
+    tabBtnGallery.classList.toggle('active', !isB);
+    tabBtnBuilder.classList.toggle('active', isB);
+    tabGallery.classList.toggle('hidden-ui', isB);
+    tabBuilder.classList.toggle('hidden-ui', !isB);
+    btnCloseSkins.textContent = isB ? 'Dùng Skin Này' : 'Xong';
+    if (isB) renderBuilderUI();
+  }
   buildSkinSelector();
+  renderBuilderUI();
 
   function drawSkinPreviews(time) {
     if (state !== 'MENU' || skinModal.classList.contains('hidden-ui')) return;
-    for (const item of skinPreviews) {
-      const { skin, cv, pctx } = item;
-      const rect = cv.getBoundingClientRect();
-      const lookX = rect.width ? (pointerX - (rect.left + rect.width * 0.74)) : 1;
-      const lookY = rect.height ? (pointerY - (rect.top + rect.height * 0.5)) : 0;
-      const ang = Math.atan2(lookY, lookX);
-      pctx.clearRect(0, 0, cv.width, cv.height);
-      const segs = 10;
-      for (let i = segs; i >= 0; i--) {
-        const x = 20 + (segs - i) * 6.5;
-        const y = 19 + Math.sin(time * 4.5 - i * 0.55) * 4.5;
-        const r = i === 0 ? 10 : 7.8 + (1 - i / segs) * 1.4;
-        const col = skin.colors[(i + Math.floor(skin.mode === 'rainbow' ? time * 6 : 0)) % skin.colors.length];
-        if (i === 0 || i === 4) {
-          pctx.fillStyle = skin.glow + '33';
-          pctx.beginPath(); pctx.arc(x, y, r + 4, 0, TAU); pctx.fill();
-        }
-        pctx.fillStyle = col;
-        pctx.beginPath(); pctx.arc(x, y, r, 0, TAU); pctx.fill();
+    const sk = activeSkinTab === 'builder' ? customSkin : getSkin(selectedSkinId);
+    const mw = skinMainPreview.width, mh = skinMainPreview.height;
+    skinMainCtx.clearRect(0, 0, mw, mh);
+    const segs = 24;
+    const shift = Math.floor(time * 9);
+    const headX = mw * 0.72, headY = mh * 0.5 + Math.sin(time * 3.8) * 9;
+    const headAng = Math.atan2(Math.cos(time * 3.8) * 0.35, 1);
+    if (sk.glowOn !== false) {
+      skinMainCtx.fillStyle = (sk.glow || sk.colors[0]) + '36';
+      for (let i = segs; i >= 0; i -= 2) {
+        const x = headX - i * 11.5;
+        const y = mh * 0.5 + Math.sin(time * 3.8 - i * 0.42) * 11;
+        skinMainCtx.beginPath(); skinMainCtx.arc(x, y, 25, 0, TAU); skinMainCtx.fill();
       }
-      drawEyes(pctx, 20 + segs * 6.5, 19 + Math.sin(time * 4.5) * 4.5, 10, ang, ang, skin.eye, 1);
     }
+    for (let i = segs; i >= 0; i--) {
+      const x = headX - i * 11.5;
+      const y = mh * 0.5 + Math.sin(time * 3.8 - i * 0.42) * 11;
+      const r = i === 0 ? 18 : 15 - (i / segs) * 2.5;
+      skinMainCtx.fillStyle = getSegColor(sk, i, segs, time, shift);
+      skinMainCtx.beginPath(); skinMainCtx.arc(x, y, r, 0, TAU); skinMainCtx.fill();
+      if (sk.pattern === 'spot' && i % 2 === 1 && i > 0) {
+        skinMainCtx.fillStyle = 'rgba(255,255,255,0.45)';
+        skinMainCtx.beginPath(); skinMainCtx.arc(x, y, r * 0.34, 0, TAU); skinMainCtx.fill();
+      } else if (sk.pattern === 'scales' && i > 0) {
+        skinMainCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+        skinMainCtx.lineWidth = 1.6;
+        skinMainCtx.beginPath(); skinMainCtx.arc(x + 2, y, r * 0.72, -1.1, 1.1); skinMainCtx.stroke();
+      } else if (sk.pattern === 'glow' && i % 2 === 0) {
+        skinMainCtx.fillStyle = 'rgba(255,255,255,0.24)';
+        skinMainCtx.beginPath(); skinMainCtx.arc(x - r * 0.22, y - r * 0.22, r * 0.38, 0, TAU); skinMainCtx.fill();
+      }
+    }
+    const rect = skinMainPreview.getBoundingClientRect();
+    const lookX = rect.width ? (pointerX - (rect.left + rect.width * 0.72)) : 1;
+    const lookY = rect.height ? (pointerY - (rect.top + rect.height * 0.5)) : 0;
+    const lookAng = Math.atan2(lookY, lookX);
+    drawEyes(skinMainCtx, headX, headY, 18, headAng, lookAng, sk.eye, 1, sk.eyeStyle);
+    drawAccessory(skinMainCtx, headX, headY, 18, headAng, sk.accessory);
   }
 
   // World entities
@@ -1091,22 +1311,108 @@
     ctx.stroke();
   }
 
-  function drawEyes(c, hx, hy, rad, angle, targetAngle, eyeColor, scale) {
+  function drawEyes(c, hx, hy, rad, angle, targetAngle, eyeColor, scale, eyeStyle) {
+    const st = eyeStyle || 'classic';
     const side = rad * 0.42;
     const fwd = rad * 0.36;
-    const eyeR = rad * 0.28 * scale;
-    const pupilR = eyeR * 0.56;
-    const lookOff = eyeR * 0.35;
+    const eyeR = rad * (st === 'cute' ? 0.34 : 0.28) * scale;
+    const pupilR = eyeR * (st === 'cute' ? 0.58 : 0.54);
+    const lookOff = eyeR * 0.32;
     for (const dir of [-1, 1]) {
       const ex = hx + Math.cos(angle) * fwd + Math.cos(angle + Math.PI * 0.5 * dir) * side;
       const ey = hy + Math.sin(angle) * fwd + Math.sin(angle + Math.PI * 0.5 * dir) * side;
+      if (st === 'cyber') {
+        c.save(); c.translate(ex, ey); c.rotate(angle);
+        c.fillStyle = eyeColor || '#67e8f9';
+        c.fillRect(-eyeR * 0.65, -eyeR * 0.9, eyeR * 1.3, eyeR * 1.8);
+        c.fillStyle = '#090d16';
+        c.fillRect(-eyeR * 0.2, -eyeR * 0.65, eyeR * 0.55, eyeR * 1.3);
+        c.restore(); continue;
+      }
       c.fillStyle = eyeColor || '#ffffff';
       c.beginPath(); c.arc(ex, ey, eyeR, 0, TAU); c.fill();
-      c.fillStyle = '#090d16';
-      c.beginPath();
-      c.arc(ex + Math.cos(targetAngle) * lookOff, ey + Math.sin(targetAngle) * lookOff, pupilR, 0, TAU);
-      c.fill();
+      const px = ex + Math.cos(targetAngle) * lookOff;
+      const py = ey + Math.sin(targetAngle) * lookOff;
+      if (st === 'star') {
+        c.fillStyle = '#facc15';
+        c.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const sr = k % 2 === 0 ? pupilR * 1.35 : pupilR * 0.55;
+          const a = k * Math.PI / 5 - Math.PI / 2;
+          if (k === 0) c.moveTo(px + Math.cos(a) * sr, py + Math.sin(a) * sr);
+          else c.lineTo(px + Math.cos(a) * sr, py + Math.sin(a) * sr);
+        }
+        c.closePath(); c.fill();
+      } else {
+        c.fillStyle = '#090d16';
+        c.beginPath(); c.arc(px, py, pupilR, 0, TAU); c.fill();
+      }
+      if (st === 'cute') {
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(px - pupilR * 0.35, py - pupilR * 0.35, pupilR * 0.36, 0, TAU); c.fill();
+      } else if (st === 'fierce') {
+        c.save(); c.translate(ex, ey); c.rotate(angle + dir * 0.45);
+        c.fillStyle = '#0b1120';
+        c.fillRect(-eyeR * 1.1, -eyeR * 1.15, eyeR * 2.2, eyeR * 0.68);
+        c.restore();
+      } else if (st === 'sleepy') {
+        c.save(); c.translate(ex, ey); c.rotate(angle);
+        c.fillStyle = '#1e293b';
+        c.fillRect(-eyeR * 1.05, -eyeR * 1.05, eyeR * 1.1, eyeR * 2.1);
+        c.restore();
+      }
     }
+  }
+
+  function drawAccessory(c, hx, hy, rad, angle, acc) {
+    if (!acc || acc === 'none') return;
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(angle);
+    if (acc === 'crown') {
+      c.fillStyle = '#facc15'; c.strokeStyle = '#92400e'; c.lineWidth = Math.max(1, rad * 0.09);
+      c.beginPath();
+      c.moveTo(-rad * 0.65, -rad * 0.48); c.lineTo(-rad * 0.32, -rad * 0.85); c.lineTo(0, -rad * 0.56);
+      c.lineTo(rad * 0.32, -rad * 0.85); c.lineTo(rad * 0.65, -rad * 0.48);
+      c.lineTo(rad * 0.55, rad * 0.48); c.lineTo(rad * 0.2, rad * 0.8); c.lineTo(-rad * 0.08, rad * 0.54);
+      c.lineTo(-rad * 0.35, rad * 0.8); c.lineTo(-rad * 0.65, rad * 0.48);
+      c.closePath(); c.fill(); c.stroke();
+    } else if (acc === 'horns') {
+      c.fillStyle = '#dc2626'; c.strokeStyle = '#fef08a'; c.lineWidth = Math.max(1, rad * 0.08);
+      for (const dir of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(-rad * 0.15, dir * rad * 0.48);
+        c.quadraticCurveTo(-rad * 0.55, dir * rad * 1.28, -rad * 0.95, dir * rad * 0.98);
+        c.quadraticCurveTo(-rad * 0.52, dir * rad * 0.82, -rad * 0.48, dir * rad * 0.36);
+        c.closePath(); c.fill(); c.stroke();
+      }
+    } else if (acc === 'ears') {
+      for (const dir of [-1, 1]) {
+        c.fillStyle = '#e9d5ff'; c.strokeStyle = '#7e22ce'; c.lineWidth = Math.max(1, rad * 0.08);
+        c.beginPath();
+        c.moveTo(rad * 0.12, dir * rad * 0.55); c.lineTo(-rad * 0.55, dir * rad * 1.15); c.lineTo(-rad * 0.62, dir * rad * 0.42);
+        c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#f472b6';
+        c.beginPath();
+        c.moveTo(0, dir * rad * 0.58); c.lineTo(-rad * 0.42, dir * rad * 0.96); c.lineTo(-rad * 0.48, dir * rad * 0.5);
+        c.closePath(); c.fill();
+      }
+    } else if (acc === 'halo') {
+      c.strokeStyle = '#fde047'; c.lineWidth = Math.max(2, rad * 0.22);
+      c.beginPath(); c.ellipse(-rad * 0.55, 0, rad * 0.32, rad * 0.72, 0, 0, TAU); c.stroke();
+    } else if (acc === 'sunglasses') {
+      c.fillStyle = '#09090b'; c.strokeStyle = '#64748b'; c.lineWidth = Math.max(1, rad * 0.08);
+      for (const dir of [-1, 1]) {
+        c.beginPath();
+        c.roundRect(rad * 0.08, dir * rad * 0.42 - rad * 0.28, rad * 0.54, rad * 0.56, rad * 0.14);
+        c.fill(); c.stroke();
+      }
+      c.fillRect(rad * 0.28, -rad * 0.18, rad * 0.14, rad * 0.36);
+      c.fillStyle = 'rgba(255,255,255,0.28)';
+      c.fillRect(rad * 0.22, -rad * 0.55, rad * 0.12, rad * 0.26);
+      c.fillRect(rad * 0.22, rad * 0.26, rad * 0.12, rad * 0.26);
+    }
+    c.restore();
   }
 
   function render() {
@@ -1167,11 +1473,11 @@
       const skin = sn.skin;
       const segs = sn.segments;
       const r = sn.radius;
-      const rainbowShift = skin.mode === 'rainbow' ? Math.floor(worldTime * 9) : 0;
+      const rainbowShift = skin.pattern === 'rainbow' ? Math.floor(worldTime * 9) : 0;
 
       // Boost aura pass
-      if (sn.boosting) {
-        ctx.fillStyle = skin.glow + '36';
+      if (sn.boosting && skin.glowOn !== false) {
+        ctx.fillStyle = (skin.glow || skin.colors[0]) + '36';
         for (let i = segs.length - 1; i >= 0; i -= 2) {
           const p = segs[i];
           if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
@@ -1185,18 +1491,26 @@
         if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
         const t = i / Math.max(1, segs.length - 1);
         const sr = r * (i === 0 ? 1.06 : (1 - t * 0.18));
-        ctx.fillStyle = skin.colors[(i + rainbowShift) % skin.colors.length];
+        ctx.fillStyle = getSegColor(skin, i, segs.length, worldTime, rainbowShift);
         ctx.beginPath(); ctx.arc(p.x, p.y, sr, 0, TAU); ctx.fill();
-        if (i % 3 === 0) {
-          ctx.fillStyle = 'rgba(255,255,255,0.14)';
-          ctx.beginPath(); ctx.arc(p.x - sr * 0.22, p.y - sr * 0.22, sr * 0.35, 0, TAU); ctx.fill();
+        if (skin.pattern === 'spot' && i % 2 === 1 && i > 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.38)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, sr * 0.34, 0, TAU); ctx.fill();
+        } else if (skin.pattern === 'scales' && i > 0 && i % 2 === 0) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+          ctx.lineWidth = Math.max(1.2, sr * 0.11);
+          ctx.beginPath(); ctx.arc(p.x, p.y, sr * 0.68, -0.9, 0.9); ctx.stroke();
+        } else if (skin.pattern === 'glow' && i % 3 === 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          ctx.beginPath(); ctx.arc(p.x - sr * 0.22, p.y - sr * 0.22, sr * 0.36, 0, TAU); ctx.fill();
         }
       }
 
-      // Head eyes + name tag
+      // Head eyes, accessory + name tag
       if (sn.x >= minX && sn.x <= maxX && sn.y >= minY && sn.y <= maxY) {
         const lookAng = normAngle(sn.angle + sn.eyeShift * 0.55);
-        drawEyes(ctx, sn.x, sn.y, r * 1.06, sn.angle, lookAng, skin.eye, 1);
+        drawEyes(ctx, sn.x, sn.y, r * 1.06, sn.angle, lookAng, skin.eye, 1, skin.eyeStyle);
+        drawAccessory(ctx, sn.x, sn.y, r * 1.06, sn.angle, skin.accessory);
         ctx.font = `700 ${Math.round(clamp(11 + r * 0.14, 12, 16))}px system-ui,sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(2,6,23,0.65)';
@@ -1342,8 +1656,34 @@
   document.getElementById('btnReplay').addEventListener('click', startGame);
   document.getElementById('btnBackMenu').addEventListener('click', showMenu);
   document.getElementById('btnHudMenu').addEventListener('click', showMenu);
-  document.getElementById('btnOpenSkins').addEventListener('click', () => { AudioFX.unlock(); settingsPopover.classList.add('hidden-ui'); skinModal.classList.remove('hidden-ui'); });
-  document.getElementById('btnCloseSkins').addEventListener('click', () => skinModal.classList.add('hidden-ui'));
+  document.getElementById('btnOpenSkins').addEventListener('click', () => { AudioFX.unlock(); settingsPopover.classList.add('hidden-ui'); skinModal.classList.remove('hidden-ui'); setSkinTab(activeSkinTab); });
+  tabBtnGallery.addEventListener('click', () => { AudioFX.unlock(); setSkinTab('gallery'); });
+  tabBtnBuilder.addEventListener('click', () => { AudioFX.unlock(); setSkinTab('builder'); });
+  document.getElementById('btnAddColor').addEventListener('click', () => {
+    if (customSkin.colors.length < 6) { customSkin.colors.push(FOOD_COLORS[(Math.random() * FOOD_COLORS.length) | 0]); saveCustomSkin(); renderBuilderUI(); buildSkinSelector(); }
+  });
+  document.getElementById('btnRemColor').addEventListener('click', () => {
+    if (customSkin.colors.length > 1) { customSkin.colors.pop(); saveCustomSkin(); renderBuilderUI(); buildSkinSelector(); }
+  });
+  document.getElementById('btnRandSkin').addEventListener('click', () => {
+    const cnt = 2 + ((Math.random() * 4) | 0);
+    customSkin.colors = Array.from({ length: cnt }, () => FOOD_COLORS[(Math.random() * FOOD_COLORS.length) | 0]);
+    customSkin.pattern = PATTERN_OPTS[(Math.random() * PATTERN_OPTS.length) | 0].id;
+    customSkin.eyeStyle = EYE_OPTS[(Math.random() * EYE_OPTS.length) | 0].id;
+    customSkin.accessory = ACC_OPTS[(Math.random() * ACC_OPTS.length) | 0].id;
+    customSkin.glow = customSkin.colors[0]; customSkin.glowOn = true;
+    saveCustomSkin(); renderBuilderUI(); buildSkinSelector();
+  });
+  builderGlowToggle.addEventListener('change', () => { customSkin.glowOn = builderGlowToggle.checked; saveCustomSkin(); updateSkinIcon(); });
+  builderGlowColor.addEventListener('input', () => { customSkin.glow = builderGlowColor.value; saveCustomSkin(); updateSkinIcon(); });
+  btnCloseSkins.addEventListener('click', () => {
+    if (activeSkinTab === 'builder') {
+      selectedSkinId = 'custom';
+      localStorage.setItem(SKIN_KEY, 'custom');
+      saveCustomSkin(); buildSkinSelector(); updateSkinIcon();
+    }
+    skinModal.classList.add('hidden-ui');
+  });
   skinModal.addEventListener('click', e => { if (e.target === skinModal) skinModal.classList.add('hidden-ui'); });
   document.getElementById('btnSettings').addEventListener('click', e => { e.stopPropagation(); AudioFX.unlock(); settingsPopover.classList.toggle('hidden-ui'); });
   document.getElementById('btnCloseSettings').addEventListener('click', () => settingsPopover.classList.add('hidden-ui'));
