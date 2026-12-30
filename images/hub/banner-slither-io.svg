@@ -133,7 +133,7 @@
   <!-- Crisp dark-glass hero title plate -->
   <g filter="url(#sbTextSh)">
     <rect x="168" y="138" width="464" height="148" rx="32" fill="#071321" fill-opacity="0.72" stroke="#00F5D4" stroke-width="2" stroke-opacity="0.45"/>
-    <text x="400" y="218" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="68" font-weight="900" fill="url(#sbTitle)" letter-spacing="3.5">SLITHER.IO</text>
+    <text x="400" y="218" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="68" font-weight="900" fill="url(#sbTitle)" letter-spacing="3.5">XÀ VƯƠNG</text>
     <text x="400" y="256" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="18.5" font-weight="700" fill="#E2E8F0" letter-spacing="0.4">Rắn Săn Mồi Neon  •  Tăng Tốc  •  Đấu Trường Sinh Tồn</text>
   </g>
 </svg>

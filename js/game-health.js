@@ -21,7 +21,7 @@
     { id: "mini-auto-chess", title: "Cờ Nhân Phẩm Mini 3D", category: "Chiến thuật", badge: "20 Cấp · 200 Màn", url: "games/mini-auto-chess.html", logo: "images/hub/logo-mini-auto-chess.jpg", banner: "images/hub/banner-mini-auto-chess.jpg", icon: "images/hub/logo-mini-auto-chess.jpg", image: "images/hub/banner-mini-auto-chess.jpg" },
     { id: "deep-miner", title: "Thợ Mỏ Địa Tầng 3D", category: "Chiến thuật", badge: "4 Địa Tầng", url: "games/deep-miner.html", logo: "images/hub/logo-deep-miner.svg", banner: "images/hub/banner-deep-miner.svg", icon: "images/hub/logo-deep-miner.svg", image: "images/hub/banner-deep-miner.svg" },
     { id: "quiz-arena", title: "Quiz Arena — Đấu Trường Trắc Nghiệm", category: "Trí tuệ", badge: "PIN • AI", url: "games/quiz-arena.html", logo: "images/hub/logo-quiz-arena.svg", banner: "images/hub/banner-quiz-arena.svg", icon: "images/hub/logo-quiz-arena.svg", image: "images/hub/banner-quiz-arena.svg" },
-    { id: "slither-io", title: "Slither.io — Đấu Trường Rắn Săn Mồi", category: "Hành động", badge: "Bot AI • Top 10", url: "games/slither-io.html", logo: "images/hub/logo-slither-io.svg", banner: "images/hub/banner-slither-io.svg", icon: "images/hub/logo-slither-io.svg", image: "images/hub/banner-slither-io.svg" },
+    { id: "slither-io", title: "Xà Vương — Đại Chiến Săn Mồi", category: "Hành động", badge: "Bot AI • Top 10", url: "games/slither-io.html", logo: "images/hub/logo-slither-io.svg", banner: "images/hub/banner-slither-io.svg", icon: "images/hub/logo-slither-io.svg", image: "images/hub/banner-slither-io.svg" },
   ];
 
   const nowMs = () => (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());

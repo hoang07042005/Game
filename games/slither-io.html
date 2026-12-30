@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="description" content="Slither Arena — Đấu trường rắn săn mồi HTML5 Canvas với AI thông minh, tăng tốc phát sáng, 6+ skin neon và bảng xếp hạng trực tiếp.">
-<title>Slither Arena — Đấu Trường Rắn Săn Mồi</title>
+<meta name="description" content="Xà Vương — Đại Chiến Săn Mồi: Đấu trường rắn HTML5 Canvas với AI thông minh, tăng tốc đốt mồi 5s, 22 skin + tự tạo skin và bảng xếp hạng trực tiếp.">
+<title>Xà Vương — Đại Chiến Săn Mồi</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f1a'/%3E%3Cpath d='M16 42c6-16 20-16 24-4 2 6 8 6 10-8' fill='none' stroke='%2322d3ee' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='49' cy='26' r='3' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='26' r='1.5' fill='%230b0f1a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../styles/tailwind.css">
 <script src="../js/cloud-save.js"></script>
@@ -87,16 +87,27 @@
   .board-row.me{background:rgba(34,211,238,.22);color:#67e8f9;font-weight:800}
   .board-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}
   .board-score{font-variant-numeric:tabular-nums;font-weight:700;color:#f8fafc}
-  .hud-stats{position:absolute;bottom:14px;left:14px;border-radius:14px;padding:9px 12px;display:grid;grid-template-columns:repeat(2,auto);gap:4px 16px;font-size:12px}
+  .hud-stats{position:absolute;top:54px;left:12px;border-radius:14px;padding:9px 12px;display:grid;grid-template-columns:repeat(2,auto);gap:4px 16px;font-size:12px}
   .stat-lbl{color:#94a3b8;font-weight:600}
   .stat-val{color:#f8fafc;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
   .speed-bar-wrap{grid-column:1 / -1;height:6px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:3px}
   .speed-bar-fill{height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,#22d3ee,#a78bfa);transition:width .12s}
   .speed-bar-fill.boosting{background:linear-gradient(90deg,#facc15,#fb7185)}
-  #minimapWrap{position:absolute;bottom:14px;right:14px;width:136px;height:136px;border-radius:50%;overflow:hidden;background:rgba(7,10,18,.78);border:2px solid rgba(148,163,184,.28);box-shadow:0 8px 28px rgba(0,0,0,.5)}
-  #minimap{display:block;width:136px;height:136px}
-  #boostTouchBtn{position:absolute;bottom:164px;right:20px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(250,204,21,.55);background:rgba(250,204,21,.16);color:#fef08a;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;pointer-events:auto;backdrop-filter:blur(6px)}
-  #boostTouchBtn.active{background:rgba(250,204,21,.38);transform:scale(.95)}
+  #minimapWrap{position:absolute;top:12px;right:218px;width:120px;height:120px;border-radius:50%;overflow:hidden;background:rgba(7,10,18,.78);border:2px solid rgba(148,163,184,.28);box-shadow:0 8px 28px rgba(0,0,0,.5)}
+  #minimap{display:block;width:120px;height:120px}
+  #joystickBase{position:absolute;bottom:22px;left:22px;width:128px;height:128px;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 50% 50%,rgba(34,211,238,.12),rgba(11,16,29,.62) 72%);border:2px solid rgba(56,189,248,.42);box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 18px rgba(34,211,238,.14);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+  #joystickBase.active{border-color:#22d3ee;box-shadow:0 10px 30px rgba(34,211,238,.28),inset 0 0 22px rgba(34,211,238,.28)}
+  #joystickDirArrow{position:absolute;inset:8px;border-radius:50%;pointer-events:none;opacity:.55}
+  #joystickDirArrow::after{content:'';position:absolute;top:2px;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #67e8f9;filter:drop-shadow(0 0 5px #22d3ee)}
+  #joystickKnob{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#a5f3fc,#22d3ee 48%,#0284c7 100%);border:2px solid rgba(255,255,255,.72);box-shadow:0 4px 16px rgba(34,211,238,.5),inset 0 2px 6px rgba(255,255,255,.55);pointer-events:none;will-change:transform}
+  #btnBoost{position:absolute;bottom:24px;right:24px;width:112px;height:112px;border-radius:50%;border:none;padding:0;background:radial-gradient(circle at 35% 30%,rgba(250,204,21,.34),rgba(234,88,12,.38) 65%,rgba(124,45,18,.68) 100%);color:#fef9c3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;pointer-events:auto;touch-action:none;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 10px 28px rgba(0,0,0,.48),0 0 22px rgba(250,204,21,.22);transition:transform .1s,filter .15s}
+  #btnBoost.active{transform:scale(.94);filter:brightness(1.22);box-shadow:0 8px 26px rgba(250,204,21,.55),0 0 34px rgba(251,146,60,.65)}
+  #btnBoost.empty{background:radial-gradient(circle at 35% 30%,rgba(71,85,105,.5),rgba(15,23,42,.72));color:#94a3b8;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+  #boostRingSvg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+  .boost-icon{font-size:24px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+  .boost-lbl{font-size:10.5px;font-weight:900;letter-spacing:.4px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .boost-time{font-size:11px;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  #btnBoost.empty .boost-time{color:#cbd5e1;font-size:9.5px}
   .go-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 18px}
   .go-cell{border-radius:12px;padding:10px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.16)}
   .go-cell .k{font-size:11px;color:#94a3b8;font-weight:600}
@@ -141,14 +152,19 @@
     .go-cell .v{font-size:15px}
     .hud-top-left{top:6px;left:8px;gap:5px}
     .hud-btn{height:28px;padding:0 8px;font-size:10.5px;border-radius:8px}
-    .hud-board{top:6px;right:8px;width:146px;padding:6px 7px;border-radius:10px}
-    .board-title{font-size:9.5px;margin-bottom:3px}
-    .board-row{font-size:9.5px;padding:1px 4px;gap:4px}
-    .hud-stats{bottom:8px;left:8px;font-size:10px;padding:6px 9px;gap:2px 10px;border-radius:10px}
+    .hud-board{top:6px;right:96px;width:136px;padding:5px 7px;border-radius:10px}
+    .board-title{font-size:9px;margin-bottom:2px}
+    .board-row{font-size:9px;padding:1px 3px;gap:4px}
+    .hud-stats{top:40px;left:8px;font-size:9.5px;padding:5px 8px;gap:2px 9px;border-radius:10px}
     .speed-bar-wrap{height:4px;margin-top:2px}
-    #minimapWrap{bottom:8px;right:8px;width:88px;height:88px}
-    #minimap{width:88px;height:88px}
-    #boostTouchBtn{display:flex;width:54px;height:54px;bottom:10px;right:104px;font-size:9.5px}
+    #minimapWrap{top:6px;right:8px;width:82px;height:82px}
+    #minimap{width:82px;height:82px}
+    #joystickBase{bottom:14px;left:16px;width:104px;height:104px}
+    #joystickKnob{width:44px;height:44px}
+    #btnBoost{bottom:16px;right:16px;width:94px;height:94px}
+    .boost-icon{font-size:19px}
+    .boost-lbl{font-size:9px}
+    .boost-time{font-size:10px}
     #deathBanner{top:10%;padding:5px 12px;font-size:11.5px}
   }
   /* Clean fallback layout when browser stays upright portrait (e.g. iOS Safari) */
@@ -156,11 +172,12 @@
     .slither-logo-svg{width:min(320px,86vw)}
     .nick-pill{width:min(268px,76vw)}
     .skin-grid{grid-template-columns:repeat(3,1fr)}
-    .hud-board{top:44px;right:8px;width:144px}
-    .hud-stats{bottom:10px;left:8px}
-    #minimapWrap{bottom:10px;right:8px;width:96px;height:96px}
-    #minimap{width:96px;height:96px}
-    #boostTouchBtn{display:flex;bottom:116px;right:18px;width:60px;height:60px}
+    .hud-board{top:42px;right:8px;width:144px}
+    .hud-stats{top:42px;left:8px}
+    #minimapWrap{top:186px;right:8px;width:84px;height:84px}
+    #minimap{width:84px;height:84px}
+    #joystickBase{bottom:20px;left:16px;width:110px;height:110px}
+    #btnBoost{bottom:24px;right:16px;width:96px;height:96px}
   }
 </style>
 </head>
@@ -184,8 +201,20 @@
     <span class="stat-lbl">Tốc độ</span><span id="hudSpeed" class="stat-val">1.0x</span>
     <div class="speed-bar-wrap"><div id="speedBarFill" class="speed-bar-fill"></div></div>
   </div>
-  <button id="boostTouchBtn" type="button">BOOST</button>
   <div id="minimapWrap"><canvas id="minimap" width="136" height="136"></canvas></div>
+  <div id="joystickBase" aria-label="Cần điều khiển di chuyển">
+    <div id="joystickDirArrow"></div>
+    <div id="joystickKnob"></div>
+  </div>
+  <button id="btnBoost" type="button" aria-label="Tăng tốc 5 giây">
+    <svg id="boostRingSvg" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5.5"/>
+      <circle id="boostRingFg" cx="50" cy="50" r="46" fill="none" stroke="#fde047" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="0"/>
+    </svg>
+    <span class="boost-icon">⚡</span>
+    <span class="boost-lbl">TĂNG TỐC</span>
+    <span id="boostTimeLabel" class="boost-time">5.0s</span>
+  </button>
 </div>
 
 <div id="deathBanner" class="hidden-ui">Bạn đã bị hạ! Đang xem chiến lợi phẩm...</div>
@@ -203,12 +232,12 @@
     <div class="settings-title"><span>⚙ Cài đặt</span><button id="btnCloseSettings" class="hud-btn" type="button" style="height:24px;padding:0 7px;font-size:11px">✕</button></div>
     <div class="settings-row"><span>🏆 Kỷ lục</span><strong id="menuBest" style="color:#facc15;font-variant-numeric:tabular-nums">0</strong></div>
     <div class="settings-row"><span>Âm thanh</span><button id="btnMenuMute" class="hud-btn" type="button" style="height:28px;padding:0 10px;font-size:12px">🔊</button></div>
-    <div class="settings-guide">Chuột / Chạm / Phím mũi tên để lái<br>Giữ chuột trái, <b>Space</b> hoặc <b>BOOST</b> để tăng tốc (Điểm &gt; 20)</div>
+    <div class="settings-guide">Cần lái trái / WASD / Mũi tên để di chuyển<br>Giữ nút <b>TĂNG TỐC</b> hoặc <b>Space</b> để đốt mồi 5s</div>
     <a href="../index.html" class="hub-link" style="width:100%;justify-content:center">← Về GameHub</a>
   </div>
 
   <div class="slither-menu-stack">
-    <svg class="slither-logo-svg" viewBox="0 0 420 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="slither.io">
+    <svg class="slither-logo-svg" viewBox="0 0 460 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="XÀ VƯƠNG">
       <defs>
         <linearGradient id="slitherGreen" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#caff9e"/><stop offset="55%" stop-color="#7ef279"/><stop offset="100%" stop-color="#3cd95b"/>
@@ -216,11 +245,11 @@
         <linearGradient id="slitherPurple" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#f3c8ff"/><stop offset="55%" stop-color="#c58cff"/><stop offset="100%" stop-color="#8b4dff"/>
         </linearGradient>
-        <path id="logoCurve" d="M 16,86 Q 210,36 404,86" fill="none"/>
+        <path id="logoCurve" d="M 18,96 Q 230,44 442,96" fill="none"/>
       </defs>
-      <text font-family="'Trebuchet MS','Segoe UI',system-ui,sans-serif" font-size="82" font-weight="900" letter-spacing="-2" text-anchor="middle" stroke="#0b120e" stroke-width="11" stroke-linejoin="round" style="paint-order:stroke fill">
+      <text font-family="'Segoe UI',system-ui,sans-serif" font-size="74" font-weight="900" letter-spacing="1" text-anchor="middle" stroke="#0b120e" stroke-width="11" stroke-linejoin="round" style="paint-order:stroke fill">
         <textPath href="#logoCurve" startOffset="50%">
-          <tspan fill="url(#slitherGreen)">slither</tspan><tspan fill="url(#slitherPurple)">.io</tspan>
+          <tspan fill="url(#slitherGreen)">XÀ </tspan><tspan fill="url(#slitherPurple)">VƯƠNG</tspan>
         </textPath>
       </text>
     </svg>
@@ -413,7 +442,15 @@
   const goReasonEl = document.getElementById('goReason');
   const btnMute = document.getElementById('btnMute');
   const btnMenuMute = document.getElementById('btnMenuMute');
-  const boostTouchBtn = document.getElementById('boostTouchBtn');
+  const joystickBase = document.getElementById('joystickBase');
+  const joystickKnob = document.getElementById('joystickKnob');
+  const joystickDirArrow = document.getElementById('joystickDirArrow');
+  const btnBoost = document.getElementById('btnBoost');
+  const boostRingFg = document.getElementById('boostRingFg');
+  const boostTimeLabel = document.getElementById('boostTimeLabel');
+  const MIN_BOOST_SCORE = 20;
+  const BOOST_DURATION = 5.0;
+  const BOOST_RING_CIRC = 289.03;
   const settingsPopover = document.getElementById('settingsPopover');
   const skinModal = document.getElementById('skinModal');
   const skinMainPreview = document.getElementById('skinMainPreview');
@@ -510,8 +547,10 @@
   btnMenuMute.addEventListener('click', toggleMute);
 
   // Input state
-  let pointerX = viewW * 0.5, pointerY = viewH * 0.5, pointerActive = false;
-  let mouseDown = false, touchBoosting = false, keyBoost = false, landscapeAttempted = false;
+  let pointerX = viewW * 0.5, pointerY = viewH * 0.5, keyBoost = false, landscapeAttempted = false;
+  let joyPointerId = null, joyActive = false, joyAngle = 0;
+  let boostPointerId = null, boostHeld = false;
+  let isBoostBurning = false, boostTimer = BOOST_DURATION, boostBurnRate = 0;
   const keys = new Set();
 
   function isMobileLike() { return window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 900; }
@@ -551,23 +590,64 @@
   window.addEventListener('orientationchange', () => { resize(); setTimeout(resize, 220); });
   resize();
 
-  window.addEventListener('mousemove', e => { pointerX = e.clientX; pointerY = e.clientY; pointerActive = true; });
-  canvas.addEventListener('mousedown', e => { if (e.button === 0) { AudioFX.unlock(); mouseDown = true; pointerActive = true; pointerX = e.clientX; pointerY = e.clientY; } });
-  window.addEventListener('mouseup', () => { mouseDown = false; });
-  canvas.addEventListener('touchstart', e => {
-    AudioFX.unlock();
-    if (e.touches.length >= 1) { pointerX = e.touches[0].clientX; pointerY = e.touches[0].clientY; pointerActive = true; }
-    if (e.touches.length >= 2) touchBoosting = true;
-  }, { passive: true });
-  canvas.addEventListener('touchmove', e => {
-    if (e.touches.length >= 1) { pointerX = e.touches[0].clientX; pointerY = e.touches[0].clientY; pointerActive = true; }
-    if (e.touches.length >= 2) touchBoosting = true;
-  }, { passive: true });
-  canvas.addEventListener('touchend', e => { if (e.touches.length < 2) touchBoosting = false; }, { passive: true });
-  boostTouchBtn.addEventListener('touchstart', e => { e.preventDefault(); AudioFX.unlock(); touchBoosting = true; boostTouchBtn.classList.add('active'); }, { passive: false });
-  boostTouchBtn.addEventListener('touchend', e => { e.preventDefault(); touchBoosting = false; boostTouchBtn.classList.remove('active'); }, { passive: false });
-  boostTouchBtn.addEventListener('mousedown', () => { AudioFX.unlock(); touchBoosting = true; boostTouchBtn.classList.add('active'); });
-  window.addEventListener('mouseup', () => { touchBoosting = false; boostTouchBtn.classList.remove('active'); });
+  window.addEventListener('mousemove', e => { pointerX = e.clientX; pointerY = e.clientY; });
+
+  // Multi-touch Left Movement Joystick (pointerId isolated)
+  function updateJoystickFromEvent(e) {
+    const rect = joystickBase.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5, cy = rect.top + rect.height * 0.5;
+    const dx = e.clientX - cx, dy = e.clientY - cy;
+    const maxR = Math.max(20, rect.width * 0.34);
+    const dist = Math.hypot(dx, dy);
+    const clamped = Math.min(dist, maxR);
+    if (dist > 3) {
+      joyAngle = Math.atan2(dy, dx);
+      joyActive = true;
+      const deg = joyAngle * 180 / Math.PI + 90;
+      joystickDirArrow.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      joystickDirArrow.style.opacity = '1';
+    }
+    const nx = dist > 0.001 ? (dx / dist) * clamped : 0;
+    const ny = dist > 0.001 ? (dy / dist) * clamped : 0;
+    joystickKnob.style.transform = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px)`;
+  }
+  function resetJoystick() {
+    joyPointerId = null; joyActive = false;
+    joystickBase.classList.remove('active');
+    joystickKnob.style.transform = 'translate(0px, 0px)';
+    joystickDirArrow.style.opacity = '.55';
+  }
+  joystickBase.addEventListener('pointerdown', e => {
+    e.preventDefault(); AudioFX.unlock();
+    if (joyPointerId !== null) return;
+    joyPointerId = e.pointerId;
+    try { joystickBase.setPointerCapture(e.pointerId); } catch (err) {}
+    joystickBase.classList.add('active');
+    updateJoystickFromEvent(e);
+  });
+  joystickBase.addEventListener('pointermove', e => {
+    if (e.pointerId !== joyPointerId) return;
+    e.preventDefault(); updateJoystickFromEvent(e);
+  });
+  const endJoy = e => { if (e.pointerId === joyPointerId) resetJoystick(); };
+  joystickBase.addEventListener('pointerup', endJoy);
+  joystickBase.addEventListener('pointercancel', endJoy);
+
+  // Multi-touch Right 5s Food-Burn Boost Button (pointerId isolated)
+  function releaseBoostBtn() {
+    boostPointerId = null; boostHeld = false;
+    btnBoost.classList.remove('active');
+  }
+  btnBoost.addEventListener('pointerdown', e => {
+    e.preventDefault(); AudioFX.unlock();
+    if (boostPointerId !== null) return;
+    boostPointerId = e.pointerId; boostHeld = true;
+    try { btnBoost.setPointerCapture(e.pointerId); } catch (err) {}
+    btnBoost.classList.add('active');
+  });
+  const endBoost = e => { if (e.pointerId === boostPointerId) releaseBoostBtn(); };
+  btnBoost.addEventListener('pointerup', endBoost);
+  btnBoost.addEventListener('pointercancel', endBoost);
 
   window.addEventListener('keydown', e => {
     if (document.activeElement === playerNameInput) return;
@@ -1119,12 +1199,14 @@
       if (keys.has('arrowright') || keys.has('d')) kdx += 1;
       if (keys.has('arrowup') || keys.has('w')) kdy -= 1;
       if (keys.has('arrowdown') || keys.has('s')) kdy += 1;
-      if (kdx !== 0 || kdy !== 0) {
+      if (joyActive) {
+        sn.targetAngle = joyAngle;
+      } else if (kdx !== 0 || kdy !== 0) {
         sn.targetAngle = Math.atan2(kdy, kdx);
-      } else if (pointerActive) {
-        sn.targetAngle = Math.atan2(pointerY - viewH * 0.5, pointerX - viewW * 0.5);
+        const deg = sn.targetAngle * 180 / Math.PI + 90;
+        joystickDirArrow.style.transform = `rotate(${deg.toFixed(1)}deg)`;
       }
-      wantBoost = mouseDown || touchBoosting || keyBoost;
+      wantBoost = boostHeld || keyBoost;
     } else {
       updateBotAI(sn, dt);
       sn.targetAngle = sn.aiTargetAngle;
@@ -1138,23 +1220,55 @@
     sn.angle = normAngle(sn.angle + deltaAng);
     sn.eyeShift += (clamp(diff, -0.6, 0.6) - sn.eyeShift) * Math.min(1, dt * 10);
 
-    // Boost logic
-    sn.boosting = wantBoost && sn.score > 20;
-    const speedMult = sn.boosting ? BOOST_MULT : 1.0;
-    if (sn.boosting) {
-      const drain = (11 + sn.radius * 0.16) * dt;
-      sn.score = Math.max(20, sn.score - drain);
-      sn.boostDropTimer += dt;
-      if (sn.boostDropTimer >= 0.2) {
+    // Boost logic (player uses 5-second food-burn boost)
+    if (sn.isPlayer && state === 'PLAYING') {
+      const burnable = Math.max(0, sn.score - MIN_BOOST_SCORE);
+      if (wantBoost && burnable > 0.05) {
+        if (!isBoostBurning) {
+          isBoostBurning = true;
+          boostTimer = BOOST_DURATION;
+          boostBurnRate = burnable / BOOST_DURATION;
+        }
+        if (boostTimer > 0 && sn.score > MIN_BOOST_SCORE) {
+          sn.boosting = true;
+          boostTimer = Math.max(0, boostTimer - dt);
+          sn.score = Math.max(MIN_BOOST_SCORE, sn.score - boostBurnRate * dt);
+          sn.boostDropTimer += dt;
+          if (sn.boostDropTimer >= 0.2) {
+            sn.boostDropTimer = 0;
+            const tail = sn.segments[sn.segments.length - 1] || sn;
+            const col = sn.skin.colors[(Math.random() * sn.skin.colors.length) | 0];
+            foods.push(createFood(tail.x + (Math.random() - 0.5) * 6, tail.y + (Math.random() - 0.5) * 6, 1.5, 'boost', col));
+          }
+          AudioFX.boost();
+          if (boostTimer <= 0 || sn.score <= MIN_BOOST_SCORE) {
+            sn.boosting = false; isBoostBurning = false; boostTimer = BOOST_DURATION; boostBurnRate = 0;
+          }
+        } else {
+          sn.boosting = false;
+        }
+      } else {
+        sn.boosting = false;
         sn.boostDropTimer = 0;
-        const tail = sn.segments[sn.segments.length - 1] || sn;
-        const col = sn.skin.colors[(Math.random() * sn.skin.colors.length) | 0];
-        foods.push(createFood(tail.x + (Math.random() - 0.5) * 6, tail.y + (Math.random() - 0.5) * 6, 1.5, 'boost', col));
+        if (isBoostBurning) { isBoostBurning = false; boostTimer = BOOST_DURATION; boostBurnRate = 0; }
       }
-      if (sn.isPlayer) AudioFX.boost();
     } else {
-      sn.boostDropTimer = 0;
+      sn.boosting = wantBoost && sn.score > MIN_BOOST_SCORE;
+      if (sn.boosting) {
+        const drain = (11 + sn.radius * 0.16) * dt;
+        sn.score = Math.max(MIN_BOOST_SCORE, sn.score - drain);
+        sn.boostDropTimer += dt;
+        if (sn.boostDropTimer >= 0.2) {
+          sn.boostDropTimer = 0;
+          const tail = sn.segments[sn.segments.length - 1] || sn;
+          const col = sn.skin.colors[(Math.random() * sn.skin.colors.length) | 0];
+          foods.push(createFood(tail.x + (Math.random() - 0.5) * 6, tail.y + (Math.random() - 0.5) * 6, 1.5, 'boost', col));
+        }
+      } else {
+        sn.boostDropTimer = 0;
+      }
     }
+    const speedMult = sn.boosting ? BOOST_MULT : 1.0;
 
     // Move head
     const moveSpd = BASE_SPEED * speedMult;
@@ -1572,6 +1686,21 @@
     hudSpeedEl.textContent = spd.toFixed(1) + 'x';
     speedBarFill.style.width = player.boosting ? '100%' : '42%';
     speedBarFill.classList.toggle('boosting', player.boosting);
+    // Update 5s food-burn boost button ring & timer
+    const hasFuel = player.score > MIN_BOOST_SCORE + 0.05;
+    btnBoost.classList.toggle('empty', !hasFuel);
+    btnBoost.classList.toggle('active', player.boosting || boostHeld);
+    if (!hasFuel) {
+      boostTimeLabel.textContent = 'Hết mồi';
+      boostRingFg.style.strokeDashoffset = String(BOOST_RING_CIRC);
+    } else if (isBoostBurning && player.boosting) {
+      boostTimeLabel.textContent = boostTimer.toFixed(1) + 's';
+      const frac = clamp(boostTimer / BOOST_DURATION, 0, 1);
+      boostRingFg.style.strokeDashoffset = (BOOST_RING_CIRC * (1 - frac)).toFixed(2);
+    } else {
+      boostTimeLabel.textContent = BOOST_DURATION.toFixed(1) + 's';
+      boostRingFg.style.strokeDashoffset = '0';
+    }
 
     hudTimer -= dt;
     if (hudTimer <= 0) {
@@ -1614,6 +1743,8 @@
     ensureBots();
     cam.x = player.x; cam.y = player.y; cam.zoom = 1.0; cam.shake = 0;
     state = 'PLAYING';
+    resetJoystick(); releaseBoostBtn();
+    isBoostBurning = false; boostTimer = BOOST_DURATION; boostBurnRate = 0;
     settingsPopover.classList.add('hidden-ui');
     skinModal.classList.add('hidden-ui');
     deathBanner.classList.add('hidden-ui');
@@ -1627,6 +1758,8 @@
 
   function showMenu() {
     state = 'MENU';
+    resetJoystick(); releaseBoostBtn();
+    isBoostBurning = false; boostTimer = BOOST_DURATION; boostBurnRate = 0;
     if (player && player.alive) player.alive = false;
     player = null;
     deathBanner.classList.add('hidden-ui');
