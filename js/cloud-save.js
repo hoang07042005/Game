@@ -1327,6 +1327,100 @@
     }
   }
 
+  async function adminFetchComments(gameId = "") {
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser || !isAdminUser) return { items: [], error: "Chỉ dành cho Admin" };
+    const gid = normalizeGameId(gameId);
+    if (LOCAL_ONLY_MODE) {
+      const users = new Map(readJsonLS(LOCAL_KEYS.users, []).map((u) => [u.id, u]));
+      const items = readJsonLS(LOCAL_KEYS.comments, [])
+        .filter((c) => !gid || c.game_id === gid)
+        .map((c) => ({ ...c, display_name: users.get(c.user_id)?.display_name || "Người chơi" }))
+        .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
+      return { items, error: null };
+    }
+    try {
+      let q = sb.from("game_comments").select("id, game_id, user_id, parent_id, content, created_at, updated_at").order("created_at", { ascending: false }).limit(200);
+      if (gid) q = q.eq("game_id", gid);
+      const { data, error } = await q;
+      if (error) return { items: [], error: error.message };
+      const rows = Array.isArray(data) ? data : [];
+      const uids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+      let pMap = {};
+      if (uids.length) {
+        const { data: profs } = await sb.from("profiles").select("user_id, display_name").in("user_id", uids);
+        if (Array.isArray(profs)) pMap = Object.fromEntries(profs.map((p) => [p.user_id, p.display_name || "Người chơi"]));
+      }
+      return { items: rows.map((r) => ({ ...r, display_name: pMap[r.user_id] || "Người chơi" })), error: null };
+    } catch (err) {
+      return { items: [], error: err?.message || String(err) };
+    }
+  }
+
+  async function adminDeleteComment(commentId) {
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser || !isAdminUser) return { error: { message: "Chỉ dành cho Admin" } };
+    if (LOCAL_ONLY_MODE) {
+      const comments = readJsonLS(LOCAL_KEYS.comments, []);
+      const removedIds = new Set([commentId]);
+      for (const c of comments) if (c.parent_id === commentId) removedIds.add(c.id);
+      writeJsonLS(LOCAL_KEYS.comments, comments.filter((c) => !removedIds.has(c.id)));
+      writeJsonLS(LOCAL_KEYS.commentLikes, readJsonLS(LOCAL_KEYS.commentLikes, []).filter((l) => !removedIds.has(l.comment_id)));
+      return { error: null };
+    }
+    try {
+      const { data, error } = await sb.from("game_comments").delete().eq("id", commentId).select("id");
+      if (error) return { error };
+      if (!Array.isArray(data) || !data.length) return { error: { message: "Không xóa được bản ghi (chưa có RLS policy DELETE cho Admin)." } };
+      return { error: null };
+    } catch (err) {
+      return { error: { message: err?.message || String(err) } };
+    }
+  }
+
+  async function adminFetchRatings(gameId = "") {
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser || !isAdminUser) return { items: [], error: "Chỉ dành cho Admin" };
+    const gid = normalizeGameId(gameId);
+    if (LOCAL_ONLY_MODE) {
+      const users = new Map(readJsonLS(LOCAL_KEYS.users, []).map((u) => [u.id, u]));
+      const items = readJsonLS(LOCAL_KEYS.ratings, [])
+        .filter((r) => !gid || r.game_id === gid)
+        .map((r) => ({ ...r, display_name: users.get(r.user_id)?.display_name || "Người chơi" }))
+        .sort((a, b) => Date.parse(b.updated_at || b.created_at || 0) - Date.parse(a.updated_at || a.created_at || 0));
+      return { items, error: null };
+    }
+    try {
+      let q = sb.from("game_ratings").select("id, game_id, user_id, rating, comment, created_at, updated_at").order("updated_at", { ascending: false }).limit(200);
+      if (gid) q = q.eq("game_id", gid);
+      const { data, error } = await q;
+      if (error) return { items: [], error: error.message };
+      const rows = Array.isArray(data) ? data : [];
+      const uids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+      let pMap = {};
+      if (uids.length) {
+        const { data: profs } = await sb.from("profiles").select("user_id, display_name").in("user_id", uids);
+        if (Array.isArray(profs)) pMap = Object.fromEntries(profs.map((p) => [p.user_id, p.display_name || "Người chơi"]));
+      }
+      return { items: rows.map((r) => ({ ...r, display_name: pMap[r.user_id] || "Người chơi" })), error: null };
+    } catch (err) {
+      return { items: [], error: err?.message || String(err) };
+    }
+  }
+
+  async function adminDeleteRating(ratingId) {
+    if ((!LOCAL_ONLY_MODE && !sb) || !currentUser || !isAdminUser) return { error: { message: "Chỉ dành cho Admin" } };
+    if (LOCAL_ONLY_MODE) {
+      writeJsonLS(LOCAL_KEYS.ratings, readJsonLS(LOCAL_KEYS.ratings, []).filter((r) => r.id !== ratingId));
+      return { error: null };
+    }
+    try {
+      const { data, error } = await sb.from("game_ratings").delete().eq("id", ratingId).select("id");
+      if (error) return { error };
+      if (!Array.isArray(data) || !data.length) return { error: { message: "Không xóa được bản ghi (chưa có RLS policy DELETE cho Admin)." } };
+      return { error: null };
+    } catch (err) {
+      return { error: { message: err?.message || String(err) } };
+    }
+  }
+
   async function toggleCommentLike(commentId) {
     if ((!LOCAL_ONLY_MODE && !sb) || !currentUser) return { liked: false, like_count: 0, error: { message: "Chưa đăng nhập" } };
     if (LOCAL_ONLY_MODE) {
@@ -1373,6 +1467,10 @@
     fetchGameComments,
     addGameComment,
     deleteGameComment,
+    adminFetchComments,
+    adminDeleteComment,
+    adminFetchRatings,
+    adminDeleteRating,
     toggleCommentLike,
     notifyStageClear: (gid) => maybePromptRating(gid || cfg.gameId),
     getOnlineCounts: () => ({ ...onlineCounts }),

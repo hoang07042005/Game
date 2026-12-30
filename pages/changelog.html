@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Thông báo &amp; Cập nhật — GameHub</title>
+  <meta name="description" content="Xem phiên bản hiện tại, bản cập nhật OTA/APK và lịch sử thay đổi của GameHub." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-gamehub.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261217" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>try { if (localStorage.getItem("gamehub_theme") === "dark") document.documentElement.classList.add("dark"); } catch {}</script>
+  <style>
+    :root { --play-bg: #fff; --play-surface: #f0f4f9; --play-border: #e0e3e7; --play-text: #202124; --play-muted: #5f6368; --play-green: #01875f; --play-green-hover: #01704f; --play-green-soft: #e6f4ea; }
+    .dark { --play-bg: #131314; --play-surface: #1e1f20; --play-border: #2f3134; --play-text: #e3e3e3; --play-muted: #9aa0a6; --play-green: #00a173; --play-green-hover: #00b884; --play-green-soft: rgba(0, 161, 115, 0.16); }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--play-bg); color: var(--play-text); transition: background-color 0.2s, color 0.2s; }
+    .pg-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--play-border); background: var(--play-bg); padding-top: env(safe-area-inset-top, 0px); }
+    .pg-header-in { max-width: 672px; margin: 0 auto; padding: 0 16px; height: 64px; display: flex; align-items: center; gap: 10px; }
+    .pg-back { width: 38px; height: 38px; border-radius: 999px; background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
+    .pg-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; min-width: 0; }
+    .pg-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+    .pg-pill { background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .pg-main { max-width: 672px; margin: 0 auto; padding: 20px 16px 48px; }
+    .cl-card { border-radius: 18px; background: var(--play-surface); border: 1px solid var(--play-border); padding: 18px; }
+    .cl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .cl-ver { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .cl-muted { font-size: 12.5px; color: var(--play-muted); line-height: 1.5; }
+    .cl-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--play-green); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .cl-btn:hover { background: var(--play-green-hover); }
+    .cl-status { margin-top: 12px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; background: var(--play-bg); border: 1px solid var(--play-border); color: var(--play-muted); }
+    .cl-timeline { margin-top: 24px; border-top: 1px solid var(--play-border); }
+    .cl-entry { padding: 18px 2px; border-bottom: 1px solid var(--play-border); }
+    .cl-entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cl-tag { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); }
+    .cl-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+    .cl-list li + li { margin-top: 4px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="pg-header">
+    <div class="pg-header-in">
+      <a href="profile.html" class="pg-back" title="Quay lại Hồ sơ" aria-label="Quay lại Hồ sơ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </a>
+      <a href="../index.html" class="pg-brand" title="Về trang chủ GameHub">
+        <img src="../images/hub/logo-gamehub.svg" alt="GameHub" class="pg-logo" />
+        <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">Game<span style="color:var(--play-green);">Hub</span></span>
+      </a>
+      <span class="pg-pill">Cập nhật</span>
+    </div>
+  </header>
+
+  <main class="pg-main">
+    <h1 style="margin:0 0 6px;font-size:21px;font-weight:800;">Thông báo &amp; Cập nhật</h1>
+    <p class="cl-muted" style="margin:0 0 18px;">Theo dõi phiên bản Web/OTA, ứng dụng Android và các thay đổi mới nhất.</p>
+
+    <section class="cl-card">
+      <div class="cl-row">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--play-muted);text-transform:uppercase;letter-spacing:0.04em;">Phiên bản hiện tại</div>
+          <div id="clCurrentVersion" class="cl-ver">Web 1.0.0 · Android v1.4</div>
+          <div id="clReleasedAt" class="cl-muted" style="margin-top:2px;">Đang kiểm tra bản phát hành mới nhất...</div>
+        </div>
+        <a id="clApkBtn" href="https://hoang07042005.github.io/Game/ota/GameHub-latest.apk" class="hidden cl-btn" target="_blank" rel="noopener">Tải APK mới nhất</a>
+      </div>
+      <div id="clNotesBox" class="cl-status hidden"></div>
+      <div id="clStatusBox" class="cl-status">Đang đọc thông tin cập nhật...</div>
+    </section>
+
+    <section id="clTimeline" class="cl-timeline"></section>
+  </main>
+
+  <script src="../js/cloud-save.js?v=20261228c"></script>
+  <script src="../js/changelog-data.js"></script>
+  <script>
+    const REMOTE_VERSION_URL = "https://hoang07042005.github.io/Game/ota/version.json";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function renderTimeline() {
+      const list = Array.isArray(window.ChangelogData) ? window.ChangelogData : [];
+      const wrap = document.getElementById("clTimeline");
+      wrap.innerHTML = list.length ? list.map((entry, idx) => `
+        <article class="cl-entry">
+          <div class="cl-entry-head">
+            <span style="font-size:15px;font-weight:800;">v${esc(entry.version)}</span>
+            ${idx === 0 ? '<span class="cl-tag">Mới nhất</span>' : ""}
+            <span class="cl-muted">· ${esc(entry.type || "Cập nhật")} · ${esc(entry.date || "")}</span>
+          </div>
+          <ul class="cl-list">${(entry.items || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+        </article>
+      `).join("") : '<p class="cl-muted" style="padding:18px 0;">Chưa có lịch sử cập nhật.</p>';
+    }
+
+    async function fetchManifest(url) {
+      const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadVersionInfo() {
+      const verEl = document.getElementById("clCurrentVersion");
+      const relEl = document.getElementById("clReleasedAt");
+      const notesEl = document.getElementById("clNotesBox");
+      const statusEl = document.getElementById("clStatusBox");
+      const apkBtn = document.getElementById("clApkBtn");
+      let data = null;
+      try { data = await fetchManifest("../ota/version.json"); }
+      catch {
+        try { data = await fetchManifest(REMOTE_VERSION_URL); }
+        catch { data = null; }
+      }
+      if (!data) {
+        relEl.textContent = "Đang dùng thông tin cục bộ (Android build 5).";
+        statusEl.textContent = "Chưa tải được bản mới nhất (có thể đang ngoại tuyến hoặc chạy bản local).";
+        return;
+      }
+      const ver = String(data.version || "1.4").replace(/^v/i, "");
+      const apkVer = String(data.apkVersion || "1.4").replace(/^v/i, "");
+      verEl.textContent = `OTA v${ver} · APK v${apkVer}`;
+      relEl.textContent = data.releasedAt ? `Phát hành: ${new Date(data.releasedAt).toLocaleString("vi-VN")}` : "Đã đồng bộ thông tin phát hành mới nhất.";
+      if (data.notes) {
+        notesEl.classList.remove("hidden");
+        notesEl.textContent = `Ghi chú phát hành: ${String(data.notes)}`;
+      }
+      if (data.apkUrl && /^https?:\/\//i.test(data.apkUrl)) {
+        apkBtn.href = data.apkUrl;
+        apkBtn.classList.remove("hidden");
+      }
+      statusEl.textContent = "Đã cập nhật trạng thái phát hành từ máy chủ GitHub Pages.";
+    }
+
+    renderTimeline();
+    loadVersionInfo();
+  </script>
+</body>
+</html>

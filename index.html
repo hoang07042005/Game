@@ -237,7 +237,10 @@
         <span>🏆 5.000+ Màn Chơi</span>
         <span>☁️ Lưu đám mây</span>
       </div>
-      <span>GameHub Studio</span>
+      <div class="flex items-center gap-4">
+        <a href="pages/about.html" class="hover:opacity-80" style="color:inherit;text-decoration:none;">Về GameHub &amp; Trợ giúp</a>
+        <span>GameHub Studio</span>
+      </div>
     </footer>
   </main>
 
@@ -249,6 +252,7 @@
         <span>←</span><span>Quay lại</span>
       </button>
       <span id="detailBreadcrumbCat" class="text-xs font-bold px-3 py-1 rounded-full play-surface play-muted"></span>
+      <button id="detailFavBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full play-surface border play-border text-xs font-bold cursor-pointer transition hover:opacity-85" aria-label="Lưu vào Yêu thích" aria-pressed="false"><span data-fav-icon="1">♡</span><span>Yêu thích</span></button>
     </div>
 
     <!-- CH Play App Header: Icon + Title + Developer -->
@@ -372,6 +376,7 @@
 
   <script src="js/game-visibility.js"></script>
   <script src="js/layout-config.js"></script>
+  <script src="js/favorites.js"></script>
   <script>
     const GAMES = [
       {
@@ -792,6 +797,17 @@
     let hiddenNoticeGameId = null;
     const isVisibleGame = (id) => (window.GameVisibility?.isGameVisible ? window.GameVisibility.isGameVisible(id) : true);
     const getVisibleGames = () => GAMES.filter(g => isVisibleGame(g.id));
+    const isFav = (id) => Boolean(window.Favorites?.has?.(id));
+    const favSvg = (on, size = 15) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${on ? "#e11d48" : "none"}" stroke="${on ? "#e11d48" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+    const favBtnHtml = (id, cls = "") => `<button type="button" data-fav-id="${id}" class="shrink-0 w-8 h-8 rounded-full flex items-center justify-center play-surface hover:opacity-85 cursor-pointer ${cls}" aria-label="${isFav(id) ? "Bỏ yêu thích" : "Thêm yêu thích"}" aria-pressed="${isFav(id)}">${favSvg(isFav(id), 15)}</button>`;
+    function syncDetailFavBtn(id) {
+      const btn = document.getElementById("detailFavBtn");
+      if (!btn || !id) return;
+      const on = isFav(id);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.innerHTML = `${favSvg(on, 14)}<span>${on ? "Đã thích" : "Yêu thích"}</span>`;
+      btn.onclick = () => { window.Favorites?.toggle?.(id); syncDetailFavBtn(id); renderStore(); };
+    }
     const isLayoutHidden = (id) => (window.LayoutConfig?.isHidden ? window.LayoutConfig.isHidden(id) : false);
     const recentTopRatingsSection = document.getElementById("recentTopRatingsSection");
     const spotlightSection = document.getElementById("spotlightSection");
@@ -890,6 +906,7 @@
               <h3 class="text-sm font-bold truncate leading-snug">${g.title}</h3>
               <div class="text-xs play-muted truncate mt-0.5">${g.category} • <span class="text-amber-500 font-bold">${formatRatingBadge(m)}</span>${m.playCount > 0 ? ` • ${formatCount(m.playCount)} lượt` : ""}</div>
             </div>
+            ${favBtnHtml(g.id)}
           </div>
         </article>`;
       }).join("");
@@ -916,6 +933,7 @@
               ${m.online > 0 ? `<span>•</span><span class="font-bold text-emerald-500">● ${m.online} đang chơi</span>` : ""}
             </div>
           </div>
+          ${favBtnHtml(g.id)}
           <a href="${g.url}" onclick="event.stopPropagation()" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold" style="background: var(--play-green-soft); color: var(--play-green); text-decoration: none;">Chơi</a>
         </div>`;
       }).join("");
@@ -971,6 +989,14 @@
       });
       hubStoreView.querySelectorAll("[data-play-id]").forEach(el => {
         el.addEventListener("click", () => recordRecentGame(el.dataset.playId));
+      });
+      hubStoreView.querySelectorAll("[data-fav-id]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.Favorites?.toggle?.(el.dataset.favId);
+          renderStore();
+          if (currentDetailId) syncDetailFavBtn(currentDetailId);
+        });
       });
     }
 
@@ -1045,6 +1071,7 @@
       hiddenGameNotice.classList.add("hidden");
       currentDetailId = g.id;
       recordRecentGame(g.id);
+      syncDetailFavBtn(g.id);
 
       document.getElementById("detailBreadcrumbCat").textContent = g.category;
       document.getElementById("detailLogo").src = g.logo;
@@ -1171,7 +1198,7 @@
       if (!isLayoutHidden("recentRatings") && getVisibleGames().length && typeof loadRecentTopRatings === "function") loadRecentTopRatings();
     }
     window.addEventListener("storage", (e) => {
-      if (!e.key || e.key === "gamehub_hidden_games" || e.key === "gamehub_layout_v1" || e.key === "gamehub_theme") syncHubPreferences();
+      if (!e.key || e.key === "gamehub_hidden_games" || e.key === "gamehub_layout_v1" || e.key === "gamehub_theme" || e.key === "gamehub_favorites_v1") { syncHubPreferences(); if (currentDetailId) syncDetailFavBtn(currentDetailId); }
     });
     window.addEventListener("pageshow", (e) => { if (e.persisted) syncHubPreferences(); });
   </script>

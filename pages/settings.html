@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cài đặt chung — GameHub</title>
+  <meta name="description" content="Quản lý âm thanh mặc định, sao lưu JSON và xóa dữ liệu cục bộ trên GameHub." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-gamehub.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261217" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>try { if (localStorage.getItem("gamehub_theme") === "dark") document.documentElement.classList.add("dark"); } catch {}</script>
+  <style>
+    :root { --play-bg: #fff; --play-surface: #f0f4f9; --play-border: #e0e3e7; --play-text: #202124; --play-muted: #5f6368; --play-green: #01875f; --play-green-hover: #01704f; --play-green-soft: #e6f4ea; --crit-bg: #fce8e6; --crit-fg: #c5221f; }
+    .dark { --play-bg: #131314; --play-surface: #1e1f20; --play-border: #2f3134; --play-text: #e3e3e3; --play-muted: #9aa0a6; --play-green: #00a173; --play-green-hover: #00b884; --play-green-soft: rgba(0, 161, 115, 0.16); --crit-bg: rgba(217, 48, 37, 0.18); --crit-fg: #f28b82; }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--play-bg); color: var(--play-text); transition: background-color 0.2s, color 0.2s; }
+    .pg-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--play-border); background: var(--play-bg); padding-top: env(safe-area-inset-top, 0px); }
+    .pg-header-in { max-width: 672px; margin: 0 auto; padding: 0 16px; height: 64px; display: flex; align-items: center; gap: 10px; }
+    .pg-back { width: 38px; height: 38px; border-radius: 999px; background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
+    .pg-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; min-width: 0; }
+    .pg-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+    .pg-pill { background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .pg-main { max-width: 672px; margin: 0 auto; padding: 20px 16px 48px; }
+    .st-group { margin-top: 22px; border-top: 1px solid var(--play-border); }
+    .st-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 4px; border-bottom: 1px solid var(--play-border); }
+    .st-title { font-size: 14px; font-weight: 700; }
+    .st-sub { font-size: 12px; color: var(--play-muted); margin-top: 2px; line-height: 1.4; }
+    .st-switch { width: 42px; height: 24px; border: 0; border-radius: 999px; background: var(--play-border); position: relative; padding: 0; cursor: pointer; flex-shrink: 0; transition: background-color 0.2s; }
+    .st-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.2s; }
+    .st-switch[aria-checked="true"] { background: var(--play-green); }
+    .st-switch[aria-checked="true"]::after { transform: translateX(18px); }
+    .st-btn { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--play-border); background: var(--play-surface); color: var(--play-text); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .st-btn-primary { border: 0; background: var(--play-green); color: #fff; }
+    .st-btn-danger { border: 0; background: var(--crit-bg); color: var(--crit-fg); }
+    .st-note { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--play-surface); font-size: 12px; color: var(--play-muted); line-height: 1.5; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="pg-header">
+    <div class="pg-header-in">
+      <a href="profile.html" class="pg-back" title="Quay lại Hồ sơ" aria-label="Quay lại Hồ sơ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </a>
+      <a href="../index.html" class="pg-brand" title="Về trang chủ GameHub">
+        <img src="../images/hub/logo-gamehub.svg" alt="GameHub" class="pg-logo" />
+        <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">Game<span style="color:var(--play-green);">Hub</span></span>
+      </a>
+      <span class="pg-pill">Cài đặt</span>
+    </div>
+  </header>
+
+  <main class="pg-main">
+    <h1 style="margin:0 0 6px;font-size:21px;font-weight:800;">Cài đặt chung</h1>
+    <p class="st-sub" style="margin:0;">Tùy chỉnh âm thanh mặc định, sao lưu/khôi phục JSON và quản lý dữ liệu trên thiết bị.</p>
+
+    <section class="st-group">
+      <div class="st-row">
+        <div>
+          <div class="st-title">Tắt tiếng mặc định</div>
+          <div id="audioMuteSub" class="st-sub">Đang bật âm thanh mặc định (gamehub_audio_muted)</div>
+        </div>
+        <button id="audioMuteBtn" type="button" class="st-switch" role="switch" aria-checked="false" aria-label="Tắt tiếng mặc định"></button>
+      </div>
+    </section>
+
+    <section class="st-group">
+      <div class="st-row">
+        <div>
+          <div class="st-title">Xuất bản sao lưu JSON</div>
+          <div class="st-sub">Lưu giao diện, yêu thích, bố cục và lịch sử chơi trên máy (không gồm thông tin đăng nhập).</div>
+        </div>
+        <button id="exportBackupBtn" type="button" class="st-btn st-btn-primary">Xuất JSON</button>
+      </div>
+      <div class="st-row">
+        <div>
+          <div class="st-title">Nhập bản sao lưu JSON</div>
+          <div class="st-sub">Khôi phục từ file backup hợp lệ (tối đa 1 MB, chỉ ghi key được phép).</div>
+        </div>
+        <button id="importBackupBtn" type="button" class="st-btn">Chọn file</button>
+        <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
+      </div>
+    </section>
+
+    <section class="st-group">
+      <div class="st-row">
+        <div>
+          <div class="st-title">Xóa lịch sử &amp; thống kê chơi</div>
+          <div class="st-sub">Xóa thống kê giờ chơi và danh sách chơi gần đây trên thiết bị này.</div>
+        </div>
+        <button id="clearStatsBtn" type="button" class="st-btn st-btn-danger">Xóa thống kê</button>
+      </div>
+      <div class="st-row">
+        <div>
+          <div class="st-title">Khôi phục tùy chọn giao diện</div>
+          <div class="st-sub">Đặt lại theme, bố cục, game ẩn và âm thanh mặc định. Giữ nguyên phiên đăng nhập.</div>
+        </div>
+        <button id="resetUiBtn" type="button" class="st-btn st-btn-danger">Đặt lại</button>
+      </div>
+    </section>
+
+    <div class="st-note">
+      <strong>Lưu ý:</strong> Các thao tác trên không xóa tài khoản hay dữ liệu đã đồng bộ lên Cloud Save (`gamehub_supabase_auth` luôn được giữ nguyên).
+    </div>
+  </main>
+
+  <script src="../js/cloud-save.js?v=20261228c"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script>
+    const AUDIO_KEY = "gamehub_audio_muted";
+    const EXPORT_KEYS = ["gamehub_theme", "gamehub_hidden_games", "gamehub_layout_v1", "gamehub_play_stats_v1", "gamehub_recent_games", "gamehub_room_profile_v1", "gamehub_favorites_v1", AUDIO_KEY];
+    const JSON_KEYS = new Set(["gamehub_hidden_games", "gamehub_layout_v1", "gamehub_play_stats_v1", "gamehub_recent_games", "gamehub_room_profile_v1", "gamehub_favorites_v1"]);
+    const STATS_KEYS = ["gamehub_play_stats_v1", "gamehub_recent_games"];
+    const UI_KEYS = ["gamehub_theme", "gamehub_layout_v1", "gamehub_hidden_games", AUDIO_KEY];
+    const toast = (m, t) => window.UIHelpers?.toast ? window.UIHelpers.toast(m, t || "ok") : alert(m);
+    const confirmBox = (opts) => window.UIHelpers?.confirm ? window.UIHelpers.confirm(opts) : Promise.resolve(confirm(opts.message || ""));
+
+    function syncMuteUI() {
+      let muted = false;
+      try { muted = localStorage.getItem(AUDIO_KEY) === "1"; } catch {}
+      document.getElementById("audioMuteBtn").setAttribute("aria-checked", String(muted));
+      document.getElementById("audioMuteSub").textContent = muted ? "Đang tắt tiếng mặc định (lưu trên thiết bị)" : "Đang bật âm thanh mặc định (lưu trên thiết bị)";
+    }
+
+    document.getElementById("audioMuteBtn").addEventListener("click", () => {
+      let muted = false;
+      try { muted = localStorage.getItem(AUDIO_KEY) === "1"; localStorage.setItem(AUDIO_KEY, muted ? "0" : "1"); } catch {}
+      syncMuteUI();
+      toast(!muted ? "Đã bật chế độ tắt tiếng mặc định" : "Đã tắt chế độ tắt tiếng mặc định", "ok");
+    });
+
+    document.getElementById("exportBackupBtn").addEventListener("click", () => {
+      const prefs = {};
+      for (const k of EXPORT_KEYS) {
+        try {
+          const val = localStorage.getItem(k);
+          if (val !== null) prefs[k] = val;
+        } catch {}
+      }
+      const payload = { schema: "gamehub-backup", version: 1, exportedAt: new Date().toISOString(), prefs };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gamehub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("Đã xuất file sao lưu JSON", "ok");
+    });
+
+    const fileInput = document.getElementById("importFileInput");
+    document.getElementById("importBackupBtn").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = "";
+      if (!file) return;
+      if (file.size > 1024 * 1024) { toast("File backup vượt quá giới hạn 1 MB", "err"); return; }
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || data.schema !== "gamehub-backup" || Number(data.version) !== 1 || !data.prefs || typeof data.prefs !== "object" || Array.isArray(data.prefs)) {
+          toast("File JSON không đúng định dạng sao lưu GameHub", "err");
+          return;
+        }
+        let restored = 0;
+        for (const k of EXPORT_KEYS) {
+          if (!Object.prototype.hasOwnProperty.call(data.prefs, k)) continue;
+          const v = data.prefs[k];
+          if (typeof v !== "string") continue;
+          if (JSON_KEYS.has(k)) { try { JSON.parse(v); } catch { continue; } }
+          if (k === "gamehub_theme" && v !== "dark" && v !== "light") continue;
+          if (k === AUDIO_KEY && v !== "0" && v !== "1") continue;
+          localStorage.setItem(k, v);
+          restored += 1;
+        }
+        document.documentElement.classList.toggle("dark", localStorage.getItem("gamehub_theme") === "dark");
+        syncMuteUI();
+        toast(`Đã khôi phục ${restored} mục cài đặt`, "ok");
+      } catch { toast("Không thể đọc file JSON sao lưu", "err"); }
+    });
+
+    document.getElementById("clearStatsBtn").addEventListener("click", async () => {
+      const ok = await confirmBox({ title: "Xóa lịch sử & thống kê?", message: "Thao tác này sẽ xóa toàn bộ thống kê giờ chơi và danh sách chơi gần đây trên thiết bị này.", confirmText: "Xóa ngay", cancelText: "Huỷ", danger: true });
+      if (!ok) return;
+      for (const k of STATS_KEYS) { try { localStorage.removeItem(k); } catch {} }
+      toast("Đã xóa lịch sử & thống kê chơi cục bộ", "ok");
+    });
+
+    document.getElementById("resetUiBtn").addEventListener("click", async () => {
+      const ok = await confirmBox({ title: "Khôi phục tùy chọn giao diện?", message: "Sẽ đặt lại giao diện Sáng/Tối, bố cục trang chủ, danh sách game ẩn và âm thanh mặc định. Phiên đăng nhập vẫn được giữ nguyên.", confirmText: "Đặt lại", cancelText: "Huỷ", danger: true });
+      if (!ok) return;
+      for (const k of UI_KEYS) { try { localStorage.removeItem(k); } catch {} }
+      document.documentElement.classList.remove("dark");
+      syncMuteUI();
+      toast("Đã khôi phục tùy chọn giao diện mặc định", "ok");
+    });
+
+    syncMuteUI();
+  </script>
+</body>
+</html>

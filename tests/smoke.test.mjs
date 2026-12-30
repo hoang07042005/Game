@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'pages/room.html', 'pages/profile.html', 'pages/game-health.html', 'pages/layout.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html', 'games/mini-auto-chess.html', 'games/deep-miner.html', 'games/quiz-arena.html', 'games/slither-io.html'];
+const HTML_FILES = ['index.html', 'pages/room.html', 'pages/profile.html', 'pages/game-health.html', 'pages/layout.html', 'pages/favorites.html', 'pages/leaderboard.html', 'pages/changelog.html', 'pages/settings.html', 'pages/about.html', 'pages/admin-moderation.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html', 'games/mini-auto-chess.html', 'games/deep-miner.html', 'games/quiz-arena.html', 'games/slither-io.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');

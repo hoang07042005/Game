@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quản lý bình luận &amp; đánh giá (Admin) — GameHub</title>
+  <meta name="description" content="Trang quản trị bình luận và đánh giá trò chơi dành riêng cho Admin GameHub." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-gamehub.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261217" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --play-bg: #ffffff; --play-surface: #f0f4f9; --play-surface-hover: #e4eaf2;
+      --play-border: #e0e3e7; --play-text: #202124; --play-muted: #5f6368;
+      --play-green: #01875f; --play-green-hover: #01704f; --play-green-soft: #e6f4ea;
+      --crit-bg: #fce8e6; --crit-fg: #c5221f; --warn-bg: #fef7e0; --warn-fg: #b06000;
+    }
+    html { background: var(--play-bg); }
+    html.dark { color-scheme: dark; }
+    .dark {
+      --play-bg: #131314; --play-surface: #1e1f20; --play-surface-hover: #282a2c;
+      --play-border: #2f3134; --play-text: #e3e3e3; --play-muted: #9aa0a6;
+      --play-green: #00a173; --play-green-hover: #00b884; --play-green-soft: rgba(0, 161, 115, 0.16);
+      --crit-bg: rgba(217, 48, 37, 0.18); --crit-fg: #f28b82; --warn-bg: rgba(249, 171, 0, 0.16); --warn-fg: #fdd663;
+    }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif; }
+    body { margin: 0; background: var(--play-bg); color: var(--play-text); }
+    .hidden { display: none !important; }
+    .play-surface { background: var(--play-surface); }
+    .play-border { border-color: var(--play-border); }
+    .play-muted { color: var(--play-muted); }
+    .play-btn { background: var(--play-green); color: #fff; border: 0; cursor: pointer; text-decoration: none; }
+    .md-back { width: 34px; height: 34px; border-radius: 999px; background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
+    .md-tabs { display: flex; gap: 6px; background: var(--play-surface); padding: 4px; border-radius: 999px; border: 1px solid var(--play-border); }
+    .md-tab { flex: 1; border: 0; background: transparent; color: var(--play-muted); font-size: 12.5px; font-weight: 700; padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+    .md-tab.is-active { background: var(--play-green); color: #fff; }
+    .md-input { width: 100%; border-radius: 12px; border: 1px solid var(--play-border); background: var(--play-surface); color: var(--play-text); padding: 9px 12px; font-size: 13px; }
+    .md-card { border-radius: 14px; border: 1px solid var(--play-border); background: var(--play-surface); padding: 12px 14px; }
+    .md-del { border: 0; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700; background: var(--crit-bg); color: var(--crit-fg); cursor: pointer; flex-shrink: 0; }
+    .md-alert { border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600; }
+    .md-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .md-crit { background: var(--crit-bg); color: var(--crit-fg); }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="sticky top-0 z-40 border-b play-border" style="background: var(--play-bg); padding-top: env(safe-area-inset-top, 0px);">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="profile.html" class="md-back" aria-label="Quay lại Hồ sơ" title="Quay lại Hồ sơ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
+        <a href="../index.html" class="flex items-center gap-2 min-w-0" style="text-decoration:none;color:inherit;" title="Về trang chủ GameHub">
+          <img src="../images/hub/logo-gamehub.svg" alt="GameHub" class="w-8 h-8 rounded-lg object-cover shrink-0" />
+          <span class="text-base sm:text-lg font-extrabold truncate">Kiểm duyệt nội dung</span>
+        </a>
+      </div>
+      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0" style="background:var(--play-green-soft);color:var(--play-green);">Admin</span>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 sm:px-6 py-5 pb-14">
+    <div id="modGateChecking" class="py-16 text-center text-sm play-muted">Đang kiểm tra quyền Admin...</div>
+
+    <div id="modGateDenied" class="hidden py-14 text-center rounded-2xl play-surface px-5 space-y-3">
+      <div class="text-3xl">🔒</div>
+      <div class="text-base font-extrabold">Chỉ dành cho quản trị viên</div>
+      <p class="text-xs play-muted m-0">Vui lòng đăng nhập bằng tài khoản Admin để quản lý bình luận và đánh giá.</p>
+      <a href="profile.html" class="play-btn inline-flex items-center justify-center rounded-full px-5 h-9 text-xs font-bold">Quay lại Hồ sơ</a>
+    </div>
+
+    <section id="modContent" class="hidden space-y-3.5">
+      <div id="modRlsBanner" class="hidden md-alert md-crit"></div>
+      <div class="md-tabs" role="tablist">
+        <button id="modTabComments" type="button" class="md-tab is-active" role="tab" aria-selected="true">Bình luận</button>
+        <button id="modTabRatings" type="button" class="md-tab" role="tab" aria-selected="false">Đánh giá</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <select id="modGameFilter" class="md-input" aria-label="Lọc theo game">
+          <option value="">Tất cả trò chơi</option>
+        </select>
+        <input id="modSearchInput" type="search" class="md-input" placeholder="Tìm nội dung hoặc tên..." aria-label="Tìm kiếm nội dung" />
+      </div>
+      <div id="modCountText" class="text-xs font-semibold play-muted"></div>
+      <div id="modList" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/cloud-save.js?v=20261228c"></script>
+  <script src="../js/game-health.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    document.documentElement.classList.toggle("dark", localStorage.getItem("gamehub_theme") === "dark");
+    const GAMES = Array.isArray(window.GameHealth?.GAMES) ? window.GameHealth.GAMES : [];
+    const gameTitle = (id) => GAMES.find((g) => g.id === id)?.title || id || "—";
+    const toast = (m) => (window.UIHelpers?.toast ? window.UIHelpers.toast(m) : null);
+
+    let isAdminAllowed = false;
+    let activeTab = "comments";
+    let comments = [];
+    let ratings = [];
+    let gateTimer = null;
+
+    $("modGameFilter").innerHTML = `<option value="">Tất cả trò chơi</option>` + GAMES.map((g) => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join("");
+
+    function setRlsError(msg) {
+      const el = $("modRlsBanner");
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.classList.remove("hidden");
+      el.textContent = msg;
+    }
+
+    function renderList() {
+      const q = ($("modSearchInput").value || "").trim().toLowerCase();
+      const src = activeTab === "comments" ? comments : ratings;
+      const filtered = src.filter((item) => {
+        if (!q) return true;
+        const txt = `${item.content || item.comment || ""} ${item.display_name || ""} ${gameTitle(item.game_id)}`.toLowerCase();
+        return txt.includes(q);
+      });
+      $("modCountText").textContent = `${filtered.length} ${activeTab === "comments" ? "bình luận" : "đánh giá"}`;
+      if (!filtered.length) {
+        $("modList").innerHTML = `<div class="md-card text-center text-xs play-muted py-8">Không có dữ liệu phù hợp.</div>`;
+        return;
+      }
+      $("modList").innerHTML = filtered.map((item) => {
+        const who = item.display_name || "Người chơi";
+        const body = activeTab === "comments" ? (item.content || "") : (`★ ${Number(item.rating) || 0}/5` + (item.comment ? ` — ${item.comment}` : ""));
+        const when = item.updated_at || item.created_at;
+        const dateText = when ? new Date(when).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "";
+        const replyTag = activeTab === "comments" && item.parent_id ? ` • Trả lời` : "";
+        return `<div class="md-card space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold truncate">${esc(who)} <span class="play-muted font-semibold">• ${esc(gameTitle(item.game_id))}${replyTag}</span></div><div class="text-[11px] play-muted">${esc(dateText)}</div></div><button type="button" class="md-del" data-del-id="${esc(item.id)}">Xóa</button></div><div class="text-xs leading-relaxed" style="word-break:break-word;white-space:pre-wrap;">${esc(body)}</div></div>`;
+      }).join("");
+      $("modList").querySelectorAll("[data-del-id]").forEach((btn) => {
+        btn.addEventListener("click", () => handleDelete(btn.dataset.delId));
+      });
+    }
+
+    async function loadItems() {
+      if (!isAdminAllowed) return;
+      const gid = $("modGameFilter").value || "";
+      setRlsError("");
+      $("modList").innerHTML = `<div class="md-card text-center text-xs play-muted py-6">Đang tải...</div>`;
+      if (activeTab === "comments") {
+        const res = await window.CloudSave?.adminFetchComments?.(gid);
+        if (res?.error) setRlsError(`Không thể tải bình luận: ${res.error}`);
+        comments = res?.items || [];
+      } else {
+        const res = await window.CloudSave?.adminFetchRatings?.(gid);
+        if (res?.error) setRlsError(`Không thể tải đánh giá: ${res.error}`);
+        ratings = res?.items || [];
+      }
+      renderList();
+    }
+
+    async function handleDelete(id) {
+      if (!isAdminAllowed || !id) return;
+      const warn = activeTab === "comments"
+        ? "Xóa bình luận này? Nếu là bình luận cha, các trả lời và lượt thích liên quan sẽ bị xóa theo (cascade)."
+        : "Xóa đánh giá này khỏi hệ thống?";
+      const ok = window.UIHelpers?.confirm
+        ? await window.UIHelpers.confirm(warn, { title: "Xác nhận xóa", okText: "Xóa", cancelText: "Hủy" })
+        : confirm(warn);
+      if (!ok) return;
+      const res = activeTab === "comments"
+        ? await window.CloudSave?.adminDeleteComment?.(id)
+        : await window.CloudSave?.adminDeleteRating?.(id);
+      if (res?.error) {
+        const msg = res.error?.message || String(res.error);
+        setRlsError(`Xóa thất bại (kiểm tra RLS policy DELETE cho Admin trên Supabase): ${msg}`);
+        toast("Không thể xóa — kiểm tra quyền RLS Admin");
+        return;
+      }
+      toast("Đã xóa thành công");
+      loadItems();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const c = tab === "comments";
+      $("modTabComments").classList.toggle("is-active", c);
+      $("modTabComments").setAttribute("aria-selected", String(c));
+      $("modTabRatings").classList.toggle("is-active", !c);
+      $("modTabRatings").setAttribute("aria-selected", String(!c));
+      loadItems();
+    }
+    $("modTabComments").addEventListener("click", () => switchTab("comments"));
+    $("modTabRatings").addEventListener("click", () => switchTab("ratings"));
+    $("modGameFilter").addEventListener("change", loadItems);
+    $("modSearchInput").addEventListener("input", renderList);
+
+    function applyGate(user, isAdmin) {
+      clearTimeout(gateTimer);
+      isAdminAllowed = Boolean(user && isAdmin === true);
+      $("modGateChecking").classList.add("hidden");
+      $("modGateDenied").classList.toggle("hidden", isAdminAllowed);
+      $("modContent").classList.toggle("hidden", !isAdminAllowed);
+      if (isAdminAllowed) loadItems();
+    }
+
+    gateTimer = setTimeout(() => applyGate(null, false), 6000);
+    if (window.CloudSave?.init) {
+      CloudSave.init({ gameId: "hub", storageKeys: [], hideFloatingWidget: true, onAuthChange: (u, a) => applyGate(u, a) });
+    } else {
+      applyGate(null, false);
+    }
+  </script>
+</body>
+</html>

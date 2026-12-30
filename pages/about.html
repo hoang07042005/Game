@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Về GameHub &amp; Trợ giúp — GameHub</title>
+  <meta name="description" content="Thông tin ứng dụng GameHub, câu hỏi thường gặp, báo lỗi và điều khoản quyền riêng tư." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-gamehub.svg" />
+  <link rel="stylesheet" href="../styles/tailwind.css?v=20261217" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>try { if (localStorage.getItem("gamehub_theme") === "dark") document.documentElement.classList.add("dark"); } catch {}</script>
+  <style>
+    :root { --play-bg: #fff; --play-surface: #f0f4f9; --play-border: #e0e3e7; --play-text: #202124; --play-muted: #5f6368; --play-green: #01875f; --play-green-hover: #01704f; --play-green-soft: #e6f4ea; }
+    .dark { --play-bg: #131314; --play-surface: #1e1f20; --play-border: #2f3134; --play-text: #e3e3e3; --play-muted: #9aa0a6; --play-green: #00a173; --play-green-hover: #00b884; --play-green-soft: rgba(0, 161, 115, 0.16); }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--play-bg); color: var(--play-text); transition: background-color 0.2s, color 0.2s; }
+    .pg-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--play-border); background: var(--play-bg); padding-top: env(safe-area-inset-top, 0px); }
+    .pg-header-in { max-width: 672px; margin: 0 auto; padding: 0 16px; height: 64px; display: flex; align-items: center; gap: 10px; }
+    .pg-back { width: 38px; height: 38px; border-radius: 999px; background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
+    .pg-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; min-width: 0; }
+    .pg-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+    .pg-pill { background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .pg-main { max-width: 672px; margin: 0 auto; padding: 20px 16px 48px; }
+    .ab-hero { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 18px; background: var(--play-surface); border: 1px solid var(--play-border); }
+    .ab-hero img { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; }
+    .ab-section { margin-top: 24px; }
+    .ab-section h2 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+    .ab-muted { font-size: 13px; color: var(--play-muted); line-height: 1.55; margin: 0; }
+    .ab-faq { border-top: 1px solid var(--play-border); }
+    .ab-faq details { border-bottom: 1px solid var(--play-border); padding: 12px 2px; }
+    .ab-faq summary { font-size: 13.5px; font-weight: 700; cursor: pointer; list-style: none; }
+    .ab-faq summary::-webkit-details-marker { display: none; }
+    .ab-faq p { margin: 8px 0 0; font-size: 13px; color: var(--play-muted); line-height: 1.55; }
+    .ab-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--play-green); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .ab-btn-sec { background: var(--play-surface); color: var(--play-text); border: 1px solid var(--play-border); }
+    .ab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="pg-header">
+    <div class="pg-header-in">
+      <a href="profile.html" class="pg-back" title="Quay lại Hồ sơ" aria-label="Quay lại Hồ sơ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </a>
+      <a href="../index.html" class="pg-brand" title="Về trang chủ GameHub">
+        <img src="../images/hub/logo-gamehub.svg" alt="GameHub" class="pg-logo" />
+        <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">Game<span style="color:var(--play-green);">Hub</span></span>
+      </a>
+      <span class="pg-pill">Trợ giúp</span>
+    </div>
+  </header>
+
+  <main class="pg-main">
+    <section class="ab-hero">
+      <img src="../images/hub/logo-gamehub.svg" alt="GameHub" />
+      <div>
+        <h1 style="margin:0;font-size:20px;font-weight:800;">GameHub</h1>
+        <p class="ab-muted" style="margin-top:3px;">Web v1.0.0 · Android v1.4 (build 5) · 16 trò chơi web miễn phí</p>
+        <p class="ab-muted">Mã ứng dụng: <strong style="color:var(--play-text);">com.gamehub.app</strong></p>
+      </div>
+    </section>
+
+    <section class="ab-section">
+      <h2>Câu hỏi thường gặp (FAQ)</h2>
+      <div class="ab-faq">
+        <details>
+          <summary>Cloud Save lưu tiến trình như thế nào?</summary>
+          <p>Khi bạn đăng nhập tài khoản trong trang Hồ sơ, tiến trình chơi sẽ tự động đồng bộ qua Supabase. Nếu chưa đăng nhập, tiến trình vẫn được lưu cục bộ trên thiết bị.</p>
+        </details>
+        <details>
+          <summary>Làm sao tạo hoặc vào phòng chơi trực tiếp?</summary>
+          <p>Từ trang chủ chọn biểu tượng Phòng chơi để mở <strong>pages/room.html</strong>, tạo phòng để lấy mã 8 ký tự và chia sẻ cho bạn bè cùng tham gia.</p>
+        </details>
+        <details>
+          <summary>Cập nhật bản mới (OTA / APK) ra sao?</summary>
+          <p>Ứng dụng Android sẽ tự kiểm tra bản cập nhật khi mở. Bạn cũng có thể xem phiên bản mới nhất và tải file APK tại trang <a href="changelog.html" style="color:var(--play-green);font-weight:700;">Thông báo &amp; Cập nhật</a>.</p>
+        </details>
+        <details>
+          <summary>Dữ liệu nào được lưu trên thiết bị?</summary>
+          <p>Giao diện Sáng/Tối, trò chơi yêu thích, lịch sử chơi gần đây, thống kê giờ chơi 7 ngày và bố cục trang chủ được lưu trong <code>localStorage</code>. Bạn có thể xuất sao lưu hoặc xóa tại trang <a href="settings.html" style="color:var(--play-green);font-weight:700;">Cài đặt chung</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="ab-section">
+      <h2>Báo lỗi &amp; Hỗ trợ</h2>
+      <p class="ab-muted">Khi gặp lỗi, hãy gửi kèm tên trò chơi, mô tả bước tái hiện và thông tin chẩn đoán thiết bị bên dưới.</p>
+      <div class="ab-actions">
+        <button id="copyDiagBtn" type="button" class="ab-btn">Sao chép thông tin chẩn đoán</button>
+        <a href="settings.html" class="ab-btn ab-btn-sec">Mở Cài đặt chung</a>
+      </div>
+    </section>
+
+    <section class="ab-section">
+      <h2>Điều khoản &amp; Quyền riêng tư</h2>
+      <p class="ab-muted">GameHub lưu tùy chọn cá nhân trực tiếp trên thiết bị của bạn và chỉ gửi dữ liệu tài khoản/tiến trình lên máy chủ Supabase khi bạn đăng nhập Cloud Save. Bạn toàn quyền xuất bản sao lưu JSON hoặc xóa dữ liệu cục bộ bất cứ lúc nào tại <a href="settings.html" style="color:var(--play-green);font-weight:700;">Cài đặt chung</a>.</p>
+    </section>
+  </main>
+
+  <script src="../js/cloud-save.js?v=20261228c"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script>
+    const toast = (m, t) => window.UIHelpers?.toast ? window.UIHelpers.toast(m, t || "ok") : alert(m);
+    document.getElementById("copyDiagBtn").addEventListener("click", async () => {
+      const isCap = Boolean(window.Capacitor?.isNativePlatform?.());
+      const info = [
+        "GameHub Diagnostic",
+        `Platform: ${isCap ? "Android (Capacitor)" : "Web"}`,
+        "Web Version: 1.0.0",
+        "Android Version: 1.4 (build 5)",
+        `URL: ${location.href}`,
+        `User-Agent: ${navigator.userAgent}`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(info);
+        toast("Đã sao chép thông tin chẩn đoán", "ok");
+      } catch {
+        toast("Không thể tự động sao chép trên thiết bị này", "warn");
+      }
+    });
+  </script>
+</body>
+</html>
