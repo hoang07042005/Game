@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>THỢ MỎ ĐỊA TẦNG 3D — Deep Miner 3D</title>
-  <meta name="description" content="Thợ Mỏ Địa Tầng 3D - Khai thác quặng chiến thuật qua 4 địa tầng, quản lý Oxi và nâng cấp Exo-Suit." />
+  <meta name="description" content="Thợ Mỏ Địa Tầng 3D - Chinh phục nhiều hầm mỏ nhiều tầng, quái vật & Boss, 4 nhân vật với 3 kỹ năng, nâng cấp vũ khí và cấp độ giảm Oxi." />
   <link rel="icon" type="image/svg+xml" href="../images/hub/logo-deep-miner.svg" />
   <link rel="stylesheet" href="../styles/tailwind.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../js/dm-data.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     /* ===== Self-contained CSS (zero reliance on missing Tailwind classes) ===== */
@@ -339,6 +340,59 @@
     ::-webkit-scrollbar-thumb { background: #333845; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #ff5722; }
 
+    /* Vitals additions: HP, XP, Level, Boss Bar, World HP bars */
+    #hud-hp-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #fb7185); transition: width 0.1s linear; }
+    #hud-xp-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #a855f7, #38bdf8); transition: width 0.15s ease; }
+    .lbl-red { color: #f87171; } .lbl-purple { color: #c084fc; }
+    .lv-badge { font-size: 10px; font-weight: 900; color: #fde047; padding: 1px 5px; border-radius: 6px; background: rgba(234,179,8,0.16); border: 1px solid rgba(250,204,21,0.35); }
+    .o2-bonus-tag { font-size: 9px; font-weight: 800; color: #38bdf8; }
+    #hud-objective { font-size: 10px; font-weight: 800; color: #fcd34d; padding: 1px 6px; border-radius: 99px; background: rgba(245,158,11,0.16); border: 1px solid rgba(251,191,36,0.35); white-space: nowrap; }
+    #hud-objective.obj-done { color: #34d399; background: rgba(16,185,129,0.18); border-color: rgba(52,211,153,0.45); }
+
+    /* Boss HP Bar */
+    #boss-hud {
+      position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: 50%; transform: translateX(-50%);
+      z-index: 32; pointer-events: none; min-width: 260px; max-width: min(460px, 72vw); width: 42vw;
+      padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.6);
+      background: rgba(22,8,10,0.9); box-shadow: 0 6px 24px rgba(239,68,68,0.35);
+    }
+    .boss-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+    #boss-name { font-size: 12px; font-weight: 900; color: #fecaca; white-space: nowrap; }
+    #boss-hp-text { font-size: 10px; font-weight: 800; color: #fca5a5; }
+    .boss-track { width: 100%; height: 9px; border-radius: 99px; background: rgba(0,0,0,0.85); overflow: hidden; border: 1px solid rgba(248,113,113,0.45); }
+    #boss-hp-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #dc2626, #f97316); transition: width 0.12s linear; }
+
+    /* World Monster HP bar */
+    .mob-hp-wrap { position: absolute; pointer-events: none; transform: translate(-50%, -100%); z-index: 22; width: 46px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .mob-hp-name { font-size: 9px; font-weight: 800; color: #f1f5f9; text-shadow: 0 1px 4px #000; white-space: nowrap; }
+    .mob-hp-track { width: 44px; height: 5px; background: rgba(0,0,0,0.85); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
+    .mob-hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #fb923c); }
+
+    /* Skill Bar cooldown overlay */
+    .hotbar-btn.skill-btn { border-color: rgba(56,189,248,0.4); background: rgba(14,22,36,0.92); overflow: hidden; min-width: 62px; }
+    .hotbar-btn.skill-btn.on-cd { opacity: 0.6; filter: grayscale(0.45); }
+    .hb-cd { position: absolute; inset: 0; background: rgba(0,0,0,0.68); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #fff; border-radius: 10px; pointer-events: none; }
+    .hb-o2 { position: absolute; top: 3px; right: 4px; font-size: 8px; font-weight: 800; color: #67e8f9; }
+    .hotbar-sep { width: 1px; height: 34px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
+
+    /* Character Roster & Mine Selector Cards */
+    .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .char-card { padding: 10px; display: flex; flex-direction: column; gap: 6px; border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px; background: rgba(18,21,30,0.94); }
+    .char-card.char-selected { border-color: #f97316; box-shadow: 0 0 18px rgba(249,115,22,0.28); }
+    .char-card.char-locked { opacity: 0.72; }
+    .char-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .char-avatar { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.2); }
+    .char-stats { display: flex; flex-wrap: wrap; gap: 5px; font-size: 9.5px; color: #cbd5e1; }
+    .stat-pill { padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.07); font-weight: 700; }
+    .skill-mini { display: flex; align-items: flex-start; gap: 6px; padding: 4px 6px; border-radius: 7px; background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.06); font-size: 9.5px; line-height: 1.25; }
+    .skill-mini-key { font-weight: 900; color: #38bdf8; font-size: 9px; padding: 1px 4px; border-radius: 4px; background: rgba(56,189,248,0.15); flex-shrink: 0; }
+    .badge-ok { font-size: 9px; font-weight: 800; color: #34d399; padding: 2px 6px; border-radius: 99px; background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.4); }
+    .badge-lock { font-size: 9px; font-weight: 800; color: #fca5a5; padding: 2px 6px; border-radius: 99px; background: rgba(239,68,68,0.18); border: 1px solid rgba(248,113,113,0.4); }
+    .mine-card { padding: 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px; background: rgba(18,21,30,0.94); }
+    .mine-card.mine-active { border-color: #f97316; }
+    .mine-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 9.5px; color: #cbd5e1; margin-top: 4px; }
+    .unlock-banner { margin-top: 10px; padding: 10px; border-radius: 11px; background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(168,85,247,0.22)); border: 1px solid rgba(250,204,21,0.6); text-align: center; }
+
     /* ===== Responsive Compact Landscape (640x360 - 915x412) ===== */
     @media (max-height: 520px), (max-width: 900px) {
       #hud-top { padding: 6px 8px 0; gap: 6px; }
@@ -346,24 +400,25 @@
       #minimap-canvas { width: 84px; height: 84px; border-radius: 6px; }
       .radar-tip { font-size: 8px; }
       #hud-top-main { gap: 5px; }
-      #hud-vitals { gap: 6px; padding: 4px 8px; font-size: 10px; min-height: 29px; border-radius: 9px; }
-      #hud-depth { font-size: 11.5px; }
-      #hud-stratum, .v-stab, .v-sep-hide { display: none; }
-      .vital-track { width: 42px; height: 6px; }
-      .v-bar-lbl, .v-val { font-size: 9.5px; }
-      #hud-money { font-size: 11.5px; }
+      #hud-vitals { gap: 5px; padding: 4px 7px; font-size: 10px; min-height: 28px; border-radius: 9px; }
+      #hud-depth { font-size: 11px; }
+      #hud-stratum, .v-stab, .v-sep-hide, .o2-bonus-tag { display: none; }
+      .vital-track { width: 38px; height: 6px; }
+      .v-bar-lbl, .v-val { font-size: 9px; }
+      #hud-money { font-size: 11px; }
       .hub-link { padding: 4px 7px; font-size: 10px; border-radius: 8px; }
       .top-tool-btn { padding: 4px 6px; font-size: 10px; border-radius: 8px; }
       #outpost-prompt { top: calc(env(safe-area-inset-top, 0px) + 40px); padding: 4px 8px; gap: 6px; }
       .prompt-text { font-size: 10px; }
+      #boss-hud { top: calc(env(safe-area-inset-top, 0px) + 38px); min-width: 210px; padding: 4px 9px; }
       #hud-bottom { bottom: 6px; gap: 4px; }
-      .hotbar-btn { min-width: 48px; padding: 4px 5px; border-radius: 9px; }
+      .hotbar-btn, .hotbar-btn.skill-btn { min-width: 48px; padding: 4px 5px; border-radius: 9px; }
       .hb-icon { font-size: 15px; }
       .hb-label { font-size: 8px; }
       .hb-qty { font-size: 9px; }
     }
-    @media (max-width: 560px) {
-      .menu-grid, #gadgets-list, #strata-list { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .menu-grid, #gadgets-list, #strata-list, .roster-grid { grid-template-columns: 1fr; }
       .menu-actions { flex-direction: column; }
     }
     /* Clean fallback layout when browser stays upright portrait (e.g. iOS Safari) */
@@ -410,43 +465,63 @@
     <div id="hud-top-main">
       <!-- Single Horizontal Vitals Row -->
       <div id="hud-vitals" class="glass-panel">
-        <span id="hud-depth">-20m</span>
-        <span id="hud-stratum">Tầng 1</span>
+        <span id="hud-depth">Tầng 1/3</span>
+        <span id="hud-stratum">Hầm Than Cổ</span>
+        <span id="hud-objective">Quái: 0/2</span>
+        <span class="v-sep"></span>
+        <div class="v-bar-item">
+          <span class="v-bar-lbl lbl-red">HP</span>
+          <div class="vital-track"><div id="hud-hp-bar"></div></div>
+          <span id="hud-hp-val" class="v-val">120</span>
+        </div>
         <span class="v-sep"></span>
         <div id="hud-o2-wrap" class="v-bar-item">
           <span class="v-bar-lbl lbl-cyan">O₂</span>
           <div class="vital-track"><div id="hud-o2-bar"></div></div>
-          <span id="hud-o2-val" class="v-val">100/100</span>
+          <span id="hud-o2-val" class="v-val">100</span>
+          <span id="hud-o2-bonus" class="o2-bonus-tag"></span>
+        </div>
+        <span class="v-sep"></span>
+        <div class="v-bar-item">
+          <span class="lv-badge" id="hud-lv">Lv.1</span>
+          <div class="vital-track" style="width:36px;"><div id="hud-xp-bar"></div></div>
         </div>
         <span class="v-sep"></span>
         <div class="v-bar-item">
           <span class="v-bar-lbl lbl-amber">🎒</span>
-          <div class="vital-track"><div id="hud-cargo-bar"></div></div>
-          <span id="hud-cargo-val" class="v-val">0/24kg</span>
+          <span id="hud-cargo-val" class="v-val">0/26</span>
+          <div class="vital-track" style="width:30px;display:none;"><div id="hud-cargo-bar"></div></div>
         </div>
         <span class="v-sep"></span>
-        <span class="v-bar-lbl">⛏ <b id="hud-drill-tier" class="lbl-orange">Cấp 1</b></span>
-        <span class="v-sep"></span>
         <span id="hud-money">$150</span>
-        <span class="v-sep v-sep-hide"></span>
-        <span class="v-stab">Địa chất: <b id="hud-stability" class="lbl-emerald">Ổn định</b></span>
       </div>
 
       <!-- Compact Top-Right Utility Buttons -->
       <div id="hud-right">
         <a href="../index.html" class="hub-link" title="Về GameHub">← Hub</a>
-        <button id="btn-autodrill" class="btn-ghost top-tool-btn" title="Bật/Tắt Tự Động Khoan">Auto: BẬT</button>
-        <button id="btn-toggle-map" class="btn-ghost top-tool-btn" title="Ẩn/Hiện Radar">🗺️</button>
+        <button id="btn-hud-chars" class="btn-ghost top-tool-btn" title="Nhân Vật">👤</button>
+        <button id="btn-hud-mines" class="btn-ghost top-tool-btn" title="Chọn Mỏ">🗺️</button>
+        <button id="btn-autodrill" class="btn-ghost top-tool-btn" title="Bật/Tắt Tự Động Đào">Auto: BẬT</button>
+        <button id="btn-toggle-map" class="btn-ghost top-tool-btn" title="Ẩn/Hiện Radar">📡</button>
         <button id="btn-toggle-pad" class="btn-ghost top-tool-btn" title="Ẩn/Hiện phím điều khiển ảo">🎮</button>
         <button id="btn-ctrl-settings" class="btn-ghost top-tool-btn" title="Cài đặt phím điều khiển">⚙️</button>
         <button id="btn-mute" class="btn-ghost top-tool-btn" title="Âm thanh">🔊</button>
       </div>
     </div>
 
-    <!-- Outpost Prompt (below single top row) -->
+    <!-- Boss HP Bar (shown on final floor of a mine) -->
+    <div id="boss-hud" class="dm-hidden">
+      <div class="boss-head">
+        <span id="boss-name">🪨 Hộ Vệ Đá Cổ</span>
+        <span id="boss-hp-text">460 / 460</span>
+      </div>
+      <div class="boss-track"><div id="boss-hp-bar"></div></div>
+    </div>
+
+    <!-- Outpost / Portal Prompt -->
     <div id="outpost-prompt" class="glass-panel dm-hidden">
       <span class="ping-dot"></span>
-      <span class="prompt-text">Trạm Thang Máy <kbd class="prompt-kbd">E</kbd></span>
+      <span id="prompt-label" class="prompt-text">Trạm Thang Máy <kbd class="prompt-kbd">E</kbd></span>
       <button id="btn-open-outpost" class="btn-fire">Mở Trạm</button>
     </div>
   </div>
@@ -470,7 +545,7 @@
     <div id="action-zone">
       <button id="act-cam-l" class="touch-btn" aria-label="Xoay camera trái">↺</button>
       <button id="act-cam-r" class="touch-btn" aria-label="Xoay camera phải">↻</button>
-      <button id="act-drill" class="touch-btn" aria-label="Giữ để khoan"><span style="font-size:20px;line-height:1;">⛏️</span><span>KHOAN</span></button>
+      <button id="act-drill" class="touch-btn" aria-label="Giữ để đào / đánh"><span style="font-size:20px;line-height:1;">⚔️</span><span>ĐÁNH</span></button>
       <button id="act-outpost" class="touch-btn" aria-label="Mở trạm thang máy">🏭 TRẠM [E]</button>
     </div>
   </div>
@@ -519,22 +594,26 @@
     </div>
   </div>
 
-  <!-- BOTTOM HOTBAR (5 Tactical Gadgets) -->
+  <!-- BOTTOM HOTBAR: 3 Character Skills + 3 Practical Utility Items (NO bombs/flares) -->
   <div id="hud-bottom" class="dm-hidden">
-    <button onclick="useGadget('pillar')" class="hotbar-btn" title="Đặt Cột Chống & Đèn chống sập đá">
-      <span class="hb-key">1</span><span class="hb-icon">🏗️</span><span class="hb-label">Cột Chống</span><span id="qty-pillar" class="hb-qty">3</span>
+    <button id="skill-btn-0" onclick="useSkill(0)" class="hotbar-btn skill-btn" title="Kỹ năng 1">
+      <span class="hb-key">1</span><span class="hb-o2" id="skill-o2-0"></span><span class="hb-icon" id="skill-icon-0">🌀</span><span class="hb-label" id="skill-name-0">Skill 1</span><span class="hb-cd dm-hidden" id="skill-cd-0"></span>
     </button>
-    <button onclick="useGadget('dynamite')" class="hotbar-btn" title="Ném Thuốc Nổ phá đá cứng & vách ngăn">
-      <span class="hb-key">2</span><span class="hb-icon">🧨</span><span class="hb-label">Thuốc Nổ</span><span id="qty-dynamite" class="hb-qty">2</span>
+    <button id="skill-btn-1" onclick="useSkill(1)" class="hotbar-btn skill-btn" title="Kỹ năng 2">
+      <span class="hb-key">2</span><span class="hb-o2" id="skill-o2-1"></span><span class="hb-icon" id="skill-icon-1">⚡</span><span class="hb-label" id="skill-name-1">Skill 2</span><span class="hb-cd dm-hidden" id="skill-cd-1"></span>
     </button>
-    <button onclick="useGadget('radar')" class="hotbar-btn" title="Quét Radar 3D phát hiện quặng & nguy hiểm">
-      <span class="hb-key">3</span><span class="hb-icon">📡</span><span class="hb-label">Radar 3D</span><span id="qty-radar" class="hb-qty">2</span>
+    <button id="skill-btn-2" onclick="useSkill(2)" class="hotbar-btn skill-btn" title="Kỹ năng 3">
+      <span class="hb-key">3</span><span class="hb-o2" id="skill-o2-2"></span><span class="hb-icon" id="skill-icon-2">🫧</span><span class="hb-label" id="skill-name-2">Skill 3</span><span class="hb-cd dm-hidden" id="skill-cd-2"></span>
     </button>
+    <span class="hotbar-sep"></span>
     <button onclick="useGadget('o2pack')" class="hotbar-btn" title="Hồi ngay +45% Oxi">
-      <span class="hb-key">4</span><span class="hb-icon">🫧</span><span class="hb-label">Bình O₂</span><span id="qty-o2pack" class="hb-qty">1</span>
+      <span class="hb-key">4</span><span class="hb-icon">🫧</span><span class="hb-label">Bình O₂</span><span id="qty-o2pack" class="hb-qty">2</span>
+    </button>
+    <button onclick="useGadget('pillar')" class="hotbar-btn" title="Đặt Cột Chống & Đèn chống sập đá">
+      <span class="hb-key">5</span><span class="hb-icon">🏗️</span><span class="hb-label">Cột Chống</span><span id="qty-pillar" class="hb-qty">2</span>
     </button>
     <button onclick="useGadget('warp')" class="hotbar-btn" title="Dịch chuyển tức thì về Trạm Thang Máy">
-      <span class="hb-key">5</span><span class="hb-icon">⚡</span><span class="hb-label">Dịch Chuyển</span><span id="qty-warp" class="hb-qty">1</span>
+      <span class="hb-key">6</span><span class="hb-icon">⚡</span><span class="hb-label">Về Trạm</span><span id="qty-warp" class="hb-qty">1</span>
     </button>
   </div>
 
@@ -546,7 +625,7 @@
           <div class="menu-logo">⛏️</div>
           <div>
             <h1 class="menu-title">THỢ MỎ ĐỊA TẦNG <span style="color:#f97316;">3D</span></h1>
-            <p class="menu-sub">Khám phá hang động 3D hữu cơ • 4 Địa tầng • Chiến thuật sinh tồn</p>
+            <p class="menu-sub">4 Hầm Mỏ • Quái Vật & Boss • 4 Nhân Vật × 3 Kỹ Năng • Vũ Khí</p>
           </div>
         </div>
         <a href="../index.html" class="hub-link">← Hub</a>
@@ -554,43 +633,45 @@
 
       <div class="menu-grid">
         <div class="card-dark">
-          <div class="menu-card-title lbl-orange">🎯 Nhiệm Vụ Chính</div>
-          Khai thác quặng, nâng cấp mũi khoan để mở khóa <b>4 địa tầng (-20m → -120m)</b>, phá hủy <b>Lõi Cổ Đại</b> ở tầng 4 và mang về Trạm.
+          <div class="menu-card-title lbl-orange">🎯 Xuống Tầng & Boss</div>
+          Đào quặng & diệt quái để mở <b>Cổng Xuống Tầng</b>. Mỗi mỏ có số tầng khác nhau (3→6), tầng cuối là <b>Đấu Trường Boss</b>.
         </div>
         <div class="card-dark">
-          <div class="menu-card-title lbl-cyan">🎮 Điều Khiển Mượt Mà</div>
-          <b>WASD / Mũi tên / Joystick</b>: Di chuyển 360°<br/>
-          <b>Space / Chuột Trái / KHOAN</b>: Khoan quặng<br/>
-          <b>Chuột Phải / Q-E / ↺↻</b>: Xoay camera
+          <div class="menu-card-title lbl-cyan">🎮 Điều Khiển</div>
+          <b>WASD / Joystick</b>: Di chuyển 360°<br/>
+          <b>Space / Chuột Trái / ĐÁNH</b>: Đào & Đánh<br/>
+          <b>1–3</b>: Kỹ năng • <b>4–6</b>: Vật phẩm • <b>E</b>: Trạm/Cổng
         </div>
         <div class="card-dark">
-          <div class="menu-card-title lbl-amber">🏗️ Sinh Tồn Chiến Thuật</div>
-          Oxi tụt nhanh hơn ở tầng sâu & khí độc. Dùng <b>Cột Chống [1]</b> để chặn sập đá và chiếu sáng hang động.
+          <div class="menu-card-title lbl-amber">⚔️ Vũ Khí & Cấp Độ</div>
+          Mua <b>Vũ Khí</b> tại Trạm để đào nhanh & đánh mạnh hơn. Lên cấp tăng HP/ATK và <b>giảm tiêu hao O₂</b>!
         </div>
         <div class="card-dark">
-          <div class="menu-card-title lbl-emerald">⚡ Công Cụ & Nâng Cấp</div>
-          Phím <b>1–5</b> kích hoạt công cụ. Đứng trên <b>Trạm Thang Máy</b> nhấn <b>E / TRẠM</b> để bán quặng & nâng cấp.
+          <div class="menu-card-title lbl-emerald">👤 Mở Khóa Nhân Vật</div>
+          1 thợ mỏ khởi đầu + <b>3 nhân vật mới</b>. Phá đảo Boss của bất kỳ mỏ nào để <b>mở khóa ngẫu nhiên</b> nhân vật còn khóa!
         </div>
       </div>
 
-      <div class="menu-actions">
-        <button id="btn-start-new" class="btn-fire">BẮT ĐẦU KHAI THÁC</button>
-        <button id="btn-continue" class="btn-ghost dm-hidden">TIẾP TỤC LƯU CŨ</button>
+      <div class="menu-actions" style="flex-wrap:wrap;">
+        <button id="btn-start-new" class="btn-fire" style="min-width:140px;">BẮT ĐẦU</button>
+        <button id="btn-continue" class="btn-ghost dm-hidden" style="min-width:120px;">TIẾP TỤC</button>
+        <button id="btn-menu-chars" class="btn-ghost" style="min-width:110px;">👤 NHÂN VẬT</button>
+        <button id="btn-menu-mines" class="btn-ghost" style="min-width:110px;">🗺️ CHỌN MỎ</button>
       </div>
     </div>
   </div>
 
-  <!-- OUTPOST MODAL (Sell / Upgrades / Gadgets / Elevator) -->
+  <!-- OUTPOST MODAL (Sell / Weapons / Upgrades / Mines) -->
   <div id="outpost-modal" class="modal-backdrop dm-hidden">
     <div class="glass-panel outpost-card">
       <div class="outpost-head">
         <div>
-          <h2 class="outpost-title">🏭 TRẠM KHAI THÁC & THANG MÁY ĐỊA TẦNG</h2>
-          <p class="outpost-sub">Oxi đã được nạp đầy 100% • Tiến trình tự động lưu</p>
+          <h2 class="outpost-title">🏭 TRẠM KHAI THÁC & CỬA HÀNG VŨ KHÍ</h2>
+          <p class="outpost-sub">HP & Oxi đã hồi 100% • Tiến trình tự động lưu</p>
         </div>
         <div class="outpost-head-right">
           <div style="text-align:right;">
-            <div style="font-size:9px;color:#9ca3af;text-transform:uppercase;font-weight:700;">Ngân sách</div>
+            <div style="font-size:9px;color:#9ca3af;text-transform:uppercase;font-weight:700;">Vàng</div>
             <div id="shop-money">$150</div>
           </div>
           <button id="btn-close-outpost" class="btn-ghost">✕</button>
@@ -598,50 +679,104 @@
       </div>
 
       <div class="outpost-tabs">
-        <button id="tab-sell" onclick="switchTab('sell')" class="tab-btn tab-active">💰 Bán Quặng & Công Cụ</button>
-        <button id="tab-upgrade" onclick="switchTab('upgrade')" class="tab-btn">⚙️ Nâng Cấp Exo-Suit</button>
-        <button id="tab-elevator" onclick="switchTab('elevator')" class="tab-btn">🛗 Thang Máy Địa Tầng</button>
+        <button id="tab-sell" onclick="switchTab('sell')" class="tab-btn tab-active">💰 Quặng & Hỗ Trợ</button>
+        <button id="tab-weapons" onclick="switchTab('weapons')" class="tab-btn">⚔️ Vũ Khí</button>
+        <button id="tab-upgrade" onclick="switchTab('upgrade')" class="tab-btn">⚙️ Trang Bị</button>
+        <button id="tab-mines" onclick="switchTab('mines')" class="tab-btn">🗺️ Chọn Mỏ</button>
       </div>
 
       <div class="outpost-body">
         <div id="panel-sell">
-          <div class="card-dark" style="padding:12px;margin-bottom:12px;">
+          <div class="card-dark" style="padding:12px;margin-bottom:10px;">
             <div class="cargo-head">
-              <h3 class="section-title lbl-amber" style="margin:0;">🎒 Quặng Trong Khoang Chứa</h3>
+              <h3 class="section-title lbl-amber" style="margin:0;">🎒 Quặng Trong Ba Lô</h3>
               <button id="btn-sell-all" class="btn-fire">Bán Tất Cả (+$0)</button>
             </div>
             <div id="cargo-list"></div>
           </div>
           <div>
-            <h3 class="section-title lbl-orange">🛠️ Mua Công Cụ Chiến Thuật</h3>
+            <h3 class="section-title lbl-orange">🛠️ Vật Phẩm Hỗ Trợ</h3>
             <div id="gadgets-list"></div>
           </div>
+        </div>
+
+        <div id="panel-weapons" class="dm-hidden">
+          <p style="margin:0 0 8px;font-size:11.5px;color:#9ca3af;">Vũ khí tăng cả <b>sức đào quặng</b> (đào nhanh hơn) lẫn <b>sát thương & tầm đánh</b> quái vật/Boss.</p>
+          <div id="weapons-list" class="roster-grid"></div>
         </div>
 
         <div id="panel-upgrade" class="dm-hidden">
           <div id="upgrades-list"></div>
         </div>
 
-        <div id="panel-elevator" class="dm-hidden">
-          <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">Chọn địa tầng bạn muốn di chuyển xuống. Nâng cấp <b>Mũi Khoan</b> để mở khóa các tầng sâu hơn.</p>
+        <div id="panel-mines" class="dm-hidden">
+          <p style="margin:0 0 8px;font-size:11.5px;color:#9ca3af;">Mỗi hầm mỏ có số tầng khác nhau. Hạ Boss ở tầng cuối để nhận thưởng lớn & <b>mở khóa nhân vật mới</b>.</p>
           <div id="strata-list"></div>
         </div>
       </div>
 
       <div class="outpost-foot">
-        <button id="btn-reset-save">Xóa lưu & chơi lại</button>
-        <button id="btn-close-outpost-2" class="btn-fire">Quay lại hang động [E]</button>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button id="btn-reset-save">Xóa lưu & chơi lại</button>
+          <button id="btn-outpost-chars" class="btn-ghost" style="padding:5px 10px;font-size:11px;">👤 Nhân Vật</button>
+        </div>
+        <button id="btn-close-outpost-2" class="btn-fire">Quay lại hang [E]</button>
       </div>
     </div>
   </div>
 
-  <!-- EVENT MODAL (Rescue / Victory — No window.alert) -->
+  <!-- CHARACTERS ROSTER MODAL -->
+  <div id="characters-modal" class="modal-backdrop dm-hidden">
+    <div class="glass-panel outpost-card" style="max-width:720px;border-color:rgba(168,85,247,0.5);">
+      <div class="outpost-head">
+        <div>
+          <h2 class="outpost-title">👤 DANH SÁCH NHÂN VẬT</h2>
+          <p class="outpost-sub" id="chars-lv-summary">Lv.1 • Giảm tiêu hao O₂: 0% • Mở khóa thêm bằng cách hạ Boss mỏ</p>
+        </div>
+        <button id="btn-close-chars" class="btn-ghost" style="width:30px;height:30px;font-size:14px;">✕</button>
+      </div>
+      <div class="outpost-body">
+        <div id="characters-grid" class="roster-grid"></div>
+      </div>
+      <div class="outpost-foot" style="justify-content:flex-end;">
+        <button id="btn-close-chars-2" class="btn-fire" style="padding:6px 14px;font-size:11.5px;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINE SELECTOR MODAL -->
+  <div id="mine-modal" class="modal-backdrop dm-hidden">
+    <div class="glass-panel outpost-card" style="max-width:700px;border-color:rgba(56,189,248,0.5);">
+      <div class="outpost-head">
+        <div>
+          <h2 class="outpost-title">🗺️ CHỌN HẦM MỎ</h2>
+          <p class="outpost-sub">Mỗi mỏ có số tầng khác nhau — Tầng cuối là Đấu Trường Boss</p>
+        </div>
+        <div class="outpost-head-right">
+          <div style="text-align:right;">
+            <div style="font-size:9px;color:#9ca3af;text-transform:uppercase;font-weight:700;">Vàng</div>
+            <div id="mine-modal-gold" style="font-size:14px;font-weight:900;color:#34d399;">$150</div>
+          </div>
+          <button id="btn-close-mines" class="btn-ghost" style="width:30px;height:30px;font-size:14px;">✕</button>
+        </div>
+      </div>
+      <div class="outpost-body">
+        <div id="mine-modal-grid" class="roster-grid"></div>
+      </div>
+      <div class="outpost-foot" style="justify-content:flex-end;">
+        <button id="btn-close-mines-2" class="btn-fire" style="padding:6px 14px;font-size:11.5px;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT MODAL (Rescue / Victory / Character Unlock) -->
   <div id="event-modal" class="modal-backdrop dm-hidden">
-    <div class="glass-panel event-card">
+    <div class="glass-panel event-card" style="max-width:420px;">
       <div id="event-icon" style="font-size:44px;margin-bottom:8px;">🚨</div>
-      <h2 id="event-title" style="margin:0 0 8px;font-size:20px;font-weight:900;color:#fff;">THÔNG BÁO</h2>
-      <p id="event-desc" style="margin:0 0 18px;font-size:13px;color:#d1d5db;line-height:1.5;"></p>
-      <div class="event-actions">
+      <h2 id="event-title" style="margin:0 0 8px;font-size:19px;font-weight:900;color:#fff;">THÔNG BÁO</h2>
+      <div id="event-desc" style="margin:0 0 14px;font-size:12.5px;color:#d1d5db;line-height:1.5;"></div>
+      <div id="event-extra" class="dm-hidden"></div>
+      <div class="event-actions" style="margin-top:12px;">
         <button id="event-btn-1" class="btn-fire">Tiếp tục</button>
         <button id="event-btn-2" class="btn-ghost dm-hidden">Chơi mới</button>
       </div>
@@ -651,89 +786,28 @@
 
 <script>
 /* ============================================================================
-   THỢ MỎ ĐỊA TẦNG 3D — ORGANIC 3D SUBTERRANEAN MINING GAME
-   Zero stacked cubes • Smooth 360° XZ physics • Zero jitter • Full Three.js
+   THỢ MỎ ĐỊA TẦNG 3D — MULTI-MINE • MONSTERS • BOSS • 4 CHARS • WEAPONS
+   Powered by window.DM_DATA (../js/dm-data.js)
    ============================================================================ */
-
-const SAVE_KEY = 'deep_miner_organic_3d_v1';
+const DM = window.DM_DATA;
+const SAVE_KEY = 'deep_miner_organic_3d_v2';
+const LEGACY_SAVE_KEY = 'deep_miner_organic_3d_v1';
 const CAVERN_RADIUS = 38;
 const OUTPOST_RADIUS = 4.5;
 
-// 4 Depth Strata Configuration
-const STRATA = [
-  {
-    id: 0, depth: -20, name: 'Tầng 1: Hang Đất Đá', reqTier: 1,
-    floorColor: 0x3b2f26, rockColor: 0x52453b, archColor: 0x3e332b, fogColor: 0x110e0d, ambient: 0x4a3f38,
-    emberColor: 0xffd8b0, seamColor: 0x8b5a2b, seamOpacity: 0.22,
-    o2Mult: 1.0, stability: 'Ổn định', caveInRate: 0,
-    ores: ['coal', 'copper', 'iron'], gasCount: 0, lavaCount: 0,
-    desc: 'Địa chất ổn định, thích hợp làm quen với Than, Đồng và Sắt.'
-  },
-  {
-    id: 1, depth: -50, name: 'Tầng 2: Hang Đá Vôi', reqTier: 2,
-    floorColor: 0x2c333d, rockColor: 0x454f5e, archColor: 0x2f3845, fogColor: 0x0b1017, ambient: 0x364454,
-    emberColor: 0x6ee7b7, seamColor: 0x0ea5e9, seamOpacity: 0.34,
-    o2Mult: 1.45, stability: 'Trung bình', caveInRate: 0.25,
-    ores: ['iron', 'silver', 'gold'], gasCount: 5, lavaCount: 0,
-    desc: 'Xuất hiện túi khí độc xanh (rút Oxi x3) và các mạch Bạc, Vàng.'
-  },
-  {
-    id: 2, depth: -85, name: 'Tầng 3: Hắc Diện Thạch', reqTier: 3,
-    floorColor: 0x1d1c29, rockColor: 0x2e2c40, archColor: 0x221f33, fogColor: 0x090812, ambient: 0x383252,
-    emberColor: 0xc084fc, seamColor: 0x7c3aed, seamOpacity: 0.5,
-    o2Mult: 1.9, stability: 'Nguy hiểm', caveInRate: 0.65,
-    ores: ['gold', 'emerald', 'diamond'], gasCount: 4, lavaCount: 0,
-    desc: 'Trần hang áp suất cao dễ sập đá! Chứa Ngọc Lục Bảo & Kim Cương.'
-  },
-  {
-    id: 3, depth: -120, name: 'Tầng 4: Lõi Dung Nham', reqTier: 4,
-    floorColor: 0x291512, rockColor: 0x3d1e19, archColor: 0x2e1510, fogColor: 0x140705, ambient: 0x59261b,
-    emberColor: 0xff6a1a, seamColor: 0xff4500, seamOpacity: 0.72,
-    o2Mult: 2.35, stability: 'Cực kỳ bất ổn', caveInRate: 0.9,
-    ores: ['diamond', 'uranium'], gasCount: 0, lavaCount: 6, hasCore: true,
-    desc: 'Hồ dung nham rực cháy và Lõi Cổ Đại khổng lồ cần khai thác!'
-  }
-];
-
-const ORE_DEFS = {
-  coal:    { name: 'Than Đá',      color: 0x27272a, emissive: 0x111115, hp: 32,  tier: 1, val: 22,   wt: 1 },
-  copper:  { name: 'Quặng Đồng',   color: 0xd97736, emissive: 0x7c2d12, hp: 42,  tier: 1, val: 38,   wt: 2 },
-  iron:    { name: 'Quặng Sắt',    color: 0xcbd5e1, emissive: 0x475569, hp: 55,  tier: 1, val: 58,   wt: 3 },
-  silver:  { name: 'Quặng Bạc',    color: 0xe2e8f0, emissive: 0x64748b, hp: 82,  tier: 2, val: 105,  wt: 3 },
-  gold:    { name: 'Quặng Vàng',   color: 0xfacc15, emissive: 0xa16207, hp: 105, tier: 2, val: 175,  wt: 4 },
-  emerald: { name: 'Ngọc Lục Bảo', color: 0x10b981, emissive: 0x065f46, hp: 145, tier: 3, val: 310,  wt: 3 },
-  diamond: { name: 'Kim Cương',    color: 0x38bdf8, emissive: 0x0284c7, hp: 185, tier: 3, val: 490,  wt: 2 },
-  uranium: { name: 'Uranium',      color: 0x84cc16, emissive: 0x4d7c0f, hp: 230, tier: 4, val: 780,  wt: 5 },
-  core:    { name: 'Lõi Cổ Đại',   color: 0xff5722, emissive: 0xff3d00, hp: 360, tier: 4, val: 5000, wt: 6 },
-  barrier: { name: 'Vách Đá Cứng', color: 0x64748b, emissive: 0x1e293b, hp: 90,  tier: 1, val: 0,    wt: 0 }
-};
-
+const ORE_DEFS = DM.ORES;
+const UPGRADE_DEFS = DM.UPGRADES;
 const GADGET_SHOP = [
-  { id: 'pillar',   name: 'Cột Chống & Đèn', icon: '🏗️', price: 40,  desc: 'Ổn định địa chất bán kính 11m chống sập đá + chiếu sáng hang.' },
-  { id: 'dynamite', name: 'Thuốc Nổ Địa Chấn',icon: '🧨', price: 65,  desc: 'Nổ sau 2s phá hủy mọi vách đá & quặng vượt cấp trong bán kính 6m.' },
-  { id: 'radar',    name: 'Radar Địa Chấn',  icon: '📡', price: 45,  desc: 'Phát sóng sonar 3D hiển thị mọi mạch quặng & nguy hiểm trong 8s.' },
-  { id: 'o2pack',   name: 'Bình Oxi Khẩn Cấp',icon: '🫧', price: 55,  desc: 'Hồi ngay lập tức +45% Oxi ở bất kỳ đâu.' },
-  { id: 'warp',     name: 'Dịch Chuyển',     icon: '⚡', price: 130, desc: 'Dịch chuyển tức thì về Trạm Thang Máy giữ nguyên 100% quặng.' }
-];
-
-const UPGRADE_DEFS = [
-  { id: 'drill',   name: 'Mũi Khoan Plasma', icon: '🔩', base: 110, max: 5,
-    desc: lv => `Cấp mũi khoan: ${Math.min(4, lv)} (Mở khóa Tầng ${Math.min(4, lv)}) • Sát thương: ${32 + (lv-1)*24}/s` },
-  { id: 'oxygen',  name: 'Bình Oxi Áp Suất', icon: '🫧', base: 90,  max: 6,
-    desc: lv => `Oxi tối đa: ${100 + (lv-1)*40} • Kháng áp suất +${(lv-1)*10}%` },
-  { id: 'cargo',   name: 'Khoang Chứa Quặng',icon: '🎒', base: 85,  max: 6,
-    desc: lv => `Sức chứa: ${24 + (lv-1)*14} kg • Giảm chậm khi mang nặng` },
-  { id: 'exo',     name: 'Động Cơ Exo-Suit', icon: '🚀', base: 95,  max: 5,
-    desc: lv => `Tốc độ di chuyển: ${(7.2 * (1 + (lv-1)*0.12)).toFixed(1)} m/s` },
-  { id: 'lamp',    name: 'Đèn Mũ & Radar',   icon: '🔦', base: 90,  max: 5,
-    desc: lv => `Tầm chiếu sáng: ${12 + (lv-1)*3}m • Bán kính Radar: ${22 + (lv-1)*5}m` }
+  { id: 'o2pack', name: 'Bình Oxi Khẩn Cấp', icon: '🫧', price: 55,  desc: 'Hồi ngay +45% Oxi ở bất kỳ đâu.' },
+  { id: 'pillar', name: 'Cột Chống & Đèn',   icon: '🏗️', price: 45,  desc: 'Chống sập đá bán kính 11m và chiếu sáng hang.' },
+  { id: 'warp',   name: 'Dịch Chuyển Về Trạm',icon: '⚡', price: 110, desc: 'Dịch chuyển tức thì về Trạm Thang Máy giữ 100% quặng.' }
 ];
 
 /* ============================================================================
    WEB AUDIO SYNTHESIZER
    ============================================================================ */
 class AudioEngine {
-  constructor() { this.ctx = null; this.muted = false; this.lastDrill = 0; }
+  constructor() { this.ctx = null; this.muted = false; this.lastDrill = 0; this.lastHit = 0; }
   init() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -746,8 +820,7 @@ class AudioEngine {
     this.init();
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    const o = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(f1, t);
     o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
@@ -760,17 +833,23 @@ class AudioEngine {
     const now = performance.now();
     if (now - this.lastDrill < 95) return;
     this.lastDrill = now;
-    this.tone(130 + Math.random()*35, 65, 0.08, 'sawtooth', 0.05);
+    this.tone(130 + Math.random()*35, 65, 0.08, 'sawtooth', 0.045);
   }
-  shatter() { this.tone(210, 55, 0.16, 'triangle', 0.12); }
-  pickup(val) { const b = Math.min(920, 440 + val * 0.6); this.tone(b, b*1.4, 0.14, 'sine', 0.11); }
-  sonar() { this.tone(480, 1100, 0.45, 'sine', 0.12); }
-  boom() { this.tone(120, 26, 0.55, 'sawtooth', 0.22); }
-  cash() {
-    this.tone(620, 840, 0.09, 'triangle', 0.11);
-    setTimeout(() => this.tone(840, 1260, 0.15, 'triangle', 0.11), 85);
+  hit() {
+    const now = performance.now();
+    if (now - this.lastHit < 75) return;
+    this.lastHit = now;
+    this.tone(240 + Math.random()*40, 80, 0.09, 'square', 0.06);
   }
+  skill() { this.tone(320, 740, 0.22, 'triangle', 0.11); }
+  shatter() { this.tone(210, 55, 0.16, 'triangle', 0.11); }
+  pickup(val) { const b = Math.min(920, 440 + val * 0.6); this.tone(b, b*1.4, 0.14, 'sine', 0.1); }
+  sonar() { this.tone(480, 1100, 0.42, 'sine', 0.11); }
+  boom() { this.tone(120, 26, 0.48, 'sawtooth', 0.18); }
+  cash() { this.tone(620, 840, 0.09, 'triangle', 0.11); setTimeout(() => this.tone(840, 1260, 0.15, 'triangle', 0.11), 85); }
+  levelUp() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, f*1.02, 0.18, 'triangle', 0.12), i*90)); }
   warn() { this.tone(220, 150, 0.16, 'square', 0.08); }
+  bossRoar() { this.tone(95, 42, 0.65, 'sawtooth', 0.18); }
 }
 const sfx = new AudioEngine();
 
@@ -778,77 +857,118 @@ const sfx = new AudioEngine();
    GAME STATE
    ============================================================================ */
 let state = {
-  mode: 'MENU', // MENU | PLAYING | OUTPOST | EVENT
-  money: 150,
-  won: false,
-  stratumIdx: 0,
+  mode: 'MENU', // MENU | PLAYING | OUTPOST | MODAL | EVENT
+  gold: 150,
+  level: 1,
+  xp: 0,
+  unlockedCharacters: DM.CHARACTERS.filter(c => c.unlockByDefault).map(c => c.id),
+  selectedCharacter: DM.CHARACTERS[0].id,
+  ownedWeapons: DM.WEAPONS.filter(w => w.starter).map(w => w.id),
+  equippedWeapon: DM.WEAPONS[0].id,
+  unlockedMines: [DM.MINES[0].id],
+  clearedMines: [],
+  currentMineId: DM.MINES[0].id,
+  currentFloor: 1,
+  floorKills: 0,
+  floorObjectiveKills: 3,
+  portalUnlocked: false,
+  portalPos: null,
+  bossDefeatedThisRun: false,
   autoDrill: true,
+  skillCooldowns: [0, 0, 0],
+  buffs: { surge: 0, crit: 0, shield: 0, thorns: 0, shieldVal: 0 },
   player: {
     x: 0, z: 2.2, vx: 0, vz: 0, rotY: 0,
-    o2: 100, weight: 0, cargo: {},
-    upgrades: { drill: 1, oxygen: 1, cargo: 1, exo: 1, lamp: 1 },
-    items: { pillar: 3, dynamite: 2, radar: 2, o2pack: 1, warp: 1 }
+    hp: 120, o2: 100, weight: 0, cargo: {},
+    upgrades: { oxygen: 1, cargo: 1, lamp: 1, exo: 1 },
+    items: { pillar: 2, o2pack: 2, warp: 1 }
   },
-  // World entities (rebuilt per stratum)
-  colliders: [],   // { x, z, r } static rock walls & pillars
-  oreNodes: [],    // { id, type, x, z, r, hp, maxHp, minTier, mesh, marker, isBarrier }
-  gasClouds: [],   // { x, z, r, mesh }
-  lavaPools: [],   // { x, z, r, mesh }
-  pillars: [],     // { x, z, r, mesh }
-  dynamites: [],   // { x, z, timer, mesh }
-  caveIns: [],     // { x, z, r, timer, ringMesh }
-  oreOrbs: [],     // { type, x, y, z, mesh } magnetized to player
-  radarRings: [],  // { mesh, r, maxR }
-  particles: [],   // { mesh, vx, vy, vz, life, maxLife }
-  floatingLabels: [],
+  attackCooldown: 0,
+  swingTimer: 0,
+  invulnTimer: 0,
+  // World entities (rebuilt per floor)
+  colliders: [], oreNodes: [], gasClouds: [], lavaPools: [],
+  pillars: [], caveIns: [], oreOrbs: [], radarRings: [],
+  particles: [], floatingLabels: [],
+  monsters: [], boss: null, projectiles: [], drops: [], telegraphs: [],
   radarRevealTimer: 0,
-  cameraYaw: 0,
-  cameraDist: 17.5,
-  cameraShake: 0,  // Strictly 0 at startup!
-  caveInCooldown: 7.0
+  cameraYaw: 0, cameraDist: 18.0, cameraShake: 0,
+  caveInCooldown: 10.0
 };
 
+function getCurChar() { return DM.HELPERS.getCharacterById(state.selectedCharacter); }
+function getCurMine() { return DM.HELPERS.getMineById(state.currentMineId); }
+function getCurWeapon() { return DM.HELPERS.getWeaponById(state.equippedWeapon); }
+function isBossFloor() { return state.currentFloor >= getCurMine().floors; }
+
+function getStats() {
+  const u = state.player.upgrades;
+  const ch = getCurChar();
+  const wp = getCurWeapon();
+  const lv = state.level;
+  const surgeMul = state.buffs.surge > 0 ? 1.45 : 1.0;
+  const critMul = state.buffs.crit > 0 ? 1.55 : 1.0;
+  const o2LvMult = DM.LEVELING.o2DrainMultiplier(lv);
+  return {
+    drillTier: wp.tier,
+    minePower: (wp.minePower + DM.LEVELING.bonusMine(lv)) * ch.minePower * surgeMul * (state.buffs.crit > 0 ? 1.25 : 1),
+    atkPower: (wp.atkPower + DM.LEVELING.bonusAtk(lv)) * ch.atkPower * surgeMul * critMul,
+    atkRange: wp.range,
+    swingSpeed: wp.swingSpeed * (state.buffs.crit > 0 ? 1.35 : 1) * surgeMul,
+    maxHp: Math.round(ch.hp + (u.exo - 1) * 28 + DM.LEVELING.bonusHp(lv)),
+    maxO2: Math.round(100 + (u.oxygen - 1) * 35 + (ch.o2Bonus || 0)),
+    o2Resist: (1 - (u.oxygen - 1) * 0.08) * o2LvMult * (state.buffs.shield > 0 ? 0.65 : 1),
+    o2LvMult,
+    o2ReductionPct: DM.HELPERS.o2ReductionPct(lv),
+    maxWeight: 26 + (u.cargo - 1) * 14,
+    moveSpeed: ch.speed * (1 + (u.exo - 1) * 0.08) * (state.buffs.surge > 0 ? 1.22 : 1),
+    lightRange: 13 + (u.lamp - 1) * 3.5,
+    radarRadius: 24 + (u.lamp - 1) * 5
+  };
+}
+
+function getUpgradeCost(id) {
+  const def = UPGRADE_DEFS.find(d => d.id === id);
+  return DM.HELPERS.getUpgradePrice(def, state.player.upgrades[id]);
+}
+
+function gainXp(amount) {
+  if (!amount || amount <= 0 || state.level >= DM.LEVELING.maxLevel) return;
+  state.xp += amount;
+  let leveled = false;
+  while (state.level < DM.LEVELING.maxLevel) {
+    const need = DM.LEVELING.xpForLevel(state.level);
+    if (state.xp < need) break;
+    state.xp -= need;
+    state.level++;
+    leveled = true;
+  }
+  if (leveled) {
+    const st = getStats();
+    state.player.hp = st.maxHp;
+    state.player.o2 = st.maxO2;
+    sfx.levelUp();
+    spawnSparks(state.player.x, 1.5, state.player.z, 0xfacc15, 24, 6.2);
+    addWorldLabel(`⬆ LÊN CẤP ${state.level}! (O₂ -${st.o2ReductionPct}%)`, state.player.x, 2.9, state.player.z, '#fde047');
+    saveGame();
+  }
+}
+
 const keys = { w: false, a: false, s: false, d: false, q: false, e: false, space: false };
-let joyX = 0, joyY = 0; // Analog virtual joystick vector (-1..1)
-let mouseDownLeft = false;
-let isRightDragging = false;
-let lastMouseX = 0;
-let landscapeAttempted = false;
+let joyX = 0, joyY = 0;
+let mouseDownLeft = false, isRightDragging = false, lastMouseX = 0, landscapeAttempted = false;
 const CTRL_CFG_KEY = 'deep_miner_ctrl_cfg_v1';
 const CTRL_DEFAULTS = { scale: 1.1, bottom: 26, side: 18, opacity: 0.92, swap: false, mode: 'joy' };
 let ctrlCfg = { ...CTRL_DEFAULTS };
 
-function isMobileLike() {
-  return window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 900;
-}
-function getViewportSize() {
-  return { w: window.innerWidth, h: window.innerHeight };
-}
+function isMobileLike() { return window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 900; }
+function getViewportSize() { return { w: window.innerWidth, h: window.innerHeight }; }
 function resizeRenderer() {
   if (!camera || !renderer) return;
   const vp = getViewportSize();
   camera.aspect = vp.w / Math.max(1, vp.h);
   camera.updateProjectionMatrix();
   renderer.setSize(vp.w, vp.h);
-}
-
-function getStats() {
-  const u = state.player.upgrades;
-  return {
-    drillTier: Math.min(4, u.drill),
-    drillPower: 32 + (u.drill - 1) * 24,
-    maxO2: 100 + (u.oxygen - 1) * 40,
-    o2Resist: 1 - (u.oxygen - 1) * 0.1,
-    maxWeight: 24 + (u.cargo - 1) * 14,
-    moveSpeed: 7.2 * (1 + (u.exo - 1) * 0.12),
-    lightRange: 12 + (u.lamp - 1) * 3,
-    radarRadius: 22 + (u.lamp - 1) * 5
-  };
-}
-
-function getUpgradeCost(id) {
-  const def = UPGRADE_DEFS.find(d => d.id === id);
-  return Math.round(def.base * Math.pow(1.68, state.player.upgrades[id] - 1));
 }
 
 /* ============================================================================
@@ -858,6 +978,8 @@ let scene, camera, renderer, worldGroup, ambientLight, dirLight, outpostBeacon, 
 let minerRoot, minerTorso, minerHead, chestCoreMat, hopperFillMesh, hopperCrystals = [];
 let leftLeg, rightLeg, leftKnee, rightKnee, leftArm, rightArm, leftElbow, rightElbow;
 let drillRig, drillBit, drillSpiral, drillTipMat, headSpot, headLightTarget, lightCone, thrusterCones = [];
+let charPrimaryMat, charAccentMat, charVisorMat, charAccessoryGroup, weaponMount, shieldDomeMesh;
+let portalGroup = null, portalRing = null, portalLight = null;
 let dustPoints, dustBaseY = null, floorSeamMeshes = [], oreGlowMats = [], isDrillingNow = false;
 let smoothCamTarget = null;
 
@@ -944,11 +1066,12 @@ function buildStylizedMiner3D() {
 
   const armorMat = new THREE.MeshStandardMaterial({ color: 0x262d3d, metalness: 0.6, roughness: 0.32 });
   const plateMat = new THREE.MeshStandardMaterial({ color: 0x3b455b, metalness: 0.72, roughness: 0.28 });
-  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xff5200, metalness: 0.38, roughness: 0.32 });
+  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.38, roughness: 0.32 });
   const darkJointMat = new THREE.MeshStandardMaterial({ color: 0x12151d, metalness: 0.45, roughness: 0.58 });
-  const visorMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.75, metalness: 0.92, roughness: 0.08 });
+  const visorMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.85, metalness: 0.92, roughness: 0.08 });
   const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.88, roughness: 0.18 });
   const gaugeMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+  charPrimaryMat = orangeMat; charAccentMat = gaugeMat; charVisorMat = visorMat;
 
   // Torso group (smooth idle breathing & walking lean)
   minerTorso = new THREE.Group();
@@ -1159,6 +1282,22 @@ function buildStylizedMiner3D() {
   drillBit.add(drillSpiral); drillRig.add(drillBit);
   rightElbow.add(drillRig); rightArm.add(rightElbow); minerTorso.add(rightArm);
 
+  // Dynamic Character Accessories & Held Weapon Mount & Shield Dome
+  charAccessoryGroup = new THREE.Group();
+  minerTorso.add(charAccessoryGroup);
+  weaponMount = new THREE.Group();
+  weaponMount.position.set(0, -0.02, 0.2);
+  rightElbow.add(weaponMount);
+  drillRig.visible = false; // Replaced by dynamic 3D equipped weapon
+
+  shieldDomeMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.55, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, wireframe: true, depthWrite: false })
+  );
+  shieldDomeMesh.position.y = 1.05;
+  shieldDomeMesh.visible = false;
+  minerRoot.add(shieldDomeMesh);
+
   // Articulated Legs (Thigh + Knee Pad + Shin + Heavy Boot)
   const makeLeg = (xOff) => {
     const g = new THREE.Group(); g.position.set(xOff, 0.72, 0);
@@ -1182,6 +1321,80 @@ function buildStylizedMiner3D() {
   minerRoot.add(leftLeg, rightLeg);
 
   scene.add(minerRoot);
+  applyCharacterAppearance();
+  applyWeaponVisual();
+}
+
+function applyCharacterAppearance() {
+  if (!minerRoot || !charPrimaryMat) return;
+  const ch = getCurChar();
+  charPrimaryMat.color.setHex(ch.color);
+  charAccentMat.color.setHex(ch.accent);
+  charVisorMat.color.setHex(ch.accent);
+  charVisorMat.emissive.setHex(ch.accent);
+  while (charAccessoryGroup.children.length > 0) charAccessoryGroup.remove(charAccessoryGroup.children[0]);
+  const aMat = new THREE.MeshStandardMaterial({ color: ch.accent, emissive: ch.accent, emissiveIntensity: 0.5, metalness: 0.5, roughness: 0.25 });
+  const cMat = new THREE.MeshStandardMaterial({ color: ch.color, metalness: 0.4, roughness: 0.35 });
+  if (ch.id === 'nova') {
+    // Floating crystal halo + shoulder sensor fins
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.032, 8, 24), aMat);
+    halo.rotation.x = Math.PI / 2; halo.position.set(0, 0.96, 0); charAccessoryGroup.add(halo);
+    for (const s of [-1, 1]) {
+      const fin = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.52, 5), aMat);
+      fin.position.set(s * 0.56, 0.42, -0.05); fin.rotation.z = s * -0.45; charAccessoryGroup.add(fin);
+    }
+  } else if (ch.id === 'ryn') {
+    // Sleek crystal cape + wing fins
+    const cape = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.95, 0.06), cMat);
+    cape.position.set(0, -0.05, -0.62); cape.rotation.x = 0.22; charAccessoryGroup.add(cape);
+    for (const s of [-1, 1]) {
+      const wing = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), aMat);
+      wing.scale.set(0.45, 1.8, 0.9); wing.position.set(s * 0.48, 0.25, -0.48); wing.rotation.z = s * -0.5; charAccessoryGroup.add(wing);
+    }
+  } else if (ch.id === 'borm') {
+    // Heavy horned pauldrons + magma vents
+    for (const s of [-1, 1]) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.56, 7), aMat);
+      horn.position.set(s * 0.5, 0.52, 0.06); horn.rotation.z = s * -0.4; charAccessoryGroup.add(horn);
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.44), cMat);
+      plate.position.set(s * 0.52, 0.28, 0); charAccessoryGroup.add(plate);
+    }
+  }
+}
+
+function applyWeaponVisual() {
+  if (!weaponMount) return;
+  while (weaponMount.children.length > 0) weaponMount.remove(weaponMount.children[0]);
+  const wp = getCurWeapon();
+  const handleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 });
+  const bladeMat = new THREE.MeshStandardMaterial({ color: wp.color, emissive: wp.color, emissiveIntensity: wp.tier >= 3 ? 0.55 : 0.22, metalness: 0.8, roughness: 0.2 });
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.25, 8), handleMat);
+  shaft.rotation.x = Math.PI / 2; shaft.position.z = 0.42; g.add(shaft);
+  if (wp.id === 'bronze_drill') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.44, 12), bladeMat);
+    body.rotation.x = Math.PI / 2; body.position.z = 0.45; g.add(body);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.65, 10), bladeMat);
+    tip.rotation.x = Math.PI / 2; tip.position.z = 0.96; g.add(tip);
+  } else if (wp.id === 'obsidian_hammer') {
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.36), bladeMat);
+    head.position.z = 0.98; g.add(head);
+  } else if (wp.id === 'quartz_blade' || wp.id === 'cobalt_pike') {
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.18, wp.id === 'cobalt_pike' ? 1.15 : 0.95, 4), bladeMat);
+    blade.rotation.x = Math.PI / 2; blade.scale.set(0.55, 1.0, 1.0); blade.position.z = 1.22; g.add(blade);
+  } else if (wp.id === 'magma_reaper') {
+    const blade = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.11, 6, 14, Math.PI * 1.15), bladeMat);
+    blade.position.set(0.15, 0.08, 0.92); blade.rotation.set(Math.PI / 2, 0.2, -0.4); g.add(blade);
+  } else {
+    // Pickaxe / Cleaver silhouette
+    const head = new THREE.Mesh(new THREE.BoxGeometry(wp.id === 'iron_cleaver' ? 0.56 : 0.85, 0.14, 0.22), bladeMat);
+    head.position.z = 0.92; g.add(head);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 6), bladeMat);
+    tip.rotation.z = -Math.PI / 2; tip.position.set(0.52, 0, 0.92); g.add(tip);
+  }
+  const glow = new THREE.PointLight(wp.color, wp.tier >= 3 ? 0.9 : 0.4, 4.5);
+  glow.position.z = 1.0; g.add(glow);
+  weaponMount.add(g);
 }
 
 function buildAmbientDust() {
@@ -1203,138 +1416,144 @@ function buildAmbientDust() {
 }
 
 /* ============================================================================
-   ORGANIC 3D CAVERN BUILDER (PER STRATUM)
+   ORGANIC 3D CAVERN BUILDER (PER MINE + FLOOR)
    ============================================================================ */
-function buildStratumWorld(stratumIdx) {
+function clearMobHpBars() {
+  document.querySelectorAll('.mob-hp-wrap').forEach(el => el.remove());
+}
+function pickWeightedOre(oreWeights, floor) {
+  const entries = Object.entries(oreWeights || {}).filter(([k, w]) => w > 0 && ORE_DEFS[k] && (ORE_DEFS[k].minFloor || 1) <= floor + 1);
+  if (!entries.length) return Object.keys(oreWeights || { coal: 1 })[0] || 'coal';
+  const total = entries.reduce((s, [, w]) => s + w, 0);
+  let r = Math.random() * total;
+  for (const [k, w] of entries) { r -= w; if (r <= 0) return k; }
+  return entries[0][0];
+}
+function darkenHex(hex, amt) {
+  const c = new THREE.Color(hex);
+  c.multiplyScalar(Math.max(0.45, 1 - amt));
+  return c.getHex();
+}
+
+function buildFloorWorld(mineId, floor) {
+  if (mineId) state.currentMineId = mineId;
+  if (floor) state.currentFloor = floor;
+  const mine = getCurMine();
+  const f = Math.max(1, Math.min(mine.floors, state.currentFloor));
+  state.currentFloor = f;
+  const bossFloor = f >= mine.floors;
+  const pal = mine.palette;
+  const depthFactor = (f - 1) * 0.08;
+
   // Clear previous world objects
   while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
-  state.colliders = [];
-  state.oreNodes = [];
-  state.gasClouds = [];
-  state.lavaPools = [];
-  state.pillars = [];
-  state.dynamites = [];
-  state.caveIns = [];
-  state.oreOrbs = [];
+  clearMobHpBars();
+  state.colliders = []; state.oreNodes = []; state.gasClouds = []; state.lavaPools = [];
+  state.pillars = []; state.caveIns = []; state.oreOrbs = []; state.radarRings = [];
+  state.monsters = []; state.boss = null; state.projectiles = []; state.drops = []; state.telegraphs = [];
+  state.floorKills = 0;
+  state.floorObjectiveKills = bossFloor ? 1 : Math.min(6, 2 + Math.floor(f * 0.85));
+  state.portalUnlocked = false; state.portalPos = null; state.bossDefeatedThisRun = false;
+  portalGroup = null; portalRing = null; portalLight = null;
   floorSeamMeshes = []; oreGlowMats = [];
 
-  const st = STRATA[stratumIdx];
-  scene.background = new THREE.Color(st.fogColor);
-  scene.fog = new THREE.FogExp2(st.fogColor, 0.021);
-  ambientLight.color.setHex(st.ambient);
-  if (dustPoints) dustPoints.material.color.setHex(st.emberColor);
+  const fogHex = darkenHex(pal.fog, depthFactor * 0.7);
+  scene.background = new THREE.Color(fogHex);
+  scene.fog = new THREE.FogExp2(fogHex, 0.019 + (f - 1) * 0.0018);
+  ambientLight.color.setHex(darkenHex(pal.light, 0.35 + depthFactor * 0.3));
+  if (dustPoints) dustPoints.material.color.setHex(pal.accent);
 
-  // 1. Sculpted Organic Cavern Floor (Continuous displaced plane)
+  // 1. Sculpted Organic Cavern Floor
   const floorGeo = new THREE.PlaneGeometry(CAVERN_RADIUS * 2.5, CAVERN_RADIUS * 2.5, 56, 56);
   floorGeo.rotateX(-Math.PI / 2);
   const fPos = floorGeo.attributes.position;
   for (let i = 0; i < fPos.count; i++) {
     const x = fPos.getX(i), z = fPos.getZ(i);
     const dist = Math.hypot(x, z);
-    let y = (Math.sin(x * 0.25) * Math.cos(z * 0.25) * 0.22);
+    let y = Math.sin(x * 0.25) * Math.cos(z * 0.25) * 0.22;
     if (dist < OUTPOST_RADIUS + 2) y *= Math.max(0, (dist - OUTPOST_RADIUS) / 2);
     if (dist > CAVERN_RADIUS - 2) y += (dist - (CAVERN_RADIUS - 2)) * 0.55;
     fPos.setY(i, y);
   }
   floorGeo.computeVertexNormals();
-  const floorMat = new THREE.MeshStandardMaterial({ color: st.floorColor, roughness: 0.92, metalness: 0.05, flatShading: true });
+  const floorMat = new THREE.MeshStandardMaterial({ color: darkenHex(pal.ground, depthFactor * 0.65), roughness: 0.92, metalness: 0.06, flatShading: true });
   const floorMesh = new THREE.Mesh(floorGeo, floorMat);
   floorMesh.receiveShadow = true;
   worldGroup.add(floorMesh);
 
-  // Glowing floor seams / lava cracks radiating from cavern mid-zone
-  const seamCount = 6 + stratumIdx * 3;
+  // Glowing floor seams
+  const seamCount = bossFloor ? 12 : 6 + f * 2;
   for (let i = 0; i < seamCount; i++) {
-    const ang = (i / seamCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
-    const len = 8 + Math.random() * 14;
-    const startR = 6.5 + Math.random() * 8;
-    const sMat = new THREE.MeshBasicMaterial({ color: st.seamColor, transparent: true, opacity: st.seamOpacity });
-    const seg = new THREE.Mesh(new THREE.PlaneGeometry(0.28 + stratumIdx * 0.1, len), sMat);
+    const ang = (i / seamCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+    const len = 8 + Math.random() * 14, startR = 6.5 + Math.random() * 8;
+    const sMat = new THREE.MeshBasicMaterial({ color: pal.accent, transparent: true, opacity: bossFloor ? 0.55 : 0.26 + f * 0.05 });
+    const seg = new THREE.Mesh(new THREE.PlaneGeometry(0.28 + f * 0.06, len), sMat);
     seg.rotation.x = -Math.PI / 2;
-    seg.rotation.z = -ang + Math.PI / 2 + (Math.random() - 0.5) * 0.4;
+    seg.rotation.z = -ang + Math.PI / 2 + (Math.random() - 0.5) * 0.35;
     seg.position.set(Math.cos(ang) * (startR + len * 0.35), 0.14, Math.sin(ang) * (startR + len * 0.35));
     worldGroup.add(seg);
     floorSeamMeshes.push(sMat);
   }
 
-  // 2. Detailed 3D Underground Outpost / Elevator Platform at (0, 0, 0)
+  // 2. Outpost Platform at (0, 0, 0)
   buildOutpost3D();
 
-  // 3. Elevated Layered Rock Walls, Overhanging Arches, Stalactite Ridges & Distant Spires
-  const rockMat = new THREE.MeshStandardMaterial({ color: st.rockColor, roughness: 0.88, flatShading: true });
-  const archMat = new THREE.MeshStandardMaterial({ color: st.archColor, roughness: 0.92, flatShading: true });
+  // 3. Perimeter Cliffs, Arches & Spires
+  const rockMat = new THREE.MeshStandardMaterial({ color: darkenHex(pal.rock, depthFactor * 0.55), roughness: 0.88, flatShading: true });
+  const archMat = new THREE.MeshStandardMaterial({ color: darkenHex(pal.rock, 0.28 + depthFactor * 0.4), roughness: 0.92, flatShading: true });
   const cliffCount = 34;
   for (let i = 0; i < cliffCount; i++) {
     const ang = (i / cliffCount) * Math.PI * 2;
     const r = CAVERN_RADIUS + 1.5;
-    const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
     const rad = 4.2 + Math.random() * 2.2;
     const m = new THREE.Mesh(sculptOrganicGeo(new THREE.IcosahedronGeometry(rad, 1), 0.22, 1.35), rockMat);
-    m.position.set(x, rad * 0.5, z); m.rotation.y = Math.random() * Math.PI;
+    m.position.set(Math.cos(ang) * r, rad * 0.5, Math.sin(ang) * r); m.rotation.y = Math.random() * Math.PI;
     worldGroup.add(m);
-    // Upper tiered cliff & overhanging ridge
     if (i % 2 === 0) {
       const upper = new THREE.Mesh(sculptOrganicGeo(new THREE.DodecahedronGeometry(rad * 0.85, 1), 0.26, 1.65), archMat);
       upper.position.set(Math.cos(ang) * (r + 1.8), rad * 1.45, Math.sin(ang) * (r + 1.8));
       upper.rotation.set(0.18 * Math.cos(ang), ang, 0.18 * Math.sin(ang));
       worldGroup.add(upper);
-      // Stalactite ridge accent hanging from perimeter lip
       const stal = new THREE.Mesh(new THREE.ConeGeometry(0.9 + Math.random() * 0.7, 3.8 + Math.random() * 2.2, 6), archMat);
       stal.rotation.x = Math.PI;
       stal.position.set(Math.cos(ang) * (r - 2.4), 10.5 + Math.random() * 2.2, Math.sin(ang) * (r - 2.4));
       worldGroup.add(stal);
     }
-    // Distant rock spires beyond perimeter for atmospheric depth
     if (i % 4 === 0) {
-      const spireR = CAVERN_RADIUS + 10 + Math.random() * 6;
-      const sh = 16 + Math.random() * 14;
+      const spireR = CAVERN_RADIUS + 10 + Math.random() * 6, sh = 16 + Math.random() * 14;
       const spire = new THREE.Mesh(new THREE.ConeGeometry(3.2 + Math.random() * 2.4, sh, 7), archMat);
       spire.position.set(Math.cos(ang + 0.08) * spireR, sh * 0.38, Math.sin(ang + 0.08) * spireR);
       worldGroup.add(spire);
     }
   }
 
-  // Interior sculpted rock pillars / stalagmite formations
-  for (let i = 0; i < 14; i++) {
-    const pos = findFreeSpot(9, CAVERN_RADIUS - 6, 3.2);
+  // Interior pillars (fewer on Boss floor for open arena)
+  const pillarCount = bossFloor ? 6 : 12;
+  for (let i = 0; i < pillarCount; i++) {
+    const pos = findFreeSpot(bossFloor ? 14 : 9, CAVERN_RADIUS - 6, 3.4);
     if (!pos) continue;
-    const rad = 1.6 + Math.random() * 1.4;
-    const geo = sculptOrganicGeo(new THREE.DodecahedronGeometry(rad, 1), 0.25, 1.8);
-    const m = new THREE.Mesh(geo, rockMat);
-    m.position.set(pos.x, rad * 0.7, pos.z);
-    m.castShadow = true; m.receiveShadow = true;
+    const rad = 1.5 + Math.random() * 1.2;
+    const m = new THREE.Mesh(sculptOrganicGeo(new THREE.DodecahedronGeometry(rad, 1), 0.25, 1.8), rockMat);
+    m.position.set(pos.x, rad * 0.7, pos.z); m.castShadow = true; m.receiveShadow = true;
     worldGroup.add(m);
     state.colliders.push({ x: pos.x, z: pos.z, r: rad * 0.92 });
   }
 
-  // 4. Destructible Rocky Barriers (Jagged boulders blocking paths)
-  for (let i = 0; i < 6; i++) {
-    const pos = findFreeSpot(10, CAVERN_RADIUS - 8, 2.8);
-    if (!pos) continue;
-    spawnOreNode('barrier', pos.x, pos.z, true);
-  }
-
-  // 5. Glowing Crystal Ore Veins
-  const totalOres = 26;
+  // 4. Crystal Ore Veins (denser on deeper floors)
+  const totalOres = bossFloor ? 12 : Math.min(34, 18 + f * 3);
   for (let i = 0; i < totalOres; i++) {
-    const oreType = st.ores[Math.floor(Math.random() * st.ores.length)];
-    const pos = findFreeSpot(7.5, CAVERN_RADIUS - 4.5, 2.4);
+    const oreType = pickWeightedOre(mine.oreWeights, f);
+    const pos = findFreeSpot(7.5, CAVERN_RADIUS - 4.5, 2.5);
     if (!pos) continue;
     spawnOreNode(oreType, pos.x, pos.z, false);
   }
 
-  // Ancient Core in Stratum 4
-  if (st.hasCore) {
-    const pos = findFreeSpot(22, CAVERN_RADIUS - 6, 3.5) || { x: 0, z: -26 };
-    spawnOreNode('core', pos.x, pos.z, false);
-  }
-
-  // 6. Toxic Gas Clouds (Strata 2-3)
-  for (let i = 0; i < st.gasCount; i++) {
+  // 5. Hazards (toxic gas in quartz/obsidian, lava in magma)
+  const gasCount = (mine.id === 'quartz_cavern' || mine.id === 'obsidian_abyss') ? Math.min(5, 1 + f) : 0;
+  for (let i = 0; i < gasCount; i++) {
     const pos = findFreeSpot(10, CAVERN_RADIUS - 6, 4.0);
     if (!pos) continue;
-    const gGroup = new THREE.Group();
-    gGroup.position.set(pos.x, 1.1, pos.z);
+    const gGroup = new THREE.Group(); gGroup.position.set(pos.x, 1.1, pos.z);
     const gMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.24, depthWrite: false });
     for (let k = 0; k < 4; k++) {
       const s = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + Math.random()*0.9, 1), gMat);
@@ -1345,27 +1564,191 @@ function buildStratumWorld(stratumIdx) {
     state.gasClouds.push({ x: pos.x, z: pos.z, r: 3.6, mesh: gGroup });
   }
 
-  // 7. Glowing Lava Pools (Stratum 4)
-  for (let i = 0; i < st.lavaCount; i++) {
-    const pos = findFreeSpot(10, CAVERN_RADIUS - 6, 4.2);
+  const lavaCount = mine.id === 'magma_core' ? Math.min(6, 2 + Math.floor(f * 0.7)) : 0;
+  for (let i = 0; i < lavaCount; i++) {
+    const pos = findFreeSpot(11, CAVERN_RADIUS - 6, 4.2);
     if (!pos) continue;
-    const rad = 2.8 + Math.random() * 1.4;
-    const lMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(rad, rad * 1.05, 0.16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xff4500 })
-    );
+    const rad = 2.6 + Math.random() * 1.2;
+    const lMesh = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.05, 0.16, 16), new THREE.MeshBasicMaterial({ color: 0xff4500 }));
     lMesh.position.set(pos.x, 0.08, pos.z);
-    const lLight = new THREE.PointLight(0xff4500, 1.8, 9);
-    lLight.position.set(0, 1.2, 0);
-    lMesh.add(lLight);
+    const lLight = new THREE.PointLight(0xff4500, 1.6, 8); lLight.position.set(0, 1.2, 0); lMesh.add(lLight);
     worldGroup.add(lMesh);
     state.lavaPools.push({ x: pos.x, z: pos.z, r: rad, mesh: lMesh });
+  }
+
+  // 6. Monsters or Boss Arena
+  if (bossFloor) {
+    // Dramatic Boss Arena Ring
+    const arenaRing = new THREE.Mesh(
+      new THREE.RingGeometry(15.5, 16.4, 48),
+      new THREE.MeshBasicMaterial({ color: pal.accent, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
+    );
+    arenaRing.rotation.x = -Math.PI / 2; arenaRing.position.set(0, 0.18, -16); worldGroup.add(arenaRing);
+    spawnBoss(mine.bossId, 0, -18);
+    // Spawn 2 small adds
+    for (let i = 0; i < 2; i++) {
+      const mId = mine.monsterPool[0];
+      const pos = findFreeSpot(14, 28, 3.2) || { x: i === 0 ? -12 : 12, z: -14 };
+      spawnMonster(mId, pos.x, pos.z, f);
+    }
+    sfx.bossRoar();
+    addWorldLabel(`👑 ĐẤU TRƯỜNG BOSS: ${DM.HELPERS.getBossById(mine.bossId).name}`, 0, 3.2, 0, '#f87171');
+  } else {
+    buildDescentPortal(0, -21, pal.accent);
+    const mobCount = Math.min(10, 4 + f);
+    for (let i = 0; i < mobCount; i++) {
+      const mId = mine.monsterPool[Math.floor(Math.random() * mine.monsterPool.length)];
+      const pos = findFreeSpot(10, CAVERN_RADIUS - 5, 2.8);
+      if (pos) spawnMonster(mId, pos.x, pos.z, f);
+    }
   }
 
   // Reset player cleanly on Outpost pad
   state.player.x = 0; state.player.z = 2.2;
   state.player.vx = 0; state.player.vz = 0;
-  state.player.o2 = getStats().maxO2;
+  const stats = getStats();
+  state.player.o2 = stats.maxO2;
+  if (f === 1) state.player.hp = stats.maxHp;
+  else state.player.hp = Math.min(stats.maxHp, state.player.hp + Math.round(stats.maxHp * 0.25));
+  updateBossHUD();
+}
+
+function buildDescentPortal(x, z, accentHex) {
+  portalGroup = new THREE.Group();
+  portalGroup.position.set(x, 0, z);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 0.35, 24), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 }));
+  base.position.y = 0.16; portalGroup.add(base);
+  portalRing = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.16, 10, 32), new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.45 }));
+  portalRing.rotation.x = Math.PI / 2; portalRing.position.y = 0.42; portalGroup.add(portalRing);
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.18, 10, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 }));
+  arch.position.y = 0.35; portalGroup.add(arch);
+  portalLight = new THREE.PointLight(accentHex, 0.4, 12);
+  portalLight.position.y = 2.2; portalGroup.add(portalLight);
+  worldGroup.add(portalGroup);
+  state.portalPos = { x, z, r: 2.8 };
+}
+
+function unlockPortal() {
+  if (state.portalUnlocked || !portalGroup) return;
+  state.portalUnlocked = true;
+  const pal = getCurMine().palette;
+  if (portalRing) { portalRing.material.color.setHex(0x22d3ee); portalRing.material.opacity = 0.95; }
+  if (portalLight) { portalLight.color.setHex(0x22d3ee); portalLight.intensity = 2.8; }
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 7.5, 16, 1, true), new THREE.MeshBasicMaterial({ color: pal.accent, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+  beam.position.y = 3.8; portalGroup.add(beam);
+  sfx.sonar();
+  addWorldLabel('🌀 CỔNG XUỐNG TẦNG ĐÃ MỞ!', state.portalPos.x, 3.2, state.portalPos.z, '#22d3ee');
+}
+
+function createMobHpEl(name, isBoss) {
+  if (isBoss) return null;
+  const wrap = document.createElement('div');
+  wrap.className = 'mob-hp-wrap';
+  wrap.innerHTML = `<div class="mob-hp-name">${name}</div><div class="mob-hp-track"><div class="mob-hp-fill" style="width:100%;"></div></div>`;
+  document.getElementById('floating-layer').appendChild(wrap);
+  return { wrap, fill: wrap.querySelector('.mob-hp-fill') };
+}
+
+function buildMonsterMesh(def) {
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 0.22, roughness: 0.45, metalness: 0.25, flatShading: true });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+  const s = def.scale || 1.0;
+  if (def.behavior === 'flier') {
+    const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.55 * s, 0), bodyMat); body.position.y = 1.65; g.add(body);
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.95 * s, 0.08, 0.42 * s), bodyMat);
+      wing.position.set(side * 0.72 * s, 1.72, 0); wing.rotation.z = side * 0.35; g.add(wing);
+    }
+    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), eyeMat); e.position.set(side * 0.18 * s, 1.75, 0.45 * s); g.add(e); }
+  } else if (def.behavior === 'crawler') {
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.58 * s, 10, 8), bodyMat); body.scale.set(1.15, 0.65, 1.25); body.position.y = 0.65; g.add(body);
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1, idx = i % 3;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.9 * s, 5), bodyMat);
+      leg.position.set(side * 0.72 * s, 0.42, (idx - 1) * 0.38 * s); leg.rotation.z = side * 0.9; g.add(leg);
+    }
+    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: 0xef4444 })); e.position.set(side * 0.22 * s, 0.75, 0.56 * s); g.add(e); }
+  } else if (def.behavior === 'hopper') {
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72 * s, 12, 10), new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }));
+    dome.scale.set(1.1, 0.85, 1.1); dome.position.y = 0.58 * s; g.add(dome);
+    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); e.position.set(side * 0.22 * s, 0.72 * s, 0.55 * s); g.add(e); }
+  } else if (def.behavior === 'ranged') {
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.62 * s, 0), bodyMat); core.position.y = 1.5; g.add(core);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85 * s, 0.06, 6, 18), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 1.5; g.add(ring);
+  } else if (def.behavior === 'brute') {
+    const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85 * s, 1), bodyMat); torso.position.y = 1.25 * s; g.add(torso);
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.36 * s, 0.95 * s, 0.36 * s), bodyMat);
+      arm.position.set(side * 0.95 * s, 1.05 * s, 0.15); g.add(arm);
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      e.position.set(side * 0.26 * s, 1.5 * s, 0.72 * s); g.add(e);
+    }
+  } else {
+    // Segmented Magma Worm
+    for (let i = 0; i < 4; i++) {
+      const seg = new THREE.Mesh(new THREE.SphereGeometry((0.56 - i * 0.08) * s, 10, 8), bodyMat);
+      seg.position.set(0, 0.55 * s + (i === 0 ? 0.25 : 0), -i * 0.62 * s); g.add(seg);
+    }
+    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), eyeMat); e.position.set(side * 0.24 * s, 0.98 * s, 0.42 * s); g.add(e); }
+  }
+  return { group: g, mat: bodyMat };
+}
+
+function spawnMonster(monsterId, x, z, floor) {
+  const def = DM.HELPERS.getMonsterById(monsterId);
+  const scaleHp = 1 + (floor - 1) * 0.18;
+  const maxHp = Math.round(def.hp * scaleHp);
+  const { group, mat } = buildMonsterMesh(def);
+  group.position.set(x, 0, z);
+  worldGroup.add(group);
+  state.monsters.push({
+    id: def.id, def, x, z, vx: 0, vz: 0, r: 0.85 * (def.scale || 1),
+    hp: maxHp, maxHp, atk: Math.round(def.atk * (1 + (floor - 1) * 0.1)),
+    cd: 0.6 + Math.random() * 0.6, stun: 0, hitFlash: 0,
+    homeX: x, homeZ: z, patrolAng: Math.random() * Math.PI * 2,
+    mesh: group, mat, hpEl: createMobHpEl(def.name, false)
+  });
+}
+
+function spawnBoss(bossId, x, z) {
+  const def = DM.HELPERS.getBossById(bossId);
+  const g = new THREE.Group();
+  const s = def.scale || 2.2;
+  const bodyMat = new THREE.MeshStandardMaterial({ color: def.color, emissive: def.accent, emissiveIntensity: 0.28, roughness: 0.35, metalness: 0.4, flatShading: true });
+  const accentMat = new THREE.MeshBasicMaterial({ color: def.accent });
+  const core = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * s * 0.65, 1), bodyMat);
+  core.position.y = 1.9; core.castShadow = true; g.add(core);
+  const crownRing = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.12, 8, 28), accentMat);
+  crownRing.rotation.x = Math.PI / 2; crownRing.position.y = 2.9; g.add(crownRing);
+  for (const side of [-1, 1]) {
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.35, 6), accentMat);
+    horn.position.set(side * 1.15, 3.2, 0.2); horn.rotation.z = side * -0.45; g.add(horn);
+    const arm = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), bodyMat);
+    arm.position.set(side * 1.95, 1.65, 0.25); g.add(arm);
+  }
+  const bossLight = new THREE.PointLight(def.accent, 2.5, 16);
+  bossLight.position.y = 2.8; g.add(bossLight);
+  g.position.set(x, 0, z);
+  worldGroup.add(g);
+  state.boss = {
+    def, x, z, vx: 0, vz: 0, r: 2.0,
+    hp: def.hp, maxHp: def.hp, atk: def.atk,
+    atkCd: 1.5, skillCds: def.skills.map(sk => sk.cooldown * 0.6),
+    stun: 0, hitFlash: 0, mesh: g, mat: bodyMat, crownRing
+  };
+  updateBossHUD();
+}
+
+function updateBossHUD() {
+  const hud = document.getElementById('boss-hud');
+  if (!hud) return;
+  if (!state.boss || state.boss.hp <= 0) { hud.classList.add('dm-hidden'); return; }
+  hud.classList.remove('dm-hidden');
+  document.getElementById('boss-name').textContent = `${state.boss.def.icon} ${state.boss.def.name}`;
+  document.getElementById('boss-hp-text').textContent = `${Math.ceil(state.boss.hp)} / ${state.boss.maxHp}`;
+  document.getElementById('boss-hp-bar').style.width = `${Math.max(0, (state.boss.hp / state.boss.maxHp) * 100)}%`;
 }
 
 function findFreeSpot(minR, maxR, clearance) {
@@ -1550,66 +1933,284 @@ function addWorldLabel(text, x, y, z, color = '#ffffff') {
 }
 
 /* ============================================================================
-   5 TACTICAL GADGETS
+   COMBAT, SKILLS (4 CHARS × 3 SKILLS), & UTILITY ITEMS (NO BOMBS)
    ============================================================================ */
+function spawnRingEffect(x, z, maxR, colorHex, dur = 0.45) {
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.4, 0.95, 36),
+    new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x, 0.28, z);
+  worldGroup.add(ring);
+  state.radarRings.push({ mesh: ring, r: 0.8, maxR, speed: maxR / dur });
+}
+
+function spawnProjectile(x, z, vx, vz, damage, colorHex, fromPlayer, life = 2.0, radius = 0.45) {
+  const mesh = new THREE.Mesh(
+    new THREE.OctahedronGeometry(radius * 0.6, 0),
+    new THREE.MeshBasicMaterial({ color: colorHex })
+  );
+  mesh.position.set(x, 1.15, z);
+  worldGroup.add(mesh);
+  state.projectiles.push({ x, z, vx, vz, damage, fromPlayer, life, r: radius, mesh });
+}
+
+function spawnTelegraph(x, z, radius, delay, damage, colorHex = 0xef4444) {
+  const mesh = new THREE.Mesh(
+    new THREE.RingGeometry(radius * 0.86, radius, 36),
+    new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.78, depthWrite: false })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, 0.2, z);
+  worldGroup.add(mesh);
+  state.telegraphs.push({ x, z, r: radius, timer: delay, maxTimer: delay, damage, mesh, colorHex });
+}
+
+function spawnDrop(kind, x, z, val) {
+  const color = kind === 'o2' ? 0x38bdf8 : 0x4ade80;
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), new THREE.MeshBasicMaterial({ color }));
+  m.position.set(x, 0.9, z);
+  worldGroup.add(m);
+  state.drops.push({ kind, x, z, val, mesh: m });
+}
+
+function damagePlayer(rawDmg, srcX, srcZ, label = '') {
+  if (state.invulnTimer > 0 || state.mode !== 'PLAYING') return;
+  let dmg = rawDmg;
+  if (state.buffs.shield > 0) dmg *= 0.45;
+  if (state.buffs.thorns > 0) dmg *= 0.4;
+  dmg = Math.max(1, Math.round(dmg));
+  state.player.hp = Math.max(0, state.player.hp - dmg);
+  state.invulnTimer = 0.28;
+  state.cameraShake = Math.max(state.cameraShake, 0.18);
+  sfx.warn();
+  addWorldLabel(`-${dmg} HP${label ? ' ' + label : ''}`, state.player.x, 2.5, state.player.z, '#f87171');
+  if (state.buffs.thorns > 0 && srcX !== undefined) {
+    damageAreaEnemies(state.player.x, state.player.z, 4.5, Math.round(getStats().atkPower * 0.65), 0, 0xf97316);
+  }
+  if (state.player.hp <= 0) triggerRescue();
+}
+
+function damageEnemy(target, isBoss, dmg, knockX, knockZ, stunDur = 0, colorHex = 0xffffff) {
+  target.hp -= dmg;
+  target.hitFlash = 0.14;
+  if (stunDur > 0) target.stun = Math.max(target.stun, isBoss ? stunDur * 0.45 : stunDur);
+  const kScale = isBoss ? 0.2 : 1.0;
+  target.vx += knockX * kScale;
+  target.vz += knockZ * kScale;
+  spawnSparks(target.x, 1.3, target.z, colorHex, 5, 3.8);
+  addWorldLabel(`-${Math.round(dmg)}`, target.x, isBoss ? 3.4 : 2.1, target.z, '#fef08a');
+  if (isBoss) {
+    updateBossHUD();
+    if (target.hp <= 0) onBossDefeated();
+  } else if (target.hp <= 0) {
+    killMonster(target);
+  }
+}
+
+function damageAreaEnemies(cx, cz, radius, dmg, stunDur = 0, colorHex = 0xf59e0b) {
+  let hit = 0;
+  for (let i = state.monsters.length - 1; i >= 0; i--) {
+    const m = state.monsters[i];
+    const d = Math.hypot(m.x - cx, m.z - cz);
+    if (d <= radius + m.r) {
+      const ang = Math.atan2(m.x - cx, m.z - cz);
+      damageEnemy(m, false, dmg, Math.sin(ang) * 7, Math.cos(ang) * 7, stunDur, colorHex);
+      hit++;
+    }
+  }
+  if (state.boss && state.boss.hp > 0) {
+    const d = Math.hypot(state.boss.x - cx, state.boss.z - cz);
+    if (d <= radius + state.boss.r) {
+      const ang = Math.atan2(state.boss.x - cx, state.boss.z - cz);
+      damageEnemy(state.boss, true, dmg, Math.sin(ang) * 3, Math.cos(ang) * 3, stunDur, colorHex);
+      hit++;
+    }
+  }
+  return hit;
+}
+
+function damageAreaOres(cx, cz, radius, dmg, colorHex = 0xf59e0b) {
+  for (let i = state.oreNodes.length - 1; i >= 0; i--) {
+    const o = state.oreNodes[i];
+    if (Math.hypot(o.x - cx, o.z - cz) <= radius + o.r) {
+      o.hp -= dmg;
+      spawnSparks(o.x, 1.0, o.z, colorHex, 3, 3.2);
+      if (o.hp <= 0) shatterOreNode(o);
+    }
+  }
+}
+
+function killMonster(m) {
+  const idx = state.monsters.indexOf(m);
+  if (idx === -1) return;
+  state.monsters.splice(idx, 1);
+  worldGroup.remove(m.mesh);
+  if (m.hpEl && m.hpEl.wrap) m.hpEl.wrap.remove();
+  sfx.shatter();
+  spawnSparks(m.x, 1.0, m.z, m.def.color, 14, 5.2);
+  state.gold += m.def.gold;
+  gainXp(m.def.xp);
+  addWorldLabel(`+${m.def.gold}G  +${m.def.xp}XP`, m.x, 2.2, m.z, '#34d399');
+  if (Math.random() < 0.28) spawnDrop(Math.random() < 0.55 ? 'o2' : 'hp', m.x, m.z, 25);
+  state.floorKills++;
+  if (!isBossFloor() && state.floorKills >= state.floorObjectiveKills && !state.portalUnlocked) {
+    unlockPortal();
+  }
+}
+
+function onBossDefeated() {
+  if (!state.boss || state.bossDefeatedThisRun) return;
+  state.bossDefeatedThisRun = true;
+  const b = state.boss;
+  worldGroup.remove(b.mesh);
+  sfx.boom();
+  setTimeout(() => sfx.levelUp(), 180);
+  spawnSparks(b.x, 1.8, b.z, b.def.accent, 32, 7.5);
+  const mine = getCurMine();
+  state.boss = null;
+  updateBossHUD();
+  state.gold += b.def.gold + mine.rewardGold;
+  gainXp(b.def.xp + mine.rewardXp);
+  const isFirstClear = !state.clearedMines.includes(mine.id);
+  if (isFirstClear) state.clearedMines.push(mine.id);
+  // Random locked character unlock on mine clear!
+  const unlockedChar = DM.HELPERS.pickRandomLockedCharacter(state.unlockedCharacters);
+  let extraHtml = '';
+  if (unlockedChar) {
+    state.unlockedCharacters.push(unlockedChar.id);
+    extraHtml = `<div class="unlock-banner">
+      <div style="font-size:11px;font-weight:800;color:#fde047;letter-spacing:0.05em;">🎉 MỞ KHÓA NHÂN VẬT MỚI!</div>
+      <div style="font-size:28px;margin:4px 0;">${unlockedChar.icon}</div>
+      <div style="font-size:15px;font-weight:900;color:#fff;">${unlockedChar.name} — ${unlockedChar.title}</div>
+      <div style="font-size:11px;color:#e2e8f0;margin-top:2px;">${unlockedChar.desc}</div>
+    </div>`;
+  } else {
+    extraHtml = `<div class="unlock-banner"><div style="font-size:12px;font-weight:800;color:#34d399;">✅ Bạn đã mở khóa toàn bộ 4 nhân vật!</div></div>`;
+  }
+  saveGame();
+  showEventModal('🏆', `PHÁ ĐẢO ${mine.name.toUpperCase()}!`,
+    `Bạn đã hạ gục <b>${b.def.name}</b>!<br/>Nhận thưởng: <b class="lbl-emerald">+${(b.def.gold + mine.rewardGold).toLocaleString()}G</b> & <b class="lbl-purple">+${b.def.xp + mine.rewardXp} XP</b>`,
+    'Về Trạm', () => { state.currentFloor = 1; buildFloorWorld(mine.id, 1); state.mode = 'PLAYING'; updateHUD(); },
+    'Chọn Mỏ Khác', () => { state.mode = 'PLAYING'; openMineModal(); },
+    extraHtml
+  );
+}
+
+window.useSkill = function(idx) {
+  if (state.mode !== 'PLAYING') return;
+  const ch = getCurChar();
+  const sk = ch.skills[idx];
+  if (!sk) return;
+  if (state.skillCooldowns[idx] > 0) {
+    sfx.warn();
+    return;
+  }
+  const p = state.player;
+  const stats = getStats();
+  if (sk.o2Cost > 0 && p.o2 < sk.o2Cost) {
+    sfx.warn();
+    addWorldLabel('Không đủ O₂!', p.x, 2.3, p.z, '#38bdf8');
+    return;
+  }
+  p.o2 = Math.max(1, p.o2 - (sk.o2Cost || 0));
+  state.skillCooldowns[idx] = sk.cooldown;
+  sfx.skill();
+  const atk = stats.atkPower * sk.power;
+  const mine = stats.minePower * sk.power * 1.1;
+  const t = sk.type;
+  addWorldLabel(`${sk.icon} ${sk.name}!`, p.x, 2.7, p.z, '#' + ch.accent.toString(16).padStart(6, '0'));
+
+  if (t === 'aoe_cleave') {
+    spawnRingEffect(p.x, p.z, sk.range, ch.color, 0.35);
+    damageAreaEnemies(p.x, p.z, sk.range, atk, 0.35, ch.accent);
+    damageAreaOres(p.x, p.z, sk.range, mine, ch.color);
+  } else if (t === 'buff_surge') {
+    state.buffs.surge = sk.duration;
+    spawnRingEffect(p.x, p.z, 3.4, ch.accent, 0.45);
+  } else if (t === 'heal_o2_nova') {
+    p.o2 = Math.min(stats.maxO2, p.o2 + stats.maxO2 * 0.28);
+    p.hp = Math.min(stats.maxHp, p.hp + sk.power);
+    spawnRingEffect(p.x, p.z, sk.range, 0x38bdf8, 0.42);
+    damageAreaEnemies(p.x, p.z, sk.range, stats.atkPower * 0.85, 0.5, 0x38bdf8);
+  } else if (t === 'seismic_aoe') {
+    state.cameraShake = 0.26; sfx.boom();
+    spawnRingEffect(p.x, p.z, sk.range, 0x06b6d4, 0.5);
+    damageAreaEnemies(p.x, p.z, sk.range, atk, sk.duration, 0x06b6d4);
+    damageAreaOres(p.x, p.z, sk.range, mine * 1.2, 0x06b6d4);
+  } else if (t === 'line_beam') {
+    const dirX = Math.sin(p.rotY), dirZ = Math.cos(p.rotY);
+    for (let step = 1.5; step <= sk.range; step += 1.4) {
+      const bx = p.x + dirX * step, bz = p.z + dirZ * step;
+      spawnSparks(bx, 1.1, bz, 0xf472b6, 4, 2.2);
+      damageAreaEnemies(bx, bz, 1.8, atk * 0.55, 0.25, 0x22d3ee);
+      damageAreaOres(bx, bz, 1.8, mine * 0.7, 0x22d3ee);
+    }
+  } else if (t === 'shield_pulse') {
+    state.buffs.shield = sk.duration;
+    spawnRingEffect(p.x, p.z, sk.range, 0x38bdf8, 0.5);
+    damageAreaEnemies(p.x, p.z, sk.range, atk, 0.6, 0x38bdf8);
+  } else if (t === 'dash_slash') {
+    const dirX = Math.sin(p.rotY), dirZ = Math.cos(p.rotY);
+    for (let step = 1.0; step <= sk.range; step += 1.3) {
+      const bx = p.x + dirX * step, bz = p.z + dirZ * step;
+      if (Math.hypot(bx, bz) < CAVERN_RADIUS - 1.5) {
+        p.x = bx; p.z = bz;
+        spawnSparks(bx, 1.1, bz, 0xa855f7, 3, 2.8);
+        damageAreaEnemies(bx, bz, 2.1, atk * 0.52, 0.2, 0xa855f7);
+        damageAreaOres(bx, bz, 2.1, mine * 0.65, 0x22d3ee);
+      }
+    }
+  } else if (t === 'crystal_barrage') {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + p.rotY;
+      spawnProjectile(p.x, p.z, Math.sin(a) * 14, Math.cos(a) * 14, atk * 0.68, 0x22d3ee, true, 0.9, 0.55);
+    }
+  } else if (t === 'buff_crit') {
+    state.buffs.crit = sk.duration;
+    spawnRingEffect(p.x, p.z, 3.2, 0xa855f7, 0.4);
+  } else if (t === 'magma_slam') {
+    state.cameraShake = 0.3; sfx.boom();
+    spawnRingEffect(p.x, p.z, sk.range, 0xf97316, 0.48);
+    spawnSparks(p.x, 1.0, p.z, 0xf97316, 18, 6.0);
+    damageAreaEnemies(p.x, p.z, sk.range, atk, 0.9, 0xf97316);
+    damageAreaOres(p.x, p.z, sk.range, mine * 1.25, 0xf97316);
+  } else if (t === 'shield_thorns') {
+    state.buffs.thorns = sk.duration;
+    spawnRingEffect(p.x, p.z, sk.range, 0xef4444, 0.45);
+  } else if (t === 'war_cry') {
+    p.hp = Math.min(stats.maxHp, p.hp + sk.power);
+    p.o2 = Math.min(stats.maxO2, p.o2 + 18);
+    sfx.bossRoar();
+    spawnRingEffect(p.x, p.z, sk.range, 0xfb923c, 0.55);
+    damageAreaEnemies(p.x, p.z, sk.range, stats.atkPower * 0.7, sk.duration, 0xfb923c);
+  }
+  updateHUD();
+};
+
 window.useGadget = function(id) {
   if (state.mode !== 'PLAYING') return;
   const p = state.player;
-  if (p.items[id] <= 0) {
+  if (!p.items[id] || p.items[id] <= 0) {
     sfx.warn();
     addWorldLabel('Hết vật phẩm!', p.x, 2.3, p.z, '#f87171');
     return;
   }
-
   if (id === 'pillar') {
     p.items.pillar--;
-    const g = new THREE.Group();
-    g.position.set(p.x, 0, p.z);
-    const post = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.32, 3.6, 10),
-      new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 })
-    );
+    const g = new THREE.Group(); g.position.set(p.x, 0, p.z);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 3.6, 10), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 }));
     post.position.y = 1.8;
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffb74d }));
     lamp.position.y = 3.65;
-    const pl = new THREE.PointLight(0xffb74d, 2.2, 14);
-    pl.position.y = 3.5;
-    const safeRing = new THREE.Mesh(
-      new THREE.RingGeometry(10.8, 11.0, 40),
-      new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.22 })
-    );
+    const pl = new THREE.PointLight(0xffb74d, 2.2, 14); pl.position.y = 3.5;
+    const safeRing = new THREE.Mesh(new THREE.RingGeometry(10.8, 11.0, 40), new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.22 }));
     safeRing.rotation.x = -Math.PI / 2; safeRing.position.y = 0.14;
-    g.add(post, lamp, pl, safeRing);
-    worldGroup.add(g);
+    g.add(post, lamp, pl, safeRing); worldGroup.add(g);
     state.pillars.push({ x: p.x, z: p.z, r: 11.0, mesh: g });
     sfx.pickup(100);
     addWorldLabel('🏗️ Đã đặt Cột Chống (11m)', p.x, 2.6, p.z, '#34d399');
-  } else if (id === 'dynamite') {
-    p.items.dynamite--;
-    const dx = p.x + Math.sin(p.rotY) * 1.4;
-    const dz = p.z + Math.cos(p.rotY) * 1.4;
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.18, 0.55, 10),
-      new THREE.MeshBasicMaterial({ color: 0xef4444 })
-    );
-    mesh.position.set(dx, 0.35, dz);
-    worldGroup.add(mesh);
-    state.dynamites.push({ x: dx, z: dz, timer: 2.0, mesh });
-    addWorldLabel('🧨 Nổ sau 2s!', dx, 1.5, dz, '#ef4444');
-  } else if (id === 'radar') {
-    p.items.radar--;
-    sfx.sonar();
-    const maxR = getStats().radarRadius;
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.4, 0.9, 48),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
-    );
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(p.x, 0.35, p.z);
-    worldGroup.add(ring);
-    state.radarRings.push({ mesh: ring, r: 0.8, maxR });
-    state.radarRevealTimer = 8.0;
-    addWorldLabel('📡 Đã quét Radar 3D!', p.x, 2.4, p.z, '#38bdf8');
   } else if (id === 'o2pack') {
     p.items.o2pack--;
     const maxO2 = getStats().maxO2;
@@ -1623,7 +2224,6 @@ window.useGadget = function(id) {
     spawnSparks(p.x, 1.2, p.z, 0x38bdf8, 18, 5.0);
     p.x = 0; p.z = 2.2; p.vx = 0; p.vz = 0;
     addWorldLabel('⚡ Đã dịch chuyển về Trạm!', 0, 2.6, 2.2, '#38bdf8');
-    checkVictory();
     saveGame();
   }
   updateHUD();
@@ -1635,19 +2235,34 @@ window.useGadget = function(id) {
 function updateSimulation(dt, time) {
   const p = state.player;
   const stats = getStats();
-  const st = STRATA[state.stratumIdx];
+  const mine = getCurMine();
+  const f = state.currentFloor;
 
-  // 1. Smooth Camera Yaw via Q/E
+  // Timers & cooldowns
+  for (let i = 0; i < 3; i++) if (state.skillCooldowns[i] > 0) state.skillCooldowns[i] = Math.max(0, state.skillCooldowns[i] - dt);
+  for (const k of ['surge', 'crit', 'shield', 'thorns']) if (state.buffs[k] > 0) state.buffs[k] = Math.max(0, state.buffs[k] - dt);
+  if (state.attackCooldown > 0) state.attackCooldown = Math.max(0, state.attackCooldown - dt);
+  if (state.swingTimer > 0) state.swingTimer = Math.max(0, state.swingTimer - dt);
+  if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+  if (shieldDomeMesh) {
+    shieldDomeMesh.visible = state.buffs.shield > 0 || state.buffs.thorns > 0;
+    if (shieldDomeMesh.visible) {
+      shieldDomeMesh.rotation.y += 1.6 * dt;
+      shieldDomeMesh.material.color.setHex(state.buffs.thorns > 0 ? 0xf97316 : 0x38bdf8);
+    }
+  }
+
+  // 1. Camera Yaw via Q/E
   if (keys.q) state.cameraYaw += 1.8 * dt;
-  if (keys.e && Math.hypot(p.x, p.z) > OUTPOST_RADIUS + 0.5) state.cameraYaw -= 1.8 * dt;
+  const nearPortal = state.portalUnlocked && state.portalPos && Math.hypot(p.x - state.portalPos.x, p.z - state.portalPos.z) <= state.portalPos.r + 0.7;
+  if (keys.e && Math.hypot(p.x, p.z) > OUTPOST_RADIUS + 0.5 && !nearPortal) state.cameraYaw -= 1.8 * dt;
 
-  // 2. Smooth 360-degree XZ Movement relative to Camera Yaw (Keyboard + Analog Joystick)
+  // 2. Smooth 360-degree XZ Movement
   let inX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + joyX;
   let inZ = (keys.s ? 1 : 0) - (keys.w ? 1 : 0) + joyY;
   const len = Math.hypot(inX, inZ);
-  const weightPenalty = 1 - 0.28 * Math.min(1, p.weight / stats.maxWeight);
+  const weightPenalty = 1 - 0.25 * Math.min(1, p.weight / stats.maxWeight);
   const maxSpd = stats.moveSpeed * weightPenalty;
-
   let targetVx = 0, targetVz = 0;
   if (len > 0.04) {
     const mag = Math.min(1, len);
@@ -1656,15 +2271,9 @@ function updateSimulation(dt, time) {
     targetVx = (inX * cos + inZ * sin) * maxSpd;
     targetVz = (-inX * sin + inZ * cos) * maxSpd;
   }
-
-  // Smooth exponential acceleration/deceleration (Zero snapping!)
   const accel = 1 - Math.exp(-12 * dt);
-  p.vx += (targetVx - p.vx) * accel;
-  p.vz += (targetVz - p.vz) * accel;
-  p.x += p.vx * dt;
-  p.z += p.vz * dt;
-
-  // Smooth facing rotation toward velocity
+  p.vx += (targetVx - p.vx) * accel; p.vz += (targetVz - p.vz) * accel;
+  p.x += p.vx * dt; p.z += p.vz * dt;
   const speed = Math.hypot(p.vx, p.vz);
   if (speed > 0.25) {
     const desiredRot = Math.atan2(p.vx, p.vz);
@@ -1674,226 +2283,305 @@ function updateSimulation(dt, time) {
     p.rotY += diff * (1 - Math.exp(-12 * dt));
   }
 
-  // 3. Clean Circle-vs-Circle Sliding Collisions (Zero jitter)
+  // 3. Sliding Collisions
   const playerR = 0.65;
   const distFromCenter = Math.hypot(p.x, p.z);
   if (distFromCenter > CAVERN_RADIUS - 1.2) {
-    const scale = (CAVERN_RADIUS - 1.2) / distFromCenter;
-    p.x *= scale; p.z *= scale;
+    const sc = (CAVERN_RADIUS - 1.2) / distFromCenter; p.x *= sc; p.z *= sc;
   }
-
   const resolveCircle = (cx, cz, cr) => {
-    const dx = p.x - cx, dz = p.z - cz;
-    const dist = Math.hypot(dx, dz);
-    const minD = playerR + cr;
-    if (dist < minD && dist > 0.0001) {
-      const push = minD - dist;
-      p.x += (dx / dist) * push;
-      p.z += (dz / dist) * push;
-    }
+    const dx = p.x - cx, dz = p.z - cz, dist = Math.hypot(dx, dz), minD = playerR + cr;
+    if (dist < minD && dist > 0.0001) { const push = minD - dist; p.x += (dx / dist) * push; p.z += (dz / dist) * push; }
   };
   for (const c of state.colliders) resolveCircle(c.x, c.z, c.r);
   for (const o of state.oreNodes) resolveCircle(o.x, o.z, o.r);
 
-  // 4. Drilling Nearest Ore/Barrier
-  let drillingNode = null;
-  let nearestDist = 2.85;
-  for (const o of state.oreNodes) {
-    const d = Math.hypot(o.x - p.x, o.z - p.z) - o.r;
-    if (d < nearestDist) { nearestDist = d; drillingNode = o; }
+  // 4. Combat Attack (Monsters / Boss) & Mining Nearest Ore
+  const wantsAct = keys.space || mouseDownLeft;
+  let nearestEnemy = null, nearestEnemyDist = stats.atkRange + 1.0, nearestIsBoss = false;
+  for (const m of state.monsters) {
+    const d = Math.hypot(m.x - p.x, m.z - p.z) - m.r;
+    if (d < nearestEnemyDist) { nearestEnemyDist = d; nearestEnemy = m; nearestIsBoss = false; }
+  }
+  if (state.boss && state.boss.hp > 0) {
+    const d = Math.hypot(state.boss.x - p.x, state.boss.z - p.z) - state.boss.r;
+    if (d < nearestEnemyDist) { nearestEnemyDist = d; nearestEnemy = state.boss; nearestIsBoss = true; }
   }
 
-  const wantsDrill = keys.space || mouseDownLeft || (state.autoDrill && drillingNode && speed < 3.5);
+  let drillingNode = null, nearestOreDist = Math.max(2.9, stats.atkRange * 0.9);
+  for (const o of state.oreNodes) {
+    const d = Math.hypot(o.x - p.x, o.z - p.z) - o.r;
+    if (d < nearestOreDist) { nearestOreDist = d; drillingNode = o; }
+  }
+
   const progressWrap = document.getElementById('drill-progress-wrap');
   isDrillingNow = false;
 
-  if (drillingNode && wantsDrill) {
-    // Turn toward ore smoothly
+  if (nearestEnemy && (wantsAct || (state.autoDrill && speed < 4.5))) {
+    const desiredRot = Math.atan2(nearestEnemy.x - p.x, nearestEnemy.z - p.z);
+    let diff = desiredRot - p.rotY;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    p.rotY += diff * (1 - Math.exp(-16 * dt));
+    if (state.attackCooldown <= 0) {
+      state.attackCooldown = 0.5 / stats.swingSpeed;
+      state.swingTimer = 0.24;
+      sfx.hit();
+      const ang = Math.atan2(nearestEnemy.x - p.x, nearestEnemy.z - p.z);
+      damageEnemy(nearestEnemy, nearestIsBoss, stats.atkPower, Math.sin(ang) * 6.5, Math.cos(ang) * 6.5, 0, getCurWeapon().color);
+    }
+    progressWrap.style.display = 'none';
+  } else if (drillingNode && (wantsAct || (state.autoDrill && speed < 3.5))) {
     const desiredRot = Math.atan2(drillingNode.x - p.x, drillingNode.z - p.z);
     let diff = desiredRot - p.rotY;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
     p.rotY += diff * (1 - Math.exp(-14 * dt));
-
-    if (stats.drillTier < drillingNode.minTier) {
-      progressWrap.style.display = 'none';
-      if (Math.random() < 0.04) {
-        sfx.warn();
-        addWorldLabel(`Cần Mũi Khoan Cấp ${drillingNode.minTier}!`, drillingNode.x, 2.2, drillingNode.z, '#f87171');
-      }
-      drillingNode = null;
-    } else {
-      isDrillingNow = true;
-      sfx.drill();
-      drillingNode.hp -= stats.drillPower * dt;
-      drillBit.rotation.z += 28 * dt;
-      if (drillSpiral) drillSpiral.rotation.z -= 16 * dt;
-      if (Math.random() < 0.4) {
-        spawnSparks(drillingNode.x, 1.0, drillingNode.z, ORE_DEFS[drillingNode.type].color, 2, 3.6);
-      }
-
-      // Show world-space progress bar
-      const pct = Math.max(0, (1 - drillingNode.hp / drillingNode.maxHp) * 100);
-      const proj = new THREE.Vector3(drillingNode.x, 2.3, drillingNode.z).project(camera);
-      const vp = getViewportSize();
-      progressWrap.style.display = 'block';
-      progressWrap.style.left = `${(proj.x * 0.5 + 0.5) * vp.w}px`;
-      progressWrap.style.top = `${(-proj.y * 0.5 + 0.5) * vp.h}px`;
-      document.getElementById('drill-target-name').textContent = ORE_DEFS[drillingNode.type].name;
-      document.getElementById('drill-progress-bar').style.width = `${pct}%`;
-
-      if (drillingNode.hp <= 0) {
-        shatterOreNode(drillingNode);
-        progressWrap.style.display = 'none';
-        drillingNode = null;
-      }
-    }
+    isDrillingNow = true;
+    sfx.drill();
+    drillingNode.hp -= stats.minePower * dt;
+    state.swingTimer = Math.max(state.swingTimer, 0.1);
+    if (Math.random() < 0.36) spawnSparks(drillingNode.x, 1.0, drillingNode.z, ORE_DEFS[drillingNode.type].color, 2, 3.4);
+    const pct = Math.max(0, (1 - drillingNode.hp / drillingNode.maxHp) * 100);
+    const proj = new THREE.Vector3(drillingNode.x, 2.3, drillingNode.z).project(camera);
+    const vp = getViewportSize();
+    progressWrap.style.display = 'block';
+    progressWrap.style.left = `${(proj.x * 0.5 + 0.5) * vp.w}px`;
+    progressWrap.style.top = `${(-proj.y * 0.5 + 0.5) * vp.h}px`;
+    document.getElementById('drill-target-name').textContent = ORE_DEFS[drillingNode.type].name;
+    document.getElementById('drill-progress-bar').style.width = `${pct}%`;
+    if (drillingNode.hp <= 0) { shatterOreNode(drillingNode); progressWrap.style.display = 'none'; }
   } else {
     progressWrap.style.display = 'none';
   }
 
-  // 5. Magnetized 3D Ore Orbs
+  // 5. Monster AI + World HP Bars
+  const vp = getViewportSize();
+  for (let i = state.monsters.length - 1; i >= 0; i--) {
+    const m = state.monsters[i];
+    if (m.hitFlash > 0) {
+      m.hitFlash -= dt;
+      m.mat.emissive.setHex(m.hitFlash > 0 ? 0xffffff : m.def.color);
+      m.mat.emissiveIntensity = m.hitFlash > 0 ? 0.9 : 0.22;
+    }
+    if (m.cd > 0) m.cd -= dt;
+    if (m.stun > 0) { m.stun -= dt; }
+    else {
+      const dx = p.x - m.x, dz = p.z - m.z, dist = Math.hypot(dx, dz);
+      const onSafePad = Math.hypot(p.x, p.z) <= OUTPOST_RADIUS;
+      if (!onSafePad && dist < m.def.aggroRange) {
+        const ang = Math.atan2(dx, dz);
+        m.mesh.rotation.y = ang;
+        if (m.def.behavior === 'ranged' && dist < m.def.atkRange && dist > 3.0) {
+          if (m.cd <= 0) {
+            m.cd = m.def.cooldown;
+            spawnProjectile(m.x, m.z, Math.sin(ang) * 9.5, Math.cos(ang) * 9.5, m.atk, 0x38bdf8, false, 2.2, 0.42);
+          }
+        } else if (dist > m.def.atkRange * 0.85) {
+          m.x += Math.sin(ang) * m.def.speed * dt;
+          m.z += Math.cos(ang) * m.def.speed * dt;
+        }
+        if (dist <= m.def.atkRange + playerR && m.cd <= 0) {
+          m.cd = m.def.cooldown;
+          damagePlayer(m.atk, m.x, m.z);
+        }
+      } else {
+        m.patrolAng += (Math.random() - 0.5) * dt * 1.4;
+        const tx = m.homeX + Math.cos(m.patrolAng) * 3.5, tz = m.homeZ + Math.sin(m.patrolAng) * 3.5;
+        const pdx = tx - m.x, pdz = tz - m.z, pd = Math.hypot(pdx, pdz);
+        if (pd > 0.3) { m.x += (pdx / pd) * m.def.speed * 0.35 * dt; m.z += (pdz / pd) * m.def.speed * 0.35 * dt; m.mesh.rotation.y = Math.atan2(pdx, pdz); }
+      }
+    }
+    // Apply knockback velocity & clamp inside cavern
+    m.x += m.vx * dt; m.z += m.vz * dt; m.vx *= Math.exp(-8 * dt); m.vz *= Math.exp(-8 * dt);
+    const md = Math.hypot(m.x, m.z);
+    if (md > CAVERN_RADIUS - 1.5) { const s = (CAVERN_RADIUS - 1.5) / md; m.x *= s; m.z *= s; }
+    const bob = m.def.behavior === 'flier' ? Math.sin(time * 7 + i) * 0.25 : m.def.behavior === 'hopper' ? Math.abs(Math.sin(time * 5 + i)) * 0.35 : 0;
+    m.mesh.position.set(m.x, bob, m.z);
+    // Project floating HP bar
+    if (m.hpEl && m.hpEl.wrap) {
+      const pv = new THREE.Vector3(m.x, 2.35, m.z).project(camera);
+      const vis = pv.z < 1 && Math.hypot(m.x - p.x, m.z - p.z) < 22;
+      m.hpEl.wrap.style.display = vis ? 'flex' : 'none';
+      if (vis) {
+        m.hpEl.wrap.style.left = `${(pv.x * 0.5 + 0.5) * vp.w}px`;
+        m.hpEl.wrap.style.top = `${(-pv.y * 0.5 + 0.5) * vp.h}px`;
+        m.hpEl.fill.style.width = `${Math.max(0, (m.hp / m.maxHp) * 100)}%`;
+      }
+    }
+  }
+
+  // 6. Boss AI & Telegraphed Special Attacks
+  if (state.boss && state.boss.hp > 0) {
+    const b = state.boss;
+    if (b.crownRing) b.crownRing.rotation.z += 1.8 * dt;
+    if (b.hitFlash > 0) {
+      b.hitFlash -= dt;
+      b.mat.emissive.setHex(b.hitFlash > 0 ? 0xffffff : b.def.accent);
+      b.mat.emissiveIntensity = b.hitFlash > 0 ? 0.95 : 0.28;
+    }
+    if (b.atkCd > 0) b.atkCd -= dt;
+    if (b.stun > 0) { b.stun -= dt; }
+    else {
+      const dx = p.x - b.x, dz = p.z - b.z, dist = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
+      b.mesh.rotation.y = ang;
+      if (dist > 3.2) { b.x += Math.sin(ang) * b.def.speed * dt; b.z += Math.cos(ang) * b.def.speed * dt; }
+      if (dist <= 3.6 && b.atkCd <= 0) { b.atkCd = 1.6; damagePlayer(b.atk, b.x, b.z, '(Boss)'); }
+      // Boss Skills
+      b.def.skills.forEach((sk, si) => {
+        b.skillCds[si] -= dt;
+        if (b.skillCds[si] <= 0 && dist < 24) {
+          b.skillCds[si] = sk.cooldown;
+          if (sk.type === 'slam_ring') {
+            spawnTelegraph(b.x, b.z, sk.range, 1.15, sk.damage, b.def.accent);
+            addWorldLabel(`⚠️ ${sk.name}!`, b.x, 4.1, b.z, '#f87171');
+          } else if (sk.type === 'barrage') {
+            for (let k = 0; k < 3; k++) {
+              spawnTelegraph(p.x + (Math.random() - 0.5) * 6, p.z + (Math.random() - 0.5) * 6, 2.8, 1.0 + k * 0.22, sk.damage, 0xef4444);
+            }
+          } else if (sk.type === 'projectile_fan') {
+            for (let k = -2; k <= 2; k++) {
+              const pa = ang + k * 0.28;
+              spawnProjectile(b.x, b.z, Math.sin(pa) * 10.5, Math.cos(pa) * 10.5, sk.damage, b.def.accent, false, 2.4, 0.52);
+            }
+          } else if (sk.type === 'charge') {
+            b.vx += Math.sin(ang) * 16; b.vz += Math.cos(ang) * 16;
+            spawnTelegraph(b.x + Math.sin(ang) * 5, b.z + Math.cos(ang) * 5, 3.4, 0.75, sk.damage, 0xa855f7);
+          }
+        }
+      });
+    }
+    b.x += b.vx * dt; b.z += b.vz * dt; b.vx *= Math.exp(-5 * dt); b.vz *= Math.exp(-5 * dt);
+    const bd = Math.hypot(b.x, b.z);
+    if (bd > CAVERN_RADIUS - 2.5) { const s = (CAVERN_RADIUS - 2.5) / bd; b.x *= s; b.z *= s; }
+    b.mesh.position.set(b.x, Math.sin(time * 2.5) * 0.14, b.z);
+  }
+
+  // 7. Telegraphs (Boss Slams & Meteors)
+  for (let i = state.telegraphs.length - 1; i >= 0; i--) {
+    const tg = state.telegraphs[i];
+    tg.timer -= dt;
+    tg.mesh.scale.setScalar(0.92 + Math.sin(tg.timer * 20) * 0.08);
+    if (tg.timer <= 0) {
+      worldGroup.remove(tg.mesh); state.telegraphs.splice(i, 1);
+      sfx.boom(); state.cameraShake = 0.26;
+      spawnSparks(tg.x, 0.8, tg.z, tg.colorHex, 16, 5.2);
+      if (Math.hypot(p.x - tg.x, p.z - tg.z) <= tg.r) damagePlayer(tg.damage, tg.x, tg.z);
+    }
+  }
+
+  // 8. Projectiles
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const pr = state.projectiles[i];
+    pr.life -= dt;
+    pr.x += pr.vx * dt; pr.z += pr.vz * dt;
+    pr.mesh.position.set(pr.x, 1.15, pr.z);
+    pr.mesh.rotation.y += 6 * dt;
+    let dead = pr.life <= 0 || Math.hypot(pr.x, pr.z) > CAVERN_RADIUS;
+    if (!dead && pr.fromPlayer) {
+      for (const m of [...state.monsters]) {
+        if (Math.hypot(pr.x - m.x, pr.z - m.z) < pr.r + m.r) {
+          damageEnemy(m, false, pr.damage, pr.vx * 0.35, pr.vz * 0.35, 0, 0x22d3ee); dead = true; break;
+        }
+      }
+      if (!dead && state.boss && state.boss.hp > 0 && Math.hypot(pr.x - state.boss.x, pr.z - state.boss.z) < pr.r + state.boss.r) {
+        damageEnemy(state.boss, true, pr.damage, 0, 0, 0, 0x22d3ee); dead = true;
+      }
+      if (!dead) {
+        for (const o of [...state.oreNodes]) {
+          if (Math.hypot(pr.x - o.x, pr.z - o.z) < pr.r + o.r) {
+            o.hp -= pr.damage * 0.8; if (o.hp <= 0) shatterOreNode(o); dead = true; break;
+          }
+        }
+      }
+    } else if (!dead && Math.hypot(pr.x - p.x, pr.z - p.z) < pr.r + playerR) {
+      damagePlayer(pr.damage, pr.x, pr.z); dead = true;
+    }
+    if (dead) { worldGroup.remove(pr.mesh); state.projectiles.splice(i, 1); }
+  }
+
+  // 9. Monster Drops (O2 orbs / HP shards)
+  for (let i = state.drops.length - 1; i >= 0; i--) {
+    const dr = state.drops[i];
+    dr.mesh.rotation.y += 3.5 * dt;
+    dr.mesh.position.y = 0.85 + Math.sin(time * 5 + i) * 0.16;
+    if (Math.hypot(dr.x - p.x, dr.z - p.z) < 2.2) {
+      worldGroup.remove(dr.mesh); state.drops.splice(i, 1);
+      if (dr.kind === 'o2') { p.o2 = Math.min(stats.maxO2, p.o2 + dr.val); addWorldLabel(`+${dr.val} O₂`, p.x, 2.2, p.z, '#38bdf8'); }
+      else { p.hp = Math.min(stats.maxHp, p.hp + dr.val); addWorldLabel(`+${dr.val} HP`, p.x, 2.2, p.z, '#4ade80'); }
+      sfx.pickup(120);
+    }
+  }
+
+  // 10. Magnetized 3D Ore Orbs
   for (let i = state.oreOrbs.length - 1; i >= 0; i--) {
     const orb = state.oreOrbs[i];
-    const dx = p.x - orb.x, dz = p.z - orb.z;
-    const dist = Math.hypot(dx, dz);
-    orb.x += (dx / Math.max(0.1, dist)) * 11 * dt;
-    orb.z += (dz / Math.max(0.1, dist)) * 11 * dt;
-    orb.mesh.position.set(orb.x, 1.0 + Math.sin(time * 8 + i) * 0.15, orb.z);
-    orb.mesh.rotation.y += 4 * dt;
-
+    const dx = p.x - orb.x, dz = p.z - orb.z, dist = Math.hypot(dx, dz);
+    orb.x += (dx / Math.max(0.1, dist)) * 11 * dt; orb.z += (dz / Math.max(0.1, dist)) * 11 * dt;
+    orb.mesh.position.set(orb.x, 1.0 + Math.sin(time * 8 + i) * 0.15, orb.z); orb.mesh.rotation.y += 4 * dt;
     if (dist < 1.1) {
-      worldGroup.remove(orb.mesh);
-      state.oreOrbs.splice(i, 1);
+      worldGroup.remove(orb.mesh); state.oreOrbs.splice(i, 1);
       const def = ORE_DEFS[orb.type];
       if (p.weight + def.wt <= stats.maxWeight) {
         p.cargo[orb.type] = (p.cargo[orb.type] || 0) + 1;
         p.weight += def.wt;
         sfx.pickup(def.val);
-        addWorldLabel(`+1 ${def.name} ($${def.val})`, p.x, 2.3, p.z, orb.type === 'core' ? '#ff5722' : '#facc15');
-      } else {
-        sfx.warn();
-        addWorldLabel('Khoang chứa đã đầy!', p.x, 2.3, p.z, '#fb923c');
-      }
+        addWorldLabel(`+1 ${def.name}`, p.x, 2.3, p.z, orb.type === 'core' ? '#ff5722' : '#facc15');
+      } else { sfx.warn(); addWorldLabel('Ba lô đã đầy!', p.x, 2.3, p.z, '#fb923c'); }
     }
   }
 
-  // 6. Oxygen Drain & Outpost Refill
+  // 11. Oxygen Drain (Leveling strictly reduces O2 consumption!) & Outpost Refill
   const onOutpost = Math.hypot(p.x, p.z) <= OUTPOST_RADIUS;
   if (onOutpost) {
-    if (p.o2 < stats.maxO2 - 0.5) {
-      p.o2 = stats.maxO2;
-      checkVictory();
-      saveGame();
-    } else {
-      p.o2 = stats.maxO2;
-    }
+    p.o2 = stats.maxO2;
+    p.hp = Math.min(stats.maxHp, p.hp + 25 * dt);
   } else {
-    let drain = 1.8 * st.o2Mult * stats.o2Resist;
-    const inGas = state.gasClouds.some(g => Math.hypot(g.x - p.x, g.z - p.z) < g.r);
-    const inLava = state.lavaPools.some(l => Math.hypot(l.x - p.x, l.z - p.z) < l.r);
-    if (inGas) drain *= 3.0;
-    if (inLava) drain *= 4.5;
+    const depthMult = 1 + (f - 1) * 0.18 + (mine.unlockGold > 0 ? 0.15 : 0);
+    let drain = 1.85 * depthMult * stats.o2Resist;
+    if (state.gasClouds.some(g => Math.hypot(g.x - p.x, g.z - p.z) < g.r)) drain *= 2.8;
+    if (state.lavaPools.some(l => Math.hypot(l.x - p.x, l.z - p.z) < l.r)) { drain *= 3.8; damagePlayer(10 * dt, p.x, p.z); }
     p.o2 = Math.max(0, p.o2 - drain * dt);
-    if (p.o2 <= 0) {
-      triggerRescue();
-      return;
-    }
+    if (p.o2 <= 0) { triggerRescue(); return; }
   }
 
-  // 7. Localized Cave-in Tremors (Strata 2-4, outside Pillars & Outpost)
-  if (st.caveInRate > 0 && !onOutpost) {
-    state.caveInCooldown -= dt * st.caveInRate;
+  // 12. Portal spin
+  if (portalRing) portalRing.rotation.z += (state.portalUnlocked ? 2.4 : 0.4) * dt;
+
+  // 13. Localized Cave-in Tremors (deeper floors, outside Pillars & Outpost)
+  if (f >= 2 && !onOutpost && !isBossFloor()) {
+    state.caveInCooldown -= dt * (0.25 + f * 0.1);
     if (state.caveInCooldown <= 0) {
-      state.caveInCooldown = 9 + Math.random() * 6;
-      const nearPillar = state.pillars.some(pl => Math.hypot(pl.x - p.x, pl.z - p.z) < pl.r);
-      if (!nearPillar) {
-        const cx = p.x + (Math.random() - 0.5) * 4;
-        const cz = p.z + (Math.random() - 0.5) * 4;
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(2.3, 2.7, 32),
-          new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(cx, 0.2, cz);
-        worldGroup.add(ring);
-        state.caveIns.push({ x: cx, z: cz, r: 2.7, timer: 2.2, ringMesh: ring });
+      state.caveInCooldown = 11 + Math.random() * 6;
+      if (!state.pillars.some(pl => Math.hypot(pl.x - p.x, pl.z - p.z) < pl.r)) {
+        spawnTelegraph(p.x + (Math.random() - 0.5) * 4, p.z + (Math.random() - 0.5) * 4, 2.7, 2.1, 18 + f * 3, 0xef4444);
         sfx.warn();
-        addWorldLabel('⚠️ SẮP SẬP ĐÁ!', cx, 2.2, cz, '#ef4444');
       }
     }
   }
 
-  for (let i = state.caveIns.length - 1; i >= 0; i--) {
-    const ci = state.caveIns[i];
-    ci.timer -= dt;
-    ci.ringMesh.scale.setScalar(0.85 + Math.sin(ci.timer * 18) * 0.12);
-    if (ci.timer <= 0) {
-      worldGroup.remove(ci.ringMesh);
-      state.caveIns.splice(i, 1);
-      sfx.boom();
-      state.cameraShake = 0.25;
-      spawnSparks(ci.x, 1.2, ci.z, 0x9ca3af, 16, 5.0);
-      if (Math.hypot(p.x - ci.x, p.z - ci.z) < ci.r) {
-        p.o2 = Math.max(5, p.o2 - 22);
-        addWorldLabel('-22 O₂ Đá Sập!', p.x, 2.5, p.z, '#ef4444');
-      }
-    }
-  }
-
-  // 8. Dynamites
-  for (let i = state.dynamites.length - 1; i >= 0; i--) {
-    const d = state.dynamites[i];
-    d.timer -= dt;
-    d.mesh.scale.setScalar(1 + Math.sin(d.timer * 24) * 0.15);
-    if (d.timer <= 0) {
-      worldGroup.remove(d.mesh);
-      state.dynamites.splice(i, 1);
-      sfx.boom();
-      state.cameraShake = 0.35;
-      spawnSparks(d.x, 1.0, d.z, 0xff5722, 26, 6.5);
-      for (let j = state.oreNodes.length - 1; j >= 0; j--) {
-        const o = state.oreNodes[j];
-        if (Math.hypot(o.x - d.x, o.z - d.z) < 6.2) shatterOreNode(o);
-      }
-    }
-  }
-
-  // 9. Radar Rings & Reveal Timer
-  if (state.radarRevealTimer > 0) {
-    state.radarRevealTimer -= dt;
-    for (const o of state.oreNodes) o.marker.visible = state.radarRevealTimer > 0;
-  }
+  // 14. Expanding Rings (Skills / Portal)
   for (let i = state.radarRings.length - 1; i >= 0; i--) {
     const r = state.radarRings[i];
-    r.r += 24 * dt;
+    r.r += (r.speed || 24) * dt;
     r.mesh.scale.setScalar(r.r);
     r.mesh.material.opacity = Math.max(0, 1 - r.r / r.maxR);
-    if (r.r >= r.maxR) {
-      worldGroup.remove(r.mesh);
-      state.radarRings.splice(i, 1);
-    }
+    if (r.r >= r.maxR) { worldGroup.remove(r.mesh); state.radarRings.splice(i, 1); }
   }
 
-  // 10. Particles
+  // 15. Particles
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const pt = state.particles[i];
-    pt.life -= dt;
-    pt.vy -= 12 * dt;
+    pt.life -= dt; pt.vy -= 12 * dt;
     pt.mesh.position.x += pt.vx * dt;
     pt.mesh.position.y = Math.max(0.1, pt.mesh.position.y + pt.vy * dt);
     pt.mesh.position.z += pt.vz * dt;
     pt.mesh.scale.setScalar(Math.max(0.01, pt.life / pt.maxLife));
-    if (pt.life <= 0) {
-      scene.remove(pt.mesh);
-      state.particles.splice(i, 1);
-    }
+    if (pt.life <= 0) { scene.remove(pt.mesh); state.particles.splice(i, 1); }
   }
 
-  // 11. Procedural Miner Animations (Articulated limbs + thrusters + drill rev)
-  minerRoot.position.set(p.x, 0, p.z);
-  minerRoot.rotation.y = p.rotY;
-
+  // 16. Miner Animations (limbs + thrusters + weapon swing)
+  minerRoot.position.set(p.x, 0, p.z); minerRoot.rotation.y = p.rotY;
   minerTorso.position.y = 1.06 + Math.sin(time * 3.5) * 0.03;
   if (speed > 0.3) {
     const stride = Math.sin(time * 11) * 0.55;
@@ -1905,44 +2593,25 @@ function updateSimulation(dt, time) {
     minerTorso.rotation.x = 0.09;
   } else {
     leftLeg.rotation.x *= 0.85; rightLeg.rotation.x *= 0.85;
-    if (leftKnee) leftKnee.rotation.x *= 0.85;
-    if (rightKnee) rightKnee.rotation.x *= 0.85;
-    leftArm.rotation.x *= 0.85;
-    if (leftElbow) leftElbow.rotation.x *= 0.85;
+    if (leftKnee) leftKnee.rotation.x *= 0.85; if (rightKnee) rightKnee.rotation.x *= 0.85;
+    leftArm.rotation.x *= 0.85; if (leftElbow) leftElbow.rotation.x *= 0.85;
     minerTorso.rotation.x *= 0.85;
   }
-
-  // Thruster exhaust cones pulse brighter when moving
+  if (weaponMount) {
+    if (state.swingTimer > 0) weaponMount.rotation.x = Math.sin(state.swingTimer * 28) * 0.95;
+    else if (isDrillingNow) weaponMount.rotation.x = Math.sin(time * 24) * 0.45;
+    else weaponMount.rotation.x *= 0.8;
+  }
   const moveRatio = Math.min(1, speed / Math.max(1, stats.moveSpeed));
   for (let i = 0; i < thrusterCones.length; i++) {
-    const fl = thrusterCones[i];
-    const pulse = 0.85 + Math.sin(time * 28 + i * 2) * 0.18;
+    const fl = thrusterCones[i], pulse = 0.85 + Math.sin(time * 28 + i * 2) * 0.18;
     fl.scale.set(0.8 + moveRatio * 0.35, (0.35 + moveRatio * 1.1) * pulse, 0.8 + moveRatio * 0.35);
     fl.material.opacity = 0.28 + moveRatio * 0.62;
   }
-
-  // Rotary drill rig spin & light vibration while drilling
-  if (drillRig && drillTipMat) {
-    if (isDrillingNow) {
-      drillRig.position.x = (Math.random() - 0.5) * 0.032;
-      drillRig.position.y = -0.02 + (Math.random() - 0.5) * 0.032;
-      drillTipMat.emissiveIntensity = 1.25 + Math.sin(time * 40) * 0.35;
-    } else {
-      drillRig.position.x *= 0.7; drillRig.position.y = -0.02;
-      drillBit.rotation.z += 1.6 * dt;
-      drillTipMat.emissiveIntensity = 0.55 + Math.sin(time * 4) * 0.12;
-    }
-  }
-
-  // Chest O2 Core color & Backpack Hopper fill + crystal shards
-  const o2Ratio = p.o2 / stats.maxO2;
-  const cargoRatio = Math.min(1, p.weight / stats.maxWeight);
-  chestCoreMat.color.setHex(o2Ratio < 0.25 ? 0xef4444 : o2Ratio < 0.55 ? 0xf59e0b : 0x38bdf8);
+  const o2Ratio = p.o2 / stats.maxO2, cargoRatio = Math.min(1, p.weight / stats.maxWeight);
+  chestCoreMat.color.setHex(o2Ratio < 0.25 ? 0xef4444 : o2Ratio < 0.55 ? 0xf59e0b : getCurChar().accent);
   hopperFillMesh.scale.y = Math.max(0.02, cargoRatio);
-  hopperCrystals.forEach((sh, i) => {
-    sh.visible = cargoRatio >= (i + 0.5) / hopperCrystals.length;
-    if (sh.visible) sh.rotation.y += 1.5 * dt;
-  });
+  hopperCrystals.forEach((sh, i) => { sh.visible = cargoRatio >= (i + 0.5) / hopperCrystals.length; if (sh.visible) sh.rotation.y += 1.5 * dt; });
   headSpot.distance = stats.lightRange * 1.4;
 }
 
@@ -1953,22 +2622,28 @@ function shatterOreNode(node) {
   worldGroup.remove(node.mesh);
   sfx.shatter();
   const def = ORE_DEFS[node.type];
-  spawnSparks(node.x, 1.0, node.z, def.color, 16, 5.2);
-
+  spawnSparks(node.x, 1.0, node.z, def.color, 14, 4.8);
+  if (def.xp) gainXp(def.xp);
   if (!node.isBarrier) {
     const orbCount = node.type === 'core' ? 1 : 2;
     for (let i = 0; i < orbCount; i++) {
-      const m = new THREE.Mesh(
-        new THREE.OctahedronGeometry(node.type === 'core' ? 0.45 : 0.25, 0),
-        new THREE.MeshBasicMaterial({ color: def.color })
-      );
-      const ox = node.x + (Math.random()-0.5) * 1.2;
-      const oz = node.z + (Math.random()-0.5) * 1.2;
-      m.position.set(ox, 1.0, oz);
-      worldGroup.add(m);
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(node.type === 'core' ? 0.42 : 0.24, 0), new THREE.MeshBasicMaterial({ color: def.color }));
+      const ox = node.x + (Math.random()-0.5) * 1.2, oz = node.z + (Math.random()-0.5) * 1.2;
+      m.position.set(ox, 1.0, oz); worldGroup.add(m);
       state.oreOrbs.push({ type: node.type, x: ox, y: 1.0, z: oz, mesh: m });
     }
   }
+}
+
+function descendNextFloor() {
+  const mine = getCurMine();
+  if (state.currentFloor >= mine.floors) return;
+  state.currentFloor++;
+  buildFloorWorld(mine.id, state.currentFloor);
+  sfx.sonar();
+  addWorldLabel(`⬇ Đã xuống Tầng ${state.currentFloor}/${mine.floors}`, 0, 2.8, 2.2, '#22d3ee');
+  saveGame();
+  updateHUD();
 }
 
 function triggerRescue() {
@@ -1978,23 +2653,13 @@ function triggerRescue() {
     if (p.cargo[k] <= 0) delete p.cargo[k];
   }
   recalcWeight();
+  const st = getStats();
   p.x = 0; p.z = 2.2; p.vx = 0; p.vz = 0;
-  p.o2 = getStats().maxO2;
+  p.o2 = st.maxO2; p.hp = st.maxHp;
   saveGame();
   showEventModal('🚨', 'DRONE CỨU HỘ KHẨN CẤP',
-    'Bạn đã cạn kiệt Oxi! Drone cứu hộ đã đưa bạn về Trạm Thang Máy nhưng phải bỏ lại <b>40% số quặng</b> để giảm tải.',
-    'Quay lại Trạm', () => { state.mode = 'PLAYING'; });
-}
-
-function checkVictory() {
-  if (!state.won && state.player.cargo.core > 0) {
-    state.won = true;
-    sfx.cash();
-    showEventModal('🏆', 'CHIẾN THẮNG! ĐÃ CHINH PHỤC LÕI CỔ ĐẠI',
-      'Bạn đã vượt qua 4 địa tầng và mang thành công <b>Lõi Cổ Đại ($5,000)</b> về Trạm! Bạn có thể tiếp tục chơi chế độ vô tận hoặc bắt đầu mới.',
-      'Chơi Tiếp (Endless)', () => { state.mode = 'PLAYING'; },
-      'Chơi Mới', () => { resetGame(); });
-  }
+    'Bạn đã kiệt sức / cạn O₂! Drone cứu hộ đưa bạn về Trạm Thang Máy và giữ lại <b>60% số quặng</b>.',
+    'Quay lại Trạm', () => { state.currentFloor = 1; buildFloorWorld(state.currentMineId, 1); state.mode = 'PLAYING'; updateHUD(); });
 }
 
 function recalcWeight() {
@@ -2004,35 +2669,94 @@ function recalcWeight() {
 }
 
 /* ============================================================================
-   HUD, 2D TACTICAL MINIMAP & OUTPOST SHOP
+   HUD, 2D TACTICAL MINIMAP, OUTPOST SHOP, CHARACTERS & MINE SELECTOR
    ============================================================================ */
 function updateHUD() {
   const p = state.player;
   const stats = getStats();
-  const st = STRATA[state.stratumIdx];
+  const mine = getCurMine();
+  const ch = getCurChar();
 
-  document.getElementById('hud-depth').textContent = `${st.depth}m`;
-  document.getElementById('hud-stratum').textContent = st.name;
-  document.getElementById('hud-stability').textContent = st.stability;
-  document.getElementById('hud-drill-tier').textContent = `Cấp ${stats.drillTier}`;
-  document.getElementById('hud-money').textContent = `$${state.money.toLocaleString()}`;
+  document.getElementById('hud-depth').textContent = `Tầng ${state.currentFloor}/${mine.floors}`;
+  document.getElementById('hud-stratum').textContent = mine.name;
+  const objEl = document.getElementById('hud-objective');
+  if (objEl) {
+    if (isBossFloor()) {
+      objEl.textContent = state.boss ? '👑 Hạ Boss!' : '✅ Đã Hạ Boss';
+      objEl.classList.toggle('obj-done', !state.boss);
+    } else if (state.portalUnlocked) {
+      objEl.textContent = '🌀 Cổng Mở!';
+      objEl.classList.add('obj-done');
+    } else {
+      objEl.textContent = `Quái: ${state.floorKills}/${state.floorObjectiveKills}`;
+      objEl.classList.remove('obj-done');
+    }
+  }
+  document.getElementById('hud-hp-val').textContent = `${Math.ceil(p.hp)}`;
+  document.getElementById('hud-hp-bar').style.width = `${Math.max(0, Math.min(100, (p.hp / stats.maxHp) * 100))}%`;
 
   const o2Pct = Math.round((p.o2 / stats.maxO2) * 100);
-  document.getElementById('hud-o2-val').textContent = `${Math.ceil(p.o2)} / ${stats.maxO2}`;
+  document.getElementById('hud-o2-val').textContent = `${Math.ceil(p.o2)}`;
   document.getElementById('hud-o2-bar').style.width = `${o2Pct}%`;
   document.getElementById('hud-o2-wrap').classList.toggle('o2-danger', o2Pct <= 25);
+  const o2Bonus = document.getElementById('hud-o2-bonus');
+  if (o2Bonus) o2Bonus.textContent = stats.o2ReductionPct > 0 ? `(-${stats.o2ReductionPct}%)` : '';
 
-  document.getElementById('hud-cargo-val').textContent = `${p.weight} / ${stats.maxWeight} kg`;
+  document.getElementById('hud-lv').textContent = `Lv.${state.level}`;
+  const xpNeed = DM.LEVELING.xpForLevel(state.level);
+  document.getElementById('hud-xp-bar').style.width = `${state.level >= DM.LEVELING.maxLevel ? 100 : Math.min(100, (state.xp / xpNeed) * 100)}%`;
+
+  document.getElementById('hud-cargo-val').textContent = `${p.weight}/${stats.maxWeight}`;
   document.getElementById('hud-cargo-bar').style.width = `${Math.min(100, (p.weight / stats.maxWeight) * 100)}%`;
+  document.getElementById('hud-money').textContent = `$${state.gold.toLocaleString()}`;
 
-  for (const id of ['pillar', 'dynamite', 'radar', 'o2pack', 'warp']) {
-    document.getElementById('qty-' + id).textContent = p.items[id];
+  // Character 3-Skill Hotbar
+  ch.skills.forEach((sk, i) => {
+    document.getElementById(`skill-icon-${i}`).textContent = sk.icon;
+    document.getElementById(`skill-name-${i}`).textContent = sk.name.split(' ').slice(0, 2).join(' ');
+    document.getElementById(`skill-o2-${i}`).textContent = sk.o2Cost > 0 ? `${sk.o2Cost}O₂` : '';
+    const cd = state.skillCooldowns[i];
+    const cdEl = document.getElementById(`skill-cd-${i}`);
+    const btn = document.getElementById(`skill-btn-${i}`);
+    if (cd > 0) {
+      cdEl.classList.remove('dm-hidden');
+      cdEl.textContent = `${Math.ceil(cd)}s`;
+      btn.classList.add('on-cd');
+    } else {
+      cdEl.classList.add('dm-hidden');
+      btn.classList.remove('on-cd');
+    }
+    btn.title = `[${i + 1}] ${sk.name}: ${sk.desc}`;
+  });
+
+  for (const id of ['o2pack', 'pillar', 'warp']) {
+    const el = document.getElementById('qty-' + id);
+    if (el) el.textContent = p.items[id] || 0;
   }
 
   const onOutpost = Math.hypot(p.x, p.z) <= OUTPOST_RADIUS + 0.5;
-  document.getElementById('outpost-prompt').classList.toggle('dm-hidden', !onOutpost);
+  const nearPortal = state.portalUnlocked && state.portalPos && Math.hypot(p.x - state.portalPos.x, p.z - state.portalPos.z) <= state.portalPos.r + 0.7;
+  const promptEl = document.getElementById('outpost-prompt');
+  const promptLbl = document.getElementById('prompt-label');
+  const promptBtn = document.getElementById('btn-open-outpost');
+  if (nearPortal) {
+    promptEl.classList.remove('dm-hidden');
+    promptLbl.innerHTML = `Cổng Xuống Tầng ${state.currentFloor + 1} <kbd class="prompt-kbd">E</kbd>`;
+    promptBtn.textContent = 'Xuống Tầng';
+    promptBtn.onclick = descendNextFloor;
+  } else if (onOutpost) {
+    promptEl.classList.remove('dm-hidden');
+    promptLbl.innerHTML = 'Trạm Thang Máy <kbd class="prompt-kbd">E</kbd>';
+    promptBtn.textContent = 'Mở Trạm';
+    promptBtn.onclick = openOutpost;
+  } else {
+    promptEl.classList.add('dm-hidden');
+  }
   const actOutpost = document.getElementById('act-outpost');
-  if (actOutpost) actOutpost.classList.toggle('near-outpost', onOutpost);
+  if (actOutpost) {
+    actOutpost.classList.toggle('near-outpost', onOutpost || nearPortal);
+    actOutpost.textContent = nearPortal ? '🌀 XUỐNG [E]' : '🏭 TRẠM [E]';
+  }
 }
 
 function drawMinimap() {
@@ -2040,25 +2764,15 @@ function drawMinimap() {
   const ctx = c.getContext('2d');
   const cx = c.width / 2, cy = c.height / 2;
   const scale = (c.width / 2 - 8) / CAVERN_RADIUS;
-
-  ctx.fillStyle = '#07080c';
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  // Cavern boundary circle
+  ctx.fillStyle = '#07080c'; ctx.fillRect(0, 0, c.width, c.height);
   ctx.strokeStyle = 'rgba(255,255,255,0.14)';
   ctx.beginPath(); ctx.arc(cx, cy, CAVERN_RADIUS * scale, 0, Math.PI * 2); ctx.stroke();
-
-  // Outpost pad
   ctx.fillStyle = 'rgba(56,189,248,0.28)';
   ctx.beginPath(); ctx.arc(cx, cy, OUTPOST_RADIUS * scale, 0, Math.PI * 2); ctx.fill();
-
-  // Support Pillars
   for (const pl of state.pillars) {
     ctx.fillStyle = 'rgba(16,185,129,0.18)';
     ctx.beginPath(); ctx.arc(cx + pl.x * scale, cy + pl.z * scale, pl.r * scale, 0, Math.PI * 2); ctx.fill();
   }
-
-  // Hazards
   for (const g of state.gasClouds) {
     ctx.fillStyle = 'rgba(74,222,128,0.45)';
     ctx.beginPath(); ctx.arc(cx + g.x * scale, cy + g.z * scale, g.r * scale, 0, Math.PI * 2); ctx.fill();
@@ -2067,28 +2781,33 @@ function drawMinimap() {
     ctx.fillStyle = 'rgba(255,69,0,0.65)';
     ctx.beginPath(); ctx.arc(cx + l.x * scale, cy + l.z * scale, l.r * scale, 0, Math.PI * 2); ctx.fill();
   }
-
-  // Ore nodes (always visible if close or Radar active)
-  const showAll = state.radarRevealTimer > 0;
+  if (state.portalPos) {
+    ctx.fillStyle = state.portalUnlocked ? '#22d3ee' : '#64748b';
+    ctx.beginPath(); ctx.arc(cx + state.portalPos.x * scale, cy + state.portalPos.z * scale, 4, 0, Math.PI * 2); ctx.fill();
+  }
   for (const o of state.oreNodes) {
     if (o.isBarrier) continue;
-    const dist = Math.hypot(o.x - state.player.x, o.z - state.player.z);
-    if (showAll || dist < getStats().lightRange * 1.1 || o.type === 'core') {
-      ctx.fillStyle = o.type === 'core' ? '#ff5722' : '#facc15';
-      ctx.beginPath(); ctx.arc(cx + o.x * scale, cy + o.z * scale, o.type === 'core' ? 4 : 2.3, 0, Math.PI * 2); ctx.fill();
-    }
+    ctx.fillStyle = o.type === 'core' ? '#ff5722' : '#facc15';
+    ctx.beginPath(); ctx.arc(cx + o.x * scale, cy + o.z * scale, 2.0, 0, Math.PI * 2); ctx.fill();
   }
-
-  // Player dot + facing indicator
-  const px = cx + state.player.x * scale, py = cy + state.player.z * scale;
-  ctx.fillStyle = '#ff5722';
-  ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+  for (const m of state.monsters) {
+    ctx.fillStyle = '#f87171';
+    ctx.beginPath(); ctx.arc(cx + m.x * scale, cy + m.z * scale, 2.8, 0, Math.PI * 2); ctx.fill();
+  }
+  if (state.boss && state.boss.hp > 0) {
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(cx + state.boss.x * scale, cy + state.boss.z * scale, 5.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(cx + state.player.x * scale, cy + state.player.z * scale, 3.4, 0, Math.PI * 2); ctx.fill();
 }
 
 function openOutpost() {
   state.mode = 'OUTPOST';
   keys.w = keys.a = keys.s = keys.d = keys.space = false;
   joyX = 0; joyY = 0;
+  const st = getStats();
+  state.player.o2 = st.maxO2; state.player.hp = st.maxHp;
   document.getElementById('outpost-modal').classList.remove('dm-hidden');
   renderOutpost();
 }
@@ -2098,102 +2817,221 @@ function closeOutpost() {
   saveGame();
 }
 window.switchTab = function(t) {
-  ['sell', 'upgrade', 'elevator'].forEach(id => {
+  ['sell', 'weapons', 'upgrade', 'mines'].forEach(id => {
     document.getElementById('panel-' + id).classList.toggle('dm-hidden', id !== t);
     document.getElementById('tab-' + id).className = id === t ? 'tab-btn tab-active' : 'tab-btn';
   });
 };
 
-function renderOutpost() {
-  document.getElementById('shop-money').textContent = `$${state.money.toLocaleString()}`;
+function renderMineCardHtml(mine) {
+  const unlocked = state.unlockedMines.includes(mine.id);
+  const cleared = state.clearedMines.includes(mine.id);
+  const isCurrent = state.currentMineId === mine.id;
+  const boss = DM.HELPERS.getBossById(mine.bossId);
+  const btnText = isCurrent ? 'VÀO LẠI (TẦNG 1)' : unlocked ? `VÀO MỎ (${mine.floors} TẦNG)` : `Mở khóa $${mine.unlockGold}`;
+  const disabled = !unlocked && state.gold < mine.unlockGold;
+  return `<div class="mine-card ${isCurrent ? 'mine-active' : ''}">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span class="shop-name">${mine.name}</span>
+        ${cleared ? '<span class="badge-ok">✅ ĐÃ PHÁ ĐẢO</span>' : unlocked ? `<span class="stat-pill">${mine.diff}</span>` : `<span class="badge-lock">🔒 $${mine.unlockGold}</span>`}
+      </div>
+      <div class="mine-meta">
+        <span class="stat-pill">🛗 ${mine.floors} tầng</span>
+        <span class="stat-pill">Lv.${mine.recommendedLv}+</span>
+        <span class="stat-pill">👑 ${boss.name}</span>
+      </div>
+      <p class="shop-desc" style="margin:5px 0 0;">${mine.desc}</p>
+    </div>
+    <button onclick="selectOrUnlockMine('${mine.id}')" ${disabled ? 'disabled' : ''} class="btn-fire shop-buy" style="width:100%;">${btnText}</button>
+  </div>`;
+}
 
-  const cList = document.getElementById('cargo-list');
-  cList.innerHTML = '';
+function renderOutpost() {
+  document.getElementById('shop-money').textContent = `$${state.gold.toLocaleString()}`;
+  const cList = document.getElementById('cargo-list'); cList.innerHTML = '';
   let total = 0;
   const entries = Object.entries(state.player.cargo);
-  if (entries.length === 0) {
-    cList.innerHTML = '<div class="cargo-empty">Khoang chứa đang trống. Hãy đi khoan các mạch tinh thể trong hang!</div>';
-  } else {
-    for (const [k, qty] of entries) {
-      const def = ORE_DEFS[k];
-      const sub = def.val * qty; total += sub;
-      cList.innerHTML += `<div class="cargo-item"><span style="font-weight:700;color:#e5e7eb;">${def.name} ×${qty}</span><span class="lbl-emerald" style="font-weight:900;">+$${sub}</span></div>`;
-    }
+  if (!entries.length) cList.innerHTML = '<div class="cargo-empty">Ba lô đang trống. Hãy đi khai thác tinh thể!</div>';
+  else for (const [k, qty] of entries) {
+    const def = ORE_DEFS[k]; const sub = def.val * qty; total += sub;
+    cList.innerHTML += `<div class="cargo-item"><span style="font-weight:700;color:#e5e7eb;">${def.name} ×${qty}</span><span class="lbl-emerald" style="font-weight:900;">+$${sub}</span></div>`;
   }
   const btnSell = document.getElementById('btn-sell-all');
-  btnSell.textContent = `Bán Tất Cả (+$${total.toLocaleString()})`;
-  btnSell.disabled = total === 0;
+  btnSell.textContent = `Bán Tất Cả (+$${total.toLocaleString()})`; btnSell.disabled = total === 0;
 
-  const gList = document.getElementById('gadgets-list');
-  gList.innerHTML = '';
+  const gList = document.getElementById('gadgets-list'); gList.innerHTML = '';
   for (const g of GADGET_SHOP) {
     gList.innerHTML += `<div class="card-dark shop-row">
       <div class="shop-row-info"><span class="shop-icon">${g.icon}</span>
-      <div><div class="shop-name">${g.name} <span class="lbl-orange">(Có: ${state.player.items[g.id]})</span></div>
+      <div><div class="shop-name">${g.name} <span class="lbl-orange">(Có: ${state.player.items[g.id] || 0})</span></div>
       <div class="shop-desc">${g.desc}</div></div></div>
-      <button onclick="buyGadget('${g.id}',${g.price})" ${state.money >= g.price ? '' : 'disabled'} class="btn-fire shop-buy">$${g.price}</button></div>`;
+      <button onclick="buyGadget('${g.id}',${g.price})" ${state.gold >= g.price ? '' : 'disabled'} class="btn-fire shop-buy">$${g.price}</button></div>`;
   }
 
-  const uList = document.getElementById('upgrades-list');
-  uList.innerHTML = '';
+  // Weapons Shop (DM_DATA.WEAPONS)
+  const wList = document.getElementById('weapons-list'); wList.innerHTML = '';
+  for (const wp of DM.WEAPONS) {
+    const owned = state.ownedWeapons.includes(wp.id);
+    const eq = state.equippedWeapon === wp.id;
+    const btnLbl = eq ? 'ĐANG DÙNG' : owned ? 'Trang bị' : `Mua $${wp.price}`;
+    wList.innerHTML += `<div class="mine-card ${eq ? 'mine-active' : ''}">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="shop-name">${wp.icon} ${wp.name}</span>
+          <span class="stat-pill">Cấp ${wp.tier}</span>
+        </div>
+        <div class="mine-meta">
+          <span class="stat-pill lbl-amber">⛏ ${wp.minePower}</span>
+          <span class="stat-pill lbl-red">⚔ ${wp.atkPower}</span>
+          <span class="stat-pill lbl-cyan">📏 ${wp.range}m</span>
+        </div>
+        <p class="shop-desc" style="margin:4px 0 0;">${wp.desc}</p>
+      </div>
+      <button onclick="buyOrEquipWeapon('${wp.id}')" ${(eq || (!owned && state.gold < wp.price)) ? 'disabled' : ''} class="btn-fire shop-buy" style="width:100%;">${btnLbl}</button>
+    </div>`;
+  }
+
+  const uList = document.getElementById('upgrades-list'); uList.innerHTML = '';
   for (const u of UPGRADE_DEFS) {
-    const lv = state.player.upgrades[u.id];
-    const isMax = lv >= u.max;
-    const cost = getUpgradeCost(u.id);
+    const lv = state.player.upgrades[u.id], isMax = lv >= u.max, cost = getUpgradeCost(u.id);
     uList.innerHTML += `<div class="card-dark shop-row">
       <div class="shop-row-info"><span class="shop-icon">${u.icon}</span>
       <div><div class="shop-name">${u.name} <span class="lbl-orange">Lv.${lv}/${u.max}</span></div>
       <div class="shop-desc">${u.desc(lv)}</div></div></div>
-      <button onclick="buyUpgrade('${u.id}')" ${(!isMax && state.money >= cost) ? '' : 'disabled'} class="btn-fire shop-buy">${isMax ? 'TỐI ĐA' : `Nâng cấp $${cost}`}</button></div>`;
+      <button onclick="buyUpgrade('${u.id}')" ${(!isMax && state.gold >= cost) ? '' : 'disabled'} class="btn-fire shop-buy">${isMax ? 'TỐI ĐA' : `Nâng $${cost}`}</button></div>`;
   }
 
-  const sList = document.getElementById('strata-list');
-  sList.innerHTML = '';
-  const drillTier = getStats().drillTier;
-  for (const st of STRATA) {
-    const unlocked = drillTier >= st.reqTier;
-    const isCurrent = state.stratumIdx === st.id;
-    sList.innerHTML += `<div class="card-dark stratum-card ${isCurrent ? 'stratum-current' : ''}">
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <span class="shop-name">${st.name}</span>
-          <span class="lbl-orange" style="font-size:12px;font-weight:900;">${st.depth}m</span>
-        </div>
-        <p class="shop-desc" style="margin:0;">${st.desc}</p>
-      </div>
-      <button onclick="travelStratum(${st.id})" ${(!unlocked || isCurrent) ? 'disabled' : ''} class="btn-fire shop-buy" style="width:100%;">
-        ${isCurrent ? 'ĐANG Ở TẦNG NÀY' : unlocked ? `ĐI XUỐNG (${st.depth}m)` : `Cần Mũi Khoan Cấp ${st.reqTier}`}
-      </button></div>`;
-  }
+  document.getElementById('strata-list').innerHTML = DM.MINES.map(renderMineCardHtml).join('');
 }
 
 window.buyGadget = function(id, price) {
-  if (state.money < price) return;
-  state.money -= price; state.player.items[id]++;
-  sfx.cash(); renderOutpost(); updateHUD();
+  if (state.gold < price) return;
+  state.gold -= price; state.player.items[id] = (state.player.items[id] || 0) + 1;
+  sfx.cash(); renderOutpost(); updateHUD(); saveGame();
+};
+window.buyOrEquipWeapon = function(id) {
+  const wp = DM.HELPERS.getWeaponById(id);
+  if (!state.ownedWeapons.includes(id)) {
+    if (state.gold < wp.price) return;
+    state.gold -= wp.price;
+    state.ownedWeapons.push(id);
+    sfx.cash();
+  } else sfx.pickup(120);
+  state.equippedWeapon = id;
+  applyWeaponVisual();
+  renderOutpost(); updateHUD(); saveGame();
 };
 window.buyUpgrade = function(id) {
-  const def = UPGRADE_DEFS.find(d => d.id === id);
-  const cost = getUpgradeCost(id);
-  if (state.player.upgrades[id] >= def.max || state.money < cost) return;
-  state.money -= cost; state.player.upgrades[id]++;
-  state.player.o2 = getStats().maxO2;
-  sfx.cash(); renderOutpost(); updateHUD();
-};
-window.travelStratum = function(idx) {
-  state.stratumIdx = idx;
-  buildStratumWorld(idx);
-  closeOutpost();
-  sfx.sonar();
-  addWorldLabel(`Đã tới ${STRATA[idx].name}`, 0, 2.8, 2.2, '#38bdf8');
-  updateHUD();
+  const def = UPGRADE_DEFS.find(d => d.id === id), cost = getUpgradeCost(id);
+  if (state.player.upgrades[id] >= def.max || state.gold < cost) return;
+  state.gold -= cost; state.player.upgrades[id]++;
+  const st = getStats(); state.player.o2 = st.maxO2; state.player.hp = st.maxHp;
+  sfx.cash(); renderOutpost(); updateHUD(); saveGame();
 };
 
-function showEventModal(icon, title, desc, t1, fn1, t2 = null, fn2 = null) {
+/* Characters Roster Modal */
+let prevModeBeforeModal = 'MENU';
+function openCharactersModal() {
+  if (state.mode !== 'MODAL') prevModeBeforeModal = state.mode;
+  state.mode = 'MODAL';
+  document.getElementById('characters-modal').classList.remove('dm-hidden');
+  renderCharactersModal();
+}
+function closeCharactersModal() {
+  document.getElementById('characters-modal').classList.add('dm-hidden');
+  state.mode = prevModeBeforeModal;
+}
+function renderCharactersModal() {
+  const st = getStats();
+  document.getElementById('chars-lv-summary').textContent =
+    `Lv.${state.level}/${DM.LEVELING.maxLevel} • XP: ${state.xp}/${DM.LEVELING.xpForLevel(state.level)} • Tiêu hao O₂: ${Math.round(st.o2LvMult * 100)}% (Giảm ${st.o2ReductionPct}%)`;
+  const grid = document.getElementById('characters-grid');
+  grid.innerHTML = DM.CHARACTERS.map(ch => {
+    const unlocked = state.unlockedCharacters.includes(ch.id);
+    const selected = state.selectedCharacter === ch.id;
+    const hex = '#' + ch.color.toString(16).padStart(6, '0');
+    return `<div class="char-card ${selected ? 'char-selected' : ''} ${!unlocked ? 'char-locked' : ''}">
+      <div class="char-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="char-avatar" style="background:${hex}22;border-color:${hex};">${ch.icon}</div>
+          <div>
+            <div class="shop-name">${ch.name}</div>
+            <div class="shop-desc" style="margin:0;">${ch.title}</div>
+          </div>
+        </div>
+        ${selected ? '<span class="badge-ok">ĐANG CHỌN</span>' : unlocked ? '<span class="stat-pill lbl-emerald">Đã mở</span>' : '<span class="badge-lock">🔒 Khóa</span>'}
+      </div>
+      <div class="char-stats">
+        <span class="stat-pill">❤️ ${ch.hp}</span>
+        <span class="stat-pill">👟 ${ch.speed}</span>
+        <span class="stat-pill">⛏ ×${ch.minePower}</span>
+        <span class="stat-pill">⚔ ×${ch.atkPower}</span>
+        <span class="stat-pill">🫧 +${ch.o2Bonus}</span>
+      </div>
+      <p class="shop-desc" style="margin:0;">${ch.desc}</p>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        ${ch.skills.map(sk => `<div class="skill-mini"><span class="skill-mini-key">${sk.key}</span><div><b>${sk.icon} ${sk.name}</b> <span style="color:#94a3b8;">(${sk.cooldown}s • ${sk.o2Cost}O₂)</span><div style="color:#cbd5e1;">${sk.desc}</div></div></div>`).join('')}
+      </div>
+      <button onclick="selectCharacter('${ch.id}')" ${(!unlocked || selected) ? 'disabled' : ''} class="btn-fire shop-buy" style="width:100%;">
+        ${selected ? 'ĐANG SỬ DỤNG' : unlocked ? `Chọn ${ch.name}` : 'Hạ Boss mỏ để mở khóa ngẫu nhiên'}
+      </button>
+    </div>`;
+  }).join('');
+}
+window.selectCharacter = function(id) {
+  if (!state.unlockedCharacters.includes(id)) return;
+  state.selectedCharacter = id;
+  state.skillCooldowns = [0, 0, 0];
+  applyCharacterAppearance();
+  const st = getStats(); state.player.hp = st.maxHp; state.player.o2 = st.maxO2;
+  sfx.pickup(240);
+  renderCharactersModal();
+  updateHUD();
+  saveGame();
+};
+
+/* Mine Selector Modal */
+function openMineModal() {
+  if (state.mode !== 'MODAL') prevModeBeforeModal = state.mode;
+  state.mode = 'MODAL';
+  document.getElementById('mine-modal').classList.remove('dm-hidden');
+  document.getElementById('mine-modal-gold').textContent = `$${state.gold.toLocaleString()}`;
+  document.getElementById('mine-modal-grid').innerHTML = DM.MINES.map(renderMineCardHtml).join('');
+}
+function closeMineModal() {
+  document.getElementById('mine-modal').classList.add('dm-hidden');
+  state.mode = prevModeBeforeModal;
+}
+window.selectOrUnlockMine = function(id) {
+  const mine = DM.HELPERS.getMineById(id);
+  if (!state.unlockedMines.includes(id)) {
+    if (state.gold < mine.unlockGold) return;
+    state.gold -= mine.unlockGold;
+    state.unlockedMines.push(id);
+    sfx.cash();
+  }
+  state.currentMineId = id;
+  state.currentFloor = 1;
+  buildFloorWorld(id, 1);
+  document.getElementById('mine-modal').classList.add('dm-hidden');
+  document.getElementById('outpost-modal').classList.add('dm-hidden');
+  document.getElementById('menu-overlay').classList.add('dm-hidden');
+  state.mode = 'PLAYING';
+  showHUD();
+  sfx.sonar();
+  addWorldLabel(`⛏️ ${mine.name} — Tầng 1/${mine.floors}`, 0, 2.8, 2.2, '#38bdf8');
+  saveGame();
+};
+
+function showEventModal(icon, title, desc, t1, fn1, t2 = null, fn2 = null, extraHtml = '') {
   state.mode = 'EVENT';
   document.getElementById('event-icon').textContent = icon;
   document.getElementById('event-title').textContent = title;
   document.getElementById('event-desc').innerHTML = desc;
+  const extra = document.getElementById('event-extra');
+  if (extraHtml) { extra.innerHTML = extraHtml; extra.classList.remove('dm-hidden'); }
+  else { extra.innerHTML = ''; extra.classList.add('dm-hidden'); }
   const b1 = document.getElementById('event-btn-1');
   b1.textContent = t1;
   b1.onclick = () => { document.getElementById('event-modal').classList.add('dm-hidden'); fn1(); };
@@ -2211,45 +3049,79 @@ function showEventModal(icon, title, desc, t1, fn1, t2 = null, fn2 = null) {
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      money: state.money, won: state.won, stratumIdx: state.stratumIdx,
+      gold: state.gold, level: state.level, xp: state.xp,
+      unlockedCharacters: state.unlockedCharacters,
+      selectedCharacter: state.selectedCharacter,
+      ownedWeapons: state.ownedWeapons,
+      equippedWeapon: state.equippedWeapon,
+      unlockedMines: state.unlockedMines,
+      clearedMines: state.clearedMines,
+      currentMineId: state.currentMineId,
+      currentFloor: state.currentFloor,
       player: state.player
     }));
   } catch (e) {}
 }
 function loadGame() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
     if (!raw) return false;
     const d = JSON.parse(raw);
-    state.money = d.money; state.won = !!d.won; state.stratumIdx = d.stratumIdx || 0;
-    Object.assign(state.player, d.player);
-    buildStratumWorld(state.stratumIdx);
+    state.gold = d.gold ?? d.money ?? 150;
+    state.level = Math.max(1, d.level || 1);
+    state.xp = Math.max(0, d.xp || 0);
+    state.unlockedCharacters = Array.isArray(d.unlockedCharacters) && d.unlockedCharacters.length ? d.unlockedCharacters : [DM.CHARACTERS[0].id];
+    state.selectedCharacter = state.unlockedCharacters.includes(d.selectedCharacter) ? d.selectedCharacter : state.unlockedCharacters[0];
+    state.ownedWeapons = Array.isArray(d.ownedWeapons) && d.ownedWeapons.length ? d.ownedWeapons : [DM.WEAPONS[0].id];
+    state.equippedWeapon = state.ownedWeapons.includes(d.equippedWeapon) ? d.equippedWeapon : state.ownedWeapons[0];
+    state.unlockedMines = Array.isArray(d.unlockedMines) && d.unlockedMines.length ? d.unlockedMines : [DM.MINES[0].id];
+    state.clearedMines = Array.isArray(d.clearedMines) ? d.clearedMines : [];
+    state.currentMineId = state.unlockedMines.includes(d.currentMineId) ? d.currentMineId : DM.MINES[0].id;
+    state.currentFloor = Math.max(1, d.currentFloor || 1);
+    if (d.player) {
+      state.player.cargo = d.player.cargo || {};
+      state.player.upgrades = { oxygen: 1, cargo: 1, lamp: 1, exo: 1, ...(d.player.upgrades || {}) };
+      delete state.player.upgrades.drill;
+      state.player.items = { pillar: 2, o2pack: 2, warp: 1, ...(d.player.items || {}) };
+      delete state.player.items.dynamite; delete state.player.items.radar;
+    }
+    recalcWeight();
+    applyCharacterAppearance();
+    applyWeaponVisual();
+    buildFloorWorld(state.currentMineId, state.currentFloor);
     return true;
   } catch (e) { return false; }
 }
 function resetGame() {
   localStorage.removeItem(SAVE_KEY);
-  state.money = 150; state.won = false; state.stratumIdx = 0;
+  state.gold = 150; state.level = 1; state.xp = 0;
+  state.unlockedCharacters = DM.CHARACTERS.filter(c => c.unlockByDefault).map(c => c.id);
+  state.selectedCharacter = DM.CHARACTERS[0].id;
+  state.ownedWeapons = DM.WEAPONS.filter(w => w.starter).map(w => w.id);
+  state.equippedWeapon = DM.WEAPONS[0].id;
+  state.unlockedMines = [DM.MINES[0].id];
+  state.clearedMines = [];
+  state.currentMineId = DM.MINES[0].id;
+  state.currentFloor = 1;
+  state.skillCooldowns = [0, 0, 0];
+  state.buffs = { surge: 0, crit: 0, shield: 0, thorns: 0, shieldVal: 0 };
   state.player = {
-    x: 0, z: 2.2, vx: 0, vz: 0, rotY: 0, o2: 100, weight: 0, cargo: {},
-    upgrades: { drill: 1, oxygen: 1, cargo: 1, exo: 1, lamp: 1 },
-    items: { pillar: 3, dynamite: 2, radar: 2, o2pack: 1, warp: 1 }
+    x: 0, z: 2.2, vx: 0, vz: 0, rotY: 0, hp: 120, o2: 100, weight: 0, cargo: {},
+    upgrades: { oxygen: 1, cargo: 1, lamp: 1, exo: 1 },
+    items: { pillar: 2, o2pack: 2, warp: 1 }
   };
-  buildStratumWorld(0);
+  applyCharacterAppearance();
+  applyWeaponVisual();
+  buildFloorWorld(state.currentMineId, 1);
   state.mode = 'PLAYING';
   document.getElementById('outpost-modal').classList.add('dm-hidden');
   updateHUD();
 }
 
 function loadCtrlCfg() {
-  try {
-    const raw = localStorage.getItem(CTRL_CFG_KEY);
-    if (raw) ctrlCfg = { ...CTRL_DEFAULTS, ...JSON.parse(raw) };
-  } catch (e) {}
+  try { const raw = localStorage.getItem(CTRL_CFG_KEY); if (raw) ctrlCfg = { ...CTRL_DEFAULTS, ...JSON.parse(raw) }; } catch (e) {}
 }
-function saveCtrlCfg() {
-  try { localStorage.setItem(CTRL_CFG_KEY, JSON.stringify(ctrlCfg)); } catch (e) {}
-}
+function saveCtrlCfg() { try { localStorage.setItem(CTRL_CFG_KEY, JSON.stringify(ctrlCfg)); } catch (e) {} }
 function applyCtrlCfg() {
   const r = document.documentElement.style;
   r.setProperty('--ctrl-scale', String(ctrlCfg.scale));
@@ -2257,10 +3129,7 @@ function applyCtrlCfg() {
   r.setProperty('--ctrl-side', `${ctrlCfg.side}px`);
   r.setProperty('--ctrl-opacity', String(ctrlCfg.opacity));
   const tc = document.getElementById('touch-controls');
-  if (tc) {
-    tc.classList.toggle('swap-hands', !!ctrlCfg.swap);
-    tc.classList.toggle('mode-dpad', ctrlCfg.mode === 'dpad');
-  }
+  if (tc) { tc.classList.toggle('swap-hands', !!ctrlCfg.swap); tc.classList.toggle('mode-dpad', ctrlCfg.mode === 'dpad'); }
   const s = document.getElementById('opt-ctrl-scale'); if (s) s.value = ctrlCfg.scale;
   const b = document.getElementById('opt-ctrl-bottom'); if (b) b.value = ctrlCfg.bottom;
   const sd = document.getElementById('opt-ctrl-side'); if (sd) sd.value = ctrlCfg.side;
@@ -2286,13 +3155,8 @@ function requestLandscapeMode() {
     if (isMobileLike()) {
       const el = document.documentElement;
       if (el.requestFullscreen && !document.fullscreenElement) {
-        el.requestFullscreen().then(() => {
-          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-          resizeRenderer();
-        }).catch(() => {});
-      } else if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
+        el.requestFullscreen().then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); resizeRenderer(); }).catch(() => {});
+      } else if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
     }
   } catch (e) {}
   resizeRenderer();
@@ -2322,15 +3186,18 @@ function setupInputs() {
     if (e.code === 'Space') keys.space = true;
 
     if (state.mode === 'PLAYING') {
-      if (k === '1') useGadget('pillar');
-      if (k === '2') useGadget('dynamite');
-      if (k === '3') useGadget('radar');
+      if (k === '1') useSkill(0);
+      if (k === '2') useSkill(1);
+      if (k === '3') useSkill(2);
       if (k === '4') useGadget('o2pack');
-      if (k === '5') useGadget('warp');
-      if (k === 'e' && Math.hypot(state.player.x, state.player.z) <= OUTPOST_RADIUS + 0.5) openOutpost();
-    } else if (state.mode === 'OUTPOST' && (k === 'e' || e.key === 'Escape')) {
-      closeOutpost();
-    }
+      if (k === '5') useGadget('pillar');
+      if (k === '6') useGadget('warp');
+      if (k === 'e') {
+        const nearPortal = state.portalUnlocked && state.portalPos && Math.hypot(state.player.x - state.portalPos.x, state.player.z - state.portalPos.z) <= state.portalPos.r + 0.7;
+        if (nearPortal) descendNextFloor();
+        else if (Math.hypot(state.player.x, state.player.z) <= OUTPOST_RADIUS + 0.5) openOutpost();
+      }
+    } else if (state.mode === 'OUTPOST' && (k === 'e' || e.key === 'Escape')) closeOutpost();
   });
   window.addEventListener('keyup', e => {
     const k = e.key.toLowerCase();
@@ -2345,6 +3212,16 @@ function setupInputs() {
 
   document.getElementById('btn-start-new').onclick = () => { sfx.init(); requestLandscapeMode(); resetGame(); showHUD(); };
   document.getElementById('btn-continue').onclick = () => { sfx.init(); requestLandscapeMode(); loadGame(); state.mode = 'PLAYING'; showHUD(); };
+  document.getElementById('btn-menu-chars').onclick = openCharactersModal;
+  document.getElementById('btn-hud-chars').onclick = openCharactersModal;
+  document.getElementById('btn-outpost-chars').onclick = () => { closeOutpost(); openCharactersModal(); };
+  document.getElementById('btn-close-chars').onclick = closeCharactersModal;
+  document.getElementById('btn-close-chars-2').onclick = closeCharactersModal;
+  document.getElementById('btn-menu-mines').onclick = openMineModal;
+  document.getElementById('btn-hud-mines').onclick = openMineModal;
+  document.getElementById('btn-close-mines').onclick = closeMineModal;
+  document.getElementById('btn-close-mines-2').onclick = closeMineModal;
+
   document.getElementById('btn-open-outpost').onclick = openOutpost;
   document.getElementById('btn-close-outpost').onclick = closeOutpost;
   document.getElementById('btn-close-outpost-2').onclick = closeOutpost;
@@ -2353,31 +3230,21 @@ function setupInputs() {
     let earned = 0;
     for (const [k, q] of Object.entries(state.player.cargo)) earned += (ORE_DEFS[k]?.val || 0) * q;
     if (earned > 0) {
-      state.money += earned; state.player.cargo = {}; state.player.weight = 0;
-      sfx.cash(); renderOutpost(); updateHUD();
+      state.gold += earned; state.player.cargo = {}; state.player.weight = 0;
+      sfx.cash(); renderOutpost(); updateHUD(); saveGame();
     }
   };
   document.getElementById('btn-autodrill').onclick = () => {
     state.autoDrill = !state.autoDrill;
-    document.getElementById('btn-autodrill').textContent = state.autoDrill ? '⛏️ Auto: BẬT' : '⛏️ Auto: TẮT';
+    document.getElementById('btn-autodrill').textContent = state.autoDrill ? 'Auto: BẬT' : 'Auto: TẮT';
   };
-  document.getElementById('btn-toggle-map').onclick = () => {
-    document.getElementById('minimap-wrap').classList.toggle('dm-hidden');
-  };
-  document.getElementById('btn-toggle-pad').onclick = () => {
-    document.getElementById('touch-controls').classList.toggle('controls-off');
-  };
-  document.getElementById('btn-mute').onclick = () => {
-    sfx.muted = !sfx.muted;
-    document.getElementById('btn-mute').textContent = sfx.muted ? '🔇' : '🔊';
-  };
+  document.getElementById('btn-toggle-map').onclick = () => document.getElementById('minimap-wrap').classList.toggle('dm-hidden');
+  document.getElementById('btn-toggle-pad').onclick = () => document.getElementById('touch-controls').classList.toggle('controls-off');
+  document.getElementById('btn-mute').onclick = () => { sfx.muted = !sfx.muted; document.getElementById('btn-mute').textContent = sfx.muted ? '🔇' : '🔊'; };
 
-  // Controls Settings Modal bindings (live preview + localStorage persistence)
+  // Controls Settings Modal bindings
   const ctrlModal = document.getElementById('ctrl-settings-modal');
-  const openCtrl = () => {
-    document.getElementById('touch-controls').classList.remove('controls-off');
-    ctrlModal.classList.remove('dm-hidden');
-  };
+  const openCtrl = () => { document.getElementById('touch-controls').classList.remove('controls-off'); ctrlModal.classList.remove('dm-hidden'); };
   const closeCtrl = () => { saveCtrlCfg(); ctrlModal.classList.add('dm-hidden'); };
   document.getElementById('btn-ctrl-settings').onclick = openCtrl;
   document.getElementById('btn-ctrl-close-x').onclick = closeCtrl;
@@ -2392,62 +3259,42 @@ function setupInputs() {
   document.getElementById('opt-mode-joy').onclick = () => { ctrlCfg.mode = 'joy'; applyCtrlCfg(); saveCtrlCfg(); };
   document.getElementById('opt-mode-dpad').onclick = () => { ctrlCfg.mode = 'dpad'; applyCtrlCfg(); saveCtrlCfg(); };
 
-  // Auto-request landscape once on first pointer/touch gesture on mobile; restore on exit
-  const firstGesture = () => {
-    if (landscapeAttempted) return;
-    landscapeAttempted = true;
-    if (isMobileLike()) requestLandscapeMode();
-  };
+  const firstGesture = () => { if (landscapeAttempted) return; landscapeAttempted = true; if (isMobileLike()) requestLandscapeMode(); };
   window.addEventListener('pointerdown', firstGesture, { once: true, passive: true });
   window.addEventListener('pagehide', restoreOrientation);
   document.querySelectorAll('a.hub-link').forEach(a => a.addEventListener('click', restoreOrientation));
 
-  // Virtual Analog Joystick (Multi-touch Pointer Capture, normal viewport coords)
-  const joyZone = document.getElementById('joystick-zone');
-  const joyKnob = document.getElementById('joystick-knob');
+  // Virtual Analog Joystick
+  const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
   let activeJoyId = null;
   const updateJoy = (clientX, clientY) => {
     const rect = joyZone.getBoundingClientRect();
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
     let dx = clientX - cx, dy = clientY - cy;
-    const maxR = Math.max(24, rect.width * 0.36);
-    const d = Math.hypot(dx, dy);
+    const maxR = Math.max(24, rect.width * 0.36), d = Math.hypot(dx, dy);
     if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
     joyX = dx / maxR; joyY = dy / maxR;
     const scaleInv = 1 / Math.max(0.5, Number(ctrlCfg.scale) || 1);
     joyKnob.style.transform = `translate(${(dx * scaleInv).toFixed(1)}px, ${(dy * scaleInv).toFixed(1)}px)`;
   };
   const resetJoy = () => { activeJoyId = null; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(0px, 0px)'; };
-  joyZone.addEventListener('pointerdown', e => {
-    e.preventDefault(); sfx.init();
-    activeJoyId = e.pointerId;
-    if (joyZone.setPointerCapture) joyZone.setPointerCapture(e.pointerId);
-    updateJoy(e.clientX, e.clientY);
-  });
+  joyZone.addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); activeJoyId = e.pointerId; if (joyZone.setPointerCapture) joyZone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
   joyZone.addEventListener('pointermove', e => { if (e.pointerId === activeJoyId) { e.preventDefault(); updateJoy(e.clientX, e.clientY); } });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => joyZone.addEventListener(ev, e => { if (e.pointerId === activeJoyId) resetJoy(); }));
 
-  // Action Buttons + D-Pad 4-direction bindings
   const bindHold = (id, keyName) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    let pid = null;
-    el.addEventListener('pointerdown', e => {
-      e.preventDefault(); sfx.init(); pid = e.pointerId;
-      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
-      keys[keyName] = true; el.classList.add('active');
-    });
+    const el = document.getElementById(id); if (!el) return; let pid = null;
+    el.addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); pid = e.pointerId; if (el.setPointerCapture) el.setPointerCapture(e.pointerId); keys[keyName] = true; el.classList.add('active'); });
     const off = e => { if (pid !== null && e.pointerId !== pid) return; pid = null; keys[keyName] = false; el.classList.remove('active'); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, off));
   };
-  bindHold('act-drill', 'space');
-  bindHold('act-cam-l', 'q');
-  bindHold('act-cam-r', 'e');
-  bindHold('dpad-up', 'w'); bindHold('dpad-down', 's');
-  bindHold('dpad-left', 'a'); bindHold('dpad-right', 'd');
+  bindHold('act-drill', 'space'); bindHold('act-cam-l', 'q'); bindHold('act-cam-r', 'e');
+  bindHold('dpad-up', 'w'); bindHold('dpad-down', 's'); bindHold('dpad-left', 'a'); bindHold('dpad-right', 'd');
   document.getElementById('act-outpost').addEventListener('click', () => {
-    if (state.mode === 'PLAYING' && Math.hypot(state.player.x, state.player.z) <= OUTPOST_RADIUS + 0.5) openOutpost();
-    else addWorldLabel('Hãy đi về Trạm trung tâm!', state.player.x, 2.4, state.player.z, '#fb923c');
+    const nearPortal = state.portalUnlocked && state.portalPos && Math.hypot(state.player.x - state.portalPos.x, state.player.z - state.portalPos.z) <= state.portalPos.r + 0.7;
+    if (state.mode === 'PLAYING' && nearPortal) descendNextFloor();
+    else if (state.mode === 'PLAYING' && Math.hypot(state.player.x, state.player.z) <= OUTPOST_RADIUS + 0.5) openOutpost();
+    else addWorldLabel('Hãy đi về Trạm hoặc Cổng Xuống!', state.player.x, 2.4, state.player.z, '#fb923c');
   });
 }
 
@@ -2463,10 +3310,9 @@ function showHUD() {
 }
 
 /* ============================================================================
-   MAIN BUTTER-SMOOTH RENDER LOOP (ZERO JITTER)
+   MAIN RENDER LOOP
    ============================================================================ */
-let lastTime = 0;
-let uiTimer = 0;
+let lastTime = 0, uiTimer = 0;
 
 function animate(now) {
   requestAnimationFrame(animate);
@@ -2477,8 +3323,7 @@ function animate(now) {
   if (outpostBeacon) outpostBeacon.rotation.y += 2.2 * dt;
   if (outpostHoloRing) outpostHoloRing.material.opacity = 0.6 + Math.sin(t * 2.8) * 0.25;
   for (let i = 0; i < floorSeamMeshes.length; i++) {
-    const st = STRATA[state.stratumIdx];
-    floorSeamMeshes[i].opacity = st.seamOpacity * (0.78 + Math.sin(t * 2.0 + i * 0.9) * 0.22);
+    floorSeamMeshes[i].opacity = (0.28 + state.currentFloor * 0.04) * (0.78 + Math.sin(t * 2.0 + i * 0.9) * 0.22);
   }
   for (let i = 0; i < oreGlowMats.length; i++) {
     const og = oreGlowMats[i];
@@ -2487,38 +3332,30 @@ function animate(now) {
   if (dustPoints && dustBaseY) {
     dustPoints.rotation.y += 0.018 * dt;
     const pos = dustPoints.geometry.attributes.position;
-    for (let i = 0; i < dustBaseY.length; i++) {
-      pos.setY(i, dustBaseY[i] + Math.sin(t * 0.8 + i) * 0.35);
-    }
+    for (let i = 0; i < dustBaseY.length; i++) pos.setY(i, dustBaseY[i] + Math.sin(t * 0.8 + i) * 0.35);
     pos.needsUpdate = true;
   }
 
   if (state.mode === 'PLAYING') {
     updateSimulation(dt, t);
-
-    // Smooth exponential 3/4 camera follow (Strictly 0 shake during normal play)
     if (state.cameraShake > 0) {
       state.cameraShake *= Math.exp(-8 * dt);
       if (state.cameraShake < 0.002) state.cameraShake = 0;
     }
     const sx = state.cameraShake > 0 ? (Math.random() - 0.5) * state.cameraShake : 0;
     const sz = state.cameraShake > 0 ? (Math.random() - 0.5) * state.cameraShake : 0;
-
     const p = state.player;
     const desiredCamX = p.x + Math.sin(state.cameraYaw) * state.cameraDist * 0.72 + sx;
     const desiredCamY = state.cameraDist * 0.68;
     const desiredCamZ = p.z + Math.cos(state.cameraYaw) * state.cameraDist * 0.72 + sz;
-
     const camLerp = 1 - Math.exp(-6 * dt);
     camera.position.x += (desiredCamX - camera.position.x) * camLerp;
     camera.position.y += (desiredCamY - camera.position.y) * camLerp;
     camera.position.z += (desiredCamZ - camera.position.z) * camLerp;
-
     smoothCamTarget.x += (p.x - smoothCamTarget.x) * camLerp;
     smoothCamTarget.z += (p.z - smoothCamTarget.z) * camLerp;
     camera.lookAt(smoothCamTarget.x, 1.0, smoothCamTarget.z);
 
-    // Update floating labels
     for (let i = state.floatingLabels.length - 1; i >= 0; i--) {
       const fl = state.floatingLabels[i];
       fl.life -= dt; fl.y += dt * 1.1;
@@ -2529,34 +3366,28 @@ function animate(now) {
       fl.el.style.opacity = Math.max(0, fl.life / fl.maxLife);
       if (fl.life <= 0) { fl.el.remove(); state.floatingLabels.splice(i, 1); }
     }
-
     uiTimer += dt;
     if (uiTimer > 0.1) { uiTimer = 0; updateHUD(); drawMinimap(); }
   } else {
-    // Live smooth rotating 3D cavern preview behind Menu/Shop
     const orbitAng = t * 0.18;
     camera.position.set(Math.sin(orbitAng) * 18, 13, Math.cos(orbitAng) * 18);
     camera.lookAt(0, 1.2, 0);
   }
-
   renderer.render(scene, camera);
 }
 
 window.onload = function() {
-  loadCtrlCfg();
-  applyCtrlCfg();
-  requestLandscapeMode();
-  if (!window.THREE) {
+  loadCtrlCfg(); applyCtrlCfg(); requestLandscapeMode();
+  if (!window.THREE || !window.DM_DATA) {
     document.getElementById('menu-overlay').classList.add('dm-hidden');
     document.getElementById('webgl-fallback').classList.remove('dm-hidden');
     return;
   }
   try {
-    initThree();
-    resizeRenderer();
-    buildStratumWorld(0);
+    initThree(); resizeRenderer();
+    buildFloorWorld(state.currentMineId, 1);
     setupInputs();
-    if (localStorage.getItem(SAVE_KEY)) {
+    if (localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY)) {
       document.getElementById('btn-continue').classList.remove('dm-hidden');
     }
     requestAnimationFrame(animate);
@@ -2573,12 +3404,14 @@ window.onload = function() {
 if (window.CloudSave) {
   CloudSave.init({
     gameId: 'deep-miner',
-    storageKeys: ['deep_miner_organic_3d_v1'],
+    storageKeys: ['deep_miner_organic_3d_v2'],
     getProgressScore: (data) => {
       try {
-        const d = JSON.parse((data && data.deep_miner_organic_3d_v1) || '{}');
-        const uSum = d.player && d.player.upgrades ? Object.values(d.player.upgrades).reduce((a, b) => a + b, 0) : 0;
-        return (d.won ? 50000 : 0) + (d.stratumIdx || 0) * 10000 + uSum * 500 + (d.money || 0);
+        const d = JSON.parse((data && data.deep_miner_organic_3d_v2) || '{}');
+        const cLen = Array.isArray(d.unlockedCharacters) ? d.unlockedCharacters.length : 1;
+        const mLen = Array.isArray(d.clearedMines) ? d.clearedMines.length : 0;
+        const wLen = Array.isArray(d.ownedWeapons) ? d.ownedWeapons.length : 1;
+        return mLen * 25000 + cLen * 8000 + (d.level || 1) * 1500 + wLen * 800 + (d.gold || 0);
       } catch (e) { return 0; }
     },
     onCloudLoaded: () => {
