@@ -107,7 +107,7 @@
   <script src="../js/ui-helpers.js"></script>
   <script>
     const AUDIO_KEY = "gamehub_audio_muted";
-    const EXPORT_KEYS = ["gamehub_theme", "gamehub_hidden_games", "gamehub_layout_v1", "gamehub_play_stats_v1", "gamehub_recent_games", "gamehub_room_profile_v1", "gamehub_favorites_v1", AUDIO_KEY];
+    const EXPORT_KEYS = ["gamehub_theme", "gamehub_hidden_games", "gamehub_layout_v1", "gamehub_play_stats_v1", "gamehub_recent_games", "gamehub_room_profile_v1", "gamehub_favorites_v1", "gamehub_avatar_v1", AUDIO_KEY];
     const JSON_KEYS = new Set(["gamehub_hidden_games", "gamehub_layout_v1", "gamehub_play_stats_v1", "gamehub_recent_games", "gamehub_room_profile_v1", "gamehub_favorites_v1"]);
     const STATS_KEYS = ["gamehub_play_stats_v1", "gamehub_recent_games"];
     const UI_KEYS = ["gamehub_theme", "gamehub_layout_v1", "gamehub_hidden_games", AUDIO_KEY];
@@ -166,6 +166,7 @@
           const v = data.prefs[k];
           if (typeof v !== "string") continue;
           if (JSON_KEYS.has(k)) { try { JSON.parse(v); } catch { continue; } }
+          if (k === "gamehub_avatar_v1" && v.length > 120 * 1024) continue;
           if (k === "gamehub_theme" && v !== "dark" && v !== "light") continue;
           if (k === AUDIO_KEY && v !== "0" && v !== "1") continue;
           localStorage.setItem(k, v);

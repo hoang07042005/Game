@@ -377,6 +377,7 @@
   <script src="js/game-visibility.js"></script>
   <script src="js/layout-config.js"></script>
   <script src="js/favorites.js"></script>
+  <script src="js/avatar.js"></script>
   <script>
     const GAMES = [
       {
@@ -1235,8 +1236,12 @@
       return AVATAR_PALETTE[(h >>> 0) % AVATAR_PALETTE.length];
     };
     const renderAvatar = (name, avatarUrl, size = 28, seed = "") => {
+      const val = typeof avatarUrl === "string" ? avatarUrl.trim() : "";
+      if (val && window.UserAvatar?.toHtml && (val.startsWith("preset:") || /^https:\/\//i.test(val) || /^data:image\//i.test(val))) {
+        return window.UserAvatar.toHtml({ name: name || "Người chơi", avatar: val, size });
+      }
       const initial = escHtml((String(name || "N").trim()[0] || "N").toUpperCase());
-      const safeUrl = typeof avatarUrl === "string" && /^https?:\/\//i.test(avatarUrl) ? escHtml(avatarUrl) : "";
+      const safeUrl = val && /^https?:\/\//i.test(val) ? escHtml(val) : "";
       if (safeUrl) return `<img src="${safeUrl}" alt="${escHtml(name || "Người chơi")}" class="rounded-full shrink-0" style="width:${size}px;height:${size}px;object-fit:cover;" loading="lazy" />`;
       const [bg, fg] = avatarPalette(seed || name);
       return `<span class="rounded-full font-bold flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px;background:${bg};color:${fg};">${initial}</span>`;
@@ -1452,9 +1457,25 @@
       loadGameComments(currentDetailId);
     });
     const profileAuthDot = document.getElementById("profileAuthDot");
-    const syncProfileAuthDot = (user) => {
-      if (profileAuthDot) profileAuthDot.classList.toggle("hidden", !user);
+    const profileNavBtn = document.getElementById("profileNavBtn");
+    const DEFAULT_PROFILE_ICON_HTML = profileNavBtn ? profileNavBtn.innerHTML : "";
+    const syncProfileNavAvatar = (user) => {
+      if (!profileNavBtn) return;
+      const u = user !== undefined ? user : window.CloudSave?.getUser?.();
+      const av = window.UserAvatar?.get ? window.UserAvatar.get(u) : "";
+      if (av && window.UserAvatar?.toHtml) {
+        const dot = `<span id="profileAuthDot" class="${u ? "" : "hidden"}" style="position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:9999px;background:var(--play-green);border:2px solid var(--play-bg);"></span>`;
+        profileNavBtn.innerHTML = `<span class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center">${window.UserAvatar.toHtml({ name: u?.email || "G", avatar: av, size: 36 })}</span>${dot}`;
+        return;
+      }
+      profileNavBtn.innerHTML = DEFAULT_PROFILE_ICON_HTML;
+      const dotEl = document.getElementById("profileAuthDot");
+      if (dotEl) dotEl.classList.toggle("hidden", !u);
     };
+    const syncProfileAuthDot = (user) => syncProfileNavAvatar(user);
+    window.addEventListener("storage", (e) => { if (!e.key || e.key === "gamehub_avatar_v1") syncProfileNavAvatar(); });
+    window.addEventListener("pageshow", () => syncProfileNavAvatar());
+    window.addEventListener("gamehub:avatar-changed", () => syncProfileNavAvatar());
     if (window.CloudSave) {
       syncProfileAuthDot(window.CloudSave.getUser?.());
       syncCommentComposer();

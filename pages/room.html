@@ -612,6 +612,7 @@
   <div id="toastBar" class="toast-bar hidden"></div>
 
   <script src="../js/game-health.js"></script>
+  <script src="../js/avatar.js"></script>
   <script>
     const DEFAULT_PRESETS = { hard: "Khó", extreme: "Siêu khó", normal: "Tiêu chuẩn" };
     const ROOM_PRESETS = {
@@ -1182,10 +1183,13 @@
         pList.innerHTML = room.players.map(p => {
           const pIsHost = p.id === room.hostId;
           const canAct = host && !pIsHost;
+          const pAvatar = (p.id === profile.id && window.UserAvatar?.get && window.UserAvatar?.toHtml && window.UserAvatar.get())
+            ? window.UserAvatar.toHtml({ name: p.name, avatar: window.UserAvatar.get(), size: 34 })
+            : `<span class="player-avatar">${escapeHtml(p.name.charAt(0).toUpperCase())}</span>`;
           return `
             <div class="player-tile">
               <div class="player-tile-main">
-                <span class="player-avatar">${escapeHtml(p.name.charAt(0).toUpperCase())}</span>
+                ${pAvatar}
                 <div style="min-width:0;">
                   <div class="player-name">${escapeHtml(p.name)}${p.id === profile.id ? " (Bạn)" : ""}</div>
                   <div style="margin-top:2px;">${pIsHost ? `<span class="badge badge-host">👑 Chủ phòng</span>` : `<span class="badge badge-active">Sẵn sàng</span>`}</div>

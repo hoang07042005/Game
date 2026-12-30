@@ -1176,6 +1176,7 @@
       const u = users.find((x) => x.id === currentUser.id);
       return {
         display_name: u?.display_name ?? currentDisplayName ?? "",
+        avatar_url: u?.avatar_url || "",
         status: u?.status || "active",
         last_login_at: u?.last_login_at || null,
         created_at: u?.created_at || null,
@@ -1183,10 +1184,36 @@
     }
     if (!sb) return null;
     try {
-      const { data, error } = await sb.from("profiles").select("display_name, status, last_login_at, created_at").eq("user_id", currentUser.id).maybeSingle();
+      const { data, error } = await sb.from("profiles").select("display_name, avatar_url, status, last_login_at, created_at").eq("user_id", currentUser.id).maybeSingle();
       if (error) return null;
       return data || null;
     } catch { return null; }
+  }
+
+  async function updateAvatar(avatarUrl) {
+    const val = typeof avatarUrl === "string" ? avatarUrl.trim() : "";
+    if (!currentUser) return { error: null, localOnly: true };
+    if (LOCAL_ONLY_MODE) {
+      const users = readJsonLS(LOCAL_KEYS.users, []);
+      const idx = users.findIndex((x) => x.id === currentUser.id);
+      if (idx >= 0) { users[idx].avatar_url = val; writeJsonLS(LOCAL_KEYS.users, users); }
+      currentUser = { ...currentUser, avatar_url: val, user_metadata: { ...(currentUser.user_metadata || {}), avatar_url: val } };
+      if (typeof cfg.onAuthChange === "function") { try { cfg.onAuthChange(currentUser, isAdminUser); } catch {} }
+      return { error: null, localOnly: true };
+    }
+    if (/^data:image\//i.test(val) || val.length > 500) {
+      return { error: null, localOnly: true, message: "Ảnh tải lên được lưu trên thiết bị này (giới hạn DB avatar_url là 500 ký tự)." };
+    }
+    if (!sb) return { error: { message: "Chưa cấu hình Supabase" } };
+    try {
+      const { error } = await sb.from("profiles").update({ avatar_url: val }).eq("user_id", currentUser.id);
+      if (error) return { error };
+      currentUser = { ...currentUser, avatar_url: val, user_metadata: { ...(currentUser.user_metadata || {}), avatar_url: val } };
+      if (typeof cfg.onAuthChange === "function") { try { cfg.onAuthChange(currentUser, isAdminUser); } catch {} }
+      return { error: null };
+    } catch (err) {
+      return { error: { message: err?.message || String(err) } };
+    }
   }
 
   async function fetchCloudSavesSummary() {
@@ -1462,6 +1489,7 @@
     signOut: async () => { if (LOCAL_ONLY_MODE) { applyLocalSession(null); return null; } return sb ? sb.auth.signOut() : null; },
     getSyncInfo: () => ({ configured: isConfigured(), localOnly: LOCAL_ONLY_MODE, user: currentUser, isAdmin: isAdminUser, displayName: currentDisplayName, lastSyncError: LOCAL_ONLY_MODE ? null : lastSyncError, adminCheckError: LOCAL_ONLY_MODE ? null : adminCheckError }),
     getProfile,
+    updateAvatar,
     fetchCloudSavesSummary,
     fetchRecentTopRatings,
     fetchGameComments,
