@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const outDir = path.join(root, 'www');
-const files = ['index.html', 'room.html', 'profile.html', 'game-health.html'];
+const files = ['index.html', 'room.html', 'profile.html', 'layout.html', 'game-health.html'];
 const dirs = ['games', 'js', 'images'];
 
 fs.rmSync(outDir, { recursive: true, force: true });

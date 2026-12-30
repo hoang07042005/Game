@@ -160,11 +160,12 @@
       <div id="iconShelf" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
     </section>
 
-    <!-- Empty Search State -->
+    <!-- Empty Search / All-Hidden State -->
     <div id="emptyState" class="hidden py-16 text-center rounded-2xl play-surface">
-      <div class="text-3xl mb-2">🔍</div>
-      <p class="text-base font-bold">Không tìm thấy trò chơi nào</p>
-      <p class="text-xs play-muted mt-1">Thử tìm với từ khóa khác hoặc chọn mục Cho bạn.</p>
+      <div id="emptyStateIcon" class="text-3xl mb-2">🔍</div>
+      <p id="emptyStateTitle" class="text-base font-bold">Không tìm thấy trò chơi nào</p>
+      <p id="emptyStateDesc" class="text-xs play-muted mt-1">Thử tìm với từ khóa khác hoặc chọn mục Cho bạn.</p>
+      <a id="emptyStateAction" href="profile.html#games" class="hidden mt-4 inline-flex items-center justify-center rounded-full px-5 h-10 text-xs sm:text-sm font-bold play-btn" style="text-decoration:none;">Mở Cài đặt Game</a>
     </div>
 
     <!-- Recent Top Ratings (4-5★) -->
@@ -179,7 +180,7 @@
     </section>
 
     <!-- Clean CH Play Footer -->
-    <footer class="pt-4 border-t play-border flex flex-wrap items-center justify-between gap-3 text-xs play-muted">
+    <footer id="hubFooter" class="pt-4 border-t play-border flex flex-wrap items-center justify-between gap-3 text-xs play-muted">
       <div class="flex items-center gap-4">
         <span>🚀 Chơi tức thì</span>
         <span>🏆 5.000+ Màn Chơi</span>
@@ -306,6 +307,20 @@
     </section>
   </main>
 
+  <main id="hiddenGameNotice" class="hidden max-w-md mx-auto px-4 sm:px-6 py-16 text-center view-fade">
+    <div class="rounded-2xl play-surface p-6 space-y-3 border play-border">
+      <div class="text-3xl">🙈</div>
+      <h2 class="text-lg font-extrabold tracking-tight">Trò chơi đang bị ẩn</h2>
+      <p id="hiddenGameText" class="text-xs sm:text-sm play-muted leading-relaxed">Trò chơi này hiện đang được tắt trong cài đặt hiển thị.</p>
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="hiddenGameUnhideBtn" type="button" class="play-btn rounded-full px-5 h-10 text-xs sm:text-sm font-bold cursor-pointer">Hiện lại</button>
+        <button id="hiddenGameHomeBtn" type="button" class="rounded-full px-5 h-10 text-xs sm:text-sm font-bold border play-border cursor-pointer" style="background:var(--play-bg);color:var(--play-text);">Về trang chủ</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/game-visibility.js"></script>
+  <script src="js/layout-config.js"></script>
   <script>
     const GAMES = [
       {
@@ -722,6 +737,12 @@
     const shelfSection = document.getElementById("shelfSection");
     const iconShelf = document.getElementById("iconShelf");
     const emptyState = document.getElementById("emptyState");
+    const hiddenGameNotice = document.getElementById("hiddenGameNotice");
+    let hiddenNoticeGameId = null;
+    const isVisibleGame = (id) => (window.GameVisibility?.isGameVisible ? window.GameVisibility.isGameVisible(id) : true);
+    const getVisibleGames = () => GAMES.filter(g => isVisibleGame(g.id));
+    const isLayoutHidden = (id) => (window.LayoutConfig?.isHidden ? window.LayoutConfig.isHidden(id) : false);
+    const recentTopRatingsSection = document.getElementById("recentTopRatingsSection");
 
     /* ==================== THEME ==================== */
     function initTheme() {
@@ -731,11 +752,14 @@
 
     /* ==================== CH PLAY CATEGORY TABS ==================== */
     function renderTabs() {
-      const cats = ["Cho bạn", ...new Set(GAMES.map(g => g.category).filter(Boolean))];
-      categoryFilters.innerHTML = cats.map(cat => {
+      const visibleGames = getVisibleGames();
+      const cats = ["Cho bạn", ...new Set(visibleGames.map(g => g.category).filter(Boolean))];
+      if (activeCategory !== "Cho bạn" && !cats.includes(activeCategory)) activeCategory = "Cho bạn";
+      categoryFilters.classList.toggle("hidden", !visibleGames.length);
+      categoryFilters.innerHTML = visibleGames.length ? cats.map(cat => {
         const active = cat === activeCategory;
         return `<button type="button" data-cat="${cat}" class="px-4 py-3 text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer ${active ? "play-tab-active" : "play-muted hover:opacity-80"}">${cat}</button>`;
-      }).join("");
+      }).join("") : "";
       categoryFilters.querySelectorAll("button").forEach(btn => {
         btn.addEventListener("click", () => {
           activeCategory = btn.dataset.cat;
@@ -748,7 +772,9 @@
     /* ==================== CH PLAY HOME FEED RENDER ==================== */
     function renderStore() {
       const q = (searchInput.value || "").trim().toLowerCase();
-      const filtered = GAMES.filter(g => {
+      const visibleGames = getVisibleGames();
+      const allHidden = visibleGames.length === 0;
+      const filtered = visibleGames.filter(g => {
         const matchCat = activeCategory === "Cho bạn" || g.category === activeCategory;
         const matchQ = !q || g.title.toLowerCase().includes(q) || g.description.toLowerCase().includes(q) || g.category.toLowerCase().includes(q) || (g.tags || []).some(t => t.toLowerCase().includes(q));
         return matchCat && matchQ;
@@ -756,9 +782,28 @@
 
       const hasResults = filtered.length > 0;
       emptyState.classList.toggle("hidden", hasResults);
-      promoSection.classList.toggle("hidden", !hasResults || Boolean(q));
-      chartsSection.classList.toggle("hidden", !hasResults);
-      shelfSection.classList.toggle("hidden", !hasResults || Boolean(q));
+      if (!hasResults) {
+        const iconEl = document.getElementById("emptyStateIcon");
+        const titleEl = document.getElementById("emptyStateTitle");
+        const descEl = document.getElementById("emptyStateDesc");
+        const actionEl = document.getElementById("emptyStateAction");
+        if (allHidden) {
+          if (iconEl) iconEl.textContent = "🙈";
+          if (titleEl) titleEl.textContent = "Bạn đang ẩn tất cả trò chơi";
+          if (descEl) descEl.textContent = "Hãy bật lại trò chơi trong mục Game ở trang Hồ sơ để tiếp tục chơi.";
+          if (actionEl) actionEl.classList.remove("hidden");
+        } else {
+          if (iconEl) iconEl.textContent = "🔍";
+          if (titleEl) titleEl.textContent = "Không tìm thấy trò chơi nào";
+          if (descEl) descEl.textContent = "Thử tìm với từ khóa khác hoặc chọn mục Cho bạn.";
+          if (actionEl) actionEl.classList.add("hidden");
+        }
+      }
+      promoSection.classList.toggle("hidden", !hasResults || Boolean(q) || isLayoutHidden("promo"));
+      chartsSection.classList.toggle("hidden", !hasResults || isLayoutHidden("charts"));
+      shelfSection.classList.toggle("hidden", !hasResults || Boolean(q) || isLayoutHidden("shelf"));
+      if (recentTopRatingsSection) recentTopRatingsSection.classList.toggle("hidden", allHidden || isLayoutHidden("recentRatings"));
+      if (!currentDetailId && !hiddenNoticeGameId) storeTabsBar.classList.toggle("hidden", isLayoutHidden("categoryTabs"));
       if (!hasResults) return;
 
       // 1. Editorial Promo Cards (Horizontal Scroll)
@@ -875,8 +920,22 @@
     function openGameDetail(gameId, pushHash = true) {
       const g = GAMES.find(item => item.id === gameId);
       if (!g) return;
-      currentDetailId = g.id;
       if (pushHash && location.hash !== `#game=${g.id}`) history.pushState({ gameId: g.id }, "", `#game=${g.id}`);
+      if (!isVisibleGame(g.id)) {
+        currentDetailId = null;
+        hiddenNoticeGameId = g.id;
+        const txt = document.getElementById("hiddenGameText");
+        if (txt) txt.textContent = `"${g.title}" hiện đang bị ẩn trong cài đặt Game.`;
+        storeTabsBar.classList.add("hidden");
+        hubStoreView.classList.add("hidden");
+        gameDetailView.classList.add("hidden");
+        hiddenGameNotice.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+      hiddenNoticeGameId = null;
+      hiddenGameNotice.classList.add("hidden");
+      currentDetailId = g.id;
 
       document.getElementById("detailBreadcrumbCat").textContent = g.category;
       document.getElementById("detailLogo").src = g.logo;
@@ -918,7 +977,7 @@
         </li>
       `).join("");
 
-      const related = GAMES.filter(item => item.id !== g.id);
+      const related = getVisibleGames().filter(item => item.id !== g.id);
       const relEl = document.getElementById("detailRelatedGrid");
       relEl.innerHTML = related.map(item => `
         <button type="button" data-rel="${item.id}" class="play-shelf-card text-left group cursor-pointer active:scale-95 transition">
@@ -939,14 +998,25 @@
 
     function showStorefront(pushHash = true) {
       currentDetailId = null;
+      hiddenNoticeGameId = null;
       if (pushHash && location.hash) history.pushState({}, "", location.pathname + location.search);
+      hiddenGameNotice.classList.add("hidden");
       gameDetailView.classList.add("hidden");
-      storeTabsBar.classList.remove("hidden");
+      storeTabsBar.classList.toggle("hidden", isLayoutHidden("categoryTabs"));
       hubStoreView.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     document.getElementById("detailBackBtn").addEventListener("click", () => showStorefront(true));
+    document.getElementById("hiddenGameHomeBtn")?.addEventListener("click", () => showStorefront(true));
+    document.getElementById("hiddenGameUnhideBtn")?.addEventListener("click", () => {
+      if (!hiddenNoticeGameId) return;
+      if (window.GameVisibility?.toggleGame && !isVisibleGame(hiddenNoticeGameId)) window.GameVisibility.toggleGame(hiddenNoticeGameId);
+      const id = hiddenNoticeGameId;
+      renderTabs();
+      renderStore();
+      openGameDetail(id, false);
+    });
     document.getElementById("brandHomeLink").addEventListener("click", (e) => { e.preventDefault(); showStorefront(true); });
 
     window.addEventListener("popstate", () => {
@@ -977,11 +1047,24 @@
     // Bỏ preload toàn bộ ảnh trên load để tránh nghẽn mạng mobile; ảnh tải lazy theo nhu cầu
 
     initTheme();
+    window.LayoutConfig?.applyHubLayout?.();
     renderTabs();
     renderStore();
 
     const initialHash = location.hash.match(/^#game=([a-z0-9-]+)$/);
     if (initialHash) openGameDetail(initialHash[1], false);
+
+    function syncHubPreferences() {
+      initTheme();
+      window.LayoutConfig?.applyHubLayout?.();
+      renderTabs();
+      renderStore();
+      if (!isLayoutHidden("recentRatings") && getVisibleGames().length && typeof loadRecentTopRatings === "function") loadRecentTopRatings();
+    }
+    window.addEventListener("storage", (e) => {
+      if (!e.key || e.key === "gamehub_hidden_games" || e.key === "gamehub_layout_v1" || e.key === "gamehub_theme") syncHubPreferences();
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) syncHubPreferences(); });
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/cloud-save.js?v=20261228c"></script>
@@ -1024,11 +1107,12 @@
     };
     async function loadRecentTopRatings() {
       const listEl = document.getElementById("recentTopRatingsList");
-      if (!listEl) return;
+      if (!listEl || isLayoutHidden("recentRatings")) return;
       if (!window.CloudSave?.fetchRecentTopRatings) { listEl.innerHTML = `<div class="text-xs play-muted py-3">Chưa thể tải đánh giá lúc này.</div>`; return; }
       try {
-        const items = await window.CloudSave.fetchRecentTopRatings(20);
-        if (!Array.isArray(items) || !items.length) {
+        const rawItems = await window.CloudSave.fetchRecentTopRatings(20);
+        const items = Array.isArray(rawItems) ? rawItems.filter(item => isVisibleGame(item.game_id)) : [];
+        if (!items.length) {
           listEl.innerHTML = `<div class="text-xs play-muted py-3 sm:col-span-2">Chưa có đánh giá 4–5★ nào. Hãy là người đầu tiên!</div>`;
           return;
         }
@@ -1255,7 +1339,7 @@
       }).then(() => {
         syncProfileAuthDot(window.CloudSave.getUser?.());
         syncCommentComposer();
-        loadRecentTopRatings();
+        if (!isLayoutHidden("recentRatings")) loadRecentTopRatings();
         if (currentDetailId) loadGameComments(currentDetailId);
         return loadHubStats();
       });
