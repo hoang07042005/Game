@@ -65,6 +65,10 @@
     .ly-btn-primary { border: 0; background: var(--play-green); color: #fff; }
     .ly-btn-primary:hover { background: var(--play-green-hover); opacity: 1; }
     .ly-fallback-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 9999; padding: 10px 18px; border-radius: 999px; background: #0f172a; color: #f8fafc; font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); pointer-events: none; transition: opacity 0.18s ease; }
+    .hidden { display: none !important; }
+    .ly-gate { padding: 36px 20px; text-align: center; border-radius: 18px; background: var(--play-surface); border: 1px solid var(--play-border); }
+    .ly-gate h1 { margin: 10px 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.015em; }
+    .ly-gate p { margin: 0 0 18px; font-size: 13px; color: var(--play-muted); line-height: 1.5; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
@@ -85,33 +89,50 @@
   </header>
 
   <main class="ly-main">
-    <section class="ly-intro">
-      <h1>Sắp xếp bố cục</h1>
-      <p>Thay đổi vị trí các mục trên trang chủ bằng nút <strong>↑ / ↓</strong> và bật hoặc tắt các bố cục phụ. Thay đổi được lưu tự động trên thiết bị này.</p>
+    <section id="layoutGateChecking" class="ly-gate">
+      <div style="font-size:28px;" aria-hidden="true">🔒</div>
+      <h1>Đang kiểm tra quyền Admin...</h1>
+      <p>Hệ thống chỉ mở trang sắp xếp bố cục khi xác nhận tài khoản quản trị viên.</p>
     </section>
 
-    <section class="ly-group">
-      <div class="ly-group-head">
-        <h2 class="ly-group-title">Bố cục chủ chốt</h2>
-        <span class="ly-group-sub">Luôn hiển thị • có thể đổi thứ tự</span>
+    <section id="layoutGateDenied" class="hidden ly-gate">
+      <div style="font-size:28px;" aria-hidden="true">⛔</div>
+      <h1>Chỉ dành cho quản trị viên</h1>
+      <p id="layoutDeniedReason">Vui lòng đăng nhập bằng tài khoản Admin để sử dụng tính năng này.</p>
+      <a href="profile.html" class="ly-btn ly-btn-primary">Quay lại Hồ sơ</a>
+    </section>
+
+    <div id="layoutEditorContent" class="hidden">
+      <section class="ly-intro">
+        <h1>Sắp xếp bố cục</h1>
+        <p>Thay đổi vị trí các mục trên trang chủ bằng nút <strong>↑ / ↓</strong> và bật hoặc tắt các bố cục phụ. Thay đổi được lưu tự động trên thiết bị này.</p>
+      </section>
+
+      <section class="ly-group">
+        <div class="ly-group-head">
+          <h2 class="ly-group-title">Bố cục chủ chốt</h2>
+          <span class="ly-group-sub">Luôn hiển thị • có thể đổi thứ tự</span>
+        </div>
+        <div id="coreLayoutList" class="ly-list"></div>
+      </section>
+
+      <section class="ly-group">
+        <div class="ly-group-head">
+          <h2 class="ly-group-title">Các bố cục khác</h2>
+          <span class="ly-group-sub">Có thể bật / tắt</span>
+        </div>
+        <div id="optionalLayoutList" class="ly-list"></div>
+      </section>
+
+      <div class="ly-actions">
+        <button id="resetLayoutBtn" type="button" class="ly-btn">Khôi phục mặc định</button>
+        <a href="index.html" class="ly-btn ly-btn-primary">Xem trang chủ</a>
       </div>
-      <div id="coreLayoutList" class="ly-list"></div>
-    </section>
-
-    <section class="ly-group">
-      <div class="ly-group-head">
-        <h2 class="ly-group-title">Các bố cục khác</h2>
-        <span class="ly-group-sub">Có thể bật / tắt</span>
-      </div>
-      <div id="optionalLayoutList" class="ly-list"></div>
-    </section>
-
-    <div class="ly-actions">
-      <button id="resetLayoutBtn" type="button" class="ly-btn">Khôi phục mặc định</button>
-      <a href="index.html" class="ly-btn ly-btn-primary">Xem trang chủ</a>
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/cloud-save.js?v=20261228c"></script>
   <script src="js/ui-helpers.js"></script>
   <script src="js/layout-config.js"></script>
   <script>
@@ -188,13 +209,39 @@
       });
     }
 
+    let isAdminAllowed = false;
+    let authResolved = false;
+
+    function showGate(state, reason) {
+      document.getElementById("layoutGateChecking").classList.toggle("hidden", state !== "checking");
+      document.getElementById("layoutGateDenied").classList.toggle("hidden", state !== "denied");
+      document.getElementById("layoutEditorContent").classList.toggle("hidden", state !== "admin");
+      if (state === "denied" && reason) document.getElementById("layoutDeniedReason").textContent = reason;
+    }
+
+    function handleAuthState(user, isAdmin) {
+      authResolved = true;
+      isAdminAllowed = Boolean(user && isAdmin === true);
+      if (isAdminAllowed) { showGate("admin"); render(); }
+      else if (user) showGate("denied", "Tài khoản hiện tại không có quyền Admin. Vui lòng đăng nhập bằng tài khoản quản trị viên.");
+      else showGate("denied", "Bạn chưa đăng nhập. Vui lòng đăng nhập bằng tài khoản Admin ở trang Hồ sơ.");
+    }
+
     document.getElementById("resetLayoutBtn").addEventListener("click", () => {
+      if (!isAdminAllowed) return;
       LC.reset();
       render();
       notify("Đã khôi phục bố cục mặc định", "ok");
     });
-    window.addEventListener("storage", (e) => { if (e.key === LC.STORAGE_KEY) render(); });
-    render();
+    window.addEventListener("storage", (e) => { if (isAdminAllowed && e.key === LC.STORAGE_KEY) render(); });
+
+    const syncInfo = window.CloudSave?.getSyncInfo?.();
+    if (!window.CloudSave || (typeof CloudSave.isConfigured === "function" && !CloudSave.isConfigured() && !syncInfo?.localOnly)) {
+      showGate("denied", "Chưa cấu hình Cloud Save / Supabase nên không thể xác thực quyền Admin.");
+    } else {
+      CloudSave.init({ gameId: "hub", storageKeys: [], hideFloatingWidget: true, onAuthChange: (user, isAdmin) => handleAuthState(user, isAdmin) });
+      setTimeout(() => { if (!authResolved) handleAuthState(window.CloudSave.getUser?.() || null, Boolean(window.CloudSave.isAdmin?.())); }, 6000);
+    }
   </script>
 </body>
 </html>
