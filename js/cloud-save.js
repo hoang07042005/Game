@@ -1089,6 +1089,44 @@
     injectUI();
     wrapLocalStorage();
     if (isGamePage()) baselineProgressScore = readLocalPayload().progressScore;
+    if (cfg.gameId && cfg.gameId !== "hub" && cfg.gameId !== "hub-room" && cfg.gameId !== "room") {
+      try {
+        const PS_KEY = "gamehub_play_stats_v1";
+        const PS_ALIAS = { "classic-animal": "classic-animal-matching", "classic-animal-matching-game": "classic-animal-matching" };
+        const psId = PS_ALIAS[String(cfg.gameId).trim()] || String(cfg.gameId).trim();
+        const psDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+        const psUpdate = (addSec, addSess) => {
+          try {
+            const raw = localStorage.getItem(PS_KEY);
+            const all = raw ? JSON.parse(raw) : {};
+            const map = all && typeof all === "object" && !Array.isArray(all) ? all : {};
+            const cur = map[psId] && typeof map[psId] === "object" ? map[psId] : { totalSeconds: 0, sessions: 0, lastPlayedAt: null, daily: {} };
+            if (!cur.daily || typeof cur.daily !== "object") cur.daily = {};
+            const dk = psDay();
+            const day = cur.daily[dk] && typeof cur.daily[dk] === "object" ? cur.daily[dk] : { seconds: 0, sessions: 0 };
+            if (addSess > 0) { cur.sessions = (Number(cur.sessions) || 0) + addSess; day.sessions = (Number(day.sessions) || 0) + addSess; }
+            if (addSec > 0) { cur.totalSeconds = (Number(cur.totalSeconds) || 0) + addSec; day.seconds = (Number(day.seconds) || 0) + addSec; }
+            cur.lastPlayedAt = new Date().toISOString();
+            cur.daily[dk] = day;
+            map[psId] = cur;
+            localStorage.setItem(PS_KEY, JSON.stringify(map));
+          } catch {}
+        };
+        psUpdate(0, 1);
+        let psStart = document.visibilityState === "visible" ? Date.now() : 0;
+        const psFlush = () => {
+          if (!psStart) return;
+          const sec = Math.floor((Date.now() - psStart) / 1000);
+          if (sec > 0) { psUpdate(sec, 0); psStart = Date.now(); }
+        };
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") { psFlush(); psStart = 0; }
+          else if (!psStart) psStart = Date.now();
+        });
+        window.addEventListener("pagehide", psFlush);
+        setInterval(() => { if (document.visibilityState === "visible") psFlush(); }, 15000);
+      } catch {}
+    }
 
     if (LOCAL_ONLY_MODE) {
       const sess = readJsonLS(LOCAL_KEYS.session, null);
