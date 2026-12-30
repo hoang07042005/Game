@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <clipPath id="slClip">
+      <rect width="128" height="128" rx="30"/>
+    </clipPath>
+    <linearGradient id="slBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07111F"/>
+      <stop offset="55%" stop-color="#0A1B2E"/>
+      <stop offset="100%" stop-color="#062229"/>
+    </linearGradient>
+    <radialGradient id="slGlow" cx="56%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#00F5D4" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#00F5D4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="slBody" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="42%" stop-color="#10B981"/>
+      <stop offset="78%" stop-color="#00F5D4"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+    <linearGradient id="slHi" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.5"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+    </linearGradient>
+    <pattern id="slHex" width="24" height="20.78" patternUnits="userSpaceOnUse">
+      <path d="M6,0 L18,0 L24,10.39 L18,20.78 L6,20.78 L0,10.39 Z" fill="none" stroke="#1C405E" stroke-width="1" stroke-opacity="0.55"/>
+    </pattern>
+    <filter id="slNeon" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="slOrb" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#slClip)">
+    <rect width="128" height="128" fill="url(#slBg)"/>
+    <rect width="128" height="128" fill="url(#slHex)"/>
+    <rect width="128" height="128" fill="url(#slGlow)"/>
+
+    <!-- Glowing food orbs -->
+    <g filter="url(#slOrb)">
+      <circle cx="24" cy="30" r="4.8" fill="#FDE047"/>
+      <circle cx="24" cy="30" r="2.2" fill="#FFFFFF"/>
+      <circle cx="102" cy="30" r="5.2" fill="#FB7185"/>
+      <circle cx="102" cy="30" r="2.3" fill="#FFFFFF"/>
+      <circle cx="104" cy="86" r="4.6" fill="#C084FC"/>
+      <circle cx="104" cy="86" r="2" fill="#FFFFFF"/>
+      <circle cx="28" cy="100" r="4.2" fill="#38BDF8"/>
+      <circle cx="28" cy="100" r="1.8" fill="#FFFFFF"/>
+      <circle cx="64" cy="104" r="3.4" fill="#FB923C"/>
+    </g>
+
+    <!-- Neon serpent outer halo -->
+    <path d="M18,74 C22,102 52,102 58,76 C64,50 40,36 62,28 C78,22 86,34 86,48" fill="none" stroke="#00F5D4" stroke-width="28" stroke-linecap="round" opacity="0.22" filter="url(#slNeon)"/>
+
+    <!-- Main serpent body -->
+    <path d="M18,74 C22,102 52,102 58,76 C64,50 40,36 62,28 C78,22 86,34 86,48" fill="none" stroke="#064E3B" stroke-width="24" stroke-linecap="round" opacity="0.65"/>
+    <path d="M18,74 C22,102 52,102 58,76 C64,50 40,36 62,28 C78,22 86,34 86,48" fill="none" stroke="url(#slBody)" stroke-width="20" stroke-linecap="round"/>
+
+    <!-- Segment rings & ridge highlight -->
+    <path d="M18,74 C22,102 52,102 58,76 C64,50 40,36 62,28 C78,22 86,34 86,48" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13" opacity="0.32"/>
+    <path d="M19,70 C24,95 49,95 55,73 C61,48 41,35 61,25 C75,19 84,30 85,43" fill="none" stroke="url(#slHi)" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Serpent head (facing down-right toward orb) -->
+    <g transform="translate(86,52) rotate(58)">
+      <path d="M15,0 L23,-3.5 M15,0 L23,3.5 M12,0 L16,0" fill="none" stroke="#FB7185" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="15" ry="13.5" fill="#064E3B" opacity="0.5"/>
+      <ellipse cx="0" cy="-0.5" rx="14" ry="12.5" fill="#10B981" stroke="#A7F3D0" stroke-width="1.6"/>
+      <ellipse cx="-2" cy="-3.5" rx="7" ry="4" fill="#A7F3D0" opacity="0.45"/>
+      <!-- Expressive eyes -->
+      <circle cx="5.5" cy="-6" r="5.3" fill="#FFFFFF"/>
+      <circle cx="7.4" cy="-6.2" r="2.7" fill="#0F172A"/>
+      <circle cx="8.4" cy="-7.2" r="1.1" fill="#FFFFFF"/>
+      <circle cx="5.5" cy="5.5" r="5.3" fill="#FFFFFF"/>
+      <circle cx="7.4" cy="5.7" r="2.7" fill="#0F172A"/>
+      <circle cx="8.4" cy="4.7" r="1.1" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#00F5D4" stroke-width="2.2" stroke-opacity="0.38"/>
+</svg>

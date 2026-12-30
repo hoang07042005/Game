@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Slither Arena — Đấu trường rắn săn mồi HTML5 Canvas với AI thông minh, tăng tốc phát sáng, 6+ skin neon và bảng xếp hạng trực tiếp.">
+<title>Slither Arena — Đấu Trường Rắn Săn Mồi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f1a'/%3E%3Cpath d='M16 42c6-16 20-16 24-4 2 6 8 6 10-8' fill='none' stroke='%2322d3ee' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='49' cy='26' r='3' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='26' r='1.5' fill='%230b0f1a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../styles/tailwind.css">
+<script src="../js/cloud-save.js"></script>
+<style>
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#070a12;color:#f1f5f9;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;touch-action:none}
+  #gameCanvas{display:block;width:100%;height:100%;cursor:crosshair}
+  .glass{background:rgba(11,16,29,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(148,163,184,.18);box-shadow:0 16px 48px rgba(0,0,0,.48)}
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;pointer-events:none}
+  .overlay.active{pointer-events:auto}
+  .hidden-ui{display:none!important}
+  .menu-card{width:100%;max-width:460px;border-radius:20px;padding:24px 22px 20px;text-align:center}
+  .title-grad{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hub-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#cbd5e1;text-decoration:none;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2);transition:background .15s,color .15s}
+  .hub-link:hover{background:rgba(30,41,59,.95);color:#fff}
+  .name-input{width:100%;padding:11px 14px;border-radius:12px;background:rgba(2,6,23,.7);border:1px solid rgba(148,163,184,.28);color:#fff;font-size:15px;font-weight:600;outline:none;text-align:center;user-select:text;-webkit-user-select:text}
+  .name-input:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+  .skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .skin-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:12px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;font-size:11px;font-weight:600;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+  .skin-btn:hover{background:rgba(30,41,59,.85);transform:translateY(-1px)}
+  .skin-btn.selected{border-color:#22d3ee;background:rgba(14,116,144,.28);color:#fff;box-shadow:0 0 14px rgba(34,211,238,.32)}
+  .skin-preview{width:100%;height:34px;display:block}
+  .btn-primary{width:100%;padding:13px 18px;border-radius:14px;border:none;font-size:16px;font-weight:800;letter-spacing:.3px;color:#041019;cursor:pointer;background:linear-gradient(135deg,#22d3ee,#38bdf8 55%,#a78bfa);box-shadow:0 8px 24px rgba(34,211,238,.35);transition:transform .12s,filter .15s}
+  .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-secondary{width:100%;padding:11px 16px;border-radius:12px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.75);color:#e2e8f0;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s}
+  .btn-secondary:hover{background:rgba(30,41,59,.95)}
+  #hudLayer{position:fixed;inset:0;pointer-events:none;z-index:10}
+  .hud-top-left{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:8px;pointer-events:auto}
+  .hud-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 11px;border-radius:10px;background:rgba(11,16,29,.74);border:1px solid rgba(148,163,184,.22);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}
+  .hud-btn:hover{background:rgba(30,41,59,.92);color:#fff}
+  .hud-board{position:absolute;top:12px;right:12px;width:196px;border-radius:14px;padding:9px 10px}
+  .board-title{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;display:flex;justify-content:space-between}
+  .board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .board-row{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;padding:2px 5px;border-radius:6px;color:#cbd5e1;gap:6px}
+  .board-row.me{background:rgba(34,211,238,.22);color:#67e8f9;font-weight:800}
+  .board-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}
+  .board-score{font-variant-numeric:tabular-nums;font-weight:700;color:#f8fafc}
+  .hud-stats{position:absolute;bottom:14px;left:14px;border-radius:14px;padding:9px 12px;display:grid;grid-template-columns:repeat(2,auto);gap:4px 16px;font-size:12px}
+  .stat-lbl{color:#94a3b8;font-weight:600}
+  .stat-val{color:#f8fafc;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .speed-bar-wrap{grid-column:1 / -1;height:6px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:3px}
+  .speed-bar-fill{height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,#22d3ee,#a78bfa);transition:width .12s}
+  .speed-bar-fill.boosting{background:linear-gradient(90deg,#facc15,#fb7185)}
+  #minimapWrap{position:absolute;bottom:14px;right:14px;width:136px;height:136px;border-radius:50%;overflow:hidden;background:rgba(7,10,18,.78);border:2px solid rgba(148,163,184,.28);box-shadow:0 8px 28px rgba(0,0,0,.5)}
+  #minimap{display:block;width:136px;height:136px}
+  #boostTouchBtn{position:absolute;bottom:164px;right:20px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(250,204,21,.55);background:rgba(250,204,21,.16);color:#fef08a;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;pointer-events:auto;backdrop-filter:blur(6px)}
+  #boostTouchBtn.active{background:rgba(250,204,21,.38);transform:scale(.95)}
+  .go-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 18px}
+  .go-cell{border-radius:12px;padding:10px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.16)}
+  .go-cell .k{font-size:11px;color:#94a3b8;font-weight:600}
+  .go-cell .v{font-size:20px;font-weight:800;color:#f8fafc;margin-top:2px;font-variant-numeric:tabular-nums}
+  .menu-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#67e8f9;font-size:11.5px;font-weight:700;margin-top:6px}
+  .controls-hint{font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.45}
+  #deathBanner{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;font-size:14px;font-weight:800;color:#fecaca;background:rgba(127,29,29,.82);border:1px solid rgba(248,113,113,.45);z-index:15;pointer-events:none;letter-spacing:.3px}
+  @media(max-width:640px){
+    .hud-board{width:152px;padding:7px 8px}
+    .board-row{font-size:10.5px}
+    #minimapWrap{width:104px;height:104px}
+    #minimap{width:104px;height:104px}
+    .hud-stats{font-size:11px;padding:7px 10px;gap:3px 10px}
+    #boostTouchBtn{display:flex;bottom:130px;right:18px}
+  }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<div id="hudLayer" class="hidden-ui">
+  <div class="hud-top-left">
+    <a href="../index.html" class="hud-btn" title="Về GameHub">← Hub</a>
+    <button id="btnMute" class="hud-btn" type="button" title="Bật/Tắt âm thanh">🔊</button>
+    <button id="btnHudMenu" class="hud-btn" type="button" title="Về Menu">Menu</button>
+  </div>
+  <div class="hud-board glass">
+    <div class="board-title"><span>Top 10</span><span id="hudAlive">0</span></div>
+    <ul id="leaderboardList" class="board-list"></ul>
+  </div>
+  <div class="hud-stats glass">
+    <span class="stat-lbl">Điểm</span><span id="hudScore" class="stat-val">0</span>
+    <span class="stat-lbl">Chiều dài</span><span id="hudLen" class="stat-val">0</span>
+    <span class="stat-lbl">Hạ gục</span><span id="hudKills" class="stat-val">0</span>
+    <span class="stat-lbl">Tốc độ</span><span id="hudSpeed" class="stat-val">1.0x</span>
+    <div class="speed-bar-wrap"><div id="speedBarFill" class="speed-bar-fill"></div></div>
+  </div>
+  <button id="boostTouchBtn" type="button">BOOST</button>
+  <div id="minimapWrap"><canvas id="minimap" width="136" height="136"></canvas></div>
+</div>
+
+<div id="deathBanner" class="hidden-ui">Bạn đã bị hạ! Đang xem chiến lợi phẩm...</div>
+
+<div id="menuOverlay" class="overlay active">
+  <div class="menu-card glass">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <a href="../index.html" class="hub-link">← GameHub</a>
+      <button id="btnMenuMute" class="hud-btn" type="button" style="height:28px;padding:0 9px;font-size:12px">🔊</button>
+    </div>
+    <h1 class="title-grad" style="margin:2px 0 0;font-size:28px;font-weight:900;letter-spacing:-.5px">Slither Arena</h1>
+    <div style="font-size:13px;color:#94a3b8;font-weight:600">Đấu Trường Rắn Săn Mồi</div>
+    <div class="menu-badge">🏆 Kỷ lục: <span id="menuBest">0</span> điểm</div>
+    <div style="margin-top:14px;text-align:left">
+      <label for="playerName" style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px">Tên chiến binh</label>
+      <input id="playerName" class="name-input" type="text" maxlength="16" placeholder="Nhập tên của bạn..." value="Người Chơi" style="margin-top:5px">
+    </div>
+    <div style="margin-top:12px;text-align:left">
+      <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px">Chọn skin rắn</div>
+      <div id="skinGrid" class="skin-grid"></div>
+    </div>
+    <button id="btnPlay" class="btn-primary" type="button" style="margin-top:16px">Chơi Ngay</button>
+    <div class="controls-hint">Di chuột / Phím mũi tên / Kéo màn hình để điều khiển<br>Giữ chuột trái, <b>Space</b> hoặc nút <b>BOOST</b> để tăng tốc (Điểm &gt; 20)</div>
+  </div>
+</div>
+
+<div id="gameOverOverlay" class="overlay hidden-ui">
+  <div class="menu-card glass" style="max-width:400px">
+    <div style="font-size:26px;font-weight:900;color:#f87171">Trận Đấu Kết Thúc</div>
+    <div id="goReason" style="font-size:12.5px;color:#cbd5e1;margin-top:4px">Rắn của bạn đã hóa thành mồi phát sáng</div>
+    <div class="go-stats">
+      <div class="go-cell"><div class="k">Chiều dài tối đa</div><div id="goMaxLen" class="v">0</div></div>
+      <div class="go-cell"><div class="k">Thời gian sống</div><div id="goTime" class="v">0s</div></div>
+      <div class="go-cell"><div class="k">Số mạng hạ</div><div id="goKills" class="v">0</div></div>
+      <div class="go-cell"><div class="k">Kỷ lục</div><div id="goBest" class="v" style="color:#facc15">0</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button id="btnReplay" class="btn-primary" type="button">Chơi Lại</button>
+      <button id="btnBackMenu" class="btn-secondary" type="button">Về Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const WORLD_RADIUS = 3500;
+  const WORLD_R2 = WORLD_RADIUS * WORLD_RADIUS;
+  const CELL_SIZE = 200;
+  const TARGET_FOOD = 1350;
+  const BOT_COUNT = 26;
+  const MIN_PATH_STEP = 3.2;
+  const BASE_SPEED = 195;
+  const BOOST_MULT = 1.9;
+  const BEST_KEY = 'slither_io_best';
+  const NAME_KEY = 'slither_io_name';
+  const SKIN_KEY = 'slither_io_skin';
+  const MUTE_KEY = 'slither_io_mute';
+  const TAU = Math.PI * 2;
+  const FEELER_ANGLES = [-0.88, -0.44, 0, 0.44, 0.88];
+
+  const SKINS = [
+    { id: 'neon', name: 'Neon Xanh', colors: ['#22d3ee', '#0ea5e9', '#38bdf8'], glow: '#22d3ee', eye: '#e0f2fe', mode: 'pulse' },
+    { id: 'striped', name: 'Sọc Vàng', colors: ['#facc15', '#1e293b', '#f59e0b', '#0f172a'], glow: '#facc15', eye: '#fef9c3', mode: 'stripe' },
+    { id: 'rainbow', name: 'Cầu Vồng', colors: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'], glow: '#e879f9', eye: '#ffffff', mode: 'rainbow' },
+    { id: 'magma', name: 'Dung Nham', colors: ['#fb923c', '#ef4444', '#7f1d1d', '#facc15'], glow: '#f97316', eye: '#fef08a', mode: 'magma' },
+    { id: 'emerald', name: 'Ngọc Lục', colors: ['#34d399', '#10b981', '#047857', '#6ee7b7'], glow: '#34d399', eye: '#d1fae5', mode: 'pulse' },
+    { id: 'cyber', name: 'Tím Cyber', colors: ['#e879f9', '#a855f7', '#6366f1', '#22d3ee'], glow: '#c084fc', eye: '#f5d0fe', mode: 'stripe' },
+    { id: 'frost', name: 'Băng Giá', colors: ['#f8fafc', '#7dd3fc', '#38bdf8', '#0284c7'], glow: '#7dd3fc', eye: '#ffffff', mode: 'pulse' },
+  ];
+
+  const BOT_NAMES = [
+    'Rắn Thần', 'Hắc Long', 'Tia Chớp', 'Cáo Neon', 'Bóng Đêm', 'Sát Thủ 99',
+    'Cá Mập Trắng', 'Vua Đấu Trường', 'Lửa Đỏ', 'Mãng Xà', 'Tốc Độ X', 'Mèo Béo',
+    'Kẻ Săn Mồi', 'Thanh Long', 'Bão Táp', 'Sao Băng', 'Thợ Săn', 'Độc Nhãn',
+    'Cự Giải', 'Ngân Hà', 'ViperVN', 'Phantom', 'Titan', 'Kira', 'Zed', 'Loki', 'Apex', 'Zero',
+  ];
+
+  const FOOD_COLORS = ['#22d3ee', '#34d399', '#facc15', '#fb7185', '#a78bfa', '#fb923c', '#4ade80', '#60a5fa'];
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const miniCanvas = document.getElementById('minimap');
+  const miniCtx = miniCanvas.getContext('2d');
+  const hudLayer = document.getElementById('hudLayer');
+  const menuOverlay = document.getElementById('menuOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const deathBanner = document.getElementById('deathBanner');
+  const playerNameInput = document.getElementById('playerName');
+  const skinGrid = document.getElementById('skinGrid');
+  const menuBestEl = document.getElementById('menuBest');
+  const hudScoreEl = document.getElementById('hudScore');
+  const hudLenEl = document.getElementById('hudLen');
+  const hudKillsEl = document.getElementById('hudKills');
+  const hudSpeedEl = document.getElementById('hudSpeed');
+  const hudAliveEl = document.getElementById('hudAlive');
+  const speedBarFill = document.getElementById('speedBarFill');
+  const leaderboardList = document.getElementById('leaderboardList');
+  const goMaxLenEl = document.getElementById('goMaxLen');
+  const goTimeEl = document.getElementById('goTime');
+  const goKillsEl = document.getElementById('goKills');
+  const goBestEl = document.getElementById('goBest');
+  const goReasonEl = document.getElementById('goReason');
+  const btnMute = document.getElementById('btnMute');
+  const btnMenuMute = document.getElementById('btnMenuMute');
+  const boostTouchBtn = document.getElementById('boostTouchBtn');
+
+  let viewW = window.innerWidth, viewH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let state = 'MENU'; // MENU | PLAYING | GAME_OVER
+  let selectedSkinId = localStorage.getItem(SKIN_KEY) || SKINS[0].id;
+  if (!SKINS.some(s => s.id === selectedSkinId)) selectedSkinId = SKINS[0].id;
+  let bestScore = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+  let muted = localStorage.getItem(MUTE_KEY) === '1';
+  const savedName = localStorage.getItem(NAME_KEY);
+  if (savedName) playerNameInput.value = savedName;
+  menuBestEl.textContent = Math.floor(bestScore);
+
+  // Audio synthesizer
+  const AudioFX = {
+    ctx: null, lastEat: 0, lastBoost: 0,
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    },
+    tone(freq, endFreq, dur, type, vol) {
+      if (muted || !this.ctx || this.ctx.state !== 'running') return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.01);
+    },
+    eat(isCorpse) {
+      const now = performance.now();
+      if (now - this.lastEat < (isCorpse ? 45 : 70)) return;
+      this.lastEat = now;
+      this.tone(isCorpse ? 520 : 420 + Math.random() * 140, isCorpse ? 880 : 660, isCorpse ? 0.1 : 0.06, 'sine', isCorpse ? 0.075 : 0.038);
+    },
+    boost() {
+      const now = performance.now();
+      if (now - this.lastBoost < 180) return;
+      this.lastBoost = now;
+      this.tone(110, 175, 0.16, 'triangle', 0.022);
+    },
+    kill() {
+      this.tone(523.25, 783.99, 0.14, 'sine', 0.07);
+      setTimeout(() => this.tone(783.99, 1046.5, 0.18, 'triangle', 0.06), 70);
+    },
+    die() {
+      this.tone(240, 48, 0.42, 'sawtooth', 0.09);
+      this.tone(140, 32, 0.36, 'square', 0.05);
+    },
+  };
+
+  function updateMuteIcons() {
+    const ic = muted ? '🔇' : '🔊';
+    btnMute.textContent = ic; btnMenuMute.textContent = ic;
+  }
+  updateMuteIcons();
+  const toggleMute = () => { AudioFX.unlock(); muted = !muted; localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); updateMuteIcons(); };
+  btnMute.addEventListener('click', toggleMute);
+  btnMenuMute.addEventListener('click', toggleMute);
+
+  // Input state
+  let pointerX = viewW * 0.5, pointerY = viewH * 0.5, pointerActive = false;
+  let mouseDown = false, touchBoosting = false, keyBoost = false;
+  const keys = new Set();
+
+  function resize() {
+    viewW = window.innerWidth; viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  window.addEventListener('mousemove', e => { pointerX = e.clientX; pointerY = e.clientY; pointerActive = true; });
+  canvas.addEventListener('mousedown', e => { if (e.button === 0) { AudioFX.unlock(); mouseDown = true; pointerActive = true; pointerX = e.clientX; pointerY = e.clientY; } });
+  window.addEventListener('mouseup', () => { mouseDown = false; });
+  canvas.addEventListener('touchstart', e => {
+    AudioFX.unlock();
+    if (e.touches.length >= 1) { pointerX = e.touches[0].clientX; pointerY = e.touches[0].clientY; pointerActive = true; }
+    if (e.touches.length >= 2) touchBoosting = true;
+  }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length >= 1) { pointerX = e.touches[0].clientX; pointerY = e.touches[0].clientY; pointerActive = true; }
+    if (e.touches.length >= 2) touchBoosting = true;
+  }, { passive: true });
+  canvas.addEventListener('touchend', e => { if (e.touches.length < 2) touchBoosting = false; }, { passive: true });
+  boostTouchBtn.addEventListener('touchstart', e => { e.preventDefault(); AudioFX.unlock(); touchBoosting = true; boostTouchBtn.classList.add('active'); }, { passive: false });
+  boostTouchBtn.addEventListener('touchend', e => { e.preventDefault(); touchBoosting = false; boostTouchBtn.classList.remove('active'); }, { passive: false });
+  boostTouchBtn.addEventListener('mousedown', () => { AudioFX.unlock(); touchBoosting = true; boostTouchBtn.classList.add('active'); });
+  window.addEventListener('mouseup', () => { touchBoosting = false; boostTouchBtn.classList.remove('active'); });
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement === playerNameInput) return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
+    AudioFX.unlock();
+    keys.add(e.key.toLowerCase());
+    if (e.key === ' ' || e.key === 'Shift') keyBoost = true;
+  });
+  window.addEventListener('keyup', e => {
+    keys.delete(e.key.toLowerCase());
+    if (e.key === ' ' || e.key === 'Shift') keyBoost = false;
+  });
+
+  // Helpers
+  const clamp = (v, min, max) => v < min ? min : (v > max ? max : v);
+  function normAngle(a) {
+    while (a > Math.PI) a -= TAU;
+    while (a < -Math.PI) a += TAU;
+    return a;
+  }
+  function getSkin(id) { return SKINS.find(s => s.id === id) || SKINS[0]; }
+  function cellKey(cx, cy) { return ((cx + 512) << 11) | (cy + 512); }
+
+  function calcRadius(score) { return clamp(12 + Math.log2(1 + score / 45) * 3.8, 12, 32); }
+  function calcTargetLength(score) { return Math.floor(14 + Math.pow(Math.max(0, score), 0.72) * 1.4); }
+  function calcTurnSpeed(radius) { return 4.2 / (1 + (radius - 12) * 0.048); }
+
+  // Skin selector cards with live mini preview
+  const skinPreviews = [];
+  function buildSkinSelector() {
+    skinGrid.innerHTML = '';
+    skinPreviews.length = 0;
+    for (const skin of SKINS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skin-btn' + (skin.id === selectedSkinId ? ' selected' : '');
+      btn.dataset.skin = skin.id;
+      const cv = document.createElement('canvas');
+      cv.className = 'skin-preview'; cv.width = 112; cv.height = 38;
+      const lbl = document.createElement('span');
+      lbl.textContent = skin.name;
+      btn.appendChild(cv); btn.appendChild(lbl);
+      btn.addEventListener('click', () => {
+        AudioFX.unlock();
+        selectedSkinId = skin.id;
+        localStorage.setItem(SKIN_KEY, skin.id);
+        skinGrid.querySelectorAll('.skin-btn').forEach(b => b.classList.toggle('selected', b.dataset.skin === skin.id));
+      });
+      skinGrid.appendChild(btn);
+      skinPreviews.push({ skin, cv, pctx: cv.getContext('2d') });
+    }
+  }
+  buildSkinSelector();
+
+  function drawSkinPreviews(time) {
+    if (state !== 'MENU') return;
+    for (const item of skinPreviews) {
+      const { skin, cv, pctx } = item;
+      const rect = cv.getBoundingClientRect();
+      const lookX = rect.width ? (pointerX - (rect.left + rect.width * 0.74)) : 1;
+      const lookY = rect.height ? (pointerY - (rect.top + rect.height * 0.5)) : 0;
+      const ang = Math.atan2(lookY, lookX);
+      pctx.clearRect(0, 0, cv.width, cv.height);
+      const segs = 10;
+      for (let i = segs; i >= 0; i--) {
+        const x = 20 + (segs - i) * 6.5;
+        const y = 19 + Math.sin(time * 4.5 - i * 0.55) * 4.5;
+        const r = i === 0 ? 10 : 7.8 + (1 - i / segs) * 1.4;
+        const col = skin.colors[(i + Math.floor(skin.mode === 'rainbow' ? time * 6 : 0)) % skin.colors.length];
+        if (i === 0 || i === 4) {
+          pctx.fillStyle = skin.glow + '33';
+          pctx.beginPath(); pctx.arc(x, y, r + 4, 0, TAU); pctx.fill();
+        }
+        pctx.fillStyle = col;
+        pctx.beginPath(); pctx.arc(x, y, r, 0, TAU); pctx.fill();
+      }
+      drawEyes(pctx, 20 + segs * 6.5, 19 + Math.sin(time * 4.5) * 4.5, 10, ang, ang, skin.eye, 1);
+    }
+  }
+
+  // World entities
+  let foods = [];
+  let snakes = [];
+  let particles = [];
+  let player = null;
+  let foodGrid = new Map();
+  let segGrid = new Map();
+  let nextSnakeId = 1;
+  let worldTime = 0;
+
+  // Camera
+  const cam = { x: 0, y: 0, zoom: 1, shake: 0 };
+  let menuCamTargetId = null;
+  let menuCamSwitchTimer = 0;
+
+  // Game over tracking
+  let deathTimer = 0;
+  let deathCardShown = false;
+  let runMaxLen = 0, runTime = 0, runKills = 0, runReason = '';
+
+  // Food helpers
+  function createFood(x, y, value, type, color) {
+    const r = type === 'corpse' ? clamp(5 + Math.sqrt(value) * 1.35, 6, 13) : (type === 'boost' ? 3.5 : (2.8 + Math.random() * 2));
+    return {
+      x, y, value, type, r,
+      color: color || FOOD_COLORS[(Math.random() * FOOD_COLORS.length) | 0],
+      phase: Math.random() * TAU,
+      magnetTo: 0,
+    };
+  }
+  function spawnNaturalFood(n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU;
+      const dist = Math.sqrt(Math.random()) * (WORLD_RADIUS - 70);
+      foods.push(createFood(Math.cos(a) * dist, Math.sin(a) * dist, 1 + Math.random() * 1.6, 'natural'));
+    }
+  }
+
+  // Spatial Hash Grids
+  function rebuildFoodGrid() {
+    foodGrid.clear();
+    for (let i = 0; i < foods.length; i++) {
+      const f = foods[i];
+      const k = cellKey((f.x / CELL_SIZE) | 0, (f.y / CELL_SIZE) | 0);
+      let arr = foodGrid.get(k);
+      if (!arr) { arr = []; foodGrid.set(k, arr); }
+      arr.push(i);
+    }
+  }
+  function rebuildSegGrid() {
+    segGrid.clear();
+    for (let s = 0; s < snakes.length; s++) {
+      const sn = snakes[s];
+      if (!sn.alive) continue;
+      for (let i = 0; i < sn.segments.length; i++) {
+        const seg = sn.segments[i];
+        const k = cellKey((seg.x / CELL_SIZE) | 0, (seg.y / CELL_SIZE) | 0);
+        let arr = segGrid.get(k);
+        if (!arr) { arr = []; segGrid.set(k, arr); }
+        arr.push({ sid: sn.id, sidx: s, x: seg.x, y: seg.y, r: sn.radius, head: i === 0 });
+      }
+    }
+  }
+
+  // Snake spawning
+  function findSafeSpawn(minHeadDist) {
+    const min2 = minHeadDist * minHeadDist;
+    let bestX = 0, bestY = 0, bestD2 = -1;
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const a = Math.random() * TAU;
+      const d = Math.sqrt(Math.random()) * (WORLD_RADIUS * 0.78);
+      const x = Math.cos(a) * d, y = Math.sin(a) * d;
+      let nearest2 = Infinity;
+      for (const sn of snakes) {
+        if (!sn.alive) continue;
+        const dx = x - sn.x, dy = y - sn.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < nearest2) nearest2 = d2;
+      }
+      if (nearest2 >= min2) return { x, y };
+      if (nearest2 > bestD2) { bestD2 = nearest2; bestX = x; bestY = y; }
+    }
+    return { x: bestX, y: bestY };
+  }
+
+  function createSnake(isPlayer, name, skinId, startScore) {
+    const pos = findSafeSpawn(isPlayer ? 440 : 300);
+    const angle = Math.random() * TAU;
+    const score = startScore || (isPlayer ? 18 : 16 + Math.random() * 140);
+    const radius = calcRadius(score);
+    const segCount = calcTargetLength(score);
+    const spacing = radius * 0.58;
+    const path = [];
+    const totalPts = Math.ceil((segCount * spacing + radius * 3) / MIN_PATH_STEP) + 6;
+    for (let i = 0; i <= totalPts; i++) {
+      const dist = i * MIN_PATH_STEP;
+      path.push({ x: pos.x - Math.cos(angle) * dist, y: pos.y - Math.sin(angle) * dist });
+    }
+    const segments = [];
+    for (let i = 0; i < segCount; i++) {
+      const d = i * spacing;
+      segments.push({ x: pos.x - Math.cos(angle) * d, y: pos.y - Math.sin(angle) * d });
+    }
+    return {
+      id: nextSnakeId++, isPlayer, name, skin: getSkin(skinId),
+      x: pos.x, y: pos.y, angle, targetAngle: angle,
+      score, radius, spacing, boosting: false,
+      boostDropTimer: 0, kills: 0, alive: true,
+      maxLen: segCount, spawnTime: worldTime,
+      path, segments,
+      aiTimer: Math.random() * 0.15, aiState: 'FORAGE', aiTargetAngle: angle, aiBoost: false,
+      eyeShift: 0,
+    };
+  }
+
+  function sampleSnakeBody(sn) {
+    const count = calcTargetLength(sn.score);
+    sn.spacing = sn.radius * 0.58;
+    const path = sn.path;
+    const segs = sn.segments;
+    segs.length = count;
+    let pIdx = 0;
+    let accDist = 0;
+    segs[0] = { x: sn.x, y: sn.y };
+    for (let i = 1; i < count; i++) {
+      const targetDist = i * sn.spacing;
+      while (pIdx < path.length - 2) {
+        const a = path[pIdx], b = path[pIdx + 1];
+        const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (accDist + segLen >= targetDist) {
+          const t = segLen > 0.0001 ? (targetDist - accDist) / segLen : 0;
+          segs[i] = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+          break;
+        }
+        accDist += segLen;
+        pIdx++;
+      }
+      if (!segs[i]) {
+        const last = path[path.length - 1];
+        segs[i] = { x: last.x, y: last.y };
+      }
+    }
+    // Prune excess path points beyond total length + margin
+    const maxLen = count * sn.spacing + sn.radius * 4 + 40;
+    let total = 0;
+    let keep = path.length;
+    for (let i = 0; i < path.length - 1; i++) {
+      total += Math.hypot(path[i + 1].x - path[i].x, path[i + 1].y - path[i].y);
+      if (total > maxLen) { keep = i + 3; break; }
+    }
+    if (path.length > keep) path.length = keep;
+    if (count > sn.maxLen) sn.maxLen = count;
+  }
+
+  function addBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * TAU;
+      const spd = 40 + Math.random() * 190;
+      particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.35 + Math.random() * 0.35, maxLife: 0.7, r: 2 + Math.random() * 3.5, color });
+    }
+    if (particles.length > 260) particles.splice(0, particles.length - 260);
+  }
+
+  function killSnake(sn, killer, reason) {
+    if (!sn.alive) return;
+    sn.alive = false;
+    // Spawn glowing corpse food (~65% of score)
+    const totalDropScore = Math.max(10, sn.score * 0.65);
+    const step = Math.max(1, Math.floor(sn.segments.length / Math.min(sn.segments.length, 48)));
+    const dropPts = [];
+    for (let i = 0; i < sn.segments.length; i += step) dropPts.push(sn.segments[i]);
+    const valPerPellet = totalDropScore / Math.max(1, dropPts.length);
+    for (let i = 0; i < dropPts.length; i++) {
+      const p = dropPts[i];
+      const jitter = sn.radius * 0.65;
+      const fx = p.x + (Math.random() - 0.5) * jitter;
+      const fy = p.y + (Math.random() - 0.5) * jitter;
+      if (fx * fx + fy * fy < (WORLD_RADIUS - 30) * (WORLD_RADIUS - 30)) {
+        const col = sn.skin.colors[i % sn.skin.colors.length];
+        foods.push(createFood(fx, fy, valPerPellet, 'corpse', col));
+      }
+    }
+    addBurst(sn.x, sn.y, sn.skin.glow, sn.isPlayer ? 24 : 12);
+    if (killer && killer.alive && killer.id !== sn.id) {
+      killer.kills++;
+      if (killer.isPlayer) AudioFX.kill();
+    }
+    if (sn.isPlayer && state === 'PLAYING') {
+      AudioFX.die();
+      cam.shake = 12;
+      runMaxLen = sn.maxLen;
+      runTime = Math.max(0, worldTime - sn.spawnTime);
+      runKills = sn.kills;
+      runReason = reason || 'Rắn của bạn đã va chạm và hóa thành mồi phát sáng';
+      if (sn.score > bestScore) {
+        bestScore = Math.floor(sn.score);
+        localStorage.setItem(BEST_KEY, String(bestScore));
+        menuBestEl.textContent = bestScore;
+      }
+      state = 'GAME_OVER';
+      deathTimer = 1.7;
+      deathCardShown = false;
+      deathBanner.classList.remove('hidden-ui');
+      hudLayer.classList.add('hidden-ui');
+    }
+  }
+
+  function ensureBots() {
+    let botCount = 0;
+    for (const sn of snakes) if (!sn.isPlayer && sn.alive) botCount++;
+    while (botCount < BOT_COUNT) {
+      const nm = BOT_NAMES[(Math.random() * BOT_NAMES.length) | 0];
+      const sk = SKINS[(Math.random() * SKINS.length) | 0].id;
+      const startSc = Math.random() < 0.2 ? 90 + Math.random() * 260 : 18 + Math.random() * 75;
+      snakes.push(createSnake(false, nm, sk, startSc));
+      botCount++;
+    }
+    // Remove dead snakes from active list
+    if (snakes.length > BOT_COUNT + 6) snakes = snakes.filter(s => s.alive || s.isPlayer);
+  }
+
+  // 3-tier AI Brain
+  function updateBotAI(sn, dt) {
+    sn.aiTimer -= dt;
+    if (sn.aiTimer > 0) return;
+    sn.aiTimer = 0.08 + Math.random() * 0.08;
+    sn.aiBoost = false;
+
+    const range = 165 + sn.radius * 2.2;
+    const feelerScore = new Float32Array(FEELER_ANGLES.length);
+    let danger = false;
+
+    // 1. AVOID: 5 raycast feelers for world border & enemy segments
+    for (let f = 0; f < FEELER_ANGLES.length; f++) {
+      const ang = sn.angle + FEELER_ANGLES[f];
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      for (let d = sn.radius * 1.4; d <= range; d += 34) {
+        const px = sn.x + dx * d, py = sn.y + dy * d;
+        const borderD2 = px * px + py * py;
+        const safeR = WORLD_RADIUS - sn.radius * 2.6;
+        if (borderD2 > safeR * safeR) {
+          feelerScore[f] += (range - d + 40) * 1.5;
+          danger = true;
+          break;
+        }
+        const cx = (px / CELL_SIZE) | 0, cy = (py / CELL_SIZE) | 0;
+        let hit = false;
+        for (let ox = -1; ox <= 1 && !hit; ox++) {
+          for (let oy = -1; oy <= 1 && !hit; oy++) {
+            const cell = segGrid.get(cellKey(cx + ox, cy + oy));
+            if (!cell) continue;
+            for (let k = 0; k < cell.length; k++) {
+              const seg = cell[k];
+              if (seg.sid === sn.id) continue;
+              const rx = px - seg.x, ry = py - seg.y;
+              const thr = sn.radius + seg.r * 1.25;
+              if (rx * rx + ry * ry < thr * thr) {
+                feelerScore[f] += (range - d + 35) * 1.8;
+                danger = true; hit = true; break;
+              }
+            }
+          }
+        }
+        if (hit) break;
+      }
+    }
+
+    if (danger) {
+      sn.aiState = 'AVOID';
+      let bestF = 0, minRisk = Infinity;
+      for (let f = 0; f < FEELER_ANGLES.length; f++) {
+        // Slightly prefer turning left/right cleanly over dead ahead when tied
+        const bias = Math.abs(FEELER_ANGLES[f]) * 0.2;
+        if (feelerScore[f] + bias < minRisk) { minRisk = feelerScore[f] + bias; bestF = f; }
+      }
+      if (minRisk > 140) {
+        // All ahead blocked -> turn hard away from center of danger
+        const leftRisk = feelerScore[0] + feelerScore[1];
+        const rightRisk = feelerScore[3] + feelerScore[4];
+        sn.aiTargetAngle = sn.angle + (leftRisk > rightRisk ? 1.45 : -1.45);
+      } else {
+        sn.aiTargetAngle = sn.angle + FEELER_ANGLES[bestF] * 1.35;
+      }
+      return;
+    }
+
+    // 2. HUNT / CUT_OFF: corpse food cluster or smaller head nearby
+    const cx = (sn.x / CELL_SIZE) | 0, cy = (sn.y / CELL_SIZE) | 0;
+    let bestFood = null, bestFoodWeight = 0;
+    for (let ox = -2; ox <= 2; ox++) {
+      for (let oy = -2; oy <= 2; oy++) {
+        const arr = foodGrid.get(cellKey(cx + ox, cy + oy));
+        if (!arr) continue;
+        for (let i = 0; i < arr.length; i++) {
+          const fd = foods[arr[i]];
+          if (!fd) continue;
+          const dx = fd.x - sn.x, dy = fd.y - sn.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 400 * 400 || d2 < 100) continue;
+          const w = (fd.type === 'corpse' ? fd.value * 24 : fd.value * 3.5) / (Math.sqrt(d2) + 40);
+          if (w > bestFoodWeight) { bestFoodWeight = w; bestFood = fd; }
+        }
+      }
+    }
+    if (bestFood && bestFood.type === 'corpse') {
+      sn.aiState = 'HUNT';
+      sn.aiTargetAngle = Math.atan2(bestFood.y - sn.y, bestFood.x - sn.x);
+      if (sn.score > 45 && Math.hypot(bestFood.x - sn.x, bestFood.y - sn.y) < 280) sn.aiBoost = true;
+      return;
+    }
+
+    // Try cutting off a nearby smaller snake head
+    if (sn.score > 36) {
+      for (const other of snakes) {
+        if (!other.alive || other.id === sn.id || other.score > sn.score * 0.92) continue;
+        const dx = other.x - sn.x, dy = other.y - sn.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 240 * 240 && d2 > 65 * 65) {
+          const leadX = other.x + Math.cos(other.angle) * 95;
+          const leadY = other.y + Math.sin(other.angle) * 95;
+          sn.aiState = 'CUT_OFF';
+          sn.aiTargetAngle = Math.atan2(leadY - sn.y, leadX - sn.x);
+          sn.aiBoost = d2 < 190 * 190;
+          return;
+        }
+      }
+    }
+
+    // 3. FORAGE: steer toward best local food or gently roam inward
+    sn.aiState = 'FORAGE';
+    if (bestFood) {
+      sn.aiTargetAngle = Math.atan2(bestFood.y - sn.y, bestFood.x - sn.x);
+    } else if (sn.x * sn.x + sn.y * sn.y > (WORLD_RADIUS * 0.72) ** 2) {
+      sn.aiTargetAngle = Math.atan2(-sn.y, -sn.x) + (Math.random() - 0.5) * 0.5;
+    } else if (Math.random() < 0.25) {
+      sn.aiTargetAngle = sn.angle + (Math.random() - 0.5) * 0.7;
+    }
+  }
+
+  function updateSnake(sn, dt) {
+    if (!sn.alive) return;
+    let wantBoost = false;
+    if (sn.isPlayer && state === 'PLAYING') {
+      let kdx = 0, kdy = 0;
+      if (keys.has('arrowleft') || keys.has('a')) kdx -= 1;
+      if (keys.has('arrowright') || keys.has('d')) kdx += 1;
+      if (keys.has('arrowup') || keys.has('w')) kdy -= 1;
+      if (keys.has('arrowdown') || keys.has('s')) kdy += 1;
+      if (kdx !== 0 || kdy !== 0) {
+        sn.targetAngle = Math.atan2(kdy, kdx);
+      } else if (pointerActive) {
+        sn.targetAngle = Math.atan2(pointerY - viewH * 0.5, pointerX - viewW * 0.5);
+      }
+      wantBoost = mouseDown || touchBoosting || keyBoost;
+    } else {
+      updateBotAI(sn, dt);
+      sn.targetAngle = sn.aiTargetAngle;
+      wantBoost = sn.aiBoost;
+    }
+
+    // Turn inertia based on radius
+    const diff = normAngle(sn.targetAngle - sn.angle);
+    const maxTurn = calcTurnSpeed(sn.radius) * dt;
+    const deltaAng = clamp(diff, -maxTurn, maxTurn);
+    sn.angle = normAngle(sn.angle + deltaAng);
+    sn.eyeShift += (clamp(diff, -0.6, 0.6) - sn.eyeShift) * Math.min(1, dt * 10);
+
+    // Boost logic
+    sn.boosting = wantBoost && sn.score > 20;
+    const speedMult = sn.boosting ? BOOST_MULT : 1.0;
+    if (sn.boosting) {
+      const drain = (11 + sn.radius * 0.16) * dt;
+      sn.score = Math.max(20, sn.score - drain);
+      sn.boostDropTimer += dt;
+      if (sn.boostDropTimer >= 0.2) {
+        sn.boostDropTimer = 0;
+        const tail = sn.segments[sn.segments.length - 1] || sn;
+        const col = sn.skin.colors[(Math.random() * sn.skin.colors.length) | 0];
+        foods.push(createFood(tail.x + (Math.random() - 0.5) * 6, tail.y + (Math.random() - 0.5) * 6, 1.5, 'boost', col));
+      }
+      if (sn.isPlayer) AudioFX.boost();
+    } else {
+      sn.boostDropTimer = 0;
+    }
+
+    // Move head
+    const moveSpd = BASE_SPEED * speedMult;
+    sn.x += Math.cos(sn.angle) * moveSpd * dt;
+    sn.y += Math.sin(sn.angle) * moveSpd * dt;
+    sn.radius = calcRadius(sn.score);
+
+    // Prepend head position to path history
+    const p0 = sn.path[0];
+    if (!p0 || (sn.x - p0.x) * (sn.x - p0.x) + (sn.y - p0.y) * (sn.y - p0.y) >= MIN_PATH_STEP * MIN_PATH_STEP) {
+      sn.path.unshift({ x: sn.x, y: sn.y });
+    }
+    sampleSnakeBody(sn);
+  }
+
+  function handleFoodMagnetAndEat(dt) {
+    for (const sn of snakes) {
+      if (!sn.alive) continue;
+      const magnetR = sn.radius * 2.5;
+      const magnetR2 = magnetR * magnetR;
+      const eatR = sn.radius * 0.95;
+      const mouthX = sn.x + Math.cos(sn.angle) * (sn.radius * 0.65);
+      const mouthY = sn.y + Math.sin(sn.angle) * (sn.radius * 0.65);
+      const cx = (sn.x / CELL_SIZE) | 0, cy = (sn.y / CELL_SIZE) | 0;
+      const span = Math.ceil((magnetR + 16) / CELL_SIZE);
+      for (let ox = -span; ox <= span; ox++) {
+        for (let oy = -span; oy <= span; oy++) {
+          const arr = foodGrid.get(cellKey(cx + ox, cy + oy));
+          if (!arr) continue;
+          for (let i = 0; i < arr.length; i++) {
+            const fd = foods[arr[i]];
+            if (!fd || fd.eaten) continue;
+            const dx = mouthX - fd.x, dy = mouthY - fd.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < magnetR2) {
+              const pull = Math.min(1, dt * 13);
+              fd.x += dx * pull; fd.y += dy * pull;
+              const er = eatR + fd.r * 0.65;
+              if (d2 < er * er) {
+                fd.eaten = true;
+                sn.score += fd.value;
+                if (sn.isPlayer) AudioFX.eat(fd.type === 'corpse');
+              }
+            }
+          }
+        }
+      }
+    }
+    if (foods.length > 0) {
+      let write = 0;
+      for (let i = 0; i < foods.length; i++) {
+        if (!foods[i].eaten) foods[write++] = foods[i];
+      }
+      foods.length = write;
+    }
+    if (foods.length < TARGET_FOOD) spawnNaturalFood(Math.min(25, TARGET_FOOD - foods.length));
+  }
+
+  function checkCollisions() {
+    const deadList = [];
+    for (const sn of snakes) {
+      if (!sn.alive) continue;
+      // 1. World border check
+      const limit = WORLD_RADIUS - sn.radius;
+      if (sn.x * sn.x + sn.y * sn.y >= limit * limit) {
+        deadList.push({ sn, killer: null, reason: 'Bạn đã lao ra ngoài ranh giới đấu trường!' });
+        continue;
+      }
+      // 2. Head-to-body squared distance via spatial hash (own body ignored)
+      const cx = (sn.x / CELL_SIZE) | 0, cy = (sn.y / CELL_SIZE) | 0;
+      let killed = false;
+      for (let ox = -1; ox <= 1 && !killed; ox++) {
+        for (let oy = -1; oy <= 1 && !killed; oy++) {
+          const cell = segGrid.get(cellKey(cx + ox, cy + oy));
+          if (!cell) continue;
+          for (let k = 0; k < cell.length; k++) {
+            const seg = cell[k];
+            if (seg.sid === sn.id) continue;
+            const dx = sn.x - seg.x, dy = sn.y - seg.y;
+            const hitR = sn.radius + seg.r * 0.85;
+            if (dx * dx + dy * dy < hitR * hitR) {
+              const other = snakes[seg.sidx];
+              deadList.push({ sn, killer: other, reason: other ? `Bạn đã đâm trúng ${other.name}!` : 'Bạn đã va chạm với rắn khác!' });
+              killed = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+    for (const d of deadList) killSnake(d.sn, d.killer, d.reason);
+  }
+
+  function updateCamera(dt) {
+    let targetX = cam.x, targetY = cam.y, targetZoom = cam.zoom;
+    if (state === 'PLAYING' && player && player.alive) {
+      targetX = player.x + Math.cos(player.angle) * (player.radius * 1.1);
+      targetY = player.y + Math.sin(player.angle) * (player.radius * 1.1);
+      targetZoom = clamp(1.02 - (player.radius - 12) * 0.023, 0.55, 1.0);
+    } else if (state === 'GAME_OVER') {
+      // Freeze camera at death spot so player watches snakes rush for corpse food
+      targetZoom = Math.max(0.62, cam.zoom);
+    } else {
+      // MENU: smoothly pan between active AI bots
+      menuCamSwitchTimer -= dt;
+      let target = snakes.find(s => s.alive && s.id === menuCamTargetId);
+      if (!target || menuCamSwitchTimer <= 0) {
+        const alive = snakes.filter(s => s.alive);
+        if (alive.length > 0) {
+          target = alive[(Math.random() * alive.length) | 0];
+          menuCamTargetId = target.id;
+          menuCamSwitchTimer = 6.5;
+        }
+      }
+      if (target) {
+        targetX = target.x; targetY = target.y;
+        targetZoom = clamp(0.95 - (target.radius - 12) * 0.018, 0.65, 0.95);
+      }
+    }
+    const smooth = Math.min(1, dt * (state === 'MENU' ? 2.4 : 7.5));
+    cam.x += (targetX - cam.x) * smooth;
+    cam.y += (targetY - cam.y) * smooth;
+    cam.zoom += (targetZoom - cam.zoom) * Math.min(1, dt * 3.5);
+    if (cam.shake > 0) cam.shake = Math.max(0, cam.shake - dt * 28);
+  }
+
+  // Rendering helpers
+  function drawHexGrid(minX, maxX, minY, maxY) {
+    const r = 64;
+    const w = r * 1.7320508; // sqrt(3)
+    const rowH = r * 1.5;
+    const startRow = Math.floor(minY / rowH) - 1;
+    const endRow = Math.ceil(maxY / rowH) + 1;
+    const startCol = Math.floor(minX / w) - 1;
+    const endCol = Math.ceil(maxX / w) + 1;
+    ctx.strokeStyle = 'rgba(56,189,248,0.065)';
+    ctx.lineWidth = 1.25 / cam.zoom;
+    ctx.beginPath();
+    for (let row = startRow; row <= endRow; row++) {
+      const cy = row * rowH;
+      const offsetX = (row & 1) ? w * 0.5 : 0;
+      for (let col = startCol; col <= endCol; col++) {
+        const cx = col * w + offsetX;
+        if (cx * cx + cy * cy > (WORLD_RADIUS + r * 2) * (WORLD_RADIUS + r * 2)) continue;
+        for (let k = 0; k < 6; k++) {
+          const ang = k * Math.PI / 3 + Math.PI / 6;
+          const vx = cx + Math.cos(ang) * r;
+          const vy = cy + Math.sin(ang) * r;
+          if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+      }
+    }
+    ctx.stroke();
+  }
+
+  function drawEyes(c, hx, hy, rad, angle, targetAngle, eyeColor, scale) {
+    const side = rad * 0.42;
+    const fwd = rad * 0.36;
+    const eyeR = rad * 0.28 * scale;
+    const pupilR = eyeR * 0.56;
+    const lookOff = eyeR * 0.35;
+    for (const dir of [-1, 1]) {
+      const ex = hx + Math.cos(angle) * fwd + Math.cos(angle + Math.PI * 0.5 * dir) * side;
+      const ey = hy + Math.sin(angle) * fwd + Math.sin(angle + Math.PI * 0.5 * dir) * side;
+      c.fillStyle = eyeColor || '#ffffff';
+      c.beginPath(); c.arc(ex, ey, eyeR, 0, TAU); c.fill();
+      c.fillStyle = '#090d16';
+      c.beginPath();
+      c.arc(ex + Math.cos(targetAngle) * lookOff, ey + Math.sin(targetAngle) * lookOff, pupilR, 0, TAU);
+      c.fill();
+    }
+  }
+
+  function render() {
+    ctx.save();
+    ctx.fillStyle = '#060911';
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    const shakeX = cam.shake > 0 ? (Math.random() - 0.5) * cam.shake : 0;
+    const shakeY = cam.shake > 0 ? (Math.random() - 0.5) * cam.shake : 0;
+    ctx.translate(viewW * 0.5 + shakeX, viewH * 0.5 + shakeY);
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-cam.x, -cam.y);
+
+    const halfW = (viewW * 0.5) / cam.zoom + 100;
+    const halfH = (viewH * 0.5) / cam.zoom + 100;
+    const minX = cam.x - halfW, maxX = cam.x + halfW;
+    const minY = cam.y - halfH, maxY = cam.y + halfH;
+
+    // Arena floor & subtle radial glow
+    ctx.fillStyle = '#0b1120';
+    ctx.beginPath(); ctx.arc(0, 0, WORLD_RADIUS, 0, TAU); ctx.fill();
+    drawHexGrid(minX, maxX, minY, maxY);
+
+    // Glowing red danger border
+    ctx.strokeStyle = 'rgba(239,68,68,0.22)';
+    ctx.lineWidth = 42;
+    ctx.beginPath(); ctx.arc(0, 0, WORLD_RADIUS, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, WORLD_RADIUS, 0, TAU); ctx.stroke();
+
+    // Food with viewport culling
+    for (let i = 0; i < foods.length; i++) {
+      const fd = foods[i];
+      const bob = fd.type === 'natural' ? Math.sin(worldTime * 2.6 + fd.phase) * 2.4 : 0;
+      const fx = fd.x, fy = fd.y + bob;
+      if (fx < minX || fx > maxX || fy < minY || fy > maxY) continue;
+      if (fd.type === 'corpse') {
+        const pulse = 1 + Math.sin(worldTime * 7 + fd.phase) * 0.22;
+        ctx.fillStyle = fd.color + '44';
+        ctx.beginPath(); ctx.arc(fx, fy, fd.r * 2.0 * pulse, 0, TAU); ctx.fill();
+        ctx.fillStyle = fd.color;
+        ctx.beginPath(); ctx.arc(fx, fy, fd.r * pulse, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath(); ctx.arc(fx - fd.r * 0.25, fy - fd.r * 0.25, fd.r * 0.32, 0, TAU); ctx.fill();
+      } else {
+        ctx.fillStyle = fd.color + '33';
+        ctx.beginPath(); ctx.arc(fx, fy, fd.r * 1.9, 0, TAU); ctx.fill();
+        ctx.fillStyle = fd.color;
+        ctx.beginPath(); ctx.arc(fx, fy, fd.r, 0, TAU); ctx.fill();
+      }
+    }
+
+    // Snakes (smaller underneath, larger/player on top)
+    for (let s = 0; s < snakes.length; s++) {
+      const sn = snakes[s];
+      if (!sn.alive) continue;
+      const skin = sn.skin;
+      const segs = sn.segments;
+      const r = sn.radius;
+      const rainbowShift = skin.mode === 'rainbow' ? Math.floor(worldTime * 9) : 0;
+
+      // Boost aura pass
+      if (sn.boosting) {
+        ctx.fillStyle = skin.glow + '36';
+        for (let i = segs.length - 1; i >= 0; i -= 2) {
+          const p = segs[i];
+          if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.62, 0, TAU); ctx.fill();
+        }
+      }
+
+      // Body segments from tail to head
+      for (let i = segs.length - 1; i >= 0; i--) {
+        const p = segs[i];
+        if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+        const t = i / Math.max(1, segs.length - 1);
+        const sr = r * (i === 0 ? 1.06 : (1 - t * 0.18));
+        ctx.fillStyle = skin.colors[(i + rainbowShift) % skin.colors.length];
+        ctx.beginPath(); ctx.arc(p.x, p.y, sr, 0, TAU); ctx.fill();
+        if (i % 3 === 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath(); ctx.arc(p.x - sr * 0.22, p.y - sr * 0.22, sr * 0.35, 0, TAU); ctx.fill();
+        }
+      }
+
+      // Head eyes + name tag
+      if (sn.x >= minX && sn.x <= maxX && sn.y >= minY && sn.y <= maxY) {
+        const lookAng = normAngle(sn.angle + sn.eyeShift * 0.55);
+        drawEyes(ctx, sn.x, sn.y, r * 1.06, sn.angle, lookAng, skin.eye, 1);
+        ctx.font = `700 ${Math.round(clamp(11 + r * 0.14, 12, 16))}px system-ui,sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(2,6,23,0.65)';
+        ctx.fillText(sn.name, sn.x + 1, sn.y - r - 9);
+        ctx.fillStyle = sn.isPlayer ? '#67e8f9' : 'rgba(241,245,249,0.88)';
+        ctx.fillText(sn.name, sn.x, sn.y - r - 10);
+      }
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      if (pt.x < minX || pt.x > maxX || pt.y < minY || pt.y > maxY) continue;
+      ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function renderMinimap() {
+    const mw = miniCanvas.width, mh = miniCanvas.height;
+    const cx = mw * 0.5, cy = mh * 0.5, mr = mw * 0.46;
+    miniCtx.clearRect(0, 0, mw, mh);
+    miniCtx.fillStyle = 'rgba(8,12,24,0.85)';
+    miniCtx.beginPath(); miniCtx.arc(cx, cy, mr, 0, TAU); miniCtx.fill();
+    miniCtx.strokeStyle = 'rgba(239,68,68,0.55)';
+    miniCtx.lineWidth = 2;
+    miniCtx.beginPath(); miniCtx.arc(cx, cy, mr - 1, 0, TAU); miniCtx.stroke();
+    // Crosshair lines
+    miniCtx.strokeStyle = 'rgba(148,163,184,0.14)';
+    miniCtx.lineWidth = 1;
+    miniCtx.beginPath(); miniCtx.moveTo(cx - mr, cy); miniCtx.lineTo(cx + mr, cy); miniCtx.moveTo(cx, cy - mr); miniCtx.lineTo(cx, cy + mr); miniCtx.stroke();
+    const scale = (mr - 4) / WORLD_RADIUS;
+    for (const sn of snakes) {
+      if (!sn.alive || sn.isPlayer) continue;
+      const mx = cx + sn.x * scale, my = cy + sn.y * scale;
+      miniCtx.fillStyle = sn.skin.glow + 'cc';
+      miniCtx.beginPath(); miniCtx.arc(mx, my, 2.2 + Math.min(2, sn.radius / 20), 0, TAU); miniCtx.fill();
+    }
+    if (player && player.alive) {
+      const px = cx + player.x * scale, py = cy + player.y * scale;
+      miniCtx.fillStyle = '#22d3ee';
+      miniCtx.beginPath(); miniCtx.arc(px, py, 4.2, 0, TAU); miniCtx.fill();
+      miniCtx.strokeStyle = '#ffffff';
+      miniCtx.lineWidth = 1.5;
+      miniCtx.beginPath(); miniCtx.arc(px, py, 4.2, 0, TAU); miniCtx.stroke();
+    }
+  }
+
+  let hudTimer = 0;
+  function updateHUD(dt) {
+    if (state !== 'PLAYING' || !player || !player.alive) return;
+    hudScoreEl.textContent = Math.floor(player.score);
+    hudLenEl.textContent = player.segments.length;
+    hudKillsEl.textContent = player.kills;
+    const spd = player.boosting ? BOOST_MULT : 1.0;
+    hudSpeedEl.textContent = spd.toFixed(1) + 'x';
+    speedBarFill.style.width = player.boosting ? '100%' : '42%';
+    speedBarFill.classList.toggle('boosting', player.boosting);
+
+    hudTimer -= dt;
+    if (hudTimer <= 0) {
+      hudTimer = 0.25;
+      const alive = snakes.filter(s => s.alive).sort((a, b) => b.score - a.score);
+      hudAliveEl.textContent = `${alive.length} rắn`;
+      const top = alive.slice(0, 10);
+      let html = '';
+      for (let i = 0; i < top.length; i++) {
+        const s = top[i];
+        html += `<li class="board-row${s.isPlayer ? ' me' : ''}"><span>${i + 1}.</span><span class="board-name">${escapeHtml(s.name)}</span><span class="board-score">${Math.floor(s.score)}</span></li>`;
+      }
+      leaderboardList.innerHTML = html;
+      renderMinimap();
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  // State transitions
+  function initArena() {
+    foods = []; snakes = []; particles = []; nextSnakeId = 1;
+    spawnNaturalFood(TARGET_FOOD);
+    ensureBots();
+  }
+
+  function startGame() {
+    AudioFX.unlock();
+    const name = (playerNameInput.value || '').trim().slice(0, 16) || 'Người Chơi';
+    localStorage.setItem(NAME_KEY, name);
+    localStorage.setItem(SKIN_KEY, selectedSkinId);
+    // Keep existing arena bots alive for seamless transition, or initialize if empty
+    if (snakes.filter(s => s.alive).length < 10) initArena();
+    snakes = snakes.filter(s => !s.isPlayer && s.alive);
+    player = createSnake(true, name, selectedSkinId, 18);
+    snakes.push(player);
+    ensureBots();
+    cam.x = player.x; cam.y = player.y; cam.zoom = 1.0; cam.shake = 0;
+    state = 'PLAYING';
+    deathBanner.classList.add('hidden-ui');
+    menuOverlay.classList.remove('active');
+    menuOverlay.classList.add('hidden-ui');
+    gameOverOverlay.classList.remove('active');
+    gameOverOverlay.classList.add('hidden-ui');
+    hudLayer.classList.remove('hidden-ui');
+    hudTimer = 0;
+  }
+
+  function showMenu() {
+    state = 'MENU';
+    if (player && player.alive) player.alive = false;
+    player = null;
+    deathBanner.classList.add('hidden-ui');
+    gameOverOverlay.classList.remove('active');
+    gameOverOverlay.classList.add('hidden-ui');
+    hudLayer.classList.add('hidden-ui');
+    menuOverlay.classList.remove('hidden-ui');
+    menuOverlay.classList.add('active');
+    menuBestEl.textContent = Math.floor(bestScore);
+    ensureBots();
+  }
+
+  function showGameOverCard() {
+    deathCardShown = true;
+    deathBanner.classList.add('hidden-ui');
+    goReasonEl.textContent = runReason;
+    goMaxLenEl.textContent = runMaxLen;
+    goTimeEl.textContent = `${Math.floor(runTime)}s`;
+    goKillsEl.textContent = runKills;
+    goBestEl.textContent = Math.floor(bestScore);
+    gameOverOverlay.classList.remove('hidden-ui');
+    gameOverOverlay.classList.add('active');
+  }
+
+  document.getElementById('btnPlay').addEventListener('click', startGame);
+  document.getElementById('btnReplay').addEventListener('click', startGame);
+  document.getElementById('btnBackMenu').addEventListener('click', showMenu);
+  document.getElementById('btnHudMenu').addEventListener('click', showMenu);
+  playerNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
+
+  // Main loop
+  initArena();
+  let lastFrame = performance.now();
+  function loop(now) {
+    const dt = clamp((now - lastFrame) / 1000, 0.001, 0.05);
+    lastFrame = now;
+    worldTime += dt;
+
+    rebuildFoodGrid();
+    rebuildSegGrid();
+    for (const sn of snakes) updateSnake(sn, dt);
+    handleFoodMagnetAndEat(dt);
+    rebuildSegGrid();
+    checkCollisions();
+    ensureBots();
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+      pt.vx *= 0.94; pt.vy *= 0.94;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    if (state === 'GAME_OVER' && !deathCardShown) {
+      deathTimer -= dt;
+      if (deathTimer <= 0) showGameOverCard();
+    }
+
+    updateCamera(dt);
+    render();
+    drawSkinPreviews(worldTime);
+    updateHUD(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

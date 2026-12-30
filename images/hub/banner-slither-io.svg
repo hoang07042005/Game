@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="sbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050B16"/>
+      <stop offset="50%" stop-color="#091728"/>
+      <stop offset="100%" stop-color="#061D26"/>
+    </linearGradient>
+    <radialGradient id="sbGlowC" cx="26%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#00F5D4" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#00F5D4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sbGlowM" cx="80%" cy="28%" r="44%">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sbGlowV" cx="52%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sbSnakeMain" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="40%" stop-color="#10B981"/>
+      <stop offset="78%" stop-color="#00F5D4"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+    <linearGradient id="sbSnakeHot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="48%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+    <linearGradient id="sbSnakeAlt" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="55%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="sbTitle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="45%" stop-color="#00F5D4"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <pattern id="sbHex" width="46" height="39.84" patternUnits="userSpaceOnUse">
+      <path d="M11.5,0 L34.5,0 L46,19.92 L34.5,39.84 L11.5,39.84 L0,19.92 Z" fill="none" stroke="#183856" stroke-width="1.2" stroke-opacity="0.58"/>
+    </pattern>
+    <filter id="sbNeon" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="sbSoftGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="sbTextSh" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#020617" flood-opacity="0.82"/>
+    </filter>
+  </defs>
+
+  <!-- Dark hexagonal arena backdrop -->
+  <rect width="800" height="450" fill="url(#sbBg)"/>
+  <rect width="800" height="450" fill="url(#sbHex)"/>
+  <rect width="800" height="450" fill="url(#sbGlowC)"/>
+  <rect width="800" height="450" fill="url(#sbGlowM)"/>
+  <rect width="800" height="450" fill="url(#sbGlowV)"/>
+
+  <!-- Subtle red arena ring border glow -->
+  <circle cx="400" cy="225" r="392" fill="none" stroke="#EF4444" stroke-width="18" stroke-opacity="0.16" filter="url(#sbNeon)"/>
+  <circle cx="400" cy="225" r="392" fill="none" stroke="#FF4D6D" stroke-width="3.5" stroke-opacity="0.62"/>
+  <circle cx="400" cy="225" r="372" fill="none" stroke="#EF4444" stroke-width="1.2" stroke-dasharray="10 14" stroke-opacity="0.32"/>
+
+  <!-- Violet-blue background snake (upper-left to top) -->
+  <g opacity="0.92">
+    <path d="M-24,118 C48,158 106,46 184,74 C244,96 270,38 332,48" fill="none" stroke="#A855F7" stroke-width="30" stroke-linecap="round" opacity="0.22" filter="url(#sbNeon)"/>
+    <path d="M-24,118 C48,158 106,46 184,74 C244,96 270,38 332,48" fill="none" stroke="url(#sbSnakeAlt)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M-24,118 C48,158 106,46 184,74 C244,96 270,38 332,48" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 18" opacity="0.35"/>
+    <g transform="translate(334,48) rotate(10)">
+      <ellipse cx="0" cy="0" rx="14" ry="12" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.5"/>
+      <circle cx="5.5" cy="-5" r="4.5" fill="#FFFFFF"/><circle cx="7" cy="-5" r="2.2" fill="#0F172A"/>
+      <circle cx="5.5" cy="5" r="4.5" fill="#FFFFFF"/><circle cx="7" cy="5" r="2.2" fill="#0F172A"/>
+    </g>
+  </g>
+
+  <!-- Rival coral-orange boosting snake (right side) -->
+  <g>
+    <path d="M830,192 C742,158 692,256 626,184 C582,136 604,78 552,66" fill="none" stroke="#FB7185" stroke-width="34" stroke-linecap="round" opacity="0.28" filter="url(#sbNeon)"/>
+    <path d="M830,192 C742,158 692,256 626,184 C582,136 604,78 552,66" fill="none" stroke="#7F1D1D" stroke-width="26" stroke-linecap="round" opacity="0.6"/>
+    <path d="M830,192 C742,158 692,256 626,184 C582,136 604,78 552,66" fill="none" stroke="url(#sbSnakeHot)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M830,192 C742,158 692,256 626,184 C582,136 604,78 552,66" fill="none" stroke="#FEF08A" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 18" opacity="0.46"/>
+    <!-- Boost sparks -->
+    <circle cx="700" cy="212" r="4" fill="#FDE047" opacity="0.9" filter="url(#sbSoftGlow)"/>
+    <circle cx="662" cy="204" r="3.2" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="608" cy="148" r="3.6" fill="#FEF08A" opacity="0.85"/>
+    <g transform="translate(550,66) rotate(-165)">
+      <path d="M14,0 L23,-3.5 M14,0 L23,3.5" fill="none" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="15" ry="13" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.5"/>
+      <circle cx="5.5" cy="-5.5" r="4.8" fill="#FFFFFF"/><circle cx="7.2" cy="-5.5" r="2.4" fill="#0F172A"/>
+      <circle cx="5.5" cy="5.5" r="4.8" fill="#FFFFFF"/><circle cx="7.2" cy="5.5" r="2.4" fill="#0F172A"/>
+    </g>
+  </g>
+
+  <!-- Hero neon cyan/emerald boosting snake (bottom-left sweeping across to lower-right) -->
+  <g>
+    <path d="M-24,336 C68,392 146,272 246,338 C326,390 422,398 518,348 C596,308 656,334 698,308" fill="none" stroke="#00F5D4" stroke-width="46" stroke-linecap="round" opacity="0.28" filter="url(#sbNeon)"/>
+    <path d="M-24,336 C68,392 146,272 246,338 C326,390 422,398 518,348 C596,308 656,334 698,308" fill="none" stroke="#064E3B" stroke-width="34" stroke-linecap="round" opacity="0.68"/>
+    <path d="M-24,336 C68,392 146,272 246,338 C326,390 422,398 518,348 C596,308 656,334 698,308" fill="none" stroke="url(#sbSnakeMain)" stroke-width="28" stroke-linecap="round"/>
+    <path d="M-24,336 C68,392 146,272 246,338 C326,390 422,398 518,348 C596,308 656,334 698,308" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 22" opacity="0.34"/>
+    <path d="M-20,328 C66,382 144,264 244,328 C324,380 420,388 516,338 C594,298 652,324 693,300" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" opacity="0.62"/>
+    <!-- Hero head -->
+    <g transform="translate(700,307) rotate(-28)">
+      <path d="M19,0 L30,-4.5 M19,0 L30,4.5 M16,0 L21,0" fill="none" stroke="#FB7185" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="20" ry="18" fill="#064E3B" opacity="0.5"/>
+      <ellipse cx="0" cy="-0.5" rx="19" ry="17" fill="#10B981" stroke="#A7F3D0" stroke-width="2"/>
+      <ellipse cx="-2" cy="-5" rx="9" ry="5" fill="#A7F3D0" opacity="0.45"/>
+      <circle cx="7.5" cy="-8" r="6.8" fill="#FFFFFF"/><circle cx="9.8" cy="-8.2" r="3.4" fill="#0F172A"/><circle cx="11" cy="-9.4" r="1.4" fill="#FFFFFF"/>
+      <circle cx="7.5" cy="7.5" r="6.8" fill="#FFFFFF"/><circle cx="9.8" cy="7.7" r="3.4" fill="#0F172A"/><circle cx="11" cy="6.5" r="1.4" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <!-- Glowing food pellets scattered & trailing -->
+  <g filter="url(#sbSoftGlow)">
+    <circle cx="742" cy="282" r="7.5" fill="#FDE047"/><circle cx="742" cy="282" r="3.2" fill="#FFFFFF"/>
+    <circle cx="766" cy="268" r="6" fill="#FB7185"/><circle cx="766" cy="268" r="2.5" fill="#FFFFFF"/>
+    <circle cx="116" cy="222" r="8" fill="#38BDF8"/><circle cx="116" cy="222" r="3.5" fill="#FFFFFF"/>
+    <circle cx="148" cy="198" r="5.5" fill="#A7F3D0"/><circle cx="148" cy="198" r="2.4" fill="#FFFFFF"/>
+    <circle cx="84" cy="266" r="5.2" fill="#C084FC"/>
+    <circle cx="662" cy="108" r="7.5" fill="#FDE047"/><circle cx="662" cy="108" r="3.2" fill="#FFFFFF"/>
+    <circle cx="716" cy="86" r="6" fill="#00F5D4"/><circle cx="716" cy="86" r="2.6" fill="#FFFFFF"/>
+    <circle cx="478" cy="84" r="6.5" fill="#FB923C"/><circle cx="478" cy="84" r="2.8" fill="#FFFFFF"/>
+    <circle cx="408" cy="402" r="6.2" fill="#FB7185"/><circle cx="408" cy="402" r="2.6" fill="#FFFFFF"/>
+    <circle cx="242" cy="408" r="5.5" fill="#FDE047"/><circle cx="242" cy="408" r="2.4" fill="#FFFFFF"/>
+    <circle cx="586" cy="398" r="6" fill="#38BDF8"/><circle cx="586" cy="398" r="2.5" fill="#FFFFFF"/>
+    <circle cx="678" cy="382" r="5.2" fill="#C084FC"/>
+  </g>
+
+  <!-- Crisp dark-glass hero title plate -->
+  <g filter="url(#sbTextSh)">
+    <rect x="168" y="138" width="464" height="148" rx="32" fill="#071321" fill-opacity="0.72" stroke="#00F5D4" stroke-width="2" stroke-opacity="0.45"/>
+    <text x="400" y="218" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="68" font-weight="900" fill="url(#sbTitle)" letter-spacing="3.5">SLITHER.IO</text>
+    <text x="400" y="256" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="18.5" font-weight="700" fill="#E2E8F0" letter-spacing="0.4">Rắn Săn Mồi Neon  •  Tăng Tốc  •  Đấu Trường Sinh Tồn</text>
+  </g>
+</svg>
