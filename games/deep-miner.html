@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../styles/tailwind.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="../js/dm-data.js"></script>
+  <script src="../js/dm-models.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     /* ===== Self-contained CSS (zero reliance on missing Tailwind classes) ===== */
@@ -76,78 +77,83 @@
     .drill-bar-bg { width: 100%; height: 7px; background: rgba(0, 0, 0, 0.8); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16); }
     #drill-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #fcd34d); }
 
-    /* Top HUD: Top-left Radar + Single Horizontal Vitals Row + Right Utility Buttons */
+    /* Top HUD: Top-left Radar + Bounded Flex Vitals Row + Right Controls (ZERO overflow) */
     #hud-top {
       position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 30;
-      padding: 8px 10px 0; display: flex; align-items: flex-start; justify-content: space-between;
-      gap: 8px; pointer-events: none;
+      width: 100%; max-width: 100vw; overflow: hidden; box-sizing: border-box;
+      padding: 6px 8px 0; display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 6px; pointer-events: none;
     }
     #minimap-wrap {
-      pointer-events: auto; padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      border-radius: 12px; flex-shrink: 0;
+      pointer-events: auto; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border-radius: 10px; flex-shrink: 0;
     }
-    .radar-tip { display: flex; justify-content: center; width: 100%; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; color: #94a3b8; line-height: 1; }
-    #minimap-canvas { display: block; width: 112px; height: 112px; border-radius: 8px; background: #07080c; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .radar-tip { display: flex; justify-content: center; width: 100%; font-size: 8px; font-weight: 800; letter-spacing: 0.06em; color: #94a3b8; line-height: 1; }
+    #minimap-canvas { display: block; width: 92px; height: 92px; border-radius: 7px; background: #07080c; border: 1px solid rgba(255, 255, 255, 0.14); }
 
     #hud-top-main {
-      flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: nowrap; pointer-events: none;
+      flex: 1 1 0; min-width: 0; max-width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; flex-wrap: wrap; pointer-events: none; overflow: hidden;
     }
     #hud-vitals {
       pointer-events: auto; display: flex; align-items: center; flex-wrap: nowrap; white-space: nowrap;
-      gap: 8px; padding: 5px 10px; border-radius: 11px; font-size: 11px; min-height: 34px;
+      flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+      gap: 6px; padding: 4px 8px; border-radius: 10px; font-size: 11px; min-height: 30px;
     }
-    .v-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
-    #hud-depth { font-size: 13px; font-weight: 900; color: #fb923c; line-height: 1; }
+    #hud-vitals::-webkit-scrollbar { display: none; }
+    .v-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
+    #hud-depth { font-size: 12px; font-weight: 900; color: #fb923c; line-height: 1; flex-shrink: 0; }
     #hud-stratum {
       font-size: 10px; font-weight: 700; color: #cbd5e1; padding: 1px 6px;
       border-radius: 99px; background: rgba(255, 255, 255, 0.09);
-      max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1;
     }
-    .v-bar-item { display: flex; align-items: center; gap: 5px; border-radius: 6px; padding: 2px 3px; border: 1px solid transparent; }
+    .v-bar-item { display: flex; align-items: center; gap: 4px; border-radius: 6px; padding: 1px 2px; border: 1px solid transparent; flex-shrink: 0; }
     .v-bar-lbl { font-size: 10px; font-weight: 800; }
-    .vital-track { width: 58px; height: 7px; background: rgba(0, 0, 0, 0.78); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); flex-shrink: 0; }
+    .vital-track { width: 46px; height: 6px; background: rgba(0, 0, 0, 0.78); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); flex-shrink: 0; }
     #hud-o2-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #06b6d4, #7dd3fc); transition: width 0.1s linear; }
     #hud-cargo-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.15s ease; }
     .v-val { font-size: 10px; font-weight: 700; color: #e5e7eb; }
-    #hud-money { font-size: 13px; font-weight: 900; color: #34d399; line-height: 1; }
+    #hud-money { font-size: 12px; font-weight: 900; color: #34d399; line-height: 1; flex-shrink: 0; }
     .v-stab { font-size: 10px; color: #9ca3af; }
     .lbl-cyan { color: #22d3ee; } .lbl-amber { color: #fbbf24; }
     .lbl-emerald { color: #34d399; } .lbl-orange { color: #fb923c; }
 
-    /* Outpost prompt */
+    /* Outpost / Portal prompt */
     #outpost-prompt {
-      position: fixed; top: calc(env(safe-area-inset-top, 0px) + 50px); left: 50%; transform: translateX(-50%); z-index: 33;
-      pointer-events: auto; display: flex; align-items: center; gap: 8px;
+      position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: 50%; transform: translateX(-50%); z-index: 33;
+      pointer-events: auto; display: flex; align-items: center; gap: 8px; max-width: 92vw;
       padding: 5px 10px; border-color: rgba(249, 115, 22, 0.65); white-space: nowrap;
     }
     .ping-dot { width: 7px; height: 7px; border-radius: 50%; background: #f97316; animation: dmPing 1s infinite; flex-shrink: 0; }
-    .prompt-text { font-size: 11px; font-weight: 700; color: #ffedd5; }
+    .prompt-text { font-size: 11px; font-weight: 700; color: #ffedd5; overflow: hidden; text-overflow: ellipsis; }
     .prompt-kbd { padding: 1px 5px; background: rgba(255, 255, 255, 0.16); border-radius: 4px; color: #fff; font-size: 10px; }
-    #btn-open-outpost { padding: 4px 10px; font-size: 11px; }
+    #btn-open-outpost { padding: 4px 10px; font-size: 11px; flex-shrink: 0; }
 
     /* Top-right compact utility buttons */
-    #hud-right { pointer-events: auto; display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
-    .top-tool-btn { padding: 6px 8px; font-size: 11px; border-radius: 9px; white-space: nowrap; line-height: 1.1; }
+    #hud-right { pointer-events: auto; display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; max-width: 100%; }
+    .top-tool-btn { padding: 5px 7px; font-size: 11px; border-radius: 8px; white-space: nowrap; line-height: 1.1; flex-shrink: 0; }
     #btn-autodrill { color: #67e8f9; }
 
-    /* Bottom 5-slot Gadget Hotbar */
+    /* Bottom Hotbar (bounded inside viewport) */
     #hud-bottom {
-      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 30;
-      display: flex; align-items: center; gap: 6px; pointer-events: auto;
+      position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 30;
+      display: flex; align-items: center; justify-content: center; gap: 5px; pointer-events: auto;
+      max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; padding: 2px;
     }
+    #hud-bottom::-webkit-scrollbar { display: none; }
     .hotbar-btn {
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-width: 66px; padding: 6px 8px; border-radius: 11px; cursor: pointer;
-      background: rgba(16, 18, 25, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); color: #f3f4f6;
-      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+      min-width: 56px; flex-shrink: 0; padding: 5px 7px; border-radius: 10px; cursor: pointer;
+      background: rgba(16, 18, 25, 0.92); border: 1px solid rgba(255, 255, 255, 0.16); color: #f3f4f6;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease;
     }
-    .hotbar-btn:hover { border-color: #ff5722; background: rgba(38, 24, 18, 0.95); transform: translateY(-2px); }
-    .hotbar-btn:active { transform: translateY(1px); }
-    .hb-key { position: absolute; top: 3px; left: 5px; font-size: 9px; font-weight: 900; color: #fb923c; }
-    .hb-icon { font-size: 18px; line-height: 1.1; }
-    .hb-label { font-size: 9px; font-weight: 700; color: #d1d5db; margin-top: 2px; white-space: nowrap; }
-    .hb-qty { font-size: 11px; font-weight: 900; color: #fff; line-height: 1.1; }
+    .hotbar-btn:hover { border-color: #ff5722; background: rgba(38, 24, 18, 0.95); }
+    .hotbar-btn:active { transform: scale(0.95); }
+    .hb-key { position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 900; color: #fb923c; }
+    .hb-icon { font-size: 17px; line-height: 1.1; }
+    .hb-label { font-size: 9px; font-weight: 700; color: #d1d5db; margin-top: 1px; white-space: nowrap; }
+    .hb-qty { font-size: 10px; font-weight: 900; color: #fff; line-height: 1.1; }
 
     /* On-Screen Controls (Joystick / D-Pad + Action Cluster, configurable via CSS vars) */
     #touch-controls { position: fixed; inset: 0; pointer-events: none; z-index: 29; }
@@ -193,8 +199,7 @@
       right: calc(env(safe-area-inset-right, 0px) + var(--ctrl-side));
       pointer-events: auto; opacity: var(--ctrl-opacity);
       transform: scale(var(--ctrl-scale)); transform-origin: bottom right;
-      display: grid; grid-template-columns: 48px 48px 80px; grid-template-rows: 48px 80px;
-      gap: 7px; align-items: end; justify-items: center;
+      display: flex; align-items: flex-end; gap: 10px;
     }
     #touch-controls.swap-hands #move-pad-wrap {
       left: auto; right: calc(env(safe-area-inset-right, 0px) + var(--ctrl-side));
@@ -202,60 +207,55 @@
     }
     #touch-controls.swap-hands #action-zone {
       right: auto; left: calc(env(safe-area-inset-left, 0px) + var(--ctrl-side));
-      transform-origin: bottom left;
-      grid-template-columns: 80px 48px 48px;
+      transform-origin: bottom left; flex-direction: row-reverse;
     }
-    #touch-controls.swap-hands #act-drill { grid-column: 1; }
-    #touch-controls.swap-hands #act-cam-l { grid-column: 2; grid-row: 1; }
-    #touch-controls.swap-hands #act-cam-r { grid-column: 3; grid-row: 1; }
-    #touch-controls.swap-hands #act-outpost { grid-column: 2 / 4; grid-row: 2; }
 
     .touch-btn {
-      background: rgba(15, 19, 28, 0.78); border: 1.5px solid rgba(255, 255, 255, 0.26);
-      color: #f3f4f6; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      background: rgba(15, 19, 28, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: #f3f4f6;
       touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
       font-weight: 800; cursor: pointer; border-radius: 13px;
-      transition: background 0.1s ease, transform 0.08s ease, border-color 0.12s ease;
+      transition: background 0.08s ease, transform 0.06s ease;
     }
-    .touch-btn:active, .touch-btn.active { background: rgba(255, 87, 34, 0.82); border-color: #ffab73; transform: scale(0.93); }
-    #act-cam-l, #act-cam-r { width: 48px; height: 48px; font-size: 18px; }
+    .touch-btn:active, .touch-btn.active { background: rgba(255, 87, 34, 0.88); border-color: #ffab73; transform: scale(0.93); }
     #act-outpost {
-      grid-column: 1 / 3; width: 103px; height: 52px; font-size: 11px;
-      color: #cbd5e1; border-color: rgba(148, 163, 184, 0.4);
+      padding: 0 12px; height: 50px; font-size: 11px; white-space: nowrap;
+      color: #cbd5e1; border-color: rgba(148, 163, 184, 0.45);
     }
     #act-outpost.near-outpost {
-      background: rgba(234, 88, 12, 0.88); border-color: #fed7aa; color: #fff;
-      box-shadow: 0 0 18px rgba(255, 87, 34, 0.72);
+      background: rgba(234, 88, 12, 0.9); border-color: #fed7aa; color: #fff;
+      box-shadow: 0 0 16px rgba(255, 87, 34, 0.65);
     }
     #act-drill {
-      grid-column: 3; grid-row: 1 / 3; width: 80px; height: 80px; border-radius: 50%;
-      font-size: 12px; border: 2px solid rgba(251, 146, 60, 0.82);
-      background: radial-gradient(circle at 35% 30%, rgba(255, 115, 28, 0.9), rgba(154, 52, 18, 0.88));
-      box-shadow: 0 6px 20px rgba(255, 78, 0, 0.48);
+      width: 82px; height: 82px; border-radius: 50%;
+      font-size: 12px; border: 2px solid rgba(251, 146, 60, 0.88);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 115, 28, 0.94), rgba(154, 52, 18, 0.92));
+      box-shadow: 0 5px 16px rgba(255, 78, 0, 0.45);
     }
 
-    /* Controls Settings Modal */
-    #ctrl-settings-modal { z-index: 58; background: rgba(6, 8, 12, 0.42); backdrop-filter: blur(2px); }
-    .ctrl-card { max-width: 340px; width: 100%; max-height: 86vh; max-height: 86dvh; overflow-y: auto; padding: 12px 14px; border-radius: 14px; border-color: rgba(56, 189, 248, 0.45); }
-    .ctrl-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; font-size: 11px; }
+    /* Full-Screen Snappy Modals (ZERO backdrop-filter blur for instant response) */
+    #ctrl-settings-modal { z-index: 58; background: #0c0f16; padding: 0; }
+    .ctrl-card { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; overflow-y: auto; padding: 16px 20px; border-radius: 0; border: none; background: #0f131c; }
+    .ctrl-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; font-size: 12px; max-width: 520px; }
     .ctrl-row-head { display: flex; justify-content: space-between; font-weight: 700; color: #e5e7eb; }
     .ctrl-row input[type="range"] { width: 100%; accent-color: #ff5722; cursor: pointer; }
-    .ctrl-toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
-    .ctrl-opt { padding: 6px 8px; font-size: 10.5px; font-weight: 700; border-radius: 8px; cursor: pointer; background: rgba(23, 26, 35, 0.94); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; }
+    .ctrl-toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+    .ctrl-opt { padding: 8px 10px; font-size: 11.5px; font-weight: 700; border-radius: 8px; cursor: pointer; background: #171c28; border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; }
     .ctrl-opt.opt-active { background: rgba(249, 115, 22, 0.24); border-color: #f97316; color: #fff; }
 
-    /* Fullscreen Modal Backdrops */
+    /* Fullscreen Modal Backdrops (no blur) */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-      background: rgba(6, 8, 12, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-      padding: 10px;
+      background: rgba(8, 10, 15, 0.96); padding: 0;
     }
+    #menu-overlay { background: rgba(6, 8, 12, 0.56); padding: 10px; }
     #webgl-fallback { z-index: 65; background: #090a0d; }
 
-    /* Menu Card (sleek & compact so 3D cavern breathes around it) */
+    /* Menu Card */
     .menu-card {
-      max-width: 520px; width: 100%; max-height: 86vh; max-height: 86dvh; overflow-y: auto;
-      padding: 14px 16px; border-radius: 18px; border-color: rgba(249, 115, 22, 0.42);
+      max-width: 560px; width: 100%; max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+      padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(249, 115, 22, 0.45);
+      background: rgba(14, 17, 24, 0.94); box-shadow: 0 12px 32px rgba(0,0,0,0.65);
     }
     .menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .menu-brand { display: flex; align-items: center; gap: 10px; }
@@ -263,7 +263,6 @@
       width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
       background: linear-gradient(135deg, #f97316, #dc2626);
       display: flex; align-items: center; justify-content: center; font-size: 18px;
-      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
     }
     .menu-title { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.02em; color: #fff; line-height: 1.15; }
     .menu-sub { margin: 1px 0 0; font-size: 10.5px; color: #d1d5db; }
@@ -274,45 +273,48 @@
     .menu-actions button { flex: 1; padding: 9px 14px; font-size: 12.5px; border-radius: 10px; }
     #btn-continue { color: #fdba74; }
 
-    /* Outpost Modal */
+    /* Outpost / Characters / Mines Full-Screen Panel */
     .outpost-card {
-      max-width: 680px; width: 100%; max-height: 86vh; max-height: 86dvh;
-      display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; border-color: rgba(249, 115, 22, 0.42);
+      width: 100vw; height: 100vh; height: 100dvh; max-width: none !important; max-height: none;
+      display: flex; flex-direction: column; overflow: hidden; border-radius: 0; border: none;
+      background: #0d1017; box-shadow: none; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
     }
     .outpost-head {
-      padding: 10px 14px; background: #101218; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; background: #121620;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     }
-    .outpost-title { margin: 0; font-size: 14px; font-weight: 900; color: #fff; }
-    .outpost-sub { margin: 1px 0 0; font-size: 10px; color: #9ca3af; }
-    .outpost-head-right { display: flex; align-items: center; gap: 8px; }
-    #shop-money { font-size: 15px; font-weight: 900; color: #34d399; }
-    #btn-close-outpost { width: 30px; height: 30px; font-size: 14px; }
+    .outpost-title { margin: 0; font-size: 15px; font-weight: 900; color: #fff; }
+    .outpost-sub { margin: 2px 0 0; font-size: 10.5px; color: #9ca3af; }
+    .outpost-head-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    #shop-money { font-size: 16px; font-weight: 900; color: #34d399; }
+    .modal-close-x { width: 34px !important; height: 34px !important; font-size: 16px !important; font-weight: 900; flex-shrink: 0; border-radius: 9px; background: rgba(239,68,68,0.16) !important; border: 1px solid rgba(248,113,113,0.45) !important; color: #fecaca !important; cursor: pointer; }
+    .modal-close-x:hover { background: rgba(239,68,68,0.35) !important; color: #fff !important; }
     .outpost-tabs {
-      display: flex; gap: 6px; padding: 6px 12px 0; background: #13151c;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1); overflow-x: auto;
+      display: flex; gap: 6px; padding: 6px 16px 0; background: #11151f;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1); overflow-x: auto; flex-shrink: 0;
     }
     .tab-btn {
-      padding: 6px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
-      background: transparent; border: none; border-bottom: 2px solid transparent; color: #9ca3af;
+      padding: 8px 13px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+      background: transparent; border: none; border-bottom: 2.5px solid transparent; color: #9ca3af;
       border-radius: 7px 7px 0 0;
     }
     .tab-btn:hover { color: #fff; }
-    .tab-btn.tab-active { color: #fb923c; border-bottom-color: #f97316; background: rgba(249, 115, 22, 0.08); }
-    .outpost-body { padding: 10px 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+    .tab-btn.tab-active { color: #fb923c; border-bottom-color: #f97316; background: rgba(249, 115, 22, 0.1); }
+    .outpost-body { padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; display: flex; flex-direction: column; gap: 10px; }
     .section-title { margin: 0 0 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-    .cargo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
-    #btn-sell-all { padding: 6px 12px; font-size: 11px; }
-    #cargo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; font-size: 11px; }
-    .cargo-item { background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 7px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .cargo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    #btn-sell-all { padding: 7px 14px; font-size: 11.5px; }
+    #cargo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 7px; font-size: 11px; }
+    .cargo-item { background: #171c28; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .cargo-empty { grid-column: 1 / -1; color: #6b7280; font-style: italic; padding: 4px 0; }
-    #gadgets-list, #strata-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    #upgrades-list { display: grid; grid-template-columns: 1fr; gap: 7px; }
-    .shop-row { padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #gadgets-list, #strata-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 9px; }
+    #upgrades-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 9px; }
+    .shop-row { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .shop-row-info { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
-    .shop-icon { font-size: 19px; line-height: 1; flex-shrink: 0; }
-    .shop-name { font-size: 12px; font-weight: 800; color: #fff; }
-    .shop-desc { font-size: 10.5px; color: #9ca3af; margin-top: 1px; line-height: 1.3; }
+    .shop-icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
+    .shop-name { font-size: 12.5px; font-weight: 800; color: #fff; }
+    .shop-desc { font-size: 10.5px; color: #9ca3af; margin-top: 2px; line-height: 1.3; }
     .shop-buy { padding: 6px 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
     .stratum-card { padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
     .stratum-current { border-color: rgba(249, 115, 22, 0.78); }
@@ -324,7 +326,7 @@
     #btn-close-outpost-2 { padding: 6px 14px; font-size: 11.5px; }
 
     /* Event / Fallback Cards */
-    .event-card { max-width: 360px; width: 100%; max-height: 86vh; max-height: 86dvh; overflow-y: auto; padding: 16px 18px; text-align: center; border-radius: 16px; border-color: rgba(249, 115, 22, 0.45); }
+    .event-card { max-width: 440px; width: 92vw; max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding: 18px 20px; text-align: center; border-radius: 16px; border: 1px solid rgba(249, 115, 22, 0.5); background: #121620; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .event-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .event-actions button, .event-actions a { padding: 8px 16px; font-size: 12px; }
 
@@ -375,8 +377,8 @@
     .hb-o2 { position: absolute; top: 3px; right: 4px; font-size: 8px; font-weight: 800; color: #67e8f9; }
     .hotbar-sep { width: 1px; height: 34px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
 
-    /* Character Roster & Mine Selector Cards */
-    .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    /* Character Roster & Mine Selector Cards (full-screen responsive grid) */
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
     .char-card { padding: 10px; display: flex; flex-direction: column; gap: 6px; border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px; background: rgba(18,21,30,0.94); }
     .char-card.char-selected { border-color: #f97316; box-shadow: 0 0 18px rgba(249,115,22,0.28); }
     .char-card.char-locked { opacity: 0.72; }
@@ -543,19 +545,17 @@
       </div>
     </div>
     <div id="action-zone">
-      <button id="act-cam-l" class="touch-btn" aria-label="Xoay camera trái">↺</button>
-      <button id="act-cam-r" class="touch-btn" aria-label="Xoay camera phải">↻</button>
-      <button id="act-drill" class="touch-btn" aria-label="Giữ để đào / đánh"><span style="font-size:20px;line-height:1;">⚔️</span><span>ĐÁNH</span></button>
       <button id="act-outpost" class="touch-btn" aria-label="Mở trạm thang máy">🏭 TRẠM [E]</button>
+      <button id="act-drill" class="touch-btn" aria-label="Giữ để đào / đánh"><span style="font-size:21px;line-height:1;">⚔️</span><span>ĐÁNH</span></button>
     </div>
   </div>
 
-  <!-- CONTROLS SETTINGS MODAL (persisted in localStorage) -->
+  <!-- CONTROLS SETTINGS MODAL (full-screen, instant) -->
   <div id="ctrl-settings-modal" class="modal-backdrop dm-hidden">
-    <div class="glass-panel ctrl-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#fff;">⚙️ Cài Đặt Điều Khiển</h3>
-        <button id="btn-ctrl-close-x" class="btn-ghost" style="width:28px;height:28px;font-size:13px;">✕</button>
+    <div class="ctrl-card">
+      <div class="outpost-head" style="margin:-16px -20px 14px;">
+        <div><h3 class="outpost-title">⚙️ Cài Đặt Điều Khiển</h3></div>
+        <button id="btn-ctrl-close-x" class="modal-close-x" aria-label="Đóng">✕</button>
       </div>
       <div class="ctrl-row">
         <div class="ctrl-row-head"><span>Kích thước nút</span><span id="val-ctrl-scale" class="lbl-orange">1.10×</span></div>
@@ -661,9 +661,9 @@
     </div>
   </div>
 
-  <!-- OUTPOST MODAL (Sell / Weapons / Upgrades / Mines) -->
+  <!-- OUTPOST MODAL (Full-screen instant: Sell / Weapons / Upgrades / Mines) -->
   <div id="outpost-modal" class="modal-backdrop dm-hidden">
-    <div class="glass-panel outpost-card">
+    <div class="outpost-card">
       <div class="outpost-head">
         <div>
           <h2 class="outpost-title">🏭 TRẠM KHAI THÁC & CỬA HÀNG VŨ KHÍ</h2>
@@ -674,7 +674,7 @@
             <div style="font-size:9px;color:#9ca3af;text-transform:uppercase;font-weight:700;">Vàng</div>
             <div id="shop-money">$150</div>
           </div>
-          <button id="btn-close-outpost" class="btn-ghost">✕</button>
+          <button id="btn-close-outpost" class="modal-close-x" aria-label="Đóng">✕</button>
         </div>
       </div>
 
@@ -725,53 +725,53 @@
     </div>
   </div>
 
-  <!-- CHARACTERS ROSTER MODAL -->
+  <!-- CHARACTERS ROSTER MODAL (Full-screen instant) -->
   <div id="characters-modal" class="modal-backdrop dm-hidden">
-    <div class="glass-panel outpost-card" style="max-width:720px;border-color:rgba(168,85,247,0.5);">
+    <div class="outpost-card">
       <div class="outpost-head">
         <div>
           <h2 class="outpost-title">👤 DANH SÁCH NHÂN VẬT</h2>
           <p class="outpost-sub" id="chars-lv-summary">Lv.1 • Giảm tiêu hao O₂: 0% • Mở khóa thêm bằng cách hạ Boss mỏ</p>
         </div>
-        <button id="btn-close-chars" class="btn-ghost" style="width:30px;height:30px;font-size:14px;">✕</button>
+        <button id="btn-close-chars" class="modal-close-x" aria-label="Đóng">✕</button>
       </div>
       <div class="outpost-body">
         <div id="characters-grid" class="roster-grid"></div>
       </div>
       <div class="outpost-foot" style="justify-content:flex-end;">
-        <button id="btn-close-chars-2" class="btn-fire" style="padding:6px 14px;font-size:11.5px;">Đóng</button>
+        <button id="btn-close-chars-2" class="btn-fire" style="padding:7px 16px;font-size:12px;">Đóng</button>
       </div>
     </div>
   </div>
 
-  <!-- MINE SELECTOR MODAL -->
+  <!-- MINE SELECTOR MODAL (Full-screen instant) -->
   <div id="mine-modal" class="modal-backdrop dm-hidden">
-    <div class="glass-panel outpost-card" style="max-width:700px;border-color:rgba(56,189,248,0.5);">
+    <div class="outpost-card">
       <div class="outpost-head">
         <div>
-          <h2 class="outpost-title">🗺️ CHỌN HẦM MỎ</h2>
-          <p class="outpost-sub">Mỗi mỏ có số tầng khác nhau — Tầng cuối là Đấu Trường Boss</p>
+          <h2 class="outpost-title">🗺️ CHỌN HẦM MỎ (8 MỎ THỰC TẾ)</h2>
+          <p class="outpost-sub">Mỗi mỏ có số tầng & <b>giá thu mua quặng riêng</b> — Tầng cuối là Đấu Trường Boss</p>
         </div>
         <div class="outpost-head-right">
           <div style="text-align:right;">
             <div style="font-size:9px;color:#9ca3af;text-transform:uppercase;font-weight:700;">Vàng</div>
-            <div id="mine-modal-gold" style="font-size:14px;font-weight:900;color:#34d399;">$150</div>
+            <div id="mine-modal-gold" style="font-size:15px;font-weight:900;color:#34d399;">$150</div>
           </div>
-          <button id="btn-close-mines" class="btn-ghost" style="width:30px;height:30px;font-size:14px;">✕</button>
+          <button id="btn-close-mines" class="modal-close-x" aria-label="Đóng">✕</button>
         </div>
       </div>
       <div class="outpost-body">
         <div id="mine-modal-grid" class="roster-grid"></div>
       </div>
       <div class="outpost-foot" style="justify-content:flex-end;">
-        <button id="btn-close-mines-2" class="btn-fire" style="padding:6px 14px;font-size:11.5px;">Đóng</button>
+        <button id="btn-close-mines-2" class="btn-fire" style="padding:7px 16px;font-size:12px;">Đóng</button>
       </div>
     </div>
   </div>
 
   <!-- EVENT MODAL (Rescue / Victory / Character Unlock) -->
   <div id="event-modal" class="modal-backdrop dm-hidden">
-    <div class="glass-panel event-card" style="max-width:420px;">
+    <div class="event-card">
       <div id="event-icon" style="font-size:44px;margin-bottom:8px;">🚨</div>
       <h2 id="event-title" style="margin:0 0 8px;font-size:19px;font-weight:900;color:#fff;">THÔNG BÁO</h2>
       <div id="event-desc" style="margin:0 0 14px;font-size:12.5px;color:#d1d5db;line-height:1.5;"></div>
@@ -829,12 +829,26 @@ class AudioEngine {
     o.connect(g); g.connect(this.ctx.destination);
     o.start(t); o.stop(t + dur);
   }
-  drill() {
+  mineHit(soundProfile = 'dull_rock', pitch = 1.0) {
     const now = performance.now();
-    if (now - this.lastDrill < 95) return;
+    if (now - this.lastDrill < 150) return;
     this.lastDrill = now;
-    this.tone(130 + Math.random()*35, 65, 0.08, 'sawtooth', 0.045);
+    const p = Math.max(0.6, Math.min(1.6, pitch || 1.0));
+    const j = 0.94 + Math.random() * 0.12;
+    switch (soundProfile) {
+      case 'copper_clang': this.tone(420*p*j, 190*p, 0.13, 'triangle', 0.08); this.tone(860*p, 520*p, 0.09, 'sine', 0.04); break;
+      case 'iron_ring':    this.tone(540*p*j, 480*p, 0.18, 'square', 0.055); this.tone(1080*p, 920*p, 0.14, 'triangle', 0.04); break;
+      case 'silver_bell':  this.tone(920*p*j, 880*p, 0.24, 'sine', 0.08); this.tone(1840*p, 1760*p, 0.18, 'sine', 0.035); break;
+      case 'gold_chime':   this.tone(780*p*j, 1170*p, 0.22, 'sine', 0.09); this.tone(1560*p, 1620*p, 0.16, 'triangle', 0.04); break;
+      case 'crystal_ping': this.tone(1280*p*j, 1680*p, 0.2, 'sine', 0.08); this.tone(1920*p, 2200*p, 0.14, 'sine', 0.035); break;
+      case 'diamond_ting': this.tone(1760*p*j, 2400*p, 0.26, 'sine', 0.085); this.tone(2640*p, 2900*p, 0.18, 'triangle', 0.035); break;
+      case 'geiger_hum':   this.tone(280*p*j, 140*p, 0.07, 'sawtooth', 0.055); setTimeout(() => this.tone(1420*j, 980, 0.03, 'square', 0.04), 55); break;
+      case 'magma_crack':  this.tone(145*p*j, 48*p, 0.2, 'sawtooth', 0.11); this.tone(360*p, 110*p, 0.12, 'triangle', 0.05); break;
+      case 'heavy_thud':   this.tone(98*p*j, 38*p, 0.16, 'triangle', 0.12); break;
+      default:             this.tone(145*p*j, 62*p, 0.11, 'triangle', 0.085); break;
+    }
   }
+  drill() { this.mineHit('dull_rock', 1.0); }
   hit() {
     const now = performance.now();
     if (now - this.lastHit < 75) return;
@@ -868,7 +882,7 @@ let state = {
   unlockedMines: [DM.MINES[0].id],
   clearedMines: [],
   currentMineId: DM.MINES[0].id,
-  currentFloor: 1,
+  currentFloor: 0, // 0 = Surface Basecamp, 1..floors-1 = underground, floors = Boss arena
   floorKills: 0,
   floorObjectiveKills: 3,
   portalUnlocked: false,
@@ -885,7 +899,12 @@ let state = {
   },
   attackCooldown: 0,
   swingTimer: 0,
+  swingDur: 0.28,
+  comboStep: 0,
+  hitstopTimer: 0,
+  mineHitCooldown: 0,
   invulnTimer: 0,
+  slashTrails: [],
   // World entities (rebuilt per floor)
   colliders: [], oreNodes: [], gasClouds: [], lavaPools: [],
   pillars: [], caveIns: [], oreOrbs: [], radarRings: [],
@@ -1435,15 +1454,88 @@ function darkenHex(hex, amt) {
   return c.getHex();
 }
 
+function buildSurfaceBasecamp() {
+  const mine = getCurMine();
+  // Bright daylight sky & sun
+  scene.background = new THREE.Color(0x87c5eb);
+  scene.fog = new THREE.FogExp2(0x9fd0ee, 0.0085);
+  ambientLight.color.setHex(0xffffff); ambientLight.intensity = 1.05;
+  dirLight.color.setHex(0xfff4d6); dirLight.intensity = 1.15;
+  if (dustPoints) dustPoints.material.color.setHex(0xfff5cc);
+
+  // Rolling sunlit grass & dirt terrain
+  const floorGeo = new THREE.PlaneGeometry(CAVERN_RADIUS * 2.8, CAVERN_RADIUS * 2.8, 52, 52);
+  floorGeo.rotateX(-Math.PI / 2);
+  const fPos = floorGeo.attributes.position;
+  for (let i = 0; i < fPos.count; i++) {
+    const x = fPos.getX(i), z = fPos.getZ(i);
+    const dist = Math.hypot(x, z);
+    let y = Math.sin(x * 0.16) * Math.cos(z * 0.16) * 0.25;
+    if (dist < OUTPOST_RADIUS + 5) y *= 0.1;
+    if (Math.abs(x) < 4.5 && z < 0 && z > -18) y = 0; // Flat dirt path to mine entrance
+    if (dist > CAVERN_RADIUS - 3) y += (dist - (CAVERN_RADIUS - 3)) * 0.65;
+    fPos.setY(i, y);
+  }
+  floorGeo.computeVertexNormals();
+  const grassMesh = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ color: 0x4d7c3f, roughness: 0.94, flatShading: true }));
+  grassMesh.receiveShadow = true; worldGroup.add(grassMesh);
+
+  // Dirt road connecting Outpost (0,0) to Mine Entrance (0,-16)
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 19), new THREE.MeshStandardMaterial({ color: 0x8b6b4a, roughness: 0.95 }));
+  path.rotation.x = -Math.PI / 2; path.position.set(0, 0.08, -7.5); path.receiveShadow = true; worldGroup.add(path);
+
+  // Outpost / Ore Buyer stand
+  buildOutpost3D();
+
+  // Rocky mountain rim around the valley
+  const mMat = new THREE.MeshStandardMaterial({ color: 0x5c5b58, roughness: 0.92, flatShading: true });
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    const r = CAVERN_RADIUS + 2;
+    const h = 10 + Math.random() * 14;
+    const peak = new THREE.Mesh(sculptOrganicGeo(new THREE.ConeGeometry(6 + Math.random() * 3, h, 7), 0.18, 1.0), mMat);
+    peak.position.set(Math.cos(a) * r, h * 0.36, Math.sin(a) * r); worldGroup.add(peak);
+  }
+
+  // Stylized pine trees & camp props
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e6f3e, roughness: 0.85, flatShading: true });
+  for (let i = 0; i < 22; i++) {
+    const a = Math.random() * Math.PI * 2, r = 11 + Math.random() * (CAVERN_RADIUS - 15);
+    const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
+    if (Math.abs(tx) < 7 && tz < 3 && tz > -24) continue;
+    const tg = new THREE.Group(); tg.position.set(tx, 0, tz);
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.6, 7), trunkMat); tr.position.y = 0.8; tr.castShadow = true; tg.add(tr);
+    for (let k = 0; k < 2; k++) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.55 - k * 0.4, 2.4 - k * 0.3, 7), leafMat);
+      cone.position.y = 2.0 + k * 1.15; cone.castShadow = true; tg.add(cone);
+    }
+    worldGroup.add(tg);
+    state.colliders.push({ x: tx, z: tz, r: 0.8 });
+  }
+
+  // Sculpted Mine Entrance from DM_MODELS
+  const ent = window.DM_MODELS.buildMineEntrance();
+  ent.group.position.set(0, 0, -16);
+  worldGroup.add(ent.group);
+  state.surfaceBeacon = ent.beacon;
+  state.portalPos = { x: 0, z: -13.4, r: 3.4 };
+  state.portalUnlocked = true; // Surface entrance is always open!
+  state.colliders.push({ x: 0, z: -17.5, r: 2.2 });
+
+  // Reset player cleanly on surface outpost
+  state.player.x = 0; state.player.z = 2.4; state.player.vx = 0; state.player.vz = 0;
+  const stats = getStats(); state.player.o2 = stats.maxO2; state.player.hp = stats.maxHp;
+  updateBossHUD();
+  addWorldLabel(`🌲 ${mine.name} — Đi vào Cửa Hầm Mỏ!`, 0, 2.9, -6, '#4ade80');
+}
+
 function buildFloorWorld(mineId, floor) {
   if (mineId) state.currentMineId = mineId;
-  if (floor) state.currentFloor = floor;
+  if (floor !== undefined && floor !== null) state.currentFloor = floor;
   const mine = getCurMine();
-  const f = Math.max(1, Math.min(mine.floors, state.currentFloor));
+  const f = Math.max(0, Math.min(mine.floors, state.currentFloor));
   state.currentFloor = f;
-  const bossFloor = f >= mine.floors;
-  const pal = mine.palette;
-  const depthFactor = (f - 1) * 0.08;
 
   // Clear previous world objects
   while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
@@ -1451,16 +1543,25 @@ function buildFloorWorld(mineId, floor) {
   state.colliders = []; state.oreNodes = []; state.gasClouds = []; state.lavaPools = [];
   state.pillars = []; state.caveIns = []; state.oreOrbs = []; state.radarRings = [];
   state.monsters = []; state.boss = null; state.projectiles = []; state.drops = []; state.telegraphs = [];
+  state.slashTrails = []; state.surfaceBeacon = null;
   state.floorKills = 0;
-  state.floorObjectiveKills = bossFloor ? 1 : Math.min(6, 2 + Math.floor(f * 0.85));
   state.portalUnlocked = false; state.portalPos = null; state.bossDefeatedThisRun = false;
   portalGroup = null; portalRing = null; portalLight = null;
   floorSeamMeshes = []; oreGlowMats = [];
+
+  // Floor 0 = Surface Basecamp!
+  if (f === 0) { buildSurfaceBasecamp(); return; }
+
+  const bossFloor = f >= mine.floors;
+  const pal = mine.palette;
+  const depthFactor = (f - 1) * 0.08;
+  state.floorObjectiveKills = bossFloor ? 1 : Math.min(6, 2 + Math.floor(f * 0.85));
 
   const fogHex = darkenHex(pal.fog, depthFactor * 0.7);
   scene.background = new THREE.Color(fogHex);
   scene.fog = new THREE.FogExp2(fogHex, 0.019 + (f - 1) * 0.0018);
   ambientLight.color.setHex(darkenHex(pal.light, 0.35 + depthFactor * 0.3));
+  ambientLight.intensity = 0.85; dirLight.intensity = 0.75;
   if (dustPoints) dustPoints.material.color.setHex(pal.accent);
 
   // 1. Sculpted Organic Cavern Floor
@@ -1649,94 +1750,34 @@ function createMobHpEl(name, isBoss) {
   return { wrap, fill: wrap.querySelector('.mob-hp-fill') };
 }
 
-function buildMonsterMesh(def) {
-  const g = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 0.22, roughness: 0.45, metalness: 0.25, flatShading: true });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-  const s = def.scale || 1.0;
-  if (def.behavior === 'flier') {
-    const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.55 * s, 0), bodyMat); body.position.y = 1.65; g.add(body);
-    for (const side of [-1, 1]) {
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.95 * s, 0.08, 0.42 * s), bodyMat);
-      wing.position.set(side * 0.72 * s, 1.72, 0); wing.rotation.z = side * 0.35; g.add(wing);
-    }
-    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), eyeMat); e.position.set(side * 0.18 * s, 1.75, 0.45 * s); g.add(e); }
-  } else if (def.behavior === 'crawler') {
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.58 * s, 10, 8), bodyMat); body.scale.set(1.15, 0.65, 1.25); body.position.y = 0.65; g.add(body);
-    for (let i = 0; i < 6; i++) {
-      const side = i < 3 ? -1 : 1, idx = i % 3;
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.9 * s, 5), bodyMat);
-      leg.position.set(side * 0.72 * s, 0.42, (idx - 1) * 0.38 * s); leg.rotation.z = side * 0.9; g.add(leg);
-    }
-    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: 0xef4444 })); e.position.set(side * 0.22 * s, 0.75, 0.56 * s); g.add(e); }
-  } else if (def.behavior === 'hopper') {
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72 * s, 12, 10), new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }));
-    dome.scale.set(1.1, 0.85, 1.1); dome.position.y = 0.58 * s; g.add(dome);
-    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); e.position.set(side * 0.22 * s, 0.72 * s, 0.55 * s); g.add(e); }
-  } else if (def.behavior === 'ranged') {
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.62 * s, 0), bodyMat); core.position.y = 1.5; g.add(core);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85 * s, 0.06, 6, 18), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 1.5; g.add(ring);
-  } else if (def.behavior === 'brute') {
-    const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85 * s, 1), bodyMat); torso.position.y = 1.25 * s; g.add(torso);
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.36 * s, 0.95 * s, 0.36 * s), bodyMat);
-      arm.position.set(side * 0.95 * s, 1.05 * s, 0.15); g.add(arm);
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-      e.position.set(side * 0.26 * s, 1.5 * s, 0.72 * s); g.add(e);
-    }
-  } else {
-    // Segmented Magma Worm
-    for (let i = 0; i < 4; i++) {
-      const seg = new THREE.Mesh(new THREE.SphereGeometry((0.56 - i * 0.08) * s, 10, 8), bodyMat);
-      seg.position.set(0, 0.55 * s + (i === 0 ? 0.25 : 0), -i * 0.62 * s); g.add(seg);
-    }
-    for (const side of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), eyeMat); e.position.set(side * 0.24 * s, 0.98 * s, 0.42 * s); g.add(e); }
-  }
-  return { group: g, mat: bodyMat };
-}
-
 function spawnMonster(monsterId, x, z, floor) {
   const def = DM.HELPERS.getMonsterById(monsterId);
   const scaleHp = 1 + (floor - 1) * 0.18;
   const maxHp = Math.round(def.hp * scaleHp);
-  const { group, mat } = buildMonsterMesh(def);
-  group.position.set(x, 0, z);
-  worldGroup.add(group);
+  const built = window.DM_MODELS.buildMonsterMesh(def);
+  built.group.position.set(x, 0, z);
+  worldGroup.add(built.group);
   state.monsters.push({
     id: def.id, def, x, z, vx: 0, vz: 0, r: 0.85 * (def.scale || 1),
     hp: maxHp, maxHp, atk: Math.round(def.atk * (1 + (floor - 1) * 0.1)),
     cd: 0.6 + Math.random() * 0.6, stun: 0, hitFlash: 0,
     homeX: x, homeZ: z, patrolAng: Math.random() * Math.PI * 2,
-    mesh: group, mat, hpEl: createMobHpEl(def.name, false)
+    mesh: built.group, mat: built.mat, accentMat: built.accentMat, parts: built.parts || {},
+    hpEl: createMobHpEl(def.name, false)
   });
 }
 
 function spawnBoss(bossId, x, z) {
   const def = DM.HELPERS.getBossById(bossId);
-  const g = new THREE.Group();
-  const s = def.scale || 2.2;
-  const bodyMat = new THREE.MeshStandardMaterial({ color: def.color, emissive: def.accent, emissiveIntensity: 0.28, roughness: 0.35, metalness: 0.4, flatShading: true });
-  const accentMat = new THREE.MeshBasicMaterial({ color: def.accent });
-  const core = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * s * 0.65, 1), bodyMat);
-  core.position.y = 1.9; core.castShadow = true; g.add(core);
-  const crownRing = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.12, 8, 28), accentMat);
-  crownRing.rotation.x = Math.PI / 2; crownRing.position.y = 2.9; g.add(crownRing);
-  for (const side of [-1, 1]) {
-    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.35, 6), accentMat);
-    horn.position.set(side * 1.15, 3.2, 0.2); horn.rotation.z = side * -0.45; g.add(horn);
-    const arm = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), bodyMat);
-    arm.position.set(side * 1.95, 1.65, 0.25); g.add(arm);
-  }
-  const bossLight = new THREE.PointLight(def.accent, 2.5, 16);
-  bossLight.position.y = 2.8; g.add(bossLight);
-  g.position.set(x, 0, z);
-  worldGroup.add(g);
+  const built = window.DM_MODELS.buildBossMesh(def);
+  built.group.position.set(x, 0, z);
+  worldGroup.add(built.group);
   state.boss = {
     def, x, z, vx: 0, vz: 0, r: 2.0,
     hp: def.hp, maxHp: def.hp, atk: def.atk,
     atkCd: 1.5, skillCds: def.skills.map(sk => sk.cooldown * 0.6),
-    stun: 0, hitFlash: 0, mesh: g, mat: bodyMat, crownRing
+    stun: 0, hitFlash: 0, mesh: built.group, mat: built.mat,
+    accentMat: built.accentMat, parts: built.parts || {}
   };
   updateBossHUD();
 }
@@ -1842,49 +1883,14 @@ function buildOutpost3D() {
 }
 
 function spawnOreNode(type, x, z, isBarrier) {
-  const def = ORE_DEFS[type];
-  const group = new THREE.Group();
+  const def = ORE_DEFS[type] || ORE_DEFS.coal;
+  const built = window.DM_MODELS.buildOreMesh(type, def, isBarrier);
+  const group = built.group;
   group.position.set(x, 0, z);
-
   const baseR = type === 'core' ? 2.1 : isBarrier ? 1.8 : 1.15;
-  const rockGeo = sculptOrganicGeo(new THREE.DodecahedronGeometry(baseR, 1), 0.22, 0.72);
-  const rockMesh = new THREE.Mesh(rockGeo, new THREE.MeshStandardMaterial({
-    color: isBarrier ? 0x4b5563 : 0x333844, roughness: 0.9, flatShading: true
-  }));
-  rockMesh.position.y = baseR * 0.45;
-  rockMesh.castShadow = true; rockMesh.receiveShadow = true;
-  group.add(rockMesh);
-
-  // Embedded Angled 3D Crystal Prisms + Secondary Flanking Shards
-  if (!isBarrier) {
-    const baseEmissive = type === 'core' ? 0.95 : 0.58;
-    const cMat = new THREE.MeshStandardMaterial({
-      color: def.color, emissive: def.emissive, emissiveIntensity: baseEmissive,
-      roughness: 0.18, metalness: 0.52, flatShading: true
-    });
-    oreGlowMats.push({ mat: cMat, base: baseEmissive, phase: Math.random() * Math.PI * 2 });
-    const count = type === 'core' ? 9 : 5;
-    for (let i = 0; i < count; i++) {
-      const h = (type === 'core' ? 2.0 : 1.0) + Math.random() * 0.65;
-      const crystal = new THREE.Mesh(new THREE.ConeGeometry(type === 'core' ? 0.38 : 0.22, h, 6), cMat);
-      const ang = (i / count) * Math.PI * 2 + Math.random() * 0.5;
-      crystal.position.set(Math.cos(ang) * baseR * 0.45, baseR * 0.72, Math.sin(ang) * baseR * 0.45);
-      crystal.rotation.set((Math.random() - 0.5) * 0.7, ang, (Math.random() - 0.5) * 0.7);
-      group.add(crystal);
-      // Secondary smaller flanking crystal shard
-      const subH = h * (0.48 + Math.random() * 0.2);
-      const sub = new THREE.Mesh(new THREE.ConeGeometry(type === 'core' ? 0.19 : 0.11, subH, 5), cMat);
-      sub.position.set(Math.cos(ang + 0.32) * baseR * 0.68, baseR * 0.48, Math.sin(ang + 0.32) * baseR * 0.68);
-      sub.rotation.set((Math.random() - 0.5) * 1.1, ang + 0.8, (Math.random() - 0.5) * 1.1);
-      group.add(sub);
-    }
-    if (type === 'core' || type === 'diamond' || type === 'uranium' || type === 'emerald' || type === 'gold') {
-      const glow = new THREE.PointLight(def.color, type === 'core' ? 2.6 : 0.9, type === 'core' ? 12 : 5.5);
-      glow.position.y = 1.6; group.add(glow);
-    }
+  if (!isBarrier && built.oreMat) {
+    oreGlowMats.push({ mat: built.oreMat, base: built.oreMat.emissiveIntensity || 0.3, phase: Math.random() * Math.PI * 2 });
   }
-
-  // Radar Marker Ring (hidden until Radar scan)
   const marker = new THREE.Mesh(
     new THREE.RingGeometry(baseR + 0.25, baseR + 0.5, 24),
     new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
@@ -2092,7 +2098,7 @@ function onBossDefeated() {
   saveGame();
   showEventModal('🏆', `PHÁ ĐẢO ${mine.name.toUpperCase()}!`,
     `Bạn đã hạ gục <b>${b.def.name}</b>!<br/>Nhận thưởng: <b class="lbl-emerald">+${(b.def.gold + mine.rewardGold).toLocaleString()}G</b> & <b class="lbl-purple">+${b.def.xp + mine.rewardXp} XP</b>`,
-    'Về Trạm', () => { state.currentFloor = 1; buildFloorWorld(mine.id, 1); state.mode = 'PLAYING'; updateHUD(); },
+    'Về Mặt Đất', () => { state.currentFloor = 0; buildFloorWorld(mine.id, 0); state.mode = 'PLAYING'; updateHUD(); },
     'Chọn Mỏ Khác', () => { state.mode = 'PLAYING'; openMineModal(); },
     extraHtml
   );
@@ -2229,19 +2235,37 @@ window.useGadget = function(id) {
   updateHUD();
 };
 
+function spawnSlashArc(x, z, rotY, colorHex, range, swingType) {
+  const arcLen = swingType === 'cleave_wide' || swingType === 'reaper_sweep' ? Math.PI * 1.1 : swingType === 'pike_thrust' ? Math.PI * 0.35 : Math.PI * 0.72;
+  const radius = Math.max(1.4, range * 0.58);
+  const geo = new THREE.RingGeometry(radius * 0.55, radius, 18, 1, -arcLen / 2, arcLen);
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false });
+  const m = new THREE.Mesh(geo, mat);
+  m.rotation.x = -Math.PI / 2;
+  m.rotation.z = rotY - Math.PI / 2;
+  m.position.set(x + Math.sin(rotY) * 0.65, 1.18, z + Math.cos(rotY) * 0.65);
+  if (swingType === 'hammer_slam') m.position.y = 0.5;
+  worldGroup.add(m);
+  state.slashTrails.push({ mesh: m, mat, life: 0.18, maxLife: 0.18, scale0: swingType === 'hammer_slam' ? 0.5 : 0.85, scale1: swingType === 'hammer_slam' ? 1.55 : 1.25 });
+}
+
 /* ============================================================================
-   PHYSICS, COLLISIONS, DRILLING & HAZARDS (ZERO JITTER)
+   PHYSICS, COLLISIONS, COMBAT, MINING & ANIMATIONS
    ============================================================================ */
 function updateSimulation(dt, time) {
+  if (state.hitstopTimer > 0) { state.hitstopTimer = Math.max(0, state.hitstopTimer - dt); dt *= 0.2; }
   const p = state.player;
   const stats = getStats();
   const mine = getCurMine();
   const f = state.currentFloor;
+  const wp = getCurWeapon();
+  const fx = wp.fx || { swingType: 'pick_arc', trailColor: wp.color, sparkColor: wp.color, sparkCount: 5, shake: 0.06, hitstop: 0.025, soundPitch: 1.0 };
 
   // Timers & cooldowns
   for (let i = 0; i < 3; i++) if (state.skillCooldowns[i] > 0) state.skillCooldowns[i] = Math.max(0, state.skillCooldowns[i] - dt);
   for (const k of ['surge', 'crit', 'shield', 'thorns']) if (state.buffs[k] > 0) state.buffs[k] = Math.max(0, state.buffs[k] - dt);
   if (state.attackCooldown > 0) state.attackCooldown = Math.max(0, state.attackCooldown - dt);
+  if (state.mineHitCooldown > 0) state.mineHitCooldown = Math.max(0, state.mineHitCooldown - dt);
   if (state.swingTimer > 0) state.swingTimer = Math.max(0, state.swingTimer - dt);
   if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
   if (shieldDomeMesh) {
@@ -2324,11 +2348,16 @@ function updateSimulation(dt, time) {
     while (diff < -Math.PI) diff += Math.PI * 2;
     p.rotY += diff * (1 - Math.exp(-16 * dt));
     if (state.attackCooldown <= 0) {
-      state.attackCooldown = 0.5 / stats.swingSpeed;
-      state.swingTimer = 0.24;
+      state.swingDur = Math.max(0.18, 0.34 / stats.swingSpeed);
+      state.attackCooldown = 0.46 / stats.swingSpeed;
+      state.swingTimer = state.swingDur;
+      state.comboStep = (state.comboStep + 1) % 3;
+      state.hitstopTimer = fx.hitstop || 0.025;
+      state.cameraShake = Math.max(state.cameraShake, fx.shake || 0.06);
       sfx.hit();
+      spawnSlashArc(p.x, p.z, p.rotY, fx.trailColor || wp.color, stats.atkRange, fx.swingType);
       const ang = Math.atan2(nearestEnemy.x - p.x, nearestEnemy.z - p.z);
-      damageEnemy(nearestEnemy, nearestIsBoss, stats.atkPower, Math.sin(ang) * 6.5, Math.cos(ang) * 6.5, 0, getCurWeapon().color);
+      damageEnemy(nearestEnemy, nearestIsBoss, stats.atkPower * (state.comboStep === 2 ? 1.25 : 1), Math.sin(ang) * 6.5, Math.cos(ang) * 6.5, 0, fx.sparkColor || wp.color);
     }
     progressWrap.style.display = 'none';
   } else if (drillingNode && (wantsAct || (state.autoDrill && speed < 3.5))) {
@@ -2338,17 +2367,26 @@ function updateSimulation(dt, time) {
     while (diff < -Math.PI) diff += Math.PI * 2;
     p.rotY += diff * (1 - Math.exp(-14 * dt));
     isDrillingNow = true;
-    sfx.drill();
+    const oDef = ORE_DEFS[drillingNode.type] || ORE_DEFS.coal;
     drillingNode.hp -= stats.minePower * dt;
-    state.swingTimer = Math.max(state.swingTimer, 0.1);
-    if (Math.random() < 0.36) spawnSparks(drillingNode.x, 1.0, drillingNode.z, ORE_DEFS[drillingNode.type].color, 2, 3.4);
+    if (state.mineHitCooldown <= 0) {
+      state.mineHitCooldown = fx.swingType === 'drill_spin' ? 0.14 : Math.max(0.2, 0.38 / stats.swingSpeed);
+      state.swingDur = state.mineHitCooldown;
+      state.swingTimer = state.swingDur;
+      state.comboStep = (state.comboStep + 1) % 3;
+      state.cameraShake = Math.max(state.cameraShake, (fx.shake || 0.05) * 0.7);
+      sfx.mineHit(oDef.sound || 'dull_rock', fx.soundPitch || 1.0);
+      spawnSlashArc(p.x, p.z, p.rotY, fx.trailColor || wp.color, stats.atkRange * 0.72, fx.swingType);
+      spawnSparks(drillingNode.x, 1.0, drillingNode.z, oDef.color, Math.min(10, fx.sparkCount || 4), 4.0);
+      spawnSparks(drillingNode.x, 1.05, drillingNode.z, fx.sparkColor || wp.color, 2, 4.8);
+    }
     const pct = Math.max(0, (1 - drillingNode.hp / drillingNode.maxHp) * 100);
     const proj = new THREE.Vector3(drillingNode.x, 2.3, drillingNode.z).project(camera);
     const vp = getViewportSize();
     progressWrap.style.display = 'block';
     progressWrap.style.left = `${(proj.x * 0.5 + 0.5) * vp.w}px`;
     progressWrap.style.top = `${(-proj.y * 0.5 + 0.5) * vp.h}px`;
-    document.getElementById('drill-target-name').textContent = ORE_DEFS[drillingNode.type].name;
+    document.getElementById('drill-target-name').textContent = oDef.name;
     document.getElementById('drill-progress-bar').style.width = `${pct}%`;
     if (drillingNode.hp <= 0) { shatterOreNode(drillingNode); progressWrap.style.display = 'none'; }
   } else {
@@ -2396,8 +2434,20 @@ function updateSimulation(dt, time) {
     m.x += m.vx * dt; m.z += m.vz * dt; m.vx *= Math.exp(-8 * dt); m.vz *= Math.exp(-8 * dt);
     const md = Math.hypot(m.x, m.z);
     if (md > CAVERN_RADIUS - 1.5) { const s = (CAVERN_RADIUS - 1.5) / md; m.x *= s; m.z *= s; }
-    const bob = m.def.behavior === 'flier' ? Math.sin(time * 7 + i) * 0.25 : m.def.behavior === 'hopper' ? Math.abs(Math.sin(time * 5 + i)) * 0.35 : 0;
+    const mp = m.parts || {};
+    const hover = mp.hoverOffset || 0;
+    const bob = hover > 0 ? Math.sin(time * 4.5 + i) * 0.22 : (m.def.behavior === 'hopper' ? Math.abs(Math.sin(time * 5 + i)) * 0.35 : 0);
     m.mesh.position.set(m.x, bob, m.z);
+    if (mp.wings && mp.wings.length) {
+      const flap = Math.sin(time * 13 + i) * 0.45;
+      mp.wings.forEach((w, wi) => { w.rotation.z = (wi % 2 === 0 ? 1 : -1) * (0.2 + flap); });
+    }
+    if (mp.legs && mp.legs.length) {
+      mp.legs.forEach((lg, li) => { lg.rotation.x = Math.sin(time * 10 + li * 1.4 + i) * 0.22; });
+    }
+    if (mp.tail) mp.tail.rotation.y = Math.sin(time * 6 + i) * 0.26;
+    if (mp.core) mp.core.rotation.y += 2.2 * dt;
+    if (mp.crown) mp.crown.rotation.z += 1.5 * dt;
     // Project floating HP bar
     if (m.hpEl && m.hpEl.wrap) {
       const pv = new THREE.Vector3(m.x, 2.35, m.z).project(camera);
@@ -2414,7 +2464,14 @@ function updateSimulation(dt, time) {
   // 6. Boss AI & Telegraphed Special Attacks
   if (state.boss && state.boss.hp > 0) {
     const b = state.boss;
-    if (b.crownRing) b.crownRing.rotation.z += 1.8 * dt;
+    const bp = b.parts || {};
+    if (bp.crown) bp.crown.rotation.z += 1.8 * dt;
+    if (bp.core) bp.core.rotation.y += 1.6 * dt;
+    if (bp.wings && bp.wings.length) {
+      const flap = Math.sin(time * 6) * 0.28;
+      bp.wings.forEach((w, wi) => { w.rotation.z = (wi % 2 === 0 ? 1 : -1) * (0.15 + flap); });
+    }
+    if (bp.tail) bp.tail.rotation.y = Math.sin(time * 3.5) * 0.22;
     if (b.hitFlash > 0) {
       b.hitFlash -= dt;
       b.mat.emissive.setHex(b.hitFlash > 0 ? 0xffffff : b.def.accent);
@@ -2531,11 +2588,12 @@ function updateSimulation(dt, time) {
     }
   }
 
-  // 11. Oxygen Drain (Leveling strictly reduces O2 consumption!) & Outpost Refill
-  const onOutpost = Math.hypot(p.x, p.z) <= OUTPOST_RADIUS;
+  // 11. Oxygen Drain (0 drain on Surface Basecamp, reduced by Leveling underground)
+  const onOutpost = f === 0 || Math.hypot(p.x, p.z) <= OUTPOST_RADIUS;
+  if (state.surfaceBeacon) state.surfaceBeacon.scale.setScalar(0.9 + Math.sin(time * 4) * 0.15);
   if (onOutpost) {
     p.o2 = stats.maxO2;
-    p.hp = Math.min(stats.maxHp, p.hp + 25 * dt);
+    p.hp = Math.min(stats.maxHp, p.hp + 30 * dt);
   } else {
     const depthMult = 1 + (f - 1) * 0.18 + (mine.unlockGold > 0 ? 0.15 : 0);
     let drain = 1.85 * depthMult * stats.o2Resist;
@@ -2543,6 +2601,17 @@ function updateSimulation(dt, time) {
     if (state.lavaPools.some(l => Math.hypot(l.x - p.x, l.z - p.z) < l.r)) { drain *= 3.8; damagePlayer(10 * dt, p.x, p.z); }
     p.o2 = Math.max(0, p.o2 - drain * dt);
     if (p.o2 <= 0) { triggerRescue(); return; }
+  }
+
+  // Slash arc trails
+  for (let i = state.slashTrails.length - 1; i >= 0; i--) {
+    const st = state.slashTrails[i];
+    st.life -= dt;
+    const prog = 1 - Math.max(0, st.life / st.maxLife);
+    const sc = st.scale0 + (st.scale1 - st.scale0) * prog;
+    st.mesh.scale.setScalar(sc);
+    st.mat.opacity = Math.max(0, 0.88 * (1 - prog));
+    if (st.life <= 0) { worldGroup.remove(st.mesh); state.slashTrails.splice(i, 1); }
   }
 
   // 12. Portal spin
@@ -2598,9 +2667,31 @@ function updateSimulation(dt, time) {
     minerTorso.rotation.x *= 0.85;
   }
   if (weaponMount) {
-    if (state.swingTimer > 0) weaponMount.rotation.x = Math.sin(state.swingTimer * 28) * 0.95;
-    else if (isDrillingNow) weaponMount.rotation.x = Math.sin(time * 24) * 0.45;
-    else weaponMount.rotation.x *= 0.8;
+    if (state.swingTimer > 0) {
+      const pr = 1 - state.swingTimer / Math.max(0.08, state.swingDur || 0.28);
+      const ease = Math.sin(pr * Math.PI);
+      const dir = state.comboStep === 1 ? -1 : 1;
+      if (fx.swingType === 'pike_thrust') {
+        weaponMount.position.z = 0.2 + ease * 0.65;
+        weaponMount.rotation.set(0, 0, 0);
+      } else if (fx.swingType === 'drill_spin') {
+        weaponMount.position.z = 0.28 + Math.sin(time * 40) * 0.04;
+        weaponMount.rotation.z += 28 * dt;
+        weaponMount.rotation.x = 0.08;
+      } else if (fx.swingType === 'hammer_slam') {
+        weaponMount.rotation.x = -0.9 + pr * 2.1;
+        weaponMount.rotation.y = 0;
+      } else {
+        weaponMount.position.z = 0.22;
+        weaponMount.rotation.x = -0.35 + ease * 0.75;
+        weaponMount.rotation.y = dir * (-1.15 + pr * 2.3);
+      }
+    } else {
+      weaponMount.position.z += (0.2 - weaponMount.position.z) * 0.25;
+      weaponMount.rotation.x *= 0.8;
+      weaponMount.rotation.y *= 0.8;
+      weaponMount.rotation.z *= 0.8;
+    }
   }
   const moveRatio = Math.min(1, speed / Math.max(1, stats.moveSpeed));
   for (let i = 0; i < thrusterCones.length; i++) {
@@ -2641,7 +2732,7 @@ function descendNextFloor() {
   state.currentFloor++;
   buildFloorWorld(mine.id, state.currentFloor);
   sfx.sonar();
-  addWorldLabel(`⬇ Đã xuống Tầng ${state.currentFloor}/${mine.floors}`, 0, 2.8, 2.2, '#22d3ee');
+  addWorldLabel(state.currentFloor === mine.floors ? `👑 Tầng ${state.currentFloor}/${mine.floors} — ĐẤU TRƯỜNG BOSS!` : `⬇ Đã xuống Tầng ${state.currentFloor}/${mine.floors}`, 0, 2.8, 2.2, '#22d3ee');
   saveGame();
   updateHUD();
 }
@@ -2658,8 +2749,8 @@ function triggerRescue() {
   p.o2 = st.maxO2; p.hp = st.maxHp;
   saveGame();
   showEventModal('🚨', 'DRONE CỨU HỘ KHẨN CẤP',
-    'Bạn đã kiệt sức / cạn O₂! Drone cứu hộ đưa bạn về Trạm Thang Máy và giữ lại <b>60% số quặng</b>.',
-    'Quay lại Trạm', () => { state.currentFloor = 1; buildFloorWorld(state.currentMineId, 1); state.mode = 'PLAYING'; updateHUD(); });
+    'Bạn đã kiệt sức / cạn O₂! Drone cứu hộ đưa bạn về Căn Cứ Mặt Đất và giữ lại <b>60% số quặng</b>.',
+    'Về Mặt Đất', () => { state.currentFloor = 0; buildFloorWorld(state.currentMineId, 0); state.mode = 'PLAYING'; updateHUD(); });
 }
 
 function recalcWeight() {
@@ -2677,11 +2768,14 @@ function updateHUD() {
   const mine = getCurMine();
   const ch = getCurChar();
 
-  document.getElementById('hud-depth').textContent = `Tầng ${state.currentFloor}/${mine.floors}`;
+  document.getElementById('hud-depth').textContent = state.currentFloor === 0 ? 'Mặt Đất' : `Tầng ${state.currentFloor}/${mine.floors}`;
   document.getElementById('hud-stratum').textContent = mine.name;
   const objEl = document.getElementById('hud-objective');
   if (objEl) {
-    if (isBossFloor()) {
+    if (state.currentFloor === 0) {
+      objEl.textContent = '🚪 Vào Cửa Mỏ';
+      objEl.classList.add('obj-done');
+    } else if (isBossFloor()) {
       objEl.textContent = state.boss ? '👑 Hạ Boss!' : '✅ Đã Hạ Boss';
       objEl.classList.toggle('obj-done', !state.boss);
     } else if (state.portalUnlocked) {
@@ -2741,8 +2835,8 @@ function updateHUD() {
   const promptBtn = document.getElementById('btn-open-outpost');
   if (nearPortal) {
     promptEl.classList.remove('dm-hidden');
-    promptLbl.innerHTML = `Cổng Xuống Tầng ${state.currentFloor + 1} <kbd class="prompt-kbd">E</kbd>`;
-    promptBtn.textContent = 'Xuống Tầng';
+    promptLbl.innerHTML = state.currentFloor === 0 ? `Cửa Hầm Mỏ (Vào Tầng 1) <kbd class="prompt-kbd">E</kbd>` : `Cổng Xuống Tầng ${state.currentFloor + 1} <kbd class="prompt-kbd">E</kbd>`;
+    promptBtn.textContent = state.currentFloor === 0 ? 'Vào Hầm' : 'Xuống Tầng';
     promptBtn.onclick = descendNextFloor;
   } else if (onOutpost) {
     promptEl.classList.remove('dm-hidden');
@@ -2828,7 +2922,8 @@ function renderMineCardHtml(mine) {
   const cleared = state.clearedMines.includes(mine.id);
   const isCurrent = state.currentMineId === mine.id;
   const boss = DM.HELPERS.getBossById(mine.bossId);
-  const btnText = isCurrent ? 'VÀO LẠI (TẦNG 1)' : unlocked ? `VÀO MỎ (${mine.floors} TẦNG)` : `Mở khóa $${mine.unlockGold}`;
+  const spec = (mine.specialtyOres || []).map(k => ORE_DEFS[k]?.name || k).join(', ');
+  const btnText = isCurrent ? 'VÀO MỎ (MẶT ĐẤT)' : unlocked ? `CHỌN MỎ (${mine.floors} TẦNG)` : `Mở khóa $${mine.unlockGold}`;
   const disabled = !unlocked && state.gold < mine.unlockGold;
   return `<div class="mine-card ${isCurrent ? 'mine-active' : ''}">
     <div>
@@ -2838,24 +2933,30 @@ function renderMineCardHtml(mine) {
       </div>
       <div class="mine-meta">
         <span class="stat-pill">🛗 ${mine.floors} tầng</span>
+        <span class="stat-pill lbl-emerald">💰 Giá thu mua ×${mine.sellMultiplier}</span>
         <span class="stat-pill">Lv.${mine.recommendedLv}+</span>
         <span class="stat-pill">👑 ${boss.name}</span>
       </div>
-      <p class="shop-desc" style="margin:5px 0 0;">${mine.desc}</p>
+      ${spec ? `<div style="font-size:9.5px;color:#fcd34d;margin-top:4px;">⭐ Chuyên thu mua (+15%): ${spec}</div>` : ''}
+      <p class="shop-desc" style="margin:4px 0 0;">${mine.desc}</p>
     </div>
     <button onclick="selectOrUnlockMine('${mine.id}')" ${disabled ? 'disabled' : ''} class="btn-fire shop-buy" style="width:100%;">${btnText}</button>
   </div>`;
 }
 
 function renderOutpost() {
+  const mine = getCurMine();
   document.getElementById('shop-money').textContent = `$${state.gold.toLocaleString()}`;
   const cList = document.getElementById('cargo-list'); cList.innerHTML = '';
   let total = 0;
   const entries = Object.entries(state.player.cargo);
-  if (!entries.length) cList.innerHTML = '<div class="cargo-empty">Ba lô đang trống. Hãy đi khai thác tinh thể!</div>';
+  if (!entries.length) cList.innerHTML = `<div class="cargo-empty">Ba lô trống. Mỏ hiện tại (<b>${mine.name}</b>) thu mua với hệ số <b class="lbl-emerald">×${mine.sellMultiplier}</b>!</div>`;
   else for (const [k, qty] of entries) {
-    const def = ORE_DEFS[k]; const sub = def.val * qty; total += sub;
-    cList.innerHTML += `<div class="cargo-item"><span style="font-weight:700;color:#e5e7eb;">${def.name} ×${qty}</span><span class="lbl-emerald" style="font-weight:900;">+$${sub}</span></div>`;
+    const def = ORE_DEFS[k];
+    const unit = DM.HELPERS.getMineSellPrice(mine.id, k);
+    const sub = unit * qty; total += sub;
+    const isSpec = (mine.specialtyOres || []).includes(k);
+    cList.innerHTML += `<div class="cargo-item"><div><div style="font-weight:700;color:#e5e7eb;">${def.name} ×${qty} ${isSpec ? '<span style="color:#facc15;">★</span>' : ''}</div><div style="font-size:9.5px;color:#94a3b8;">$${unit}/viên (×${mine.sellMultiplier}${isSpec ? '+15%' : ''})</div></div><span class="lbl-emerald" style="font-weight:900;">+$${sub.toLocaleString()}</span></div>`;
   }
   const btnSell = document.getElementById('btn-sell-all');
   btnSell.textContent = `Bán Tất Cả (+$${total.toLocaleString()})`; btnSell.disabled = total === 0;
@@ -3012,15 +3113,15 @@ window.selectOrUnlockMine = function(id) {
     sfx.cash();
   }
   state.currentMineId = id;
-  state.currentFloor = 1;
-  buildFloorWorld(id, 1);
+  state.currentFloor = 0; // Start above ground at Surface Basecamp!
+  buildFloorWorld(id, 0);
   document.getElementById('mine-modal').classList.add('dm-hidden');
   document.getElementById('outpost-modal').classList.add('dm-hidden');
   document.getElementById('menu-overlay').classList.add('dm-hidden');
   state.mode = 'PLAYING';
   showHUD();
   sfx.sonar();
-  addWorldLabel(`⛏️ ${mine.name} — Tầng 1/${mine.floors}`, 0, 2.8, 2.2, '#38bdf8');
+  addWorldLabel(`🌲 ${mine.name} — Căn Cứ Mặt Đất`, 0, 2.8, 2.2, '#4ade80');
   saveGame();
 };
 
@@ -3077,7 +3178,7 @@ function loadGame() {
     state.unlockedMines = Array.isArray(d.unlockedMines) && d.unlockedMines.length ? d.unlockedMines : [DM.MINES[0].id];
     state.clearedMines = Array.isArray(d.clearedMines) ? d.clearedMines : [];
     state.currentMineId = state.unlockedMines.includes(d.currentMineId) ? d.currentMineId : DM.MINES[0].id;
-    state.currentFloor = Math.max(1, d.currentFloor || 1);
+    state.currentFloor = Math.max(0, d.currentFloor ?? 0);
     if (d.player) {
       state.player.cargo = d.player.cargo || {};
       state.player.upgrades = { oxygen: 1, cargo: 1, lamp: 1, exo: 1, ...(d.player.upgrades || {}) };
@@ -3102,7 +3203,7 @@ function resetGame() {
   state.unlockedMines = [DM.MINES[0].id];
   state.clearedMines = [];
   state.currentMineId = DM.MINES[0].id;
-  state.currentFloor = 1;
+  state.currentFloor = 0; // Start above ground on Surface Basecamp!
   state.skillCooldowns = [0, 0, 0];
   state.buffs = { surge: 0, crit: 0, shield: 0, thorns: 0, shieldVal: 0 };
   state.player = {
@@ -3112,7 +3213,7 @@ function resetGame() {
   };
   applyCharacterAppearance();
   applyWeaponVisual();
-  buildFloorWorld(state.currentMineId, 1);
+  buildFloorWorld(state.currentMineId, 0);
   state.mode = 'PLAYING';
   document.getElementById('outpost-modal').classList.add('dm-hidden');
   updateHUD();
@@ -3228,7 +3329,7 @@ function setupInputs() {
   document.getElementById('btn-reset-save').onclick = resetGame;
   document.getElementById('btn-sell-all').onclick = () => {
     let earned = 0;
-    for (const [k, q] of Object.entries(state.player.cargo)) earned += (ORE_DEFS[k]?.val || 0) * q;
+    for (const [k, q] of Object.entries(state.player.cargo)) earned += DM.HELPERS.getMineSellPrice(state.currentMineId, k) * q;
     if (earned > 0) {
       state.gold += earned; state.player.cargo = {}; state.player.weight = 0;
       sfx.cash(); renderOutpost(); updateHUD(); saveGame();
@@ -3288,7 +3389,7 @@ function setupInputs() {
     const off = e => { if (pid !== null && e.pointerId !== pid) return; pid = null; keys[keyName] = false; el.classList.remove('active'); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, off));
   };
-  bindHold('act-drill', 'space'); bindHold('act-cam-l', 'q'); bindHold('act-cam-r', 'e');
+  bindHold('act-drill', 'space');
   bindHold('dpad-up', 'w'); bindHold('dpad-down', 's'); bindHold('dpad-left', 'a'); bindHold('dpad-right', 'd');
   document.getElementById('act-outpost').addEventListener('click', () => {
     const nearPortal = state.portalUnlocked && state.portalPos && Math.hypot(state.player.x - state.portalPos.x, state.player.z - state.portalPos.z) <= state.portalPos.r + 0.7;
@@ -3378,14 +3479,14 @@ function animate(now) {
 
 window.onload = function() {
   loadCtrlCfg(); applyCtrlCfg(); requestLandscapeMode();
-  if (!window.THREE || !window.DM_DATA) {
+  if (!window.THREE || !window.DM_DATA || !window.DM_MODELS) {
     document.getElementById('menu-overlay').classList.add('dm-hidden');
     document.getElementById('webgl-fallback').classList.remove('dm-hidden');
     return;
   }
   try {
     initThree(); resizeRenderer();
-    buildFloorWorld(state.currentMineId, 1);
+    buildFloorWorld(state.currentMineId, 0);
     setupInputs();
     if (localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY)) {
       document.getElementById('btn-continue').classList.remove('dm-hidden');
