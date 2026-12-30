@@ -77,8 +77,8 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site/styles
-          cp index.html room.html game-health.html profile.html layout.html _site/
-          cp -r games js images _site/
+          cp index.html _site/
+          cp -r pages games js images _site/
           cp styles/tailwind.css _site/styles/
 
       - name: Build OTA bundle, APK, and version manifest
