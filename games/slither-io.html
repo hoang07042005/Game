@@ -60,13 +60,44 @@
   .menu-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#67e8f9;font-size:11.5px;font-weight:700;margin-top:6px}
   .controls-hint{font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.45}
   #deathBanner{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;font-size:14px;font-weight:800;color:#fecaca;background:rgba(127,29,29,.82);border:1px solid rgba(248,113,113,.45);z-index:15;pointer-events:none;letter-spacing:.3px}
-  @media(max-width:640px){
-    .hud-board{width:152px;padding:7px 8px}
-    .board-row{font-size:10.5px}
-    #minimapWrap{width:104px;height:104px}
-    #minimap{width:104px;height:104px}
-    .hud-stats{font-size:11px;padding:7px 10px;gap:3px 10px}
-    #boostTouchBtn{display:flex;bottom:130px;right:18px}
+  /* ===== Responsive Compact Landscape (640x360 - 915x412) ===== */
+  @media(max-height:520px),(max-width:900px){
+    .overlay{padding:8px}
+    .menu-card{max-width:540px;max-height:calc(100vh - 16px);overflow-y:auto;padding:12px 14px;border-radius:14px}
+    .menu-card h1{font-size:20px!important}
+    .menu-badge{margin-top:3px;padding:2px 8px;font-size:10px}
+    .name-input{padding:7px 10px;font-size:13px}
+    .skin-grid{grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
+    .skin-btn{padding:4px 3px 3px;font-size:9.5px;border-radius:9px}
+    .skin-preview{height:24px}
+    .btn-primary{padding:9px 14px;font-size:13.5px;border-radius:10px}
+    .btn-secondary{padding:8px 12px;font-size:12px;border-radius:10px}
+    .controls-hint{font-size:9.5px;margin-top:6px;line-height:1.3}
+    .go-stats{gap:6px;margin:8px 0 10px}
+    .go-cell{padding:6px 8px;border-radius:9px}
+    .go-cell .k{font-size:9.5px}
+    .go-cell .v{font-size:15px}
+    .hud-top-left{top:6px;left:8px;gap:5px}
+    .hud-btn{height:28px;padding:0 8px;font-size:10.5px;border-radius:8px}
+    .hud-board{top:6px;right:8px;width:146px;padding:6px 7px;border-radius:10px}
+    .board-title{font-size:9.5px;margin-bottom:3px}
+    .board-row{font-size:9.5px;padding:1px 4px;gap:4px}
+    .hud-stats{bottom:8px;left:8px;font-size:10px;padding:6px 9px;gap:2px 10px;border-radius:10px}
+    .speed-bar-wrap{height:4px;margin-top:2px}
+    #minimapWrap{bottom:8px;right:8px;width:88px;height:88px}
+    #minimap{width:88px;height:88px}
+    #boostTouchBtn{display:flex;width:54px;height:54px;bottom:10px;right:104px;font-size:9.5px}
+    #deathBanner{top:10%;padding:5px 12px;font-size:11.5px}
+  }
+  /* Clean fallback layout when browser stays upright portrait (e.g. iOS Safari) */
+  @media(orientation:portrait) and (max-width:600px){
+    .menu-card{max-width:420px;padding:16px 14px}
+    .skin-grid{grid-template-columns:repeat(3,1fr)}
+    .hud-board{top:44px;right:8px;width:144px}
+    .hud-stats{bottom:10px;left:8px}
+    #minimapWrap{bottom:10px;right:8px;width:96px;height:96px}
+    #minimap{width:96px;height:96px}
+    #boostTouchBtn{display:flex;bottom:116px;right:18px;width:60px;height:60px}
   }
 </style>
 </head>
@@ -266,16 +297,44 @@
 
   // Input state
   let pointerX = viewW * 0.5, pointerY = viewH * 0.5, pointerActive = false;
-  let mouseDown = false, touchBoosting = false, keyBoost = false;
+  let mouseDown = false, touchBoosting = false, keyBoost = false, landscapeAttempted = false;
   const keys = new Set();
 
+  function isMobileLike() { return window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 900; }
   function resize() {
     viewW = window.innerWidth; viewH = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  function requestLandscapeMode() {
+    try {
+      if (window.GameHubNative) {
+        if (typeof window.GameHubNative.setFullscreen === 'function') window.GameHubNative.setFullscreen(true);
+        if (typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('landscape');
+      }
+    } catch (e) {}
+    try {
+      if (isMobileLike()) {
+        const el = document.documentElement;
+        if (el.requestFullscreen && !document.fullscreenElement) {
+          el.requestFullscreen().then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); resize(); }).catch(() => {});
+        } else if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (e) {}
+    resize();
+  }
+  function restoreOrientation() {
+    try {
+      if (window.GameHubNative) {
+        if (typeof window.GameHubNative.setFullscreen === 'function') window.GameHubNative.setFullscreen(false);
+        if (typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('auto');
+      }
+    } catch (e) {}
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => { resize(); setTimeout(resize, 220); });
   resize();
 
   window.addEventListener('mousemove', e => { pointerX = e.clientX; pointerY = e.clientY; pointerActive = true; });
@@ -1112,6 +1171,7 @@
 
   function startGame() {
     AudioFX.unlock();
+    requestLandscapeMode();
     const name = (playerNameInput.value || '').trim().slice(0, 16) || 'Người Chơi';
     localStorage.setItem(NAME_KEY, name);
     localStorage.setItem(SKIN_KEY, selectedSkinId);
@@ -1164,7 +1224,13 @@
   document.getElementById('btnHudMenu').addEventListener('click', showMenu);
   playerNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
 
+  const firstGesture = () => { if (landscapeAttempted) return; landscapeAttempted = true; if (isMobileLike()) requestLandscapeMode(); };
+  window.addEventListener('pointerdown', firstGesture, { once: true, passive: true });
+  window.addEventListener('pagehide', restoreOrientation);
+  document.querySelectorAll('a.hub-link, a[href="../index.html"]').forEach(a => a.addEventListener('click', restoreOrientation));
+
   // Main loop
+  requestLandscapeMode();
   initArena();
   let lastFrame = performance.now();
   function loop(now) {
