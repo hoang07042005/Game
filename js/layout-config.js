@@ -75,6 +75,8 @@
         const el = document.querySelector(BY_ID[id].selector);
         if (el && el.parentElement === storeView) storeView.appendChild(el);
       }
+      const emptyState = document.getElementById("emptyState");
+      if (emptyState && emptyState.parentElement === storeView) storeView.appendChild(emptyState);
     }
     for (const item of CATALOG) {
       if (item.core) continue;
