@@ -20,8 +20,37 @@
   .title-grad{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hub-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#cbd5e1;text-decoration:none;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2);transition:background .15s,color .15s}
   .hub-link:hover{background:rgba(30,41,59,.95);color:#fff}
-  .name-input{width:100%;padding:11px 14px;border-radius:12px;background:rgba(2,6,23,.7);border:1px solid rgba(148,163,184,.28);color:#fff;font-size:15px;font-weight:600;outline:none;text-align:center;user-select:text;-webkit-user-select:text}
-  .name-input:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+  #menuOverlay{flex-direction:column;background:radial-gradient(circle at 50% 44%,rgba(16,42,32,.14) 0%,rgba(7,16,13,.66) 100%);padding:12px}
+  .menu-hub-pill{position:fixed;top:14px;left:14px;z-index:25;display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:9999px;font-size:12px;font-weight:700;color:rgba(226,247,236,.92);text-decoration:none;background:rgba(16,38,30,.52);border:1px solid rgba(167,243,208,.24);backdrop-filter:blur(6px);transition:background .15s,color .15s}
+  .menu-hub-pill:hover{background:rgba(24,62,48,.82);color:#fff}
+  .gear-btn{position:fixed;top:12px;right:14px;z-index:26;width:46px;height:46px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));transition:transform .25s ease}
+  .gear-btn:hover{transform:rotate(42deg) scale(1.06)}
+  .settings-popover{position:fixed;top:64px;right:14px;z-index:28;width:242px;border-radius:16px;padding:14px;background:rgba(12,24,20,.92);border:1px solid rgba(168,117,255,.4);box-shadow:0 16px 40px rgba(0,0,0,.58);backdrop-filter:blur(12px);color:#f1f5f9;font-size:12.5px}
+  .settings-title{font-size:13px;font-weight:800;color:#e9d5ff;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .settings-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.14);gap:8px}
+  .settings-guide{font-size:11px;color:#a7f3d0;opacity:.85;line-height:1.45;margin:9px 0 10px}
+  .slither-menu-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;max-width:440px}
+  .slither-logo-svg{width:min(390px,84vw);height:auto;overflow:visible;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));margin-bottom:2px}
+  .nick-pill{width:min(286px,78vw);padding:12px 20px;border-radius:9999px;background:rgba(94,165,134,.55);border:2px solid rgba(190,245,220,.28);color:#fff;font-size:16px;font-weight:700;text-align:center;outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.28);user-select:text;-webkit-user-select:text;transition:border-color .15s,background .15s,box-shadow .15s}
+  .nick-pill::placeholder{color:rgba(218,255,236,.78);font-weight:600}
+  .nick-pill:focus{border-color:#7ef9c0;background:rgba(94,165,134,.72);box-shadow:0 0 0 4px rgba(92,230,255,.22),0 8px 22px rgba(0,0,0,.32)}
+  .play-cyan-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:258px;padding:10px 22px;border-radius:9999px;border:2px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#6ef0ff 0%,#28c2ff 52%,#1a8cff 100%);box-shadow:inset 0 4px 10px rgba(255,255,255,.55),inset 0 -4px 10px rgba(10,70,170,.35),0 10px 26px rgba(24,180,255,.42),0 4px 12px rgba(0,0,0,.45);cursor:pointer;transition:transform .12s,filter .15s}
+  .play-cyan-btn::before{content:'';position:absolute;left:16%;right:16%;top:4px;height:36%;border-radius:9999px;background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0));pointer-events:none}
+  .play-cyan-btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.06)}
+  .play-cyan-btn:active{transform:translateY(1px) scale(.98)}
+  .play-cyan-text{position:relative;font-size:25px;font-weight:900;color:#4dff73;letter-spacing:.3px;-webkit-text-stroke:2px #0f3d1e;paint-order:stroke fill;text-shadow:0 3px 0 #0a2914}
+  .play-ai-btn{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:228px;padding:8px 22px 9px;border-radius:9999px;border:2px solid rgba(235,215,255,.5);background:linear-gradient(180deg,#c19cff 0%,#8f6bff 54%,#5b4bff 100%);box-shadow:inset 0 3px 8px rgba(255,255,255,.42),inset 0 -4px 10px rgba(45,25,130,.4),0 8px 22px rgba(110,75,255,.4),0 4px 12px rgba(0,0,0,.42);cursor:pointer;transition:transform .12s,filter .15s}
+  .play-ai-btn::before{content:'';position:absolute;left:18%;right:18%;top:3px;height:34%;border-radius:9999px;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none}
+  .play-ai-btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.07)}
+  .play-ai-btn:active{transform:translateY(1px) scale(.98)}
+  .play-ai-row{display:flex;align-items:center;gap:6px}
+  .play-ai-text{font-size:15.5px;font-weight:900;color:#ffe66d;letter-spacing:.4px;-webkit-text-stroke:1.4px #2f1b68;paint-order:stroke fill;text-shadow:0 2px 0 rgba(20,10,55,.8)}
+  .play-ai-sub{font-size:10px;font-weight:700;color:rgba(255,255,255,.92);letter-spacing:.2px;margin-top:-1px}
+  .change-skin-btn{position:fixed;bottom:14px;left:16px;z-index:25;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;transition:transform .15s}
+  .change-skin-btn:hover{transform:translateY(-3px) scale(1.06)}
+  .change-skin-lbl{font-size:14px;font-weight:900;color:#8cff66;text-shadow:0 2px 6px rgba(0,0,0,.85),-1px -1px 0 #102b14,1px 1px 0 #102b14}
+  .skin-modal-backdrop{position:fixed;inset:0;z-index:35;background:rgba(4,10,8,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px}
+  .skin-modal{width:100%;max-width:440px;max-height:calc(100vh - 28px);overflow-y:auto;border-radius:18px;padding:16px 16px 14px;text-align:center}
   .skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
   .skin-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:12px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;font-size:11px;font-weight:600;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
   .skin-btn:hover{background:rgba(30,41,59,.85);transform:translateY(-1px)}
@@ -63,16 +92,28 @@
   /* ===== Responsive Compact Landscape (640x360 - 915x412) ===== */
   @media(max-height:520px),(max-width:900px){
     .overlay{padding:8px}
-    .menu-card{max-width:540px;max-height:calc(100vh - 16px);overflow-y:auto;padding:12px 14px;border-radius:14px}
-    .menu-card h1{font-size:20px!important}
-    .menu-badge{margin-top:3px;padding:2px 8px;font-size:10px}
-    .name-input{padding:7px 10px;font-size:13px}
+    .menu-card{max-width:520px;max-height:calc(100vh - 16px);overflow-y:auto;padding:12px 14px;border-radius:14px}
+    .slither-menu-stack{gap:8px}
+    .slither-logo-svg{width:min(280px,54vw);margin-bottom:0}
+    .nick-pill{width:min(248px,52vw);padding:8px 16px;font-size:13.5px}
+    .play-cyan-btn{min-width:214px;padding:7px 16px;gap:6px}
+    .play-cyan-text{font-size:19px;-webkit-text-stroke:1.6px #0f3d1e}
+    .play-cyan-btn svg{width:30px;height:22px}
+    .play-ai-btn{min-width:190px;padding:6px 16px 7px}
+    .play-ai-text{font-size:13px}
+    .play-ai-sub{font-size:9px}
+    .menu-hub-pill{top:8px;left:10px;padding:4px 10px;font-size:10.5px}
+    .gear-btn{top:6px;right:10px;width:36px;height:36px}
+    .settings-popover{top:46px;right:10px;width:224px;padding:10px}
+    .change-skin-btn{bottom:8px;left:10px;padding:2px 4px}
+    .change-skin-btn svg{width:46px;height:34px}
+    .change-skin-lbl{font-size:11.5px}
+    .skin-modal{max-width:520px;padding:11px 12px}
     .skin-grid{grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
     .skin-btn{padding:4px 3px 3px;font-size:9.5px;border-radius:9px}
     .skin-preview{height:24px}
     .btn-primary{padding:9px 14px;font-size:13.5px;border-radius:10px}
     .btn-secondary{padding:8px 12px;font-size:12px;border-radius:10px}
-    .controls-hint{font-size:9.5px;margin-top:6px;line-height:1.3}
     .go-stats{gap:6px;margin:8px 0 10px}
     .go-cell{padding:6px 8px;border-radius:9px}
     .go-cell .k{font-size:9.5px}
@@ -91,7 +132,8 @@
   }
   /* Clean fallback layout when browser stays upright portrait (e.g. iOS Safari) */
   @media(orientation:portrait) and (max-width:600px){
-    .menu-card{max-width:420px;padding:16px 14px}
+    .slither-logo-svg{width:min(320px,86vw)}
+    .nick-pill{width:min(268px,76vw)}
     .skin-grid{grid-template-columns:repeat(3,1fr)}
     .hud-board{top:44px;right:8px;width:144px}
     .hud-stats{bottom:10px;left:8px}
@@ -128,24 +170,86 @@
 <div id="deathBanner" class="hidden-ui">Bạn đã bị hạ! Đang xem chiến lợi phẩm...</div>
 
 <div id="menuOverlay" class="overlay active">
-  <div class="menu-card glass">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <a href="../index.html" class="hub-link">← GameHub</a>
-      <button id="btnMenuMute" class="hud-btn" type="button" style="height:28px;padding:0 9px;font-size:12px">🔊</button>
-    </div>
-    <h1 class="title-grad" style="margin:2px 0 0;font-size:28px;font-weight:900;letter-spacing:-.5px">Slither Arena</h1>
-    <div style="font-size:13px;color:#94a3b8;font-weight:600">Đấu Trường Rắn Săn Mồi</div>
-    <div class="menu-badge">🏆 Kỷ lục: <span id="menuBest">0</span> điểm</div>
-    <div style="margin-top:14px;text-align:left">
-      <label for="playerName" style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px">Tên chiến binh</label>
-      <input id="playerName" class="name-input" type="text" maxlength="16" placeholder="Nhập tên của bạn..." value="Người Chơi" style="margin-top:5px">
-    </div>
-    <div style="margin-top:12px;text-align:left">
-      <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px">Chọn skin rắn</div>
+  <a href="../index.html" class="menu-hub-pill hub-link" title="Về GameHub">&lt; Hub</a>
+  <button id="btnSettings" class="gear-btn" type="button" title="Cài đặt" aria-label="Cài đặt">
+    <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="gearGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9a7ff"/><stop offset="100%" stop-color="#7c4dff"/></linearGradient></defs>
+      <path d="M27.4 6h9.2l1.6 7.5a19.7 19.7 0 0 1 5.6 2.3l6.6-4.1 6.5 6.5-4.1 6.6a19.7 19.7 0 0 1 2.3 5.6L62.6 32l-7.5 1.6a19.7 19.7 0 0 1-2.3 5.6l4.1 6.6-6.5 6.5-6.6-4.1a19.7 19.7 0 0 1-5.6 2.3L36.6 58h-9.2l-1.6-7.5a19.7 19.7 0 0 1-5.6-2.3l-6.6 4.1-6.5-6.5 4.1-6.6a19.7 19.7 0 0 1-2.3-5.6L1.4 32l7.5-1.6a19.7 19.7 0 0 1 2.3-5.6l-4.1-6.6 6.5-6.5 6.6 4.1a19.7 19.7 0 0 1 5.6-2.3L27.4 6Z" fill="url(#gearGrad)" stroke="#23124d" stroke-width="3.2" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="10.5" fill="#13261f" stroke="#23124d" stroke-width="3"/>
+    </svg>
+  </button>
+  <div id="settingsPopover" class="settings-popover hidden-ui">
+    <div class="settings-title"><span>⚙ Cài đặt</span><button id="btnCloseSettings" class="hud-btn" type="button" style="height:24px;padding:0 7px;font-size:11px">✕</button></div>
+    <div class="settings-row"><span>🏆 Kỷ lục</span><strong id="menuBest" style="color:#facc15;font-variant-numeric:tabular-nums">0</strong></div>
+    <div class="settings-row"><span>Âm thanh</span><button id="btnMenuMute" class="hud-btn" type="button" style="height:28px;padding:0 10px;font-size:12px">🔊</button></div>
+    <div class="settings-guide">Chuột / Chạm / Phím mũi tên để lái<br>Giữ chuột trái, <b>Space</b> hoặc <b>BOOST</b> để tăng tốc (Điểm &gt; 20)</div>
+    <a href="../index.html" class="hub-link" style="width:100%;justify-content:center">← Về GameHub</a>
+  </div>
+
+  <div class="slither-menu-stack">
+    <svg class="slither-logo-svg" viewBox="0 0 420 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="slither.io">
+      <defs>
+        <linearGradient id="slitherGreen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#caff9e"/><stop offset="55%" stop-color="#7ef279"/><stop offset="100%" stop-color="#3cd95b"/>
+        </linearGradient>
+        <linearGradient id="slitherPurple" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f3c8ff"/><stop offset="55%" stop-color="#c58cff"/><stop offset="100%" stop-color="#8b4dff"/>
+        </linearGradient>
+        <path id="logoCurve" d="M 16,86 Q 210,36 404,86" fill="none"/>
+      </defs>
+      <text font-family="'Trebuchet MS','Segoe UI',system-ui,sans-serif" font-size="82" font-weight="900" letter-spacing="-2" text-anchor="middle" stroke="#0b120e" stroke-width="11" stroke-linejoin="round" style="paint-order:stroke fill">
+        <textPath href="#logoCurve" startOffset="50%">
+          <tspan fill="url(#slitherGreen)">slither</tspan><tspan fill="url(#slitherPurple)">.io</tspan>
+        </textPath>
+      </text>
+    </svg>
+
+    <input id="playerName" class="nick-pill" type="text" maxlength="16" placeholder="Nickname" aria-label="Nickname" value="Người Chơi">
+
+    <button id="btnPlay" class="play-cyan-btn" type="button">
+      <svg width="36" height="26" viewBox="0 0 40 28" fill="none" aria-hidden="true">
+        <path d="M5 21C9 10 18 10 22 18C25 24 31 20 33 10" stroke="#a855f7" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="33" cy="9" r="5" fill="#c084fc"/>
+        <circle cx="34.5" cy="7.5" r="2" fill="#fff"/><circle cx="35.1" cy="7.5" r="1" fill="#111"/>
+      </svg>
+      <span class="play-cyan-text">Chơi Ngay!</span>
+      <svg width="36" height="26" viewBox="0 0 40 28" fill="none" aria-hidden="true">
+        <path d="M35 21C31 10 22 10 18 18C15 24 9 20 7 10" stroke="#f97316" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="7" cy="9" r="5" fill="#fb923c"/>
+        <circle cx="5.5" cy="7.5" r="2" fill="#fff"/><circle cx="4.9" cy="7.5" r="1" fill="#111"/>
+      </svg>
+    </button>
+
+    <button id="btnPlayAI" class="play-ai-btn" type="button">
+      <span class="play-ai-row">
+        <svg width="26" height="18" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+          <path d="M4 18C10 6 18 6 22 14C25 19 30 17 31 8" stroke="#4ade80" stroke-width="6.5" stroke-linecap="round"/>
+          <circle cx="31" cy="7.5" r="4.2" fill="#86efac"/>
+          <circle cx="32" cy="6.5" r="1.6" fill="#fff"/><circle cx="32.5" cy="6.5" r=".8" fill="#111"/>
+        </svg>
+        <span class="play-ai-text">ĐẤU VỚI A.I.</span>
+      </span>
+      <span class="play-ai-sub">Vào nhanh • Bot thông minh</span>
+    </button>
+  </div>
+
+  <button id="btnOpenSkins" class="change-skin-btn" type="button" title="Đổi Skin">
+    <svg id="skinIconSvg" width="58" height="42" viewBox="0 0 64 46" fill="none" aria-hidden="true">
+      <path id="skinIconBodyA" d="M8 34C14 14 28 14 34 26C39 36 50 32 54 14" stroke="#22d3ee" stroke-width="11" stroke-linecap="round"/>
+      <path id="skinIconBodyB" d="M8 34C14 14 28 14 34 26C39 36 50 32 54 14" stroke="#0ea5e9" stroke-width="11" stroke-linecap="round" stroke-dasharray="9 11"/>
+      <circle id="skinIconHead" cx="54" cy="13" r="7.5" fill="#38bdf8"/>
+      <circle cx="52.5" cy="10.5" r="2.8" fill="#fff"/><circle cx="53.3" cy="10.5" r="1.4" fill="#090d16"/>
+      <circle cx="57.2" cy="12" r="2.5" fill="#fff"/><circle cx="58" cy="12" r="1.2" fill="#090d16"/>
+    </svg>
+    <span class="change-skin-lbl">Đổi Skin</span>
+  </button>
+
+  <div id="skinModal" class="skin-modal-backdrop hidden-ui">
+    <div class="skin-modal glass">
+      <div style="font-size:16px;font-weight:900;color:#8cff66;letter-spacing:.3px">Chọn Skin Rắn</div>
       <div id="skinGrid" class="skin-grid"></div>
+      <button id="btnCloseSkins" class="btn-primary" type="button" style="margin-top:12px">Xong</button>
     </div>
-    <button id="btnPlay" class="btn-primary" type="button" style="margin-top:16px">Chơi Ngay</button>
-    <div class="controls-hint">Di chuột / Phím mũi tên / Kéo màn hình để điều khiển<br>Giữ chuột trái, <b>Space</b> hoặc nút <b>BOOST</b> để tăng tốc (Điểm &gt; 20)</div>
   </div>
 </div>
 
@@ -230,6 +334,11 @@
   const btnMute = document.getElementById('btnMute');
   const btnMenuMute = document.getElementById('btnMenuMute');
   const boostTouchBtn = document.getElementById('boostTouchBtn');
+  const settingsPopover = document.getElementById('settingsPopover');
+  const skinModal = document.getElementById('skinModal');
+  const skinIconBodyA = document.getElementById('skinIconBodyA');
+  const skinIconBodyB = document.getElementById('skinIconBodyB');
+  const skinIconHead = document.getElementById('skinIconHead');
 
   let viewW = window.innerWidth, viewH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
   let state = 'MENU'; // MENU | PLAYING | GAME_OVER
@@ -382,6 +491,12 @@
   function calcTurnSpeed(radius) { return 4.2 / (1 + (radius - 12) * 0.048); }
 
   // Skin selector cards with live mini preview
+  function updateSkinIcon() {
+    const sk = getSkin(selectedSkinId);
+    skinIconBodyA.setAttribute('stroke', sk.colors[0]);
+    skinIconBodyB.setAttribute('stroke', sk.colors[1] || sk.colors[0]);
+    skinIconHead.setAttribute('fill', sk.colors[2] || sk.colors[0]);
+  }
   const skinPreviews = [];
   function buildSkinSelector() {
     skinGrid.innerHTML = '';
@@ -401,15 +516,17 @@
         selectedSkinId = skin.id;
         localStorage.setItem(SKIN_KEY, skin.id);
         skinGrid.querySelectorAll('.skin-btn').forEach(b => b.classList.toggle('selected', b.dataset.skin === skin.id));
+        updateSkinIcon();
       });
       skinGrid.appendChild(btn);
       skinPreviews.push({ skin, cv, pctx: cv.getContext('2d') });
     }
+    updateSkinIcon();
   }
   buildSkinSelector();
 
   function drawSkinPreviews(time) {
-    if (state !== 'MENU') return;
+    if (state !== 'MENU' || skinModal.classList.contains('hidden-ui')) return;
     for (const item of skinPreviews) {
       const { skin, cv, pctx } = item;
       const rect = cv.getBoundingClientRect();
@@ -1183,6 +1300,8 @@
     ensureBots();
     cam.x = player.x; cam.y = player.y; cam.zoom = 1.0; cam.shake = 0;
     state = 'PLAYING';
+    settingsPopover.classList.add('hidden-ui');
+    skinModal.classList.add('hidden-ui');
     deathBanner.classList.add('hidden-ui');
     menuOverlay.classList.remove('active');
     menuOverlay.classList.add('hidden-ui');
@@ -1219,9 +1338,18 @@
   }
 
   document.getElementById('btnPlay').addEventListener('click', startGame);
+  document.getElementById('btnPlayAI').addEventListener('click', startGame);
   document.getElementById('btnReplay').addEventListener('click', startGame);
   document.getElementById('btnBackMenu').addEventListener('click', showMenu);
   document.getElementById('btnHudMenu').addEventListener('click', showMenu);
+  document.getElementById('btnOpenSkins').addEventListener('click', () => { AudioFX.unlock(); settingsPopover.classList.add('hidden-ui'); skinModal.classList.remove('hidden-ui'); });
+  document.getElementById('btnCloseSkins').addEventListener('click', () => skinModal.classList.add('hidden-ui'));
+  skinModal.addEventListener('click', e => { if (e.target === skinModal) skinModal.classList.add('hidden-ui'); });
+  document.getElementById('btnSettings').addEventListener('click', e => { e.stopPropagation(); AudioFX.unlock(); settingsPopover.classList.toggle('hidden-ui'); });
+  document.getElementById('btnCloseSettings').addEventListener('click', () => settingsPopover.classList.add('hidden-ui'));
+  document.addEventListener('click', e => {
+    if (!settingsPopover.classList.contains('hidden-ui') && !settingsPopover.contains(e.target) && e.target.id !== 'btnSettings') settingsPopover.classList.add('hidden-ui');
+  });
   playerNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
 
   const firstGesture = () => { if (landscapeAttempted) return; landscapeAttempted = true; if (isMobileLike()) requestLandscapeMode(); };
