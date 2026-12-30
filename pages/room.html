@@ -73,6 +73,8 @@
     @media (min-width: 641px) { .header-settings-btn { width: auto; height: 36px; min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; } }
     .icon-btn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--play-border); background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; flex-shrink: 0; transition: background-color 0.15s ease; }
     .icon-btn:hover { background: var(--play-surface-hover); }
+    .rm-back-btn { width: 34px; height: 34px; border-radius: 999px; background: var(--play-surface); color: var(--play-text); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; transition: background-color 0.15s ease; }
+    .rm-back-btn:hover { background: var(--play-surface-hover); }
 
     /* Shell */
     .room-shell { max-width: 1360px; width: 100%; margin: 0 auto; padding: 12px 12px 44px; display: flex; flex-direction: column; gap: 12px; }
@@ -277,6 +279,9 @@
   <header class="room-header">
     <div class="room-header-inner">
       <div class="header-left">
+        <a href="../index.html" class="rm-back-btn" aria-label="Quay lại" title="Quay lại GameHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
         <a href="../index.html" class="header-brand" style="text-decoration:none;color:inherit;" title="Quay lại GameHub">
           <img src="../images/hub/logo-gamehub.svg" alt="GameHub" />
           <span class="header-brand-name">Game<span style="color: var(--play-green);">Hub</span></span>
