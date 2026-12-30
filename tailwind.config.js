@@ -1,6 +1,6 @@
 module.exports = {
   darkMode: 'class',
-  content: ['./index.html', './room.html', './games/*.html', './js/*.js'],
+  content: ['./index.html', './pages/room.html', './games/*.html', './js/*.js'],
   theme: {
     extend: {
       fontFamily: {

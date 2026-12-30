@@ -100,10 +100,10 @@
         <button id="searchToggleBtn" type="button" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" title="Tìm kiếm trò chơi" aria-label="Tìm kiếm trò chơi" aria-expanded="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </button>
-        <a href="room.html" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" style="color:var(--play-green);text-decoration:none;" title="Tạo / Vào phòng chơi" aria-label="Tạo / Vào phòng chơi">
+        <a href="pages/room.html" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer" style="color:var(--play-green);text-decoration:none;" title="Tạo / Vào phòng chơi" aria-label="Tạo / Vào phòng chơi">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
         </a>
-        <a id="profileNavBtn" href="profile.html" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer relative" style="text-decoration:none;color:inherit;" title="Hồ sơ & Cài đặt" aria-label="Hồ sơ & Cài đặt">
+        <a id="profileNavBtn" href="pages/profile.html" class="w-10 h-10 rounded-full play-surface flex items-center justify-center hover:opacity-85 active:scale-95 transition cursor-pointer relative" style="text-decoration:none;color:inherit;" title="Hồ sơ & Cài đặt" aria-label="Hồ sơ & Cài đặt">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="9.5" r="3"></circle><path d="M6.8 18.2a6 6 0 0 1 10.4 0"></path></svg>
           <span id="profileAuthDot" class="hidden" style="position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:9999px;background:var(--play-green);border:2px solid var(--play-bg);"></span>
         </a>
@@ -165,7 +165,7 @@
 
     <!-- Optional Section: Phòng chơi trực tiếp -->
     <section id="quickPlayBannerSection" class="hidden">
-      <a href="room.html" class="flex items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 border play-border transition hover:opacity-95 active:scale-[0.99]" style="background: var(--play-green-soft); text-decoration: none; color: inherit;">
+      <a href="pages/room.html" class="flex items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 border play-border transition hover:opacity-95 active:scale-[0.99]" style="background: var(--play-green-soft); text-decoration: none; color: inherit;">
         <div class="min-w-0 space-y-1">
           <div class="text-xs font-bold uppercase tracking-wide" style="color: var(--play-green);">Chơi cùng bạn bè</div>
           <h2 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Phòng chơi trực tiếp</h2>
@@ -216,7 +216,7 @@
       <div id="emptyStateIcon" class="text-3xl mb-2">🔍</div>
       <p id="emptyStateTitle" class="text-base font-bold">Không tìm thấy trò chơi nào</p>
       <p id="emptyStateDesc" class="text-xs play-muted mt-1">Thử tìm với từ khóa khác hoặc chọn mục Cho bạn.</p>
-      <a id="emptyStateAction" href="profile.html#games" class="hidden mt-4 inline-flex items-center justify-center rounded-full px-5 h-10 text-xs sm:text-sm font-bold play-btn" style="text-decoration:none;">Mở Cài đặt Game</a>
+      <a id="emptyStateAction" href="pages/profile.html#games" class="hidden mt-4 inline-flex items-center justify-center rounded-full px-5 h-10 text-xs sm:text-sm font-bold play-btn" style="text-decoration:none;">Mở Cài đặt Game</a>
     </div>
 
     <!-- Recent Top Ratings (4-5★) -->

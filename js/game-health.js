@@ -257,15 +257,21 @@
     };
   }
 
+  const resolveUrl = (u) => {
+    if (!u || /^(https?:|data:|\/|\.\.\/)/.test(u)) return u;
+    return typeof location !== "undefined" && /\/pages\//.test(location.pathname || "") ? `../${u}` : u;
+  };
+
   async function probeAsset(url, fetchFn) {
     if (!url || !fetchFn) return null;
+    const target = resolveUrl(url);
     try {
-      const res = await fetchFn(url, { method: "HEAD", cache: "no-cache" });
+      const res = await fetchFn(target, { method: "HEAD", cache: "no-cache" });
       if (res && res.ok) return true;
       if (res && res.status !== 405 && res.status !== 501) return false;
     } catch (_) { /* fallback to GET */ }
     try {
-      const res = await fetchFn(url, { method: "GET", cache: "no-cache" });
+      const res = await fetchFn(target, { method: "GET", cache: "no-cache" });
       return Boolean(res && res.ok);
     } catch (_) { return false; }
   }
@@ -287,7 +293,7 @@
     emit("info", "http", `Đang quét ${game.url}`);
     const start = nowMs();
     try {
-      const res = await fn(game.url, { method: "GET", cache: "no-cache" });
+      const res = await fn(resolveUrl(game.url), { method: "GET", cache: "no-cache" });
       const latencyMs = round(nowMs() - start, 0);
       const statusCode = Number(res?.status) || 0;
       const httpOk = Boolean(res?.ok || (statusCode >= 200 && statusCode < 400));

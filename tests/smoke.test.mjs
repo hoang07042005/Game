@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
-const HTML_FILES = ['index.html', 'room.html', 'profile.html', 'game-health.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html', 'games/mini-auto-chess.html', 'games/deep-miner.html', 'games/quiz-arena.html', 'games/slither-io.html'];
+const HTML_FILES = ['index.html', 'pages/room.html', 'pages/profile.html', 'pages/game-health.html', 'pages/layout.html', 'games/arrow-escape.html', 'games/candy-kingdom.html', 'games/classic-animal-matching-game.html', 'games/blockudoku.html', 'games/parking-jam.html', 'games/water-sort.html', 'games/fruit-ninja.html', 'games/tower-defense.html', 'games/vua-tu-vung.html', 'games/knife-hit.html', 'games/suika-merge.html', 'games/evoclash.html', 'games/mini-auto-chess.html', 'games/deep-miner.html', 'games/quiz-arena.html', 'games/slither-io.html'];
 
 function readHtml(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -30,7 +30,7 @@ for (const file of HTML_FILES) {
     assert.match(html, /<title>.+<\/title>/is, `${file}: missing <title>`);
     assert.match(html, /<\/html>\s*$/i, `${file}: missing closing </html>`);
     assert.ok(!html.includes('cdn.tailwindcss.com'), `${file}: must use static styles/tailwind.css instead of CDN`);
-    assert.ok(html.includes('styles/tailwind.css'), `${file}: missing styles/tailwind.css link`);
+    if (file !== 'pages/layout.html') assert.ok(html.includes('styles/tailwind.css'), `${file}: missing styles/tailwind.css link`);
     assert.ok(html.includes('js/cloud-save.js'), `${file}: missing js/cloud-save.js`);
 
     const openTags = (html.match(/<script\b/g) || []).length;
@@ -81,13 +81,13 @@ const GAME_FILES = [
   'games/slither-io.html',
 ];
 
-test('index.html: all 16 game entries, room.html, URLs, tags, and counts are valid', () => {
+test('index.html: all 16 game entries, pages/room.html, URLs, tags, and counts are valid', () => {
   const html = readHtml('index.html');
   for (const target of GAME_FILES) {
     assert.ok(html.includes(`url: "${target}"`), `index.html missing game URL: ${target}`);
     assert.ok(fs.existsSync(path.join(ROOT, target)), `Missing target HTML file: ${target}`);
   }
-  assert.ok(html.includes('room.html'), 'index.html should reference room.html');
+  assert.ok(html.includes('pages/room.html'), 'index.html should reference pages/room.html');
   assert.ok(html.includes('16 trò chơi'), 'index.html should display 16 trò chơi');
   assert.ok(html.includes('5.000+ Màn Chơi'), 'index.html should display 5.000+ Màn Chơi');
   assert.ok(html.includes('2.000 màn chơi'), 'index.html should describe Arrow Escape with 2.000 màn chơi');
@@ -107,7 +107,7 @@ test('All HTML pages have meta description and favicon, and games + room link ba
 
 test('tailwind.config.js includes new paths, and js/ helpers are syntactically valid', () => {
   const tw = fs.readFileSync(path.join(ROOT, 'tailwind.config.js'), 'utf8');
-  assert.ok(tw.includes('./room.html'), 'tailwind.config.js missing ./room.html');
+  assert.ok(tw.includes('./pages/room.html'), 'tailwind.config.js missing ./pages/room.html');
   assert.ok(tw.includes('./games/*.html'), 'tailwind.config.js missing ./games/*.html');
   assert.ok(tw.includes('./js/*.js'), 'tailwind.config.js missing ./js/*.js');
   assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(ROOT, 'js/cloud-save.js'), 'utf8')), 'js/cloud-save.js syntax error');
@@ -217,13 +217,13 @@ test('classic-animal-matching-game.html: 1000-level grid config, timer pause, an
   }
 });
 
-test('index.html & profile.html: profile nav, hidden widget, and gated admin health link', () => {
+test('index.html & pages/profile.html: profile nav, hidden widget, and gated admin health link', () => {
   const indexHtml = readHtml('index.html');
-  assert.match(indexHtml, /<a\b[^>]*id="profileNavBtn"[^>]*href="profile\.html"/, 'index.html missing #profileNavBtn link to profile.html');
+  assert.match(indexHtml, /<a\b[^>]*id="profileNavBtn"[^>]*href="pages\/profile\.html"/, 'index.html missing #profileNavBtn link to pages/profile.html');
   assert.match(indexHtml, /id="profileAuthDot"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'index.html #profileAuthDot must start hidden');
   assert.match(indexHtml, /hideFloatingWidget:\s*true/, 'index.html must pass hideFloatingWidget: true to CloudSave.init');
-  const profileHtml = readHtml('profile.html');
-  assert.match(profileHtml, /<a\b[^>]*id="profileHealthItem"[^>]*href="game-health\.html"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'profile.html #profileHealthItem must start hidden and link to game-health.html');
+  const profileHtml = readHtml('pages/profile.html');
+  assert.match(profileHtml, /<a\b[^>]*id="profileHealthItem"[^>]*href="game-health\.html"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'pages/profile.html #profileHealthItem must start hidden and link to game-health.html');
 });
 
 test('js/game-health.js: 16 matching games, computeHealth, summarize, and probeAll', async () => {
