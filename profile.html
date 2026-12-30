@@ -101,14 +101,23 @@
     .pf-stat-card { border-radius: 14px; background: var(--play-surface); border: 1px solid var(--play-border); padding: 12px 14px; }
     .pf-stat-label { font-size: 11.5px; color: var(--play-muted); font-weight: 600; }
     .pf-stat-val { font-size: 16px; font-weight: 800; margin-top: 3px; line-height: 1.25; }
-    .pf-chart-box { border-radius: 14px; background: var(--play-surface); border: 1px solid var(--play-border); padding: 14px; }
-    .pf-chart-grid { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 128px; padding-top: 18px; }
-    .pf-chart-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
-    .pf-chart-val { font-size: 10px; font-weight: 700; color: var(--play-muted); line-height: 1; }
-    .pf-chart-bar-wrap { width: 100%; max-width: 28px; flex: 1; display: flex; align-items: flex-end; }
-    .pf-chart-bar { width: 100%; border-radius: 6px 6px 3px 3px; background: var(--play-border); min-height: 4px; transition: height 0.25s ease; }
-    .pf-chart-bar.has-data { background: var(--play-green); }
-    .pf-chart-lbl { font-size: 10.5px; font-weight: 600; color: var(--play-muted); line-height: 1; white-space: nowrap; }
+    .pf-chart-box { border-radius: 16px; background: var(--play-surface); border: 1px solid var(--play-border); padding: 16px 14px 14px; }
+    .pf-chart-stage { position: relative; height: 112px; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; padding: 10px 2px 0; }
+    .pf-chart-midline { position: absolute; left: 0; right: 0; top: 52%; border-top: 1px dashed rgba(148, 163, 184, 0.35); pointer-events: none; }
+    .pf-chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; z-index: 1; }
+    .pf-chart-pair { height: 96px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+    .pf-pill { width: 12px; border-radius: 999px; min-height: 12px; transition: height 0.25s ease; }
+    .pf-pill-you { background: linear-gradient(180deg, #32e5ff 0%, #06b6d4 100%); box-shadow: 0 2px 8px rgba(6, 182, 212, 0.28); }
+    .pf-pill-all { background: linear-gradient(180deg, #a855f7 0%, #6d28d9 100%); box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28); }
+    .pf-chart-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 8px; }
+    .pf-chart-meta-col { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+    .pf-chart-time { font-size: 11px; font-weight: 700; color: #19c7f0; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .pf-chart-day { font-size: 11px; font-weight: 600; color: var(--play-muted); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .pf-chart-legend { display: flex; align-items: center; gap: 16px; margin-top: 12px; font-size: 11.5px; color: var(--play-muted); font-weight: 600; }
+    .pf-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .pf-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+    .pf-dot-you { background: #22d3ee; }
+    .pf-dot-all { background: #9333ea; }
     .pf-info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--play-border); font-size: 13px; }
 
     /* Sync Collapsible Panel */
@@ -314,11 +323,19 @@
 
       <div class="space-y-4 mt-4">
         <div class="pf-chart-box">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <div class="text-xs font-extrabold">Tần suất chơi 7 ngày gần nhất</div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="text-sm font-extrabold">Thời gian chơi hàng ngày</div>
             <div id="playedDetailWeekSummary" class="text-[11px] font-semibold play-muted">0 phút • 0 lượt</div>
           </div>
-          <div id="playedDetailChart" class="pf-chart-grid"></div>
+          <div class="pf-chart-stage">
+            <div class="pf-chart-midline" aria-hidden="true"></div>
+            <div id="playedDetailChart" class="flex items-end justify-between w-full gap-1" style="position:relative;z-index:1;"></div>
+          </div>
+          <div id="playedDetailChartMeta" class="pf-chart-meta"></div>
+          <div class="pf-chart-legend">
+            <span><i class="pf-dot pf-dot-you"></i>Game này</span>
+            <span><i class="pf-dot pf-dot-all"></i>Mọi game</span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -590,13 +607,20 @@
       $("playedDetailWeekSummary").textContent = `${Math.round(weekSec / 60)} phút • ${weekSess} lượt`;
       $("playedDetailVersion").textContent = meta.version || "1.0.0";
       $("playedDetailSize").textContent = meta.size || "—";
-      const maxVal = Math.max(1, ...week.map((d) => Number(d.seconds) || 0));
-      $("playedDetailChart").innerHTML = week.map((d) => {
-        const sec = Number(d.seconds) || 0;
-        const pct = sec > 0 ? Math.max(10, Math.round((sec / maxVal) * 100)) : 4;
-        const lbl = sec > 0 ? (sec >= 60 ? `${Math.round(sec / 60)}p` : `${Math.round(sec)}s`) : "";
-        return `<div class="pf-chart-col" title="${esc(d.date)}: ${esc(window.PlayStats.formatDuration(sec))} (${Number(d.sessions) || 0} lượt)"><span class="pf-chart-val">${esc(lbl)}</span><div class="pf-chart-bar-wrap"><div class="pf-chart-bar${sec > 0 ? " has-data" : ""}" style="height:${pct}%;"></div></div><span class="pf-chart-lbl">${esc(d.label)}</span></div>`;
+      const allStats = window.PlayStats?.getAll?.() || {};
+      const fmtClock = (s) => { const m = Math.floor((Number(s) || 0) / 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+      const enriched = week.map((d) => {
+        const youSec = Number(d.seconds) || 0;
+        const allSec = Object.values(allStats).reduce((sum, entry) => sum + (Number(entry?.daily?.[d.date]?.seconds) || 0), 0);
+        return { ...d, youSec, allSec: Math.max(youSec, allSec), dayNum: String(Number((d.date || "").slice(-2)) || d.label) };
+      });
+      const maxVal = Math.max(60, ...enriched.map((d) => Math.max(d.youSec, d.allSec)));
+      const pillPx = (s) => (s > 0 ? Math.max(16, Math.round((s / maxVal) * 88)) : 12);
+      $("playedDetailChart").innerHTML = enriched.map((d) => {
+        const tip = `${d.date}: ${window.PlayStats.formatDuration(d.youSec)} (${Number(d.sessions) || 0} lượt) • Mọi game: ${window.PlayStats.formatDuration(d.allSec)}`;
+        return `<div class="pf-chart-col" title="${esc(tip)}"><div class="pf-chart-pair"><div class="pf-pill pf-pill-you" style="height:${pillPx(d.youSec)}px;"></div><div class="pf-pill pf-pill-all" style="height:${pillPx(d.allSec)}px;"></div></div></div>`;
       }).join("");
+      $("playedDetailChartMeta").innerHTML = enriched.map((d) => `<div class="pf-chart-meta-col"><span class="pf-chart-time">${esc(fmtClock(d.youSec))}</span><span class="pf-chart-day">${esc(d.dayNum)}</span></div>`).join("");
     }
     function setPlayedView(open, updateHash = true) {
       $("profileMainView").classList.toggle("hidden", open);
