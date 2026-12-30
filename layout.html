@@ -48,6 +48,9 @@
     .ly-row-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; font-weight: 700; line-height: 1.3; }
     .ly-row-desc { font-size: 12px; color: var(--play-muted); line-height: 1.35; margin-top: 2px; }
     .ly-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--play-green-soft); color: var(--play-green); white-space: nowrap; }
+    .ly-badge-new { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
+    .dark .ly-badge-new { background: rgba(96, 165, 250, 0.18); color: #93c5fd; }
+    .ly-summary { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 11px; border-radius: 999px; background: var(--play-surface); color: var(--play-muted); font-size: 12px; font-weight: 700; }
     .ly-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .ly-move { width: 38px; height: 38px; border: 1px solid var(--play-border); border-radius: 10px; background: var(--play-bg); color: var(--play-text); font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; transition: background-color 0.15s ease, opacity 0.15s ease; }
     .ly-move:hover:not(:disabled) { background: var(--play-surface); }
@@ -106,6 +109,7 @@
       <section class="ly-intro">
         <h1>Sắp xếp bố cục</h1>
         <p>Thay đổi vị trí các mục trên trang chủ bằng nút <strong>↑ / ↓</strong> và bật hoặc tắt các bố cục phụ. Thay đổi được lưu tự động trên thiết bị này.</p>
+        <div id="layoutSummary" class="ly-summary"></div>
       </section>
 
       <section class="ly-group">
@@ -119,7 +123,7 @@
       <section class="ly-group">
         <div class="ly-group-head">
           <h2 class="ly-group-title">Các bố cục khác</h2>
-          <span class="ly-group-sub">Có thể bật / tắt</span>
+          <span id="optionalGroupSub" class="ly-group-sub">Có thể bật / tắt</span>
         </div>
         <div id="optionalLayoutList" class="ly-list"></div>
       </section>
@@ -154,7 +158,7 @@
     function rowHtml(item, cfg) {
       const orderIdx = item.orderable ? cfg.order.indexOf(item.id) : -1;
       const hidden = !item.core && cfg.hidden.includes(item.id);
-      const badge = item.core ? '<span class="ly-badge">Luôn bật</span>' : "";
+      const badge = item.core ? '<span class="ly-badge">Luôn bật</span>' : (item.isNew ? '<span class="ly-badge ly-badge-new">Mới</span>' : "");
       const posHtml = item.orderable ? `<span class="ly-order${item.core ? " is-core" : ""}" title="Vị trí hiển thị #${orderIdx + 1}">${orderIdx + 1}</span>` : `<span class="ly-order" title="Cố định dưới tiêu đề">•</span>`;
       const moveBtns = item.orderable
         ? `<button type="button" class="ly-move" data-move="${esc(item.id)}" data-dir="-1" aria-label="Đưa ${esc(item.title)} lên"${orderIdx <= 0 ? " disabled" : ""}>↑</button>
@@ -178,6 +182,11 @@
       const orderedItems = cfg.order.map((id) => byId[id]).filter(Boolean);
       const coreItems = orderedItems.filter((item) => item.core);
       const optItems = [...orderedItems.filter((item) => !item.core), ...LC.CATALOG.filter((item) => !item.orderable)];
+      const optOn = optItems.filter((item) => !cfg.hidden.includes(item.id)).length;
+      const sumEl = document.getElementById("layoutSummary");
+      if (sumEl) sumEl.textContent = `${coreItems.length} chủ chốt · ${optItems.length} bố cục khác (đang bật ${optOn}/${optItems.length})`;
+      const optSub = document.getElementById("optionalGroupSub");
+      if (optSub) optSub.textContent = `Đang bật ${optOn}/${optItems.length} mục`;
       document.getElementById("coreLayoutList").innerHTML = coreItems.map((item) => rowHtml(item, cfg)).join("");
       document.getElementById("optionalLayoutList").innerHTML = optItems.map((item) => rowHtml(item, cfg)).join("");
 

@@ -160,6 +160,57 @@
       <div id="iconShelf" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
     </section>
 
+    <!-- Optional Section: Tiêu điểm hôm nay -->
+    <section id="spotlightSection" class="hidden space-y-3"></section>
+
+    <!-- Optional Section: Phòng chơi trực tiếp -->
+    <section id="quickPlayBannerSection" class="hidden">
+      <a href="room.html" class="flex items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 border play-border transition hover:opacity-95 active:scale-[0.99]" style="background: var(--play-green-soft); text-decoration: none; color: inherit;">
+        <div class="min-w-0 space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wide" style="color: var(--play-green);">Chơi cùng bạn bè</div>
+          <h2 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">Phòng chơi trực tiếp</h2>
+          <p class="text-xs play-muted">Tạo phòng riêng, gửi mã và so tài theo vòng đấu ngay trên trình duyệt.</p>
+        </div>
+        <span class="shrink-0 px-4 h-9 rounded-full play-btn inline-flex items-center justify-center text-xs font-bold whitespace-nowrap">Vào phòng →</span>
+      </a>
+    </section>
+
+    <!-- Optional Section: Chơi gần đây -->
+    <section id="recentlyPlayedSection" class="hidden space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Chơi gần đây</h2>
+        <span class="text-xs font-semibold play-muted">Trên thiết bị này</span>
+      </div>
+      <div id="recentlyPlayedList" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+    <!-- Optional Section: Khám phá theo thể loại -->
+    <section id="categoryChipsSection" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Khám phá theo thể loại</h2>
+        <span class="text-xs font-semibold play-muted">Lọc nhanh</span>
+      </div>
+      <div id="categoryChipsList" class="flex flex-wrap items-center gap-2"></div>
+    </section>
+
+    <!-- Optional Section: Trò chơi mới thêm -->
+    <section id="newArrivalsSection" class="hidden space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Trò chơi mới thêm</h2>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background: var(--play-green-soft); color: var(--play-green);">Mới nhất</span>
+      </div>
+      <div id="newArrivalsList" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+    <!-- Optional Section: Lưới tất cả trò chơi -->
+    <section id="compactGridSection" class="hidden space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Lưới tất cả trò chơi</h2>
+        <span id="compactGridCount" class="text-xs font-semibold play-muted">0 trò chơi</span>
+      </div>
+      <div id="compactGridList" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+    </section>
+
     <!-- Empty Search / All-Hidden State -->
     <div id="emptyState" class="hidden py-16 text-center rounded-2xl play-surface">
       <div id="emptyStateIcon" class="text-3xl mb-2">🔍</div>
@@ -743,6 +794,19 @@
     const getVisibleGames = () => GAMES.filter(g => isVisibleGame(g.id));
     const isLayoutHidden = (id) => (window.LayoutConfig?.isHidden ? window.LayoutConfig.isHidden(id) : false);
     const recentTopRatingsSection = document.getElementById("recentTopRatingsSection");
+    const spotlightSection = document.getElementById("spotlightSection");
+    const quickPlayBannerSection = document.getElementById("quickPlayBannerSection");
+    const recentlyPlayedSection = document.getElementById("recentlyPlayedSection");
+    const recentlyPlayedList = document.getElementById("recentlyPlayedList");
+    const categoryChipsSection = document.getElementById("categoryChipsSection");
+    const categoryChipsList = document.getElementById("categoryChipsList");
+    const newArrivalsSection = document.getElementById("newArrivalsSection");
+    const newArrivalsList = document.getElementById("newArrivalsList");
+    const compactGridSection = document.getElementById("compactGridSection");
+    const compactGridList = document.getElementById("compactGridList");
+    const RECENT_GAMES_KEY = "gamehub_recent_games";
+    const getRecentGames = () => { try { const a = JSON.parse(localStorage.getItem(RECENT_GAMES_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; } catch (_e) { return []; } };
+    const recordRecentGame = (id) => { if (!id) return; try { const next = [id, ...getRecentGames().filter(x => x !== id)].slice(0, 8); localStorage.setItem(RECENT_GAMES_KEY, JSON.stringify(next)); } catch (_e) { /* ignore */ } };
 
     /* ==================== THEME ==================== */
     function initTheme() {
@@ -802,6 +866,12 @@
       promoSection.classList.toggle("hidden", !hasResults || Boolean(q) || isLayoutHidden("promo"));
       chartsSection.classList.toggle("hidden", !hasResults || isLayoutHidden("charts"));
       shelfSection.classList.toggle("hidden", !hasResults || Boolean(q) || isLayoutHidden("shelf"));
+      if (spotlightSection) spotlightSection.classList.toggle("hidden", !hasResults || Boolean(q) || isLayoutHidden("spotlight"));
+      if (quickPlayBannerSection) quickPlayBannerSection.classList.toggle("hidden", allHidden || Boolean(q) || isLayoutHidden("quickPlayBanner"));
+      if (recentlyPlayedSection) recentlyPlayedSection.classList.toggle("hidden", allHidden || Boolean(q) || isLayoutHidden("recentlyPlayed"));
+      if (categoryChipsSection) categoryChipsSection.classList.toggle("hidden", allHidden || isLayoutHidden("categoryChips"));
+      if (newArrivalsSection) newArrivalsSection.classList.toggle("hidden", !hasResults || Boolean(q) || isLayoutHidden("newArrivals"));
+      if (compactGridSection) compactGridSection.classList.toggle("hidden", !hasResults || isLayoutHidden("compactGrid"));
       if (recentTopRatingsSection) recentTopRatingsSection.classList.toggle("hidden", allHidden || isLayoutHidden("recentRatings"));
       if (!currentDetailId && !hiddenNoticeGameId) storeTabsBar.classList.toggle("hidden", isLayoutHidden("categoryTabs"));
       if (!hasResults) return;
@@ -861,8 +931,46 @@
         </button>`;
       }).join("");
 
+      // 4. Optional Sections
+      if (spotlightSection && !spotlightSection.classList.contains("hidden")) {
+        const sg = ranked[0];
+        const sm = getGameMetrics(sg.id);
+        spotlightSection.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-lg sm:text-xl font-bold tracking-tight">Tiêu điểm hôm nay</h2><span class="text-xs font-semibold" style="color: var(--play-green);">Nổi bật</span></div><article data-open="${sg.id}" class="rounded-2xl overflow-hidden border play-border play-surface cursor-pointer grid grid-cols-1 sm:grid-cols-5 transition hover:opacity-95"><div class="sm:col-span-3 aspect-video sm:aspect-auto bg-slate-900 overflow-hidden"><img src="${sg.banner}" alt="${sg.title}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></div><div class="sm:col-span-2 p-4 sm:p-5 flex flex-col justify-between gap-3"><div class="space-y-2"><div class="flex items-center gap-2.5"><img src="${sg.logo}" alt="${sg.title}" loading="lazy" decoding="async" class="w-10 h-10 rounded-xl object-cover border play-border shrink-0" /><div class="min-w-0"><h3 class="text-base font-extrabold leading-snug truncate">${sg.title}</h3><div class="text-xs play-muted truncate">${sg.category} • ${sg.badge} • <span class="text-amber-500 font-bold">${formatRatingBadge(sm)}</span></div></div></div><p class="text-xs play-muted line-clamp-3 leading-relaxed">${sg.description}</p></div><div class="flex items-center gap-2"><a href="${sg.url}" data-play-id="${sg.id}" onclick="event.stopPropagation()" class="play-btn rounded-full px-4 h-9 inline-flex items-center justify-center text-xs font-bold" style="text-decoration:none;">Chơi ngay</a><button type="button" data-open="${sg.id}" class="rounded-full border play-border px-3.5 h-9 text-xs font-bold play-muted hover:opacity-80 cursor-pointer bg-transparent">Chi tiết</button></div></div></article>`;
+      }
+      if (recentlyPlayedList && recentlyPlayedSection && !recentlyPlayedSection.classList.contains("hidden")) {
+        const recentGames = getRecentGames().map(id => visibleGames.find(g => g.id === id)).filter(Boolean);
+        recentlyPlayedList.innerHTML = recentGames.length ? recentGames.map(g => `<button type="button" data-open="${g.id}" class="play-shelf-card text-left group cursor-pointer active:scale-95 transition"><img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-shelf-icon border play-border shadow-xs mb-2 group-hover:shadow-md transition" /><div class="text-xs font-semibold line-clamp-2 leading-snug">${g.title}</div><div class="text-[11px] play-muted mt-0.5 truncate">${g.category}</div></button>`).join("") : `<div class="text-xs play-muted py-3 px-4 rounded-xl play-surface">Mở hoặc chơi một trò chơi để lưu vào danh sách gần đây.</div>`;
+      }
+      if (categoryChipsList && categoryChipsSection && !categoryChipsSection.classList.contains("hidden")) {
+        const counts = new Map();
+        for (const g of visibleGames) if (g.category) counts.set(g.category, (counts.get(g.category) || 0) + 1);
+        const cats = [["Cho bạn", visibleGames.length], ...counts.entries()];
+        categoryChipsList.innerHTML = cats.map(([cat, cnt]) => {
+          const on = cat === activeCategory;
+          return `<button type="button" data-chip-cat="${cat}" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${on ? "text-white border-transparent" : "play-border play-surface play-muted hover:opacity-85"}" style="${on ? "background:var(--play-green);" : ""}">${cat} <span class="opacity-75">(${cnt})</span></button>`;
+        }).join("");
+        categoryChipsList.querySelectorAll("[data-chip-cat]").forEach(btn => {
+          btn.addEventListener("click", () => { activeCategory = btn.dataset.chipCat; renderTabs(); renderStore(); });
+        });
+      }
+      if (newArrivalsList && newArrivalsSection && !newArrivalsSection.classList.contains("hidden")) {
+        const newest = filtered.slice(-6).reverse();
+        newArrivalsList.innerHTML = newest.map(g => `<button type="button" data-open="${g.id}" class="play-shelf-card text-left group cursor-pointer active:scale-95 transition"><div class="relative mb-2"><img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-shelf-icon border play-border shadow-xs group-hover:shadow-md transition" /><span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold text-white" style="background:var(--play-green);">Mới</span></div><div class="text-xs font-semibold line-clamp-2 leading-snug">${g.title}</div><div class="text-[11px] play-muted mt-0.5 truncate">${g.badge}</div></button>`).join("");
+      }
+      if (compactGridList && compactGridSection && !compactGridSection.classList.contains("hidden")) {
+        const cntEl = document.getElementById("compactGridCount");
+        if (cntEl) cntEl.textContent = `${filtered.length} trò chơi`;
+        compactGridList.innerHTML = filtered.map(g => {
+          const m = getGameMetrics(g.id);
+          return `<button type="button" data-open="${g.id}" class="text-left group cursor-pointer active:scale-95 transition min-w-0"><img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="w-full aspect-square rounded-2xl object-cover border play-border shadow-xs mb-1.5 group-hover:shadow-md transition" /><div class="text-xs font-semibold line-clamp-2 leading-snug">${g.title}</div><div class="text-[11px] play-muted mt-0.5 truncate">${m.ratingCount > 0 ? `<span class="inline-flex items-center gap-0.5 text-amber-500 font-bold">${starSvg(true, 11)} ${m.avgRating.toFixed(1)}</span>` : g.category}</div></button>`;
+        }).join("");
+      }
+
       hubStoreView.querySelectorAll("[data-open]").forEach(el => {
         el.addEventListener("click", () => openGameDetail(el.dataset.open));
+      });
+      hubStoreView.querySelectorAll("[data-play-id]").forEach(el => {
+        el.addEventListener("click", () => recordRecentGame(el.dataset.playId));
       });
     }
 
@@ -936,6 +1044,7 @@
       hiddenNoticeGameId = null;
       hiddenGameNotice.classList.add("hidden");
       currentDetailId = g.id;
+      recordRecentGame(g.id);
 
       document.getElementById("detailBreadcrumbCat").textContent = g.category;
       document.getElementById("detailLogo").src = g.logo;
