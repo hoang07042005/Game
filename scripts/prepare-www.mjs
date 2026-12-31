@@ -15,8 +15,4 @@ for (const file of files) {
 for (const dir of dirs) {
   fs.cpSync(path.join(root, dir), path.join(outDir, dir), { recursive: true });
 }
-for (const cssFile of fs.readdirSync(path.join(root, 'styles'))) {
-  if (cssFile.endsWith('.css') && cssFile !== 'input.css') {
-    fs.copyFileSync(path.join(root, 'styles', cssFile), path.join(outDir, 'styles', cssFile));
-  }
-}
+fs.copyFileSync(path.join(root, 'styles', 'tailwind.css'), path.join(outDir, 'styles', 'tailwind.css'));
