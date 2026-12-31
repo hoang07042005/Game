@@ -211,6 +211,30 @@
     .pf-alert-ok { background: var(--ok-bg); color: var(--ok-fg); }
     .pf-alert-warn { background: var(--warn-bg); color: var(--warn-fg); }
     .pf-alert-crit { background: var(--crit-bg); color: var(--crit-fg); }
+    /* Profile Tabs & Personal Info Form */
+    .pf-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--play-border); box-shadow: var(--card-shadow); }
+    .pf-tab { height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--play-muted); font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.15s ease, color 0.15s ease; }
+    .pf-tab:hover { color: var(--play-text); background: var(--play-surface); }
+    .pf-tab.is-active { background: var(--play-green-soft); color: var(--play-green); }
+    .pf-form-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 20px; box-shadow: var(--card-shadow); padding: 18px; }
+    .pf-form-head { margin-bottom: 16px; }
+    .pf-form-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.015em; }
+    .pf-form-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--play-muted); line-height: 1.4; }
+    .pf-form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 540px) { .pf-form-grid { grid-template-columns: 1fr 1fr; } .pf-field-full { grid-column: 1 / -1; } }
+    .pf-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .pf-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pf-label { font-size: 12.5px; font-weight: 700; color: var(--play-text); }
+    .pf-char-count { font-size: 11px; font-weight: 600; color: var(--play-muted); font-variant-numeric: tabular-nums; }
+    .pf-input, .pf-select, .pf-textarea { width: 100%; border: 1px solid var(--play-border); background: var(--play-surface); color: var(--play-text); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 500; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+    .pf-input:focus, .pf-select:focus, .pf-textarea:focus { border-color: var(--play-green); background: var(--card-bg); box-shadow: 0 0 0 3px var(--play-green-soft); }
+    .pf-input[readonly] { opacity: 0.78; cursor: not-allowed; }
+    .pf-textarea { min-height: 92px; resize: vertical; line-height: 1.45; }
+    .pf-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--play-border); flex-wrap: wrap; }
+    .pf-btn-secondary { height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--play-border); background: var(--play-surface); color: var(--play-text); font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color 0.15s ease; }
+    .pf-btn-secondary:hover { background: var(--play-surface-hover); }
+    .pf-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pf-guest-card { text-align: center; padding: 34px 20px; }
     .view-fade { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   </style>
@@ -234,6 +258,11 @@
   </header>
 
   <main class="pf-main view-fade">
+    <nav id="profileTabBar" class="pf-tabs" role="tablist" aria-label="Điều hướng hồ sơ">
+      <button id="tabOverviewBtn" type="button" class="pf-tab is-active" role="tab" aria-selected="true" aria-controls="profileMainView">Tổng quan</button>
+      <button id="tabPersonalBtn" type="button" class="pf-tab" role="tab" aria-selected="false" aria-controls="profilePersonalView">Thông tin cá nhân</button>
+    </nav>
+
     <div id="profileMainView">
     <!-- ==================== HERO ACCOUNT CARD ==================== -->
     <section class="pf-hero">
@@ -473,6 +502,73 @@
       </div>
     </section>
     </div>
+
+    <!-- ==================== PERSONAL INFO TAB VIEW ==================== -->
+    <section id="profilePersonalView" class="hidden view-fade" role="tabpanel" aria-labelledby="tabPersonalBtn">
+      <div id="personalGuestState" class="pf-form-card pf-guest-card">
+        <div class="pf-avatar pf-avatar-guest" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+        <h2 class="pf-form-title" style="margin-top:14px;">Bạn chưa đăng nhập</h2>
+        <p class="pf-form-sub" style="max-width:320px;margin:6px auto 18px;">Đăng nhập tài khoản GameHub để xem và cập nhật thông tin cá nhân của bạn.</p>
+        <button id="personalLoginBtn" type="button" class="play-btn rounded-full px-6 h-10 text-sm font-bold">Đăng nhập / Đăng ký</button>
+      </div>
+
+      <div id="personalFormWrap" class="hidden pf-form-card">
+        <div class="pf-form-head">
+          <h2 class="pf-form-title">Thông tin cá nhân</h2>
+          <p class="pf-form-sub">Cập nhật hồ sơ hiển thị của bạn trên GameHub.</p>
+        </div>
+        <div id="personalFormAlert" class="hidden pf-alert" style="margin-bottom:14px;" role="status" aria-live="polite"></div>
+        <form id="personalInfoForm" novalidate>
+          <div class="pf-form-grid">
+            <div class="pf-field pf-field-full">
+              <label for="pfEmail" class="pf-label">Email</label>
+              <input id="pfEmail" type="email" class="pf-input" readonly aria-readonly="true" placeholder="—" />
+            </div>
+            <div class="pf-field pf-field-full">
+              <div class="pf-label-row">
+                <label for="pfDisplayName" class="pf-label">Tên hiển thị <span style="color:var(--crit-fg);">*</span></label>
+                <span id="pfDisplayNameCount" class="pf-char-count">0/40</span>
+              </div>
+              <input id="pfDisplayName" type="text" class="pf-input" maxlength="40" required placeholder="Nhập tên hiển thị" autocomplete="nickname" />
+            </div>
+            <div class="pf-field">
+              <label for="pfPhone" class="pf-label">Số điện thoại</label>
+              <input id="pfPhone" type="tel" class="pf-input" maxlength="30" placeholder="Ví dụ: 0912 345 678" autocomplete="tel" />
+            </div>
+            <div class="pf-field">
+              <label for="pfBirthday" class="pf-label">Ngày sinh</label>
+              <input id="pfBirthday" type="date" class="pf-input" />
+            </div>
+            <div class="pf-field">
+              <label for="pfGender" class="pf-label">Giới tính</label>
+              <select id="pfGender" class="pf-select">
+                <option value="">Không chia sẻ</option>
+                <option value="male">Nam</option>
+                <option value="female">Nữ</option>
+                <option value="other">Khác</option>
+              </select>
+            </div>
+            <div class="pf-field">
+              <label for="pfLocation" class="pf-label">Khu vực / Địa chỉ</label>
+              <input id="pfLocation" type="text" class="pf-input" maxlength="120" placeholder="Tỉnh / Thành phố" autocomplete="address-level1" />
+            </div>
+            <div class="pf-field pf-field-full">
+              <div class="pf-label-row">
+                <label for="pfBio" class="pf-label">Giới thiệu bản thân</label>
+                <span id="pfBioCount" class="pf-char-count">0/300</span>
+              </div>
+              <textarea id="pfBio" class="pf-textarea" maxlength="300" placeholder="Chia sẻ đôi chút về bạn hoặc tựa game yêu thích..."></textarea>
+            </div>
+          </div>
+          <div class="pf-form-actions">
+            <button id="personalResetBtn" type="button" class="pf-btn-secondary">Đặt lại</button>
+            <button id="personalSaveBtn" type="submit" class="play-btn rounded-full px-6 h-10 text-sm font-bold">Lưu thay đổi</button>
+          </div>
+        </form>
+      </div>
+    </section>
 
     <!-- ==================== GAMES VISIBILITY SUB-VIEW ==================== -->
     <section id="profileGamesView" class="hidden view-fade">
@@ -745,12 +841,44 @@
     /* ==================== AUTH & PROFILE RENDER ==================== */
     let renderSeq = 0;
     let currentIsAdmin = false;
+    let currentUser = null;
+    let currentProfileData = null;
+
+    function updatePersonalCounts() {
+      $("pfDisplayNameCount").textContent = `${($("pfDisplayName").value || "").length}/40`;
+      $("pfBioCount").textContent = `${($("pfBio").value || "").length}/300`;
+    }
+    function setPersonalAlert(msg, kind = "ok") {
+      const el = $("personalFormAlert");
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.className = `pf-alert ${kind === "crit" ? "pf-alert-crit" : kind === "warn" ? "pf-alert-warn" : "pf-alert-ok"}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+    function fillPersonalForm(profile, user) {
+      $("pfEmail").value = profile?.email || user?.email || "";
+      $("pfDisplayName").value = profile?.display_name || user?.email?.split("@")[0] || "";
+      $("pfPhone").value = profile?.phone || "";
+      $("pfBirthday").value = profile?.birthday || "";
+      $("pfGender").value = ["male", "female", "other"].includes(profile?.gender) ? profile.gender : "";
+      $("pfLocation").value = profile?.location || "";
+      $("pfBio").value = profile?.bio || "";
+      updatePersonalCounts();
+    }
+    function syncPersonalAuthUI(user, profile) {
+      const loggedIn = Boolean(user);
+      $("personalGuestState").classList.toggle("hidden", loggedIn);
+      $("personalFormWrap").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) fillPersonalForm(profile, user);
+      else setPersonalAlert("");
+    }
 
     async function renderAccountAndSync(user, isAdmin) {
       const seq = ++renderSeq;
       const loggedIn = Boolean(user);
       const admin = Boolean(loggedIn && isAdmin);
       currentIsAdmin = admin;
+      currentUser = user || null;
 
       $("accountGuestState").classList.toggle("hidden", loggedIn);
       $("accountUserState").classList.toggle("hidden", !loggedIn);
@@ -772,7 +900,9 @@
       const syncInfo = window.CloudSave?.getSyncInfo ? window.CloudSave.getSyncInfo() : null;
 
       if (!loggedIn) {
+        currentProfileData = null;
         $("profileMetaRow").classList.add("hidden");
+        syncPersonalAuthUI(null, null);
         renderSyncPanel(syncInfo, [], false);
         return;
       }
@@ -784,6 +914,7 @@
       $("profileDisplayName").textContent = fallbackName;
       renderAvatar($("profileAvatar"), fallbackName, metaAvatar);
       $("profileEmail").textContent = user.email || "";
+      syncPersonalAuthUI(user, currentProfileData || { display_name: fallbackName, email: user.email || "" });
 
       const badge = $("profileRoleBadge");
       badge.textContent = admin ? "Admin" : "Người chơi";
@@ -795,15 +926,17 @@
       ]);
       if (seq !== renderSeq) return;
 
-      const resolvedName = profile?.display_name || syncInfo?.displayName || fallbackName;
+      currentProfileData = profile || { display_name: syncInfo?.displayName || fallbackName, email: user.email || "" };
+      const resolvedName = currentProfileData.display_name || syncInfo?.displayName || fallbackName;
       $("profileDisplayName").textContent = resolvedName;
-      const resolvedAvatar = profile?.avatar_url || metaAvatar || "";
+      const resolvedAvatar = currentProfileData.avatar_url || metaAvatar || "";
       currentAvatarName = resolvedName;
       currentAvatarVal = resolvedAvatar;
       renderAvatar($("profileAvatar"), resolvedName, resolvedAvatar);
+      syncPersonalAuthUI(user, currentProfileData);
 
-      const lastLoginText = profile?.last_login_at ? `Đăng nhập gần nhất: ${formatRelativeTime(profile.last_login_at)}` : "";
-      const statusText = profile?.status ? `Trạng thái: ${profile.status}` : "";
+      const lastLoginText = currentProfileData.last_login_at ? `Đăng nhập gần nhất: ${formatRelativeTime(currentProfileData.last_login_at)}` : "";
+      const statusText = currentProfileData.status ? `Trạng thái: ${currentProfileData.status}` : "";
       $("profileLastLogin").textContent = lastLoginText;
       $("profileAccountStatus").textContent = statusText;
       $("profileMetaRow").classList.toggle("hidden", !lastLoginText && !statusText);
@@ -859,6 +992,65 @@
     $("profileLoginBtn").addEventListener("click", () => {
       if (window.CloudSave?.openAuthModal) window.CloudSave.openAuthModal();
     });
+    $("personalLoginBtn").addEventListener("click", () => {
+      if (window.CloudSave?.openAuthModal) window.CloudSave.openAuthModal();
+    });
+    $("pfDisplayName").addEventListener("input", updatePersonalCounts);
+    $("pfBio").addEventListener("input", updatePersonalCounts);
+    $("personalResetBtn").addEventListener("click", () => {
+      fillPersonalForm(currentProfileData, currentUser);
+      setPersonalAlert("");
+    });
+    $("personalInfoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.CloudSave?.updateProfile || !currentUser) {
+        setPersonalAlert("Bạn cần đăng nhập để cập nhật thông tin.", "crit");
+        return;
+      }
+      const display_name = $("pfDisplayName").value.trim();
+      const phone = $("pfPhone").value.trim();
+      const birthday = $("pfBirthday").value.trim();
+      const gender = $("pfGender").value;
+      const locationVal = $("pfLocation").value.trim();
+      const bio = $("pfBio").value.trim();
+      if (!display_name) { setPersonalAlert("Vui lòng nhập tên hiển thị.", "crit"); $("pfDisplayName").focus(); return; }
+      if (display_name.length > 40) { setPersonalAlert("Tên hiển thị tối đa 40 ký tự.", "crit"); $("pfDisplayName").focus(); return; }
+      if (phone.length > 30) { setPersonalAlert("Số điện thoại tối đa 30 ký tự.", "crit"); $("pfPhone").focus(); return; }
+      if (birthday && !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) { setPersonalAlert("Ngày sinh không hợp lệ (YYYY-MM-DD).", "crit"); $("pfBirthday").focus(); return; }
+      if (!["", "male", "female", "other"].includes(gender)) { setPersonalAlert("Giới tính không hợp lệ.", "crit"); return; }
+      if (locationVal.length > 120) { setPersonalAlert("Khu vực / Địa chỉ tối đa 120 ký tự.", "crit"); $("pfLocation").focus(); return; }
+      if (bio.length > 300) { setPersonalAlert("Giới thiệu bản thân tối đa 300 ký tự.", "crit"); $("pfBio").focus(); return; }
+
+      const saveBtn = $("personalSaveBtn");
+      const resetBtn = $("personalResetBtn");
+      const origLabel = saveBtn.textContent;
+      saveBtn.disabled = true;
+      resetBtn.disabled = true;
+      saveBtn.textContent = "Đang lưu...";
+      setPersonalAlert("");
+      try {
+        const res = await window.CloudSave.updateProfile({ display_name, phone, birthday, gender, location: locationVal, bio });
+        if (!res?.ok) {
+          setPersonalAlert(res?.error || "Không thể lưu thông tin cá nhân.", "crit");
+          return;
+        }
+        currentProfileData = res.profile || { ...currentProfileData, display_name, phone, birthday, gender, location: locationVal, bio };
+        const nextName = currentProfileData.display_name || display_name;
+        $("profileDisplayName").textContent = nextName;
+        currentAvatarName = nextName;
+        renderAvatar($("profileAvatar"), nextName, currentAvatarVal);
+        fillPersonalForm(currentProfileData, currentUser);
+        const okMsg = res.message || (res.localOnly ? "Đã lưu thông tin cá nhân trên thiết bị này." : "Đã lưu thông tin cá nhân thành công!");
+        setPersonalAlert(okMsg, "ok");
+        toastMsg("Đã cập nhật thông tin cá nhân", "ok");
+      } catch (err) {
+        setPersonalAlert(err?.message || "Đã xảy ra lỗi khi lưu thông tin.", "crit");
+      } finally {
+        saveBtn.disabled = false;
+        resetBtn.disabled = false;
+        saveBtn.textContent = origLabel;
+      }
+    });
 
     $("profileLogoutBtn").addEventListener("click", async () => {
       if (!window.CloudSave?.signOut) return;
@@ -890,13 +1082,42 @@
         });
       });
     }
+    function setTabBarState(activeTab, visible = true) {
+      $("profileTabBar").classList.toggle("hidden", !visible);
+      const isPersonal = activeTab === "personal";
+      $("tabOverviewBtn").classList.toggle("is-active", !isPersonal);
+      $("tabOverviewBtn").setAttribute("aria-selected", String(!isPersonal));
+      $("tabPersonalBtn").classList.toggle("is-active", isPersonal);
+      $("tabPersonalBtn").setAttribute("aria-selected", String(isPersonal));
+    }
+    function setMainTab(tab, updateHash = true) {
+      const isPersonal = tab === "personal";
+      $("profileMainView").classList.toggle("hidden", isPersonal);
+      $("profilePersonalView").classList.toggle("hidden", !isPersonal);
+      $("profileGamesView").classList.add("hidden");
+      $("profilePlayedView").classList.add("hidden");
+      $("profilePlayedDetailView").classList.add("hidden");
+      $("profileAdminStatsView").classList.add("hidden");
+      setTabBarState(isPersonal ? "personal" : "overview", true);
+      if (isPersonal && currentUser && !currentProfileData && window.CloudSave?.getProfile) {
+        window.CloudSave.getProfile().then((p) => {
+          if (p) { currentProfileData = p; syncPersonalAuthUI(currentUser, p); }
+        }).catch(() => {});
+      }
+      if (updateHash) {
+        const target = isPersonal ? "#personal" : location.pathname + location.search;
+        if (isPersonal ? location.hash !== "#personal" : Boolean(location.hash)) history.pushState({}, "", target);
+      }
+    }
     function setGamesView(open, updateHash = true) {
       const show = Boolean(open && currentIsAdmin);
       $("profileMainView").classList.toggle("hidden", show);
+      $("profilePersonalView").classList.add("hidden");
       $("profileGamesView").classList.toggle("hidden", !show);
       $("profilePlayedView").classList.add("hidden");
       $("profilePlayedDetailView").classList.add("hidden");
       $("profileAdminStatsView").classList.add("hidden");
+      setTabBarState("overview", !show);
       if (show) { renderGamesVisibility(); window.scrollTo({ top: 0, behavior: "instant" }); }
       if (updateHash) {
         const target = show ? "#games" : location.pathname + location.search;
@@ -965,10 +1186,12 @@
     }
     function setPlayedView(open, updateHash = true) {
       $("profileMainView").classList.toggle("hidden", open);
+      $("profilePersonalView").classList.add("hidden");
       $("profileGamesView").classList.add("hidden");
       $("profilePlayedView").classList.toggle("hidden", !open);
       $("profilePlayedDetailView").classList.add("hidden");
       $("profileAdminStatsView").classList.add("hidden");
+      setTabBarState("overview", !open);
       if (open) { renderPlayedGames(); window.scrollTo({ top: 0, behavior: "instant" }); }
       if (updateHash) {
         const target = open ? "#played" : location.pathname + location.search;
@@ -979,10 +1202,12 @@
       if (!gameId) { setPlayedView(true, updateHash); return; }
       renderPlayedDetail(gameId);
       $("profileMainView").classList.add("hidden");
+      $("profilePersonalView").classList.add("hidden");
       $("profileGamesView").classList.add("hidden");
       $("profilePlayedView").classList.add("hidden");
       $("profilePlayedDetailView").classList.remove("hidden");
       $("profileAdminStatsView").classList.add("hidden");
+      setTabBarState("overview", false);
       window.scrollTo({ top: 0, behavior: "instant" });
       if (updateHash) {
         const hash = `#played=${encodeURIComponent(gameId)}`;
@@ -1060,10 +1285,12 @@
     function setAdminStatsView(open, updateHash = true) {
       const show = Boolean(open && currentIsAdmin);
       $("profileMainView").classList.toggle("hidden", show);
+      $("profilePersonalView").classList.add("hidden");
       $("profileGamesView").classList.add("hidden");
       $("profilePlayedView").classList.add("hidden");
       $("profilePlayedDetailView").classList.add("hidden");
       $("profileAdminStatsView").classList.toggle("hidden", !show);
+      setTabBarState("overview", !show);
       if (show) { renderAdminStats(); loadAdminCloudCounts(); window.scrollTo({ top: 0, behavior: "instant" }); }
       if (updateHash) {
         const target = show ? "#admin-stats" : location.pathname + location.search;
@@ -1077,18 +1304,18 @@
       if (h === "#played") { setPlayedView(true, false); return; }
       if (h === "#games") { setGamesView(true, false); return; }
       if (h === "#admin-stats") { setAdminStatsView(true, false); return; }
-      $("profileMainView").classList.remove("hidden");
-      $("profileGamesView").classList.add("hidden");
-      $("profilePlayedView").classList.add("hidden");
-      $("profilePlayedDetailView").classList.add("hidden");
-      $("profileAdminStatsView").classList.add("hidden");
+      if (h === "#personal") { setMainTab("personal", false); return; }
+      setMainTab("overview", false);
     }
     $("profileHeaderBackBtn").addEventListener("click", (e) => {
       if (!$("profilePlayedDetailView").classList.contains("hidden")) { e.preventDefault(); setPlayedView(true, true); return; }
       if (!$("profileGamesView").classList.contains("hidden")) { e.preventDefault(); setGamesView(false, true); return; }
       if (!$("profilePlayedView").classList.contains("hidden")) { e.preventDefault(); setPlayedView(false, true); return; }
       if (!$("profileAdminStatsView").classList.contains("hidden")) { e.preventDefault(); setAdminStatsView(false, true); return; }
+      if (!$("profilePersonalView").classList.contains("hidden")) { e.preventDefault(); setMainTab("overview", true); return; }
     });
+    $("tabOverviewBtn").addEventListener("click", () => setMainTab("overview", true));
+    $("tabPersonalBtn").addEventListener("click", () => setMainTab("personal", true));
     $("profileGamesMenuBtn").addEventListener("click", () => setGamesView(true, true));
     $("profileGamesShowAllBtn").addEventListener("click", () => { window.GameVisibility?.resetHiddenGames?.(); renderGamesVisibility(); });
     $("profilePlayedMenuBtn").addEventListener("click", () => setPlayedView(true, true));

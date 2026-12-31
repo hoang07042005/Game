@@ -33,6 +33,26 @@
     .st-btn-primary { border: 0; background: var(--play-green); color: #fff; }
     .st-btn-danger { border: 0; background: var(--crit-bg); color: var(--crit-fg); }
     .st-note { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--play-surface); font-size: 12px; color: var(--play-muted); line-height: 1.5; }
+    .pw-card { margin-top: 22px; padding: 16px; border-radius: 16px; border: 1px solid var(--play-border); background: var(--play-surface); }
+    .pw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .pw-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+    .pw-logged-out { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; background: var(--play-bg); border: 1px solid var(--play-border); }
+    .pw-form { display: grid; gap: 12px; }
+    .pw-field { display: grid; gap: 5px; }
+    .pw-label { font-size: 12.5px; font-weight: 700; color: var(--play-text); }
+    .pw-input-wrap { position: relative; display: flex; align-items: center; }
+    .pw-input { width: 100%; height: 40px; padding: 0 42px 0 12px; border-radius: 10px; border: 1px solid var(--play-border); background: var(--play-bg); color: var(--play-text); font-size: 13.5px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    .pw-input:focus { border-color: var(--play-green); box-shadow: 0 0 0 3px var(--play-green-soft); }
+    .pw-toggle { position: absolute; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--play-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pw-toggle:hover { color: var(--play-text); background: var(--play-surface); }
+    .pw-hint { font-size: 11.5px; color: var(--play-muted); line-height: 1.4; }
+    .pw-msg { display: none; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+    .pw-msg.is-ok { display: block; background: var(--play-green-soft); color: var(--play-green); }
+    .pw-msg.is-err { display: block; background: var(--crit-bg); color: var(--crit-fg); }
+    .pw-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 2px; }
+    .st-btn-primary:hover:not(:disabled) { background: var(--play-green-hover); }
+    .st-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -96,6 +116,53 @@
         </div>
         <button id="resetUiBtn" type="button" class="st-btn st-btn-danger">Đặt lại</button>
       </div>
+    </section>
+
+    <section class="pw-card" id="passwordSection" aria-labelledby="pwHeading">
+      <div class="pw-head">
+        <div>
+          <h2 id="pwHeading">Đổi mật khẩu</h2>
+          <div id="pwUserSub" class="st-sub">Bảo vệ tài khoản GameHub của bạn bằng mật khẩu mạnh.</div>
+        </div>
+      </div>
+
+      <div id="pwLoggedOut" class="pw-logged-out">
+        <div class="st-sub" style="margin:0;">Vui lòng đăng nhập để đổi mật khẩu tài khoản.</div>
+        <button id="pwOpenAuthBtn" type="button" class="st-btn st-btn-primary">Đăng nhập</button>
+      </div>
+
+      <form id="pwForm" class="pw-form hidden" novalidate autocomplete="off">
+        <div id="pwMsg" class="pw-msg" role="status" aria-live="polite"></div>
+
+        <div class="pw-field">
+          <label for="pwCurrent" class="pw-label">Mật khẩu hiện tại</label>
+          <div class="pw-input-wrap">
+            <input id="pwCurrent" type="password" class="pw-input" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" data-pw-toggle="pwCurrent" aria-label="Hiện mật khẩu hiện tại" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <div class="pw-field">
+          <label for="pwNew" class="pw-label">Mật khẩu mới</label>
+          <div class="pw-input-wrap">
+            <input id="pwNew" type="password" class="pw-input" placeholder="Tối thiểu 8 ký tự, gồm chữ và số" autocomplete="new-password" required />
+            <button type="button" class="pw-toggle" data-pw-toggle="pwNew" aria-label="Hiện mật khẩu mới" aria-pressed="false"></button>
+          </div>
+          <div class="pw-hint">Tối thiểu 8 ký tự, có ít nhất 1 chữ cái và 1 chữ số, khác mật khẩu hiện tại.</div>
+        </div>
+
+        <div class="pw-field">
+          <label for="pwConfirm" class="pw-label">Xác nhận mật khẩu mới</label>
+          <div class="pw-input-wrap">
+            <input id="pwConfirm" type="password" class="pw-input" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" required />
+            <button type="button" class="pw-toggle" data-pw-toggle="pwConfirm" aria-label="Hiện xác nhận mật khẩu mới" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <div class="pw-actions">
+          <button id="pwSubmitBtn" type="submit" class="st-btn st-btn-primary">Cập nhật mật khẩu</button>
+        </div>
+      </form>
     </section>
 
     <div class="st-note">
@@ -195,6 +262,95 @@
     });
 
     syncMuteUI();
+
+    const EYE_OPEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+    const EYE_OFF = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+    const pwLoggedOut = document.getElementById("pwLoggedOut");
+    const pwForm = document.getElementById("pwForm");
+    const pwUserSub = document.getElementById("pwUserSub");
+    const pwMsg = document.getElementById("pwMsg");
+    const pwCurrent = document.getElementById("pwCurrent");
+    const pwNew = document.getElementById("pwNew");
+    const pwConfirm = document.getElementById("pwConfirm");
+    const pwSubmitBtn = document.getElementById("pwSubmitBtn");
+
+    function showPwMsg(text, type) {
+      if (!text) { pwMsg.textContent = ""; pwMsg.className = "pw-msg"; return; }
+      pwMsg.textContent = text;
+      pwMsg.className = `pw-msg ${type === "ok" ? "is-ok" : "is-err"}`;
+    }
+
+    function setPwToggleState(btn, input, show) {
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-pressed", String(show));
+      btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
+      const lbl = btn.getAttribute("aria-label") || "";
+      if (lbl) btn.setAttribute("aria-label", show ? lbl.replace(/^Hiện /, "Ẩn ") : lbl.replace(/^Ẩn /, "Hiện "));
+    }
+
+    document.querySelectorAll("[data-pw-toggle]").forEach((btn) => {
+      const input = document.getElementById(btn.getAttribute("data-pw-toggle"));
+      if (!input) return;
+      setPwToggleState(btn, input, false);
+      btn.addEventListener("click", () => setPwToggleState(btn, input, input.type === "password"));
+    });
+
+    function resetPwVisibility() {
+      document.querySelectorAll("[data-pw-toggle]").forEach((btn) => {
+        const input = document.getElementById(btn.getAttribute("data-pw-toggle"));
+        if (input) setPwToggleState(btn, input, false);
+      });
+    }
+
+    function syncPasswordUI(user) {
+      const signedIn = Boolean(user);
+      pwLoggedOut.classList.toggle("hidden", signedIn);
+      pwForm.classList.toggle("hidden", !signedIn);
+      pwUserSub.textContent = signedIn && user.email ? `Tài khoản: ${user.email}` : "Bảo vệ tài khoản GameHub của bạn bằng mật khẩu mạnh.";
+      showPwMsg("", "ok");
+    }
+
+    document.getElementById("pwOpenAuthBtn").addEventListener("click", () => window.CloudSave?.openAuthModal?.());
+
+    pwForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showPwMsg("", "ok");
+      const currentPassword = pwCurrent.value;
+      const newPassword = pwNew.value;
+      const confirmPassword = pwConfirm.value;
+      if (!currentPassword || !newPassword || !confirmPassword) { showPwMsg("Vui lòng nhập đầy đủ cả 3 trường mật khẩu.", "err"); return; }
+      if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) { showPwMsg("Mật khẩu mới cần ít nhất 8 ký tự, gồm cả chữ cái và chữ số.", "err"); return; }
+      if (newPassword === currentPassword) { showPwMsg("Mật khẩu mới phải khác mật khẩu hiện tại.", "err"); return; }
+      if (confirmPassword !== newPassword) { showPwMsg("Xác nhận mật khẩu mới không khớp.", "err"); return; }
+      if (!window.CloudSave?.changePassword) { showPwMsg("Chức năng đổi mật khẩu chưa sẵn sàng. Vui lòng tải lại trang.", "err"); return; }
+      const origLabel = pwSubmitBtn.textContent;
+      pwSubmitBtn.disabled = true;
+      pwSubmitBtn.textContent = "Đang cập nhật...";
+      try {
+        const res = await window.CloudSave.changePassword(currentPassword, newPassword);
+        if (res && res.ok) {
+          pwCurrent.value = "";
+          pwNew.value = "";
+          pwConfirm.value = "";
+          resetPwVisibility();
+          showPwMsg("Đã cập nhật mật khẩu thành công.", "ok");
+          toast("Đã đổi mật khẩu thành công", "ok");
+        } else {
+          showPwMsg((res && res.error) || "Không thể đổi mật khẩu. Vui lòng thử lại.", "err");
+        }
+      } catch (err) {
+        showPwMsg(err?.message || "Đã xảy ra lỗi khi đổi mật khẩu.", "err");
+      } finally {
+        pwSubmitBtn.disabled = false;
+        pwSubmitBtn.textContent = origLabel;
+      }
+    });
+
+    if (window.CloudSave?.init) {
+      CloudSave.init({ gameId: "hub", storageKeys: [], hideFloatingWidget: true, onAuthChange: (user) => syncPasswordUI(user) });
+    } else {
+      syncPasswordUI(window.CloudSave?.getUser?.() || null);
+    }
   </script>
 </body>
 </html>

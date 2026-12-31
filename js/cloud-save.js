@@ -409,46 +409,154 @@
       }
     }
 
+    if (!document.getElementById("csAuthModalStyles")) {
+      const styleEl = document.createElement("style");
+      styleEl.id = "csAuthModalStyles";
+      styleEl.textContent = `
+        #csAuthModal { display:none; position:fixed; inset:0; z-index:10000; background:rgba(15,23,42,0.58); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:16px; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+        html.dark #csAuthModal { background:rgba(2,6,23,0.78); }
+        #csAuthModal .cs-card { width:100%; max-width:410px; max-height:calc(100vh - 32px); overflow-y:auto; background:#ffffff; color:#0f172a; border:1px solid #e2e8f0; border-radius:24px; padding:26px 24px 22px; box-shadow:0 24px 64px rgba(15,23,42,0.22); box-sizing:border-box; animation:csModalIn .2s ease-out; }
+        html.dark #csAuthModal .cs-card { background:linear-gradient(180deg,#0f172a 0%,#0b1222 100%); color:#f8fafc; border-color:rgba(148,163,184,0.2); box-shadow:0 24px 64px rgba(0,0,0,0.58); }
+        @keyframes csModalIn { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+        #csAuthModal .cs-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
+        #csAuthModal .cs-brand { display:flex; align-items:center; gap:12px; }
+        #csAuthModal .cs-badge { width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg,#10b981 0%,#06b6d4 100%); display:flex; align-items:center; justify-content:center; color:#fff; flex-shrink:0; box-shadow:0 8px 20px rgba(16,185,129,0.28); }
+        #csAuthModal .cs-title { margin:0; font-size:18px; font-weight:800; letter-spacing:-0.02em; line-height:1.25; color:#0f172a; }
+        html.dark #csAuthModal .cs-title { color:#f8fafc; }
+        #csAuthModal .cs-sub { margin:3px 0 0; font-size:12.5px; color:#64748b; line-height:1.35; }
+        html.dark #csAuthModal .cs-sub { color:#94a3b8; }
+        #csAuthModal .cs-close { width:34px; height:34px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:background .15s,color .15s,border-color .15s; padding:0; }
+        #csAuthModal .cs-close:hover { background:#f1f5f9; color:#0f172a; border-color:#cbd5e1; }
+        html.dark #csAuthModal .cs-close { border-color:rgba(148,163,184,0.22); background:rgba(30,41,59,0.7); color:#94a3b8; }
+        html.dark #csAuthModal .cs-close:hover { background:#334155; color:#f8fafc; }
+        #csAuthModal .cs-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:14px; background:#f1f5f9; border:1px solid #e2e8f0; margin-bottom:16px; }
+        html.dark #csAuthModal .cs-tabs { background:rgba(30,41,59,0.75); border-color:rgba(148,163,184,0.16); }
+        #csAuthModal .cs-tab { padding:9px 10px; border-radius:10px; border:none; background:transparent; color:#64748b; font-size:13px; font-weight:700; cursor:pointer; transition:background .18s,color .18s,box-shadow .18s; }
+        #csAuthModal .cs-tab.is-active { background:#ffffff; color:#059669; box-shadow:0 2px 8px rgba(15,23,42,0.08); }
+        html.dark #csAuthModal .cs-tab { color:#94a3b8; }
+        html.dark #csAuthModal .cs-tab.is-active { background:linear-gradient(135deg,#10b981,#059669); color:#fff; box-shadow:0 4px 12px rgba(16,185,129,0.3); }
+        #csAuthModal .cs-warn { display:none; font-size:12px; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; padding:9px 12px; border-radius:12px; margin:0 0 14px; line-height:1.4; }
+        html.dark #csAuthModal .cs-warn { color:#fcd34d; background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.32); }
+        #csAuthModal .cs-form { display:flex; flex-direction:column; gap:13px; }
+        #csAuthModal .cs-field { display:flex; flex-direction:column; gap:5px; }
+        #csAuthModal .cs-label-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        #csAuthModal .cs-label { font-size:12.5px; font-weight:700; color:#334155; }
+        html.dark #csAuthModal .cs-label { color:#cbd5e1; }
+        #csAuthModal .cs-input-wrap { position:relative; display:flex; align-items:center; }
+        #csAuthModal .cs-ico { position:absolute; left:12px; color:#94a3b8; display:flex; align-items:center; pointer-events:none; }
+        #csAuthModal .cs-input { width:100%; box-sizing:border-box; padding:10.5px 12px 10.5px 38px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13.5px; outline:none; transition:border-color .15s,box-shadow .15s,background .15s; }
+        #csAuthModal .cs-input::placeholder { color:#94a3b8; }
+        #csAuthModal .cs-input:focus { border-color:#10b981; background:#ffffff; box-shadow:0 0 0 3px rgba(16,185,129,0.18); }
+        #csAuthModal .cs-input.has-toggle { padding-right:40px; }
+        html.dark #csAuthModal .cs-input { border-color:rgba(148,163,184,0.24); background:rgba(15,23,42,0.85); color:#f8fafc; }
+        html.dark #csAuthModal .cs-input::placeholder { color:#64748b; }
+        html.dark #csAuthModal .cs-input:focus { border-color:#34d399; background:#0f172a; box-shadow:0 0 0 3px rgba(16,185,129,0.22); }
+        #csAuthModal .cs-eye { position:absolute; right:8px; width:28px; height:28px; border-radius:8px; background:transparent; border:none; color:#64748b; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; transition:background .15s,color .15s; }
+        #csAuthModal .cs-eye:hover { background:rgba(148,163,184,0.16); color:#0f172a; }
+        html.dark #csAuthModal .cs-eye { color:#94a3b8; }
+        html.dark #csAuthModal .cs-eye:hover { color:#f8fafc; }
+        #csAuthModal .cs-hint { display:none; margin:2px 0 0; font-size:11.5px; color:#64748b; line-height:1.35; }
+        html.dark #csAuthModal .cs-hint { color:#94a3b8; }
+        #csAuthModal .cs-forgot { background:transparent; border:none; color:#0284c7; font-size:12px; font-weight:600; cursor:pointer; padding:0; }
+        #csAuthModal .cs-forgot:hover { text-decoration:underline; }
+        html.dark #csAuthModal .cs-forgot { color:#38bdf8; }
+        #csAuthModal .cs-msg { display:none; margin:2px 0 0; padding:9px 12px; border-radius:11px; font-size:12.5px; font-weight:600; line-height:1.4; border:1px solid transparent; }
+        #csAuthModal .cs-msg.is-info { display:block; color:#0369a1; background:#e0f2fe; border-color:#bae6fd; }
+        #csAuthModal .cs-msg.is-ok { display:block; color:#047857; background:#d1fae5; border-color:#6ee7b7; }
+        #csAuthModal .cs-msg.is-err { display:block; color:#b91c1c; background:#fee2e2; border-color:#fca5a5; }
+        html.dark #csAuthModal .cs-msg.is-info { color:#7dd3fc; background:rgba(14,165,233,0.14); border-color:rgba(56,189,248,0.3); }
+        html.dark #csAuthModal .cs-msg.is-ok { color:#6ee7b7; background:rgba(16,185,129,0.14); border-color:rgba(52,211,153,0.32); }
+        html.dark #csAuthModal .cs-msg.is-err { color:#fca5a5; background:rgba(244,63,94,0.14); border-color:rgba(251,113,133,0.32); }
+        #csAuthModal .cs-submit { width:100%; margin-top:4px; padding:11.5px 14px; border-radius:12px; border:none; background:linear-gradient(135deg,#10b981 0%,#059669 100%); color:#fff; font-weight:800; font-size:14px; cursor:pointer; box-shadow:0 8px 20px rgba(16,185,129,0.28); transition:transform .12s,filter .15s,opacity .15s; }
+        #csAuthModal .cs-submit:hover:not(:disabled) { filter:brightness(1.06); transform:translateY(-1px); }
+        #csAuthModal .cs-submit:active:not(:disabled) { transform:translateY(0); }
+        #csAuthModal .cs-submit:disabled { opacity:0.65; cursor:not-allowed; }
+        #csAuthModal .cs-footer { margin-top:16px; padding-top:14px; border-top:1px solid #e2e8f0; text-align:center; font-size:12.5px; color:#64748b; }
+        html.dark #csAuthModal .cs-footer { border-top-color:rgba(148,163,184,0.16); color:#94a3b8; }
+        #csAuthModal .cs-switch { background:transparent; border:none; color:#059669; font-weight:800; font-size:12.5px; cursor:pointer; padding:0; margin-left:4px; }
+        #csAuthModal .cs-switch:hover { text-decoration:underline; }
+        html.dark #csAuthModal .cs-switch { color:#34d399; }
+        @media (max-width:440px) { #csAuthModal .cs-card { padding:20px 16px 18px; border-radius:20px; } }
+      `;
+      document.head.appendChild(styleEl);
+    }
+
+    const eyeOpenSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const eyeOffSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+
     const modal = document.createElement("div");
     modal.id = "csAuthModal";
-    modal.style.cssText =
-      "display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,0.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "csAuthTitle");
     modal.innerHTML = `
-      <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong style="font-size:16px;">☁️ Tài Khoản Đồng Bộ</strong>
-          <button id="csCloseModal" type="button" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+      <div class="cs-card">
+        <div class="cs-head">
+          <div class="cs-brand">
+            <div class="cs-badge" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="6"/></svg>
+            </div>
+            <div>
+              <h2 id="csAuthTitle" class="cs-title">Đăng nhập GameHub</h2>
+              <p id="csAuthSub" class="cs-sub">Đồng bộ tiến trình chơi và hồ sơ của bạn</p>
+            </div>
+          </div>
+          <button id="csCloseModal" class="cs-close" type="button" aria-label="Đóng">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
-        <p id="csConfigWarn" style="display:none;font-size:12px;color:#fbbf24;background:rgba(245,158,11,0.12);padding:8px 10px;border-radius:10px;margin-bottom:10px;">Chưa điền SUPABASE_URL và SUPABASE_ANON_KEY trong cloud-save.js.</p>
-        <div style="display:flex;gap:6px;margin-bottom:12px;background:#1e293b;padding:4px;border-radius:12px;">
-          <button id="csLoginTabBtn" type="button" style="flex:1;padding:7px;border-radius:9px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">Đăng nhập</button>
-          <button id="csSignupBtn" type="button" style="flex:1;padding:7px;border-radius:9px;border:none;background:transparent;color:#94a3b8;font-weight:700;font-size:13px;cursor:pointer;">Đăng ký</button>
+        <p id="csConfigWarn" class="cs-warn">Chưa cấu hình SUPABASE_URL và SUPABASE_ANON_KEY trong cloud-save.js.</p>
+        <div class="cs-tabs" role="tablist">
+          <button id="csLoginTabBtn" class="cs-tab is-active" type="button" role="tab" aria-selected="true">Đăng nhập</button>
+          <button id="csSignupBtn" class="cs-tab" type="button" role="tab" aria-selected="false">Đăng ký</button>
         </div>
-        <form id="csEmailForm" style="display:flex;flex-direction:column;gap:8px;">
-          <div id="csDisplayNameWrap" style="display:none;">
-            <input id="csDisplayNameInput" type="text" maxlength="40" placeholder="Tên hiển thị (tùy chọn, tối đa 40 ký tự)..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
+        <form id="csEmailForm" class="cs-form" novalidate>
+          <div id="csDisplayNameWrap" class="cs-field" style="display:none;">
+            <label class="cs-label" for="csDisplayNameInput">Tên hiển thị <span style="font-weight:500;opacity:.7;">(tùy chọn)</span></label>
+            <div class="cs-input-wrap">
+              <span class="cs-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
+              <input id="csDisplayNameInput" class="cs-input" type="text" maxlength="40" autocomplete="nickname" placeholder="Tối đa 40 ký tự" />
+            </div>
           </div>
-          <input id="csEmailInput" type="email" required placeholder="Email..." style="padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
-          <div style="position:relative;display:flex;align-items:center;">
-            <input id="csPassInput" type="password" required placeholder="Mật khẩu..." style="width:100%;box-sizing:border-box;padding:9px 36px 9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
-            <button id="csTogglePassBtn" type="button" aria-label="Hiện/ẩn mật khẩu" style="position:absolute;right:8px;background:transparent;border:none;color:#94a3b8;font-size:14px;cursor:pointer;padding:2px 4px;">👁️</button>
+          <div class="cs-field">
+            <label class="cs-label" for="csEmailInput">Email</label>
+            <div class="cs-input-wrap">
+              <span class="cs-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+              <input id="csEmailInput" class="cs-input" type="email" required autocomplete="email" placeholder="ban@example.com" />
+            </div>
           </div>
-          <p id="csPassHint" style="display:none;margin:0;font-size:11px;color:#94a3b8;">Tối thiểu 8 ký tự, gồm ít nhất 1 chữ cái và 1 chữ số.</p>
-          <div id="csPassConfirmWrap" style="display:none;">
-            <input id="csPassConfirmInput" type="password" placeholder="Xác nhận mật khẩu..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
+          <div class="cs-field">
+            <div class="cs-label-row">
+              <label class="cs-label" for="csPassInput">Mật khẩu</label>
+              <button id="csForgotPassBtn" class="cs-forgot" type="button">Quên mật khẩu?</button>
+            </div>
+            <div class="cs-input-wrap">
+              <span class="cs-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <input id="csPassInput" class="cs-input has-toggle" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" />
+              <button id="csTogglePassBtn" class="cs-eye" type="button" aria-label="Hiện/ẩn mật khẩu" aria-pressed="false">${eyeOpenSvg}</button>
+            </div>
+            <p id="csPassHint" class="cs-hint">Tối thiểu 8 ký tự, gồm ít nhất 1 chữ cái và 1 chữ số.</p>
           </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <button id="csForgotPassBtn" type="button" style="background:transparent;border:none;color:#38bdf8;font-size:12px;cursor:pointer;padding:0;">Quên mật khẩu?</button>
+          <div id="csPassConfirmWrap" class="cs-field" style="display:none;">
+            <label class="cs-label" for="csPassConfirmInput">Xác nhận mật khẩu</label>
+            <div class="cs-input-wrap">
+              <span class="cs-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <input id="csPassConfirmInput" class="cs-input has-toggle" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
+            </div>
           </div>
-          <button id="csAuthSubmitBtn" type="submit" style="width:100%;padding:9px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">Đăng nhập</button>
+          <div id="csModalMsg" class="cs-msg" role="status" aria-live="polite"></div>
+          <button id="csAuthSubmitBtn" class="cs-submit" type="submit">Đăng nhập</button>
         </form>
-        <button id="csGoogleBtn" type="button" style="margin-top:10px;width:100%;padding:9px;border-radius:10px;border:1px solid #334155;background:#fff;color:#0f172a;font-weight:800;font-size:13px;cursor:pointer;">G Đăng nhập bằng Google</button>
-        <p id="csModalMsg" style="margin-top:10px;font-size:12px;color:#cbd5e1;min-height:16px;"></p>
+        <div class="cs-footer">
+          <span id="csAuthFooterText">Chưa có tài khoản?</span><button id="csAuthSwitchBtn" class="cs-switch" type="button">Đăng ký</button>
+        </div>
       </div>
     `;
     document.body.appendChild(modal);
 
     const authBtn = document.getElementById("csAuthBtn");
+    const authTitle = document.getElementById("csAuthTitle");
+    const authSub = document.getElementById("csAuthSub");
     const msgEl = document.getElementById("csModalMsg");
     const loginTabBtn = document.getElementById("csLoginTabBtn");
     const signupTabBtn = document.getElementById("csSignupBtn");
@@ -456,49 +564,60 @@
     const displayNameInput = document.getElementById("csDisplayNameInput");
     const emailInput = document.getElementById("csEmailInput");
     const passInput = document.getElementById("csPassInput");
+    const togglePassBtn = document.getElementById("csTogglePassBtn");
     const passHint = document.getElementById("csPassHint");
     const passConfirmWrap = document.getElementById("csPassConfirmWrap");
     const passConfirmInput = document.getElementById("csPassConfirmInput");
     const forgotPassBtn = document.getElementById("csForgotPassBtn");
     const submitBtn = document.getElementById("csAuthSubmitBtn");
-    const googleBtn = document.getElementById("csGoogleBtn");
+    const footerText = document.getElementById("csAuthFooterText");
+    const switchBtn = document.getElementById("csAuthSwitchBtn");
     let authMode = "login";
     let isSubmitting = false;
 
     const setModalMsg = (text, kind) => {
       msgEl.textContent = text || "";
-      msgEl.style.color = kind === "err" ? "#fca5a5" : kind === "ok" ? "#86efac" : "#cbd5e1";
+      msgEl.className = "cs-msg" + (text ? (kind === "err" ? " is-err" : kind === "ok" ? " is-ok" : " is-info") : "");
     };
     const setAuthBusy = (busy, label) => {
       isSubmitting = busy;
       submitBtn.disabled = busy;
       forgotPassBtn.disabled = busy;
-      googleBtn.disabled = busy;
-      submitBtn.style.opacity = busy ? "0.65" : "1";
-      submitBtn.textContent = busy ? (label || "Đang xử lý...") : (authMode === "login" ? "Đăng nhập" : "Đăng ký");
+      switchBtn.disabled = busy;
+      loginTabBtn.disabled = busy;
+      signupTabBtn.disabled = busy;
+      submitBtn.textContent = busy ? (label || "Đang xử lý...") : (authMode === "login" ? "Đăng nhập" : "Tạo tài khoản");
     };
     const setAuthMode = (mode) => {
       authMode = mode === "register" ? "register" : "login";
       const isReg = authMode === "register";
-      loginTabBtn.style.background = isReg ? "transparent" : "#10b981";
-      loginTabBtn.style.color = isReg ? "#94a3b8" : "#fff";
-      signupTabBtn.style.background = isReg ? "#10b981" : "transparent";
-      signupTabBtn.style.color = isReg ? "#fff" : "#94a3b8";
-      displayNameWrap.style.display = isReg ? "block" : "none";
+      loginTabBtn.classList.toggle("is-active", !isReg);
+      loginTabBtn.setAttribute("aria-selected", String(!isReg));
+      signupTabBtn.classList.toggle("is-active", isReg);
+      signupTabBtn.setAttribute("aria-selected", String(isReg));
+      authTitle.textContent = isReg ? "Tạo tài khoản GameHub" : "Đăng nhập GameHub";
+      authSub.textContent = isReg ? "Đăng ký nhanh để lưu và đồng bộ game trên mọi thiết bị" : "Đồng bộ tiến trình chơi và hồ sơ của bạn";
+      displayNameWrap.style.display = isReg ? "flex" : "none";
       passHint.style.display = isReg ? "block" : "none";
-      passConfirmWrap.style.display = isReg ? "block" : "none";
+      passConfirmWrap.style.display = isReg ? "flex" : "none";
       passConfirmInput.required = isReg;
+      passInput.autocomplete = isReg ? "new-password" : "current-password";
       forgotPassBtn.style.display = isReg ? "none" : "inline-block";
-      submitBtn.textContent = isReg ? "Đăng ký" : "Đăng nhập";
+      submitBtn.textContent = isReg ? "Tạo tài khoản" : "Đăng nhập";
+      footerText.textContent = isReg ? "Đã có tài khoản?" : "Chưa có tài khoản?";
+      switchBtn.textContent = isReg ? "Đăng nhập" : "Đăng ký";
       setModalMsg("", "info");
     };
 
     loginTabBtn.onclick = () => { if (!isSubmitting) setAuthMode("login"); };
     signupTabBtn.onclick = () => { if (!isSubmitting) setAuthMode("register"); };
-    document.getElementById("csTogglePassBtn").onclick = () => {
+    switchBtn.onclick = () => { if (!isSubmitting) setAuthMode(authMode === "login" ? "register" : "login"); };
+    togglePassBtn.onclick = () => {
       const show = passInput.type === "password";
       passInput.type = show ? "text" : "password";
       passConfirmInput.type = show ? "text" : "password";
+      togglePassBtn.innerHTML = show ? eyeOffSvg : eyeOpenSvg;
+      togglePassBtn.setAttribute("aria-pressed", String(show));
     };
 
     openAuthModalFn = () => {
@@ -638,28 +757,6 @@
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
         if (error) setModalMsg(formatAuthError(error), "err");
         else setModalMsg("Đã gửi liên kết đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.", "ok");
-      } catch (err) {
-        setModalMsg(formatAuthError(err), "err");
-      } finally {
-        setAuthBusy(false);
-      }
-    };
-
-    googleBtn.onclick = async () => {
-      if (isSubmitting) return;
-      if (LOCAL_ONLY_MODE) {
-        setModalMsg("Đăng nhập Google cần kết nối DB (hiện đang ở chế độ Local).", "info");
-        return;
-      }
-      if (!sb) return;
-      setAuthBusy(true, "Đang xử lý...");
-      setModalMsg("Đang chuyển tới Google...", "info");
-      try {
-        const { error } = await sb.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo: window.location.href },
-        });
-        if (error) setModalMsg(formatAuthError(error), "err");
       } catch (err) {
         setModalMsg(formatAuthError(err), "err");
       } finally {
@@ -1169,8 +1266,30 @@
     });
   }
 
+  const profileExtraKey = (user) => {
+    const k = (user?.id || user?.email || "").toString().trim().toLowerCase();
+    return k ? `gamehub_profile_extra:${k}` : null;
+  };
+  const readProfileExtra = (user) => {
+    const k = profileExtraKey(user);
+    const raw = k ? readJsonLS(k, {}) : {};
+    return {
+      bio: typeof raw?.bio === "string" ? raw.bio : "",
+      phone: typeof raw?.phone === "string" ? raw.phone : "",
+      birthday: typeof raw?.birthday === "string" ? raw.birthday : "",
+      gender: ["male", "female", "other"].includes(raw?.gender) ? raw.gender : "",
+      location: typeof raw?.location === "string" ? raw.location : "",
+    };
+  };
+  const writeProfileExtra = (user, data) => {
+    const k = profileExtraKey(user);
+    if (!k) return;
+    writeJsonLS(k, data);
+  };
+
   async function getProfile() {
     if (!currentUser) return null;
+    const extra = readProfileExtra(currentUser);
     if (LOCAL_ONLY_MODE) {
       const users = readJsonLS(LOCAL_KEYS.users, []);
       const u = users.find((x) => x.id === currentUser.id);
@@ -1180,14 +1299,128 @@
         status: u?.status || "active",
         last_login_at: u?.last_login_at || null,
         created_at: u?.created_at || null,
+        email: u?.email || currentUser.email || "",
+        ...extra,
       };
     }
     if (!sb) return null;
     try {
       const { data, error } = await sb.from("profiles").select("display_name, avatar_url, status, last_login_at, created_at").eq("user_id", currentUser.id).maybeSingle();
-      if (error) return null;
-      return data || null;
+      if (error || !data) {
+        return {
+          display_name: currentDisplayName || currentUser.user_metadata?.display_name || "",
+          avatar_url: currentUser.avatar_url || currentUser.user_metadata?.avatar_url || "",
+          status: "active",
+          last_login_at: null,
+          created_at: currentUser.created_at || null,
+          email: currentUser.email || "",
+          ...extra,
+        };
+      }
+      return { ...data, email: currentUser.email || "", ...extra };
     } catch { return null; }
+  }
+
+  async function updateProfile(patch) {
+    if (!currentUser) return { ok: false, error: "Bạn cần đăng nhập để cập nhật thông tin." };
+    const src = patch && typeof patch === "object" ? patch : {};
+    const curExtra = readProfileExtra(currentUser);
+    const hasName = Object.prototype.hasOwnProperty.call(src, "display_name");
+    let nextName = currentDisplayName || currentUser.user_metadata?.display_name || "";
+    if (hasName) {
+      nextName = typeof src.display_name === "string" ? src.display_name.trim() : "";
+      if (!nextName) return { ok: false, error: "Tên hiển thị không được để trống." };
+      if (nextName.length > 40) return { ok: false, error: "Tên hiển thị tối đa 40 ký tự." };
+    }
+    const nextExtra = { ...curExtra };
+    if (Object.prototype.hasOwnProperty.call(src, "bio")) {
+      const v = typeof src.bio === "string" ? src.bio.trim() : "";
+      if (v.length > 300) return { ok: false, error: "Giới thiệu bản thân tối đa 300 ký tự." };
+      nextExtra.bio = v;
+    }
+    if (Object.prototype.hasOwnProperty.call(src, "phone")) {
+      const v = typeof src.phone === "string" ? src.phone.trim() : "";
+      if (v.length > 30) return { ok: false, error: "Số điện thoại tối đa 30 ký tự." };
+      nextExtra.phone = v;
+    }
+    if (Object.prototype.hasOwnProperty.call(src, "location")) {
+      const v = typeof src.location === "string" ? src.location.trim() : "";
+      if (v.length > 120) return { ok: false, error: "Khu vực / Địa chỉ tối đa 120 ký tự." };
+      nextExtra.location = v;
+    }
+    if (Object.prototype.hasOwnProperty.call(src, "gender")) {
+      const v = typeof src.gender === "string" ? src.gender.trim() : "";
+      if (v && !["male", "female", "other"].includes(v)) return { ok: false, error: "Giới tính không hợp lệ." };
+      nextExtra.gender = v;
+    }
+    if (Object.prototype.hasOwnProperty.call(src, "birthday")) {
+      const v = typeof src.birthday === "string" ? src.birthday.trim() : "";
+      if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { ok: false, error: "Ngày sinh không hợp lệ (YYYY-MM-DD)." };
+      nextExtra.birthday = v;
+    }
+    const hasExtraChange = ["bio", "phone", "birthday", "gender", "location"].some((k) => Object.prototype.hasOwnProperty.call(src, k));
+    if (LOCAL_ONLY_MODE) {
+      if (hasName) {
+        const users = readJsonLS(LOCAL_KEYS.users, []);
+        const idx = users.findIndex((x) => x.id === currentUser.id);
+        if (idx >= 0) { users[idx].display_name = nextName; writeJsonLS(LOCAL_KEYS.users, users); }
+        currentDisplayName = nextName;
+        currentUser = { ...currentUser, user_metadata: { ...(currentUser.user_metadata || {}), display_name: nextName } };
+      }
+      writeProfileExtra(currentUser, nextExtra);
+      if (typeof cfg.onAuthChange === "function") { try { cfg.onAuthChange(currentUser, isAdminUser); } catch {} }
+      return { ok: true, localOnly: true, profile: await getProfile() };
+    }
+    if (!sb) return { ok: false, error: "Chưa cấu hình Supabase." };
+    try {
+      if (hasName) {
+        const { error } = await sb.from("profiles").update({ display_name: nextName }).eq("user_id", currentUser.id);
+        if (error) return { ok: false, error: error.message || "Không thể cập nhật tên hiển thị." };
+        currentDisplayName = nextName;
+        currentUser = { ...currentUser, user_metadata: { ...(currentUser.user_metadata || {}), display_name: nextName } };
+        refreshAuthButton();
+      }
+      writeProfileExtra(currentUser, nextExtra);
+      if (typeof cfg.onAuthChange === "function") { try { cfg.onAuthChange(currentUser, isAdminUser); } catch {} }
+      const message = hasExtraChange ? "Đã lưu hồ sơ (thông tin mở rộng được lưu cục bộ trên thiết bị này)." : undefined;
+      return { ok: true, localOnly: Boolean(hasExtraChange && !hasName), profile: await getProfile(), ...(message ? { message } : {}) };
+    } catch (err) {
+      return { ok: false, error: formatAuthError(err) };
+    }
+  }
+
+  async function changePassword(currentPassword, newPassword) {
+    if (!currentUser) return { error: "Bạn cần đăng nhập để đổi mật khẩu." };
+    const curPass = typeof currentPassword === "string" ? currentPassword : "";
+    const nextPass = typeof newPassword === "string" ? newPassword : "";
+    if (!curPass) return { error: "Vui lòng nhập mật khẩu hiện tại." };
+    if (nextPass.length < 8 || !/[A-Za-z]/.test(nextPass) || !/\d/.test(nextPass))
+      return { error: "Mật khẩu mới phải có ít nhất 8 ký tự, gồm ít nhất 1 chữ cái và 1 chữ số." };
+    if (nextPass === curPass) return { error: "Mật khẩu mới phải khác mật khẩu hiện tại." };
+    if (LOCAL_ONLY_MODE) {
+      const users = readJsonLS(LOCAL_KEYS.users, []);
+      const idx = users.findIndex((x) => x.id === currentUser.id);
+      if (idx < 0 || users[idx].passHash !== hashLocalPass(curPass))
+        return { error: "Mật khẩu hiện tại không đúng." };
+      users[idx].passHash = hashLocalPass(nextPass);
+      writeJsonLS(LOCAL_KEYS.users, users);
+      return { ok: true };
+    }
+    if (!sb) return { error: "Chưa cấu hình Supabase." };
+    const email = (currentUser.email || "").trim();
+    if (!email) return { error: "Không tìm thấy email tài khoản." };
+    try {
+      const { error: reauthErr } = await sb.auth.signInWithPassword({ email, password: curPass });
+      if (reauthErr) {
+        const low = String(reauthErr.message || "").toLowerCase();
+        return { error: low.includes("invalid login credentials") ? "Mật khẩu hiện tại không đúng." : formatAuthError(reauthErr) };
+      }
+      const { error: updErr } = await sb.auth.updateUser({ password: nextPass });
+      if (updErr) return { error: formatAuthError(updErr) };
+      return { ok: true };
+    } catch (err) {
+      return { error: formatAuthError(err) };
+    }
   }
 
   async function updateAvatar(avatarUrl) {
@@ -1515,6 +1748,8 @@
     signOut: async () => { if (LOCAL_ONLY_MODE) { applyLocalSession(null); return null; } return sb ? sb.auth.signOut() : null; },
     getSyncInfo: () => ({ configured: isConfigured(), localOnly: LOCAL_ONLY_MODE, user: currentUser, isAdmin: isAdminUser, displayName: currentDisplayName, lastSyncError: LOCAL_ONLY_MODE ? null : lastSyncError, adminCheckError: LOCAL_ONLY_MODE ? null : adminCheckError }),
     getProfile,
+    updateProfile,
+    changePassword,
     updateAvatar,
     fetchCloudSavesSummary,
     fetchRecentTopRatings,
