@@ -92,21 +92,23 @@
 <body class="h-[100dvh] flex flex-col overflow-hidden">
 
     <!-- FLOATING ZEN APOTHECARY TOP BAR -->
-    <header class="w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-30">
-        <div class="flex items-center gap-2">
-            <a href="../index.html" class="h-9 px-3.5 rounded-full zen-glass text-xs font-extrabold flex items-center transition hover:opacity-90" title="Quay về GameHub">← Hub</a>
-            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full zen-glass text-xs font-extrabold flex items-center gap-1 cursor-pointer" title="Về màn chính">🧪 Trang chính</button>
+    <header class="w-full max-w-4xl mx-auto px-3 sm:px-6 pt-2.5 pb-1 h-12 flex items-center justify-between gap-2 shrink-0 z-30">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <a href="../index.html" class="h-9 px-3 rounded-full zen-glass text-xs font-extrabold flex items-center whitespace-nowrap shrink-0 transition hover:opacity-90" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-2.5 rounded-full zen-glass text-xs font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer" title="Về màn chính">🧪 Menu</button>
         </div>
-        <div class="flex items-center gap-1.5">
-            <div class="h-9 px-3.5 rounded-full zen-glass flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <div class="h-9 px-3 rounded-full zen-glass flex items-center gap-1.5 shrink-0">
                 <span class="text-sm">🪙</span>
                 <span id="coin-display" class="font-lab text-sm font-bold text-amber-300 light-zen:text-amber-600 tabular-nums">200</span>
             </div>
-            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full zen-glass flex items-center justify-center cursor-pointer" title="Sáng / Tối">
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full zen-glass flex items-center justify-center shrink-0 cursor-pointer" title="Sáng / Tối">
                 <span id="icon-sun" class="hidden text-sm">☀️</span>
                 <span id="icon-moon" class="text-sm">🌙</span>
             </button>
-            <button onclick="toggleSound()" class="w-9 h-9 rounded-full zen-glass flex items-center justify-center cursor-pointer" title="Âm thanh">
+            <button onclick="toggleSound()" class="w-9 h-9 rounded-full zen-glass flex items-center justify-center shrink-0 cursor-pointer" title="Âm thanh">
                 <span id="icon-sound-on" class="text-sm">🔊</span>
                 <span id="icon-sound-off" class="hidden text-sm">🔇</span>
             </button>

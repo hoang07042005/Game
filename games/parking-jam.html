@@ -62,20 +62,22 @@
 
     <!-- FLOATING STREET TOP BAR -->
     <header class="w-full max-w-4xl mx-auto px-3 sm:px-6 pt-2.5 pb-1 h-12 flex items-center justify-between gap-2 shrink-0 z-30 pointer-events-none">
-        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
-            <a href="../index.html" class="h-9 px-3 rounded-full bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 text-white text-xs font-extrabold flex items-center transition shadow" title="Quay về GameHub">← Hub</a>
-            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 shadow cursor-pointer" title="Về cổng bãi đỗ">🅿️ Cổng</button>
-            <div class="h-9 px-3 rounded-full bg-amber-400 text-slate-950 font-sign font-bold text-xs flex items-center gap-1 shadow">
+        <div class="flex items-center gap-1.5 min-w-0 pointer-events-auto">
+            <a href="../index.html" class="h-9 px-3 rounded-full bg-slate-950/75 hover:bg-slate-950/90 border border-white/15 text-white text-xs font-extrabold flex items-center whitespace-nowrap shrink-0 transition shadow" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden h-9 px-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0 shadow cursor-pointer" title="Về cổng bãi đỗ">🅿️ Cổng</button>
+        </div>
+        <div class="flex items-center gap-1.5 min-w-0 pointer-events-auto">
+            <div class="h-9 px-2.5 rounded-full bg-amber-400 text-slate-950 font-sign font-bold text-xs flex items-center gap-1 shrink-0 shadow">
                 <span>🪙</span><span id="coin-display" class="tabular-nums">250</span>
             </div>
-            <div id="hud-grid-badge" class="h-9 px-2.5 rounded-full bg-slate-950/75 border border-white/15 text-emerald-300 font-sign font-bold text-xs flex items-center tabular-nums shadow">6×6</div>
+            <div id="hud-grid-badge" class="h-9 px-2.5 rounded-full bg-slate-950/75 border border-white/15 text-emerald-300 font-sign font-bold text-xs flex items-center tabular-nums shrink-0 shadow">6×6</div>
         </div>
-        <div class="flex items-center gap-1.5 pointer-events-auto">
-            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-950/75 border border-white/15 flex items-center justify-center cursor-pointer shadow" title="Đổi ngày / đêm">
+        <div class="flex items-center gap-1.5 shrink-0 pointer-events-auto">
+            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-slate-950/75 border border-white/15 flex items-center justify-center shrink-0 cursor-pointer shadow" title="Đổi ngày / đêm">
                 <span id="icon-sun" class="hidden text-sm">☀️</span>
                 <span id="icon-moon" class="text-sm">🌙</span>
             </button>
-            <button onclick="toggleSound()" class="w-9 h-9 rounded-full bg-slate-950/75 border border-white/15 flex items-center justify-center cursor-pointer shadow" title="Âm thanh">
+            <button onclick="toggleSound()" class="w-9 h-9 rounded-full bg-slate-950/75 border border-white/15 flex items-center justify-center shrink-0 cursor-pointer shadow" title="Âm thanh">
                 <span id="icon-sound-on" class="text-sm">🔊</span>
                 <span id="icon-sound-off" class="hidden text-sm">🔇</span>
             </button>

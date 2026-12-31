@@ -43,7 +43,7 @@
     .menu-topbar { min-height: 44px; flex-shrink: 0; }
     .coin-pill { background: linear-gradient(180deg, #fffdf0 0%, #fff3c4 100%); border: 2px solid #ffd24c; color: #7a4100; box-shadow: inset 0 -2px 0 #e0a300, 0 5px 14px rgba(15,35,70,0.16); }
     .coin-icon { background: radial-gradient(circle at 32% 30%, #fff4a3, #ffb800 62%, #d97706 100%); border: 2px solid #fff6c2; color: #7a4100; animation: coinSpin 3.6s ease-in-out infinite; }
-    .icon-toggle { width: 40px; height: 40px; border-radius: 13px; border: 2px solid #fff; background: rgba(255,255,255,0.95); box-shadow: inset 0 -2px 0 rgba(21,34,56,0.14), 0 5px 12px rgba(15,35,70,0.15); transition: transform 0.12s ease; }
+    .icon-toggle { width: 36px; height: 36px; border-radius: 11px; border: 2px solid #fff; background: rgba(255,255,255,0.95); box-shadow: inset 0 -2px 0 rgba(21,34,56,0.14), 0 5px 12px rgba(15,35,70,0.15); transition: transform 0.12s ease; flex-shrink: 0; }
     .icon-toggle:hover { transform: translateY(-1px); }
     .icon-toggle.is-off { background: rgba(226,232,240,0.85); color: #94a3b8; }
 
@@ -155,15 +155,15 @@
 
   <!-- ==================== MENU OVERLAY ==================== -->
   <section id="menu-overlay" class="absolute inset-0 z-20 flex flex-col justify-between pointer-events-auto" aria-label="Menu chính">
-    <header class="menu-topbar flex items-center justify-between gap-3">
-      <a href="../index.html" class="btn-3d btn-hub" id="btn-back-hub">← Trang Chủ</a>
-      <div class="flex items-center gap-2">
-        <div class="coin-pill inline-flex items-center gap-2 rounded-full py-1 pl-2 px-4 font-disp font-bold text-sm" title="Số Coin hiện có">
+    <header class="menu-topbar flex items-center justify-between gap-2 flex-nowrap">
+      <a href="../index.html" class="btn-3d btn-hub shrink-0 whitespace-nowrap" id="btn-back-hub" style="height:36px;padding:0 14px;font-size:13px;">← Hub</a>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="coin-pill inline-flex items-center gap-1.5 rounded-full py-1 pl-2 px-3 font-disp font-bold text-sm shrink-0 whitespace-nowrap" style="height:36px;" title="Số Coin hiện có">
           <span class="coin-icon w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold">★</span>
           <span id="coin-balance">0</span>
         </div>
-        <button type="button" class="icon-toggle inline-flex items-center justify-center text-lg cursor-pointer" id="btn-sound" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">🔊</button>
-        <button type="button" class="icon-toggle inline-flex items-center justify-center text-lg cursor-pointer" id="btn-vibrate" title="Bật/Tắt rung" aria-label="Bật/Tắt rung">📳</button>
+        <button type="button" class="icon-toggle inline-flex items-center justify-center text-base cursor-pointer" id="btn-sound" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">🔊</button>
+        <button type="button" class="icon-toggle inline-flex items-center justify-center text-base cursor-pointer" id="btn-vibrate" title="Bật/Tắt rung" aria-label="Bật/Tắt rung">📳</button>
       </div>
     </header>
 

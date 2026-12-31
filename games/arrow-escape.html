@@ -187,18 +187,17 @@
   <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
   <header class="sticky top-0 z-30 shrink-0 transition-colors">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <a href="../index.html" class="px-2.5 h-9 flex items-center rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-emerald-300 text-xs font-extrabold transition shrink-0" title="Quay về GameHub">← Hub</a>
-        <button id="mobileGameBackBtn" type="button" class="hidden sm:hidden px-2.5 h-9 items-center gap-1 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-slate-100 text-xs font-extrabold transition shrink-0">← Trang chủ</button>
-        <button id="brandHomeBtn" type="button" class="group flex items-center gap-2.5 min-w-0 text-left px-2.5 py-1.5 rounded-2xl bg-slate-900/75 border border-emerald-400/20 focus:outline-none">
-          <div class="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl overflow-hidden shadow-md ring-1 ring-emerald-400/50 group-hover:scale-105 transition-transform">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+        <a href="../index.html" class="px-2.5 h-9 flex items-center rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-emerald-300 text-xs font-extrabold transition shrink-0 whitespace-nowrap" title="Quay về GameHub">← Hub</a>
+        <button id="mobileGameBackBtn" type="button" class="hidden sm:hidden px-2.5 h-9 items-center gap-1 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-slate-100 text-xs font-extrabold transition shrink-0 whitespace-nowrap">← Bản đồ</button>
+        <button id="brandHomeBtn" type="button" class="group flex items-center gap-2 min-w-0 text-left px-2 h-9 rounded-xl bg-slate-900/75 border border-emerald-400/20 focus:outline-none">
+          <div class="relative w-7 h-7 shrink-0 rounded-lg overflow-hidden shadow-md ring-1 ring-emerald-400/50 group-hover:scale-105 transition-transform">
             <img src="../images/hub/logo-arrow-escape.svg" alt="Arrow Escape" class="w-full h-full object-cover" />
           </div>
           <div class="flex flex-col min-w-0">
-            <span class="text-xs sm:text-sm font-black tracking-wide truncate text-white">ARROW ESCAPE</span>
-            <span class="text-[10px] font-bold text-emerald-300/90 truncate hidden sm:block">Hành Trình 100 Level • Đánh Giá Sao</span>
-            <span class="text-[10px] font-bold text-emerald-300/90 truncate sm:hidden">100 Level</span>
+            <span class="text-xs sm:text-sm font-black tracking-wide truncate text-white leading-tight">ARROW ESCAPE</span>
+            <span class="text-[10px] font-bold text-emerald-300/90 truncate hidden sm:block leading-tight">Hành Trình 100 Level • Đánh Giá Sao</span>
           </div>
         </button>
       </div>
@@ -208,20 +207,20 @@
         <span id="mobileGameHeaderSub" class="text-[10px] font-semibold text-emerald-300/90 truncate">Rừng Xanh Tĩnh Lặng</span>
       </div>
 
-      <div id="headerHomeStats" class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
-        <div id="homeTotalStarsBadge" class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-amber-400/35 text-amber-300 text-[11px] sm:text-xs font-extrabold whitespace-nowrap">⭐ 0 / 6000 Sao</div>
-        <div id="homeCoinBadge" class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-amber-400/25 text-amber-200 text-[11px] sm:text-xs font-extrabold whitespace-nowrap">🪙 100 Vàng</div>
-        <div id="headerLevelStarsBadge" class="px-3 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-400/35 text-emerald-200 text-[11px] sm:text-xs font-extrabold whitespace-nowrap">Sao Level 1: 0 / 60</div>
+      <div id="headerHomeStats" class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 overflow-x-auto">
+        <div id="homeTotalStarsBadge" class="px-2.5 py-1 rounded-full bg-slate-900/80 border border-amber-400/35 text-amber-300 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0">⭐ 0 / 6000 Sao</div>
+        <div id="homeCoinBadge" class="px-2.5 py-1 rounded-full bg-slate-900/80 border border-amber-400/25 text-amber-200 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0">🪙 100 Vàng</div>
+        <div id="headerLevelStarsBadge" class="px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-400/35 text-emerald-200 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0">Sao Level 1: 0 / 60</div>
       </div>
 
       <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
-        <button id="headerHomeBtn" type="button" title="Về Trang Chủ Bản Đồ Level" aria-label="Về Trang Chủ" class="hidden sm:flex px-3 h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-400/40 text-white text-xs font-extrabold transition shadow-sm">
+        <button id="soundToggleBtn" type="button" title="Tắt âm thanh" aria-label="Tắt âm thanh" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-600/50 text-slate-200 hover:text-white transition shadow-sm shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+        <button id="headerHomeBtn" type="button" title="Về Trang Chủ Bản Đồ Level" aria-label="Về Trang Chủ" class="hidden sm:flex px-3 h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-400/40 text-white text-xs font-extrabold transition shadow-sm shrink-0 whitespace-nowrap">
           <span id="headerHomeBtnIcon">🏠</span>
-          <span id="headerHomeBtnText">Trang chủ</span>
+          <span id="headerHomeBtnText">Bản đồ</span>
         </button>
-        <button id="soundToggleBtn" type="button" title="Tắt âm thanh" aria-label="Tắt âm thanh" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-600/50 text-slate-200 hover:text-white transition shadow-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
-        <button id="openLoginModalBtn" type="button" title="Đăng nhập Admin" aria-label="Đăng nhập Admin" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-600/50 text-slate-200 hover:text-white transition shadow-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
-        <button id="logoutAdminBtn" type="button" title="Đăng xuất Admin" aria-label="Đăng xuất Admin" class="hidden w-9 h-9 flex items-center justify-center rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-sm">↪</button>
+        <button id="openLoginModalBtn" type="button" title="Đăng nhập Admin" aria-label="Đăng nhập Admin" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-600/50 text-slate-200 hover:text-white transition shadow-sm shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+        <button id="logoutAdminBtn" type="button" title="Đăng xuất Admin" aria-label="Đăng xuất Admin" class="hidden w-9 h-9 flex items-center justify-center rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-sm shrink-0">↪</button>
       </div>
     </div>
 

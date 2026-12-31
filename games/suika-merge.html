@@ -13,8 +13,15 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: radial-gradient(circle at 15% 15%, #eef7ee 0%, #f8f5e9 52%, #e4f0e3 100%); color: #1e2f23; overflow: hidden; user-select: none; }
-    /* Full-Viewport Japanese Parlor Counter + Bottom Control Dock */
-    .parlor-stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 12px 84px; gap: 10px; }
+    /* Unified Top Header + Parlor Counter + Compact Bottom Dock */
+    .suika-header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 8px 12px 4px; pointer-events: none; }
+    .suika-header-inner { width: 100%; max-width: 480px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; pointer-events: auto; }
+    .suika-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .suika-head-title { font-size: 14px; font-weight: 900; color: #1e2f23; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .suika-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn.h9 { height: 36px; min-width: 36px; padding: 0 11px; flex-shrink: 0; }
+    .btn.icon9 { width: 36px; height: 36px; padding: 0; flex-shrink: 0; }
+    .parlor-stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 56px 12px 76px; gap: 8px; }
     .ticker-row { width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .ticker-pill { background: rgba(255, 255, 255, 0.88); border: 1.5px solid rgba(45, 90, 58, 0.16); border-radius: 999px; padding: 6px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 6px 18px rgba(30, 47, 35, 0.08); backdrop-filter: blur(8px); }
     .hud-lbl { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #4d7c5c; }
@@ -39,7 +46,7 @@
       .ticker-pill { background: rgba(255, 255, 255, 0.96); }
       .bottom-dock { background: rgba(255, 255, 255, 0.98); }
     }
-    .sheet-view { position: fixed; inset: 0; z-index: 30; background: rgba(235, 245, 236, 0.94); backdrop-filter: blur(10px); padding: 18px 16px 96px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .sheet-view { position: fixed; inset: 0; z-index: 30; background: rgba(235, 245, 236, 0.94); backdrop-filter: blur(10px); padding: 62px 16px 86px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .sheet-inner { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 14px; }
     .card { background: #ffffff; border: 1.5px solid rgba(45, 90, 58, 0.14); border-radius: 20px; box-shadow: 0 8px 22px rgba(30, 47, 35, 0.06); }
     .evo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -58,6 +65,21 @@
   </style>
 </head>
 <body>
+  <!-- Unified Single-Row Header -->
+  <header class="suika-header">
+    <div class="suika-header-inner">
+      <div class="suika-head-left">
+        <a href="../index.html" class="btn soft h9" title="Quay về GameHub">← Hub</a>
+        <span class="suika-head-title">🍉 Suika Merge</span>
+      </div>
+      <div class="suika-head-right">
+        <button id="tabGuide" type="button" class="btn soft icon9" title="Hướng dẫn">📖</button>
+        <button id="btnSound" type="button" class="btn soft icon9" title="Âm thanh">🔊</button>
+        <button id="btnRestartTop" type="button" class="btn primary icon9" title="Chơi lại">🔄</button>
+      </div>
+    </div>
+  </header>
+
   <!-- ==================== VIEW 1: FULL-HEIGHT GLASS JAR PARLOR ==================== -->
   <div id="viewPlay" class="parlor-stage">
     <!-- Floating Top Ticker (no bulky header bar!) -->
@@ -149,15 +171,11 @@
 
   <!-- Fixed Bottom Control Dock -->
   <nav class="bottom-dock" aria-label="Điều khiển trò chơi">
-    <a href="../index.html" class="btn soft" title="Về GameHub">←</a>
     <button id="tabPlay" type="button" class="btn active">🎮 Chơi</button>
     <button id="tabEvo" type="button" class="btn">🌿 <span id="evoTabCount">1/16</span></button>
-    <button id="tabGuide" type="button" class="btn">📖</button>
     <span style="width:1px;height:20px;background:rgba(45,90,58,0.16);flex-shrink:0;"></span>
     <button id="btnShake" type="button" class="btn soft" title="Lắc bình">🌀 <span id="shakeCount">2</span></button>
     <button id="btnClearSmall" type="button" class="btn soft" title="Dọn quả nhỏ">✨ <span id="clearCount">1</span></button>
-    <button id="btnSound" type="button" class="btn" title="Âm thanh">🔊</button>
-    <button id="btnRestartTop" type="button" class="btn primary" title="Chơi lại">🔄</button>
   </nav>
 
   <div id="toastBar" style="pointer-events:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:#451a03;box-shadow:0 8px 20px rgba(0,0,0,0.3);opacity:0;transition:opacity .2s ease;"></div>

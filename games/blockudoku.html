@@ -133,29 +133,32 @@
 <body class="h-[100dvh] flex flex-col overflow-hidden">
 
     <!-- MINIMAL IOS TOP BAR -->
-    <header class="w-full max-w-[480px] mx-auto px-4 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 z-20">
-        <div class="flex items-center gap-1.5">
-            <a href="../index.html" class="h-9 px-3 rounded-full ios-card hover:bg-[var(--surface-muted)] text-xs font-bold flex items-center gap-1 transition" title="Quay về GameHub">← Hub</a>
-            <button id="btn-home" onclick="goHome()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Về màn chính">
+    <header class="w-full max-w-[480px] mx-auto px-3 pt-2.5 pb-1 h-12 flex items-center justify-between gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <a href="../index.html" class="h-9 px-3 rounded-full ios-card hover:bg-[var(--surface-muted)] text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition" title="Quay về GameHub">← Hub</a>
+            <button id="btn-home" onclick="goHome()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center shrink-0 transition cursor-pointer" title="Về màn chính">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
         </div>
 
-        <div class="flex items-center gap-1.5">
-            <div class="h-9 px-3 rounded-full ios-card flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <div class="h-9 px-3 rounded-full ios-card flex items-center gap-1.5 shrink-0">
                 <span class="text-sm leading-none">🪙</span>
                 <span id="coin-display" class="text-xs font-extrabold tabular-nums">250</span>
             </div>
-            <button id="btn-nav-restart" onclick="restartCurrentGame()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Chơi lại">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            </button>
-            <button id="btn-theme" onclick="toggleTheme()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Sáng / Tối">
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-theme" onclick="toggleTheme()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center shrink-0 transition cursor-pointer" title="Sáng / Tối">
                 <svg id="icon-sun" class="w-4 h-4 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
                 <svg id="icon-moon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
             </button>
-            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center transition cursor-pointer" title="Âm thanh">
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center shrink-0 transition cursor-pointer" title="Âm thanh">
                 <svg id="icon-sound-on" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 <svg id="icon-sound-off" class="w-4 h-4 text-rose-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+            </button>
+            <button id="btn-nav-restart" onclick="restartCurrentGame()" class="hidden w-9 h-9 rounded-full ios-card hover:bg-[var(--surface-muted)] flex items-center justify-center shrink-0 transition cursor-pointer" title="Chơi lại">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             </button>
         </div>
     </header>

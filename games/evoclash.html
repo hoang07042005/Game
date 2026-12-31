@@ -60,12 +60,13 @@
             border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); position: relative; overflow: hidden;
         }
         .menu-panel { max-width: 520px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-        .menu-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .coin-box { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 14px; background: rgba(15, 18, 28, 0.95); border: 1px solid rgba(251, 191, 36, 0.45); }
-        .coin-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(251, 191, 36, 0.85); font-weight: 700; }
-        .coin-val { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold); line-height: 1; }
-        .top-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .top-pill { padding: 7px 11px; border-radius: 12px; font-size: 12px; }
+        .menu-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; min-height: 44px; }
+        .coin-box { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 12px; background: rgba(15, 18, 28, 0.95); border: 1px solid rgba(251, 191, 36, 0.45); flex-shrink: 0; white-space: nowrap; }
+        .coin-label { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(251, 191, 36, 0.85); font-weight: 700; line-height: 1; }
+        .coin-val { font-family: 'Chakra Petch', sans-serif; font-size: 15px; font-weight: 700; color: var(--gold); line-height: 1; }
+        .top-btns { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
+        .top-pill { height: 36px; padding: 0 10px; border-radius: 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        @media (max-width: 440px) { .menu-panel { padding: 14px; } .coin-label { display: none; } .top-pill { padding: 0 8px; font-size: 11px; } }
         .hero-brand { text-align: center; padding: 4px 0; }
         .hero-kicker { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #fdba74; background: rgba(255, 107, 0, 0.14); border: 1px solid rgba(255, 107, 0, 0.42); margin-bottom: 6px; }
         .hero-title { margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: clamp(30px, 6vw, 44px); font-weight: 700; letter-spacing: 0.02em; background: linear-gradient(90deg, #fde047, #ff6b00, #f43f5e); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -97,7 +98,7 @@
         .hud-lv { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #ff7a18, #e11d48); display: flex; align-items: center; justify-content: center; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 16px; color: #fff; flex-shrink: 0; }
         .hud-name { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 12.5px; color: #fdba74; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 118px; }
         .hud-meta { font-size: 10.5px; color: #cbd5e1; white-space: nowrap; }
-        .hud-mini-btn { padding: 5px 7px; border-radius: 8px; font-size: 12px; border: 1px solid var(--border-dim); background: rgba(30, 36, 52, 0.9); color: #f1f5f9; cursor: pointer; text-decoration: none; line-height: 1; }
+        .hud-mini-btn { height: 32px; padding: 0 8px; border-radius: 8px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--border-dim); background: rgba(30, 36, 52, 0.9); color: #f1f5f9; cursor: pointer; text-decoration: none; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap; }
         .hud-timer { background: var(--panel); border: 1.5px solid #fbbf24; border-radius: 14px; padding: 8px 12px; }
         .hud-tr { position: absolute; top: 10px; right: 10px; width: 158px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 8px 10px; }
         .hud-lb-title { font-family: 'Chakra Petch', sans-serif; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fdba74; margin-bottom: 4px; display: flex; justify-content: space-between; }
@@ -202,18 +203,18 @@
     <div id="mainMenu" class="overlay">
         <div class="panel menu-panel">
             <div class="menu-top">
+                <a href="../index.html" class="btn-glass top-pill">← Hub</a>
                 <div class="coin-box">
-                    <span style="font-size:19px;">🪙</span>
+                    <span style="font-size:16px;">🪙</span>
                     <div>
                         <div class="coin-label">Kho Xu</div>
                         <div id="menuCoins" class="coin-val">0</div>
                     </div>
                 </div>
                 <div class="top-btns">
-                    <a href="../index.html" class="btn-glass top-pill">← Hub</a>
                     <button id="btnDailyReward" type="button" onclick="claimDailyReward()" class="btn-glass top-pill" style="color:#fde68a;">🎁 <span id="dailyRewardText">Điểm danh (+50)</span></button>
-                    <button id="btnToggleFullscreen" type="button" onclick="toggleFullscreen()" class="btn-glass top-pill" title="Toàn màn hình">⛶</button>
                     <button id="btnToggleSound" type="button" onclick="toggleSound()" class="btn-glass top-pill" title="Âm thanh">🔊</button>
+                    <button id="btnToggleFullscreen" type="button" onclick="toggleFullscreen()" class="btn-glass top-pill" title="Toàn màn hình">⛶</button>
                 </div>
             </div>
 
@@ -264,8 +265,8 @@
                         <div id="hudEvoName" class="hud-name">Người Nguyên Thủy</div>
                         <div class="hud-meta">Điểm: <b id="hudScore" style="color:#fff;">0</b> • Hạ: <b id="hudKills" style="color:#fb7185;">0</b></div>
                     </div>
+                    <a href="../index.html" class="hud-mini-btn" title="Về GameHub">← Hub</a>
                     <button id="btnHudFullscreen" type="button" onclick="toggleFullscreen()" class="hud-mini-btn" title="Toàn màn hình">⛶</button>
-                    <a href="../index.html" class="hud-mini-btn" title="Về GameHub">🏠</a>
                 </div>
             </div>
             <div id="lvl36TimerBox" class="hud-timer hidden">

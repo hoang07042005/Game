@@ -52,24 +52,24 @@
 
     <!-- ==================== FLOATING TOP PILL BAR (TRANSPARENT OVERLAY) ==================== -->
     <header class="fixed top-0 inset-x-0 z-30 pointer-events-none">
-        <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 pointer-events-auto">
-                <a href="../index.html" class="glass-pill h-9 px-3.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1 hover:bg-black/60 transition active:scale-95">← Hub</a>
-                <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-md active:scale-95 transition">✕ Thoát</button>
-                <div class="h-9 px-3.5 rounded-full bg-gradient-to-r from-amber-600 to-orange-600 border border-amber-300/40 text-white font-black text-xs tabular-nums flex items-center gap-1.5 shadow-md">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-3 pb-1 min-h-[44px] flex items-center justify-between gap-2 flex-nowrap">
+            <div class="flex items-center gap-2 min-w-0 pointer-events-auto">
+                <a href="../index.html" class="glass-pill h-9 px-3.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0 hover:bg-black/60 transition active:scale-95">← Hub</a>
+                <div class="h-9 px-3 rounded-full bg-gradient-to-r from-amber-600 to-orange-600 border border-amber-300/40 text-white font-black text-xs tabular-nums flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-md">
                     <span>🪙</span><span id="coin-display">200</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 pointer-events-auto">
-                <button onclick="toggleTheme()" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition" title="Đổi nền Sáng / Đêm">
+            <div class="flex items-center gap-1.5 shrink-0 pointer-events-auto">
+                <button onclick="toggleTheme()" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-95 transition" title="Đổi nền Sáng / Đêm">
                     <span id="icon-sun" class="text-sm hidden">☀️</span>
                     <span id="icon-moon" class="text-sm">🌙</span>
                 </button>
-                <button onclick="toggleSound()" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition" title="Âm thanh">
+                <button onclick="toggleSound()" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-95 transition" title="Âm thanh">
                     <span id="icon-sound-on" class="text-sm">🔊</span>
                     <span id="icon-sound-off" class="text-sm hidden">🔇</span>
                 </button>
+                <button id="btn-home" onclick="goHome()" class="hidden h-9 px-3 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0 shadow-md active:scale-95 transition">✕ Thoát</button>
             </div>
         </div>
     </header>

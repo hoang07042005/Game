@@ -21,7 +21,7 @@
   .hub-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#cbd5e1;text-decoration:none;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2);transition:background .15s,color .15s}
   .hub-link:hover{background:rgba(30,41,59,.95);color:#fff}
   #menuOverlay{flex-direction:column;background:radial-gradient(circle at 50% 44%,rgba(16,42,32,.14) 0%,rgba(7,16,13,.66) 100%);padding:12px}
-  .menu-hub-pill{position:fixed;top:14px;left:14px;z-index:25;display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:9999px;font-size:12px;font-weight:700;color:rgba(226,247,236,.92);text-decoration:none;background:rgba(16,38,30,.52);border:1px solid rgba(167,243,208,.24);backdrop-filter:blur(6px);transition:background .15s,color .15s}
+  .menu-hub-pill{position:fixed;top:14px;left:14px;z-index:25;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;color:rgba(226,247,236,.92);text-decoration:none;background:rgba(16,38,30,.52);border:1px solid rgba(167,243,208,.24);backdrop-filter:blur(6px);transition:background .15s,color .15s}
   .menu-hub-pill:hover{background:rgba(24,62,48,.82);color:#fff}
   .gear-btn{position:fixed;top:12px;right:14px;z-index:26;width:46px;height:46px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));transition:transform .25s ease}
   .gear-btn:hover{transform:rotate(42deg) scale(1.06)}
@@ -77,8 +77,8 @@
   .btn-secondary{width:100%;padding:11px 16px;border-radius:12px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.75);color:#e2e8f0;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s}
   .btn-secondary:hover{background:rgba(30,41,59,.95)}
   #hudLayer{position:fixed;inset:0;pointer-events:none;z-index:10}
-  .hud-top-left{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:8px;pointer-events:auto}
-  .hud-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 11px;border-radius:10px;background:rgba(11,16,29,.74);border:1px solid rgba(148,163,184,.22);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}
+  .hud-top-left{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;pointer-events:auto}
+  .hud-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 11px;border-radius:10px;background:rgba(11,16,29,.74);border:1px solid rgba(148,163,184,.22);color:#e2e8f0;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}
   .hud-btn:hover{background:rgba(30,41,59,.92);color:#fff}
   .hud-board{position:absolute;top:12px;right:12px;width:196px;border-radius:14px;padding:9px 10px}
   .board-title{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;display:flex;justify-content:space-between}
@@ -220,7 +220,7 @@
 <div id="deathBanner" class="hidden-ui">Bạn đã bị hạ! Đang xem chiến lợi phẩm...</div>
 
 <div id="menuOverlay" class="overlay active">
-  <a href="../index.html" class="menu-hub-pill hub-link" title="Về GameHub">&lt; Hub</a>
+  <a href="../index.html" class="menu-hub-pill hub-link" title="Về GameHub">← Hub</a>
   <button id="btnSettings" class="gear-btn" type="button" title="Cài đặt" aria-label="Cài đặt">
     <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs><linearGradient id="gearGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9a7ff"/><stop offset="100%" stop-color="#7c4dff"/></linearGradient></defs>

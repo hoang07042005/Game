@@ -34,14 +34,16 @@
     .nav-btn:hover { background: rgba(30, 41, 59, 0.92); border-color: #f59e0b; }
     .nav-btn.active { background: #f59e0b; border-color: #f59e0b; color: #0b0d10; }
     .top-hud { position: fixed; top: 0; left: 0; right: 0; z-index: 25; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-    .top-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; width: 100%; }
+    .top-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; min-height: 44px; width: 100%; }
     .top-hud-row > * { pointer-events: auto; }
     .top-stage-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-    .corner-tl, .corner-tr { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
+    .corner-tl { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+    .corner-tr { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
+    .nav-btn { min-height: 36px; flex-shrink: 0; white-space: nowrap; }
     .corner-br { position: fixed; bottom: 14px; right: 12px; z-index: 25; padding: 7px 11px; text-align: right; max-width: 190px; pointer-events: none; }
-    .score-cluster { display: flex; align-items: center; gap: 11px; padding: 6px 11px; }
+    .score-cluster { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-height: 36px; }
     .stat-k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; white-space: nowrap; }
-    .stat-v { font-size: 16px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
+    .stat-v { font-size: 15px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
     @media (max-width: 767px) {
       .hud-chip, .nav-btn, .armory-drawer, .glass-panel, #gameOverOverlay, #unlockOverlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
       .hud-chip { background: rgba(15, 20, 28, 0.92); }
@@ -51,10 +53,10 @@
     @media (max-width: 639px) {
       .top-hud { padding: 6px 6px; gap: 5px; }
       .corner-tl, .corner-tr { gap: 4px; }
-      .nav-btn { padding: 5px 7px; font-size: 10.5px; border-radius: 9px; gap: 3px; white-space: nowrap; }
-      .score-cluster { gap: 7px; padding: 4px 7px; border-radius: 10px; }
-      .stat-k { font-size: 7.5px; letter-spacing: 0.04em; }
-      .stat-v { font-size: 12.5px; }
+      .nav-btn { min-height: 34px; padding: 4px 7px; font-size: 10.5px; border-radius: 9px; gap: 3px; white-space: nowrap; }
+      .score-cluster { min-height: 34px; gap: 6px; padding: 3px 6px; border-radius: 9px; }
+      .stat-k { font-size: 7px; letter-spacing: 0.03em; }
+      .stat-v { font-size: 12px; }
       .corner-br { max-width: 150px; padding: 5px 9px; bottom: 44px; right: 10px; }
       #hudNextMilestone { display: none; }
       #tapHint { bottom: 10px; font-size: 10px; padding: 4px 10px; }
