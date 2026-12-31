@@ -13,164 +13,198 @@
   <script src="../js/cloud-save.js"></script>
   <style>
     :root { --font-display: 'Fredoka', 'Nunito', 'Segoe UI', system-ui, sans-serif; --font-body: 'Outfit', 'Segoe UI', system-ui, sans-serif; --ink-dark: #152238; --ink-muted: #526582; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body { width: 100%; height: 100dvh; overflow: hidden; font-family: var(--font-body); color: var(--ink-dark); background: linear-gradient(160deg, #5fd4ff 0%, #38a8ff 50%, #2563eb 100%); user-select: none; -webkit-user-select: none; touch-action: none; }
+    #app-stage { position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; }
+    @media (orientation: portrait) {
+      #app-stage { position: fixed; top: 0; left: 0; width: 100dvh; height: 100vw; transform: rotate(90deg) translateY(-100%); transform-origin: top left; }
+    }
     #game-canvas { z-index: 0; cursor: crosshair; }
     .font-disp { font-family: var(--font-display); }
-    .arcade-card { background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 2px solid rgba(255,255,255,0.95); border-radius: 22px; box-shadow: 0 12px 32px rgba(15,35,70,0.22), inset 0 2px 0 rgba(255,255,255,0.95); }
-    .btn-3d { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.02em; border: none; border-radius: 16px; cursor: pointer; text-decoration: none; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,0.22); transition: transform 0.12s cubic-bezier(.34,1.56,.64,1), filter 0.15s ease; overflow: hidden; }
-    .btn-3d::before { content: ''; position: absolute; top: 3px; left: 8%; right: 8%; height: 38%; background: linear-gradient(180deg, rgba(255,255,255,0.52), rgba(255,255,255,0)); border-radius: 999px; pointer-events: none; }
-    .btn-3d:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); filter: brightness(1.05); }
-    .btn-3d:active:not(:disabled) { transform: translateY(3px) scale(0.98); }
+    .arcade-card { background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 2px solid rgba(255,255,255,0.95); border-radius: 20px; box-shadow: 0 10px 28px rgba(15,35,70,0.2), inset 0 2px 0 rgba(255,255,255,0.95); }
+
+    /* 3D Beveled Buttons (box-shadow kept tight so bounding boxes never collide) */
+    .btn-3d { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.02em; line-height: 1.15; white-space: nowrap; border: none; border-radius: 15px; cursor: pointer; text-decoration: none; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,0.22); transition: transform 0.12s ease, filter 0.15s ease; overflow: hidden; }
+    .btn-3d::before { content: ''; position: absolute; top: 3px; left: 8%; right: 8%; height: 36%; background: linear-gradient(180deg, rgba(255,255,255,0.48), rgba(255,255,255,0)); border-radius: 999px; pointer-events: none; }
+    .btn-3d:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-3d:active:not(:disabled) { transform: translateY(2px); }
     .btn-3d:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(0.35); }
-    .btn-play { background: linear-gradient(180deg, #2ef29a 0%, #0ec972 58%, #079c56 100%); box-shadow: 0 7px 0 #046e3d, 0 14px 28px rgba(7,156,86,0.45); font-size: clamp(1.15rem, 2.2vw, 1.5rem); padding: 14px 28px; border-radius: 22px; animation: pulsePlay 2.2s ease-in-out infinite; }
-    .btn-play::after { content: ''; position: absolute; top: -20%; left: -45%; width: 35%; height: 140%; background: linear-gradient(105deg, transparent, rgba(255,255,255,0.5), transparent); transform: skewX(-20deg); animation: sheenSweep 3.2s ease-in-out infinite; }
-    .btn-shop { background: linear-gradient(180deg, #ff79c6 0%, #9b51e0 60%, #722ed1 100%); box-shadow: 0 6px 0 #531dab, 0 12px 22px rgba(114,46,209,0.38); font-size: 1.05rem; padding: 13px 16px; border-radius: 20px; }
-    .btn-blue { background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%); box-shadow: 0 5px 0 #1d4ed8, 0 10px 18px rgba(37,99,235,0.32); padding: 10px 16px; }
-    .btn-gold { background: linear-gradient(180deg, #ffd84d 0%, #ff9900 100%); box-shadow: 0 5px 0 #c76b00, 0 10px 18px rgba(255,153,0,0.35); color: #3d1e00; text-shadow: 0 1px 0 rgba(255,255,255,0.5); padding: 10px 16px; }
-    .btn-mint { background: linear-gradient(180deg, #34d399 0%, #059669 100%); box-shadow: 0 4px 0 #047857; padding: 9px 14px; }
-    .btn-hub { background: rgba(255,255,255,0.94); color: var(--ink-dark); text-shadow: none; border: 2px solid #fff; box-shadow: 0 4px 0 rgba(21,34,56,0.16), 0 8px 18px rgba(15,35,70,0.18); padding: 9px 16px; border-radius: 16px; font-size: 0.92rem; }
+    .btn-play { background: linear-gradient(180deg, #2ef29a 0%, #0ec972 58%, #079c56 100%); box-shadow: inset 0 -4px 0 #046e3d, 0 8px 20px rgba(7,156,86,0.42); font-size: clamp(1.08rem, 2vw, 1.4rem); padding: 13px 24px; border-radius: 18px; }
+    .btn-play::after { content: ''; position: absolute; top: -20%; left: -45%; width: 35%; height: 140%; background: linear-gradient(105deg, transparent, rgba(255,255,255,0.48), transparent); transform: skewX(-20deg); animation: sheenSweep 3.2s ease-in-out infinite; }
+    .btn-shop { background: linear-gradient(180deg, #ff79c6 0%, #9b51e0 60%, #722ed1 100%); box-shadow: inset 0 -4px 0 #531dab, 0 8px 18px rgba(114,46,209,0.34); font-size: 1rem; padding: 12px 16px; border-radius: 18px; }
+    .btn-blue { background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%); box-shadow: inset 0 -3px 0 #1d4ed8, 0 6px 14px rgba(37,99,235,0.28); padding: 10px 14px; }
+    .btn-gold { background: linear-gradient(180deg, #ffd84d 0%, #ff9900 100%); box-shadow: inset 0 -3px 0 #c76b00, 0 6px 14px rgba(255,153,0,0.3); color: #3d1e00; text-shadow: 0 1px 0 rgba(255,255,255,0.5); padding: 10px 14px; }
+    .btn-mint { background: linear-gradient(180deg, #34d399 0%, #059669 100%); box-shadow: inset 0 -3px 0 #047857; padding: 9px 14px; }
+    .btn-hub { background: rgba(255,255,255,0.95); color: var(--ink-dark); text-shadow: none; border: 2px solid #fff; box-shadow: inset 0 -3px 0 rgba(21,34,56,0.14), 0 6px 14px rgba(15,35,70,0.16); padding: 8px 14px; border-radius: 14px; font-size: 0.9rem; }
     .btn-hub::before { display: none; }
-    .coin-pill { background: linear-gradient(180deg, #fffdf0 0%, #fff3c4 100%); border: 2.5px solid #ffd24c; color: #7a4100; box-shadow: 0 4px 0 #e0a300, 0 8px 18px rgba(15,35,70,0.18); }
+
+    /* Top Bar & Menu Layout (strict 2-row flex, zero overlap) */
+    #menu-overlay { height: 100%; overflow: hidden; padding: 12px 18px; gap: 10px; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.04) 0%, rgba(15,38,76,0.34) 100%); }
+    .menu-topbar { min-height: 44px; flex-shrink: 0; }
+    .coin-pill { background: linear-gradient(180deg, #fffdf0 0%, #fff3c4 100%); border: 2px solid #ffd24c; color: #7a4100; box-shadow: inset 0 -2px 0 #e0a300, 0 5px 14px rgba(15,35,70,0.16); }
     .coin-icon { background: radial-gradient(circle at 32% 30%, #fff4a3, #ffb800 62%, #d97706 100%); border: 2px solid #fff6c2; color: #7a4100; animation: coinSpin 3.6s ease-in-out infinite; }
-    .icon-toggle { width: 44px; height: 44px; border-radius: 15px; border: 2px solid #fff; background: rgba(255,255,255,0.94); box-shadow: 0 4px 0 rgba(21,34,56,0.16), 0 8px 16px rgba(15,35,70,0.16); transition: transform 0.12s ease; }
-    .icon-toggle:hover { transform: translateY(-2px); }
-    .icon-toggle.is-off { background: rgba(226,232,240,0.82); color: #94a3b8; }
-    #menu-overlay { background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.04) 0%, rgba(15,38,76,0.34) 100%); padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2.4vw, 32px); }
-    .menu-grid { grid-template-columns: minmax(225px, 0.95fr) minmax(270px, 1.15fr) minmax(225px, 0.95fr); gap: clamp(12px, 2vw, 24px); max-width: 1260px; }
-    .choice-card { background: rgba(241,245,249,0.9); border: 2px solid transparent; border-radius: 14px; transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease; }
-    .choice-card:hover { background: #fff; transform: translateY(-1px); }
-    .choice-card.active { background: linear-gradient(135deg, #e0f5ff 0%, #fff 100%); border-color: #00b8ff; box-shadow: 0 4px 0 rgba(0,184,255,0.35), 0 6px 14px rgba(0,184,255,0.2); }
-    .choice-icon { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(145deg, #fff, #e2e8f0); box-shadow: inset 0 -2px 0 rgba(15,23,42,0.08); }
+    .icon-toggle { width: 40px; height: 40px; border-radius: 13px; border: 2px solid #fff; background: rgba(255,255,255,0.95); box-shadow: inset 0 -2px 0 rgba(21,34,56,0.14), 0 5px 12px rgba(15,35,70,0.15); transition: transform 0.12s ease; }
+    .icon-toggle:hover { transform: translateY(-1px); }
+    .icon-toggle.is-off { background: rgba(226,232,240,0.85); color: #94a3b8; }
+
+    .menu-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.15fr) minmax(220px, 1fr); gap: 16px; align-items: center; max-width: 1180px; width: 100%; margin: 0 auto; overflow: hidden; }
+    .menu-col { display: flex; flex-direction: column; gap: 12px; max-height: 100%; min-height: 0; overflow-y: auto; padding: 2px; }
+    .menu-center { align-items: center; justify-content: center; text-align: center; }
+
+    .choice-card { background: rgba(241,245,249,0.92); border: 2px solid transparent; border-radius: 13px; line-height: 1.2; transition: border-color 0.15s ease, background 0.15s ease; }
+    .choice-card:hover { background: #fff; }
+    .choice-card.active { background: linear-gradient(135deg, #e0f5ff 0%, #fff 100%); border-color: #00b8ff; box-shadow: inset 0 -2px 0 rgba(0,184,255,0.35), 0 4px 10px rgba(0,184,255,0.18); }
+    .choice-icon { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(145deg, #fff, #e2e8f0); }
     .choice-card.active .choice-icon { background: linear-gradient(145deg, #38bdf8, #2563eb); color: #fff; }
-    .map-swatch { width: 34px; height: 34px; border-radius: 12px; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(15,35,70,0.18); }
+    .map-swatch { width: 32px; height: 32px; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15,35,70,0.16); }
     .map-swatch.city { background: linear-gradient(135deg, #38bdf8, #fbbf24); }
     .map-swatch.park { background: linear-gradient(135deg, #34d399, #16a34a); }
     .map-swatch.industrial { background: linear-gradient(135deg, #fb923c, #ef4444); }
-    .game-logo { font-size: clamp(2rem, 4vw, 3.3rem); line-height: 0.96; color: #fff; text-shadow: 0 2px 0 #0284c7, 0 4px 0 #0369a1, 0 6px 0 #1e3a8a, 0 12px 24px rgba(15,23,42,0.45); filter: drop-shadow(0 0 18px rgba(56,189,248,0.55)); }
-    .logo-3d-tag { background: linear-gradient(180deg, #ffdd57 0%, #ff7a00 100%); color: #451a03; font-size: 0.52em; box-shadow: 0 4px 0 #b45309, 0 8px 16px rgba(0,0,0,0.25); text-shadow: none; }
-    .skin-ring-frame { width: clamp(112px, 18vh, 148px); height: clamp(112px, 18vh, 148px); background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(219,234,254,0.75)); border: 3px solid #fff; box-shadow: 0 14px 32px rgba(15,35,70,0.3), 0 0 28px rgba(56,189,248,0.45); transition: transform 0.2s cubic-bezier(.34,1.56,.64,1); }
-    .skin-ring-frame:hover { transform: scale(1.06); }
-    .name-input-wrap { background: rgba(255,255,255,0.94); border: 2.5px solid #fff; box-shadow: 0 4px 0 rgba(21,34,56,0.14), 0 8px 18px rgba(15,35,70,0.16); }
-    .modal-backdrop { background: rgba(15,28,56,0.52); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-    .shop-modal { width: min(860px, 95vw); max-height: 88dvh; animation: popIn 0.22s cubic-bezier(.34,1.56,.64,1); }
-    .shop-tab { border: 2px solid #e2e8f0; background: #f8fafc; color: var(--ink-muted); transition: all 0.15s ease; }
-    .shop-tab.active { background: linear-gradient(180deg, #38bdf8, #2563eb); color: #fff; border-color: #2563eb; box-shadow: 0 4px 0 #1d4ed8; }
-    .shop-grid { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); }
-    .skin-card { background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%); border: 2px solid #e2e8f0; box-shadow: 0 5px 12px rgba(15,35,70,0.08); transition: transform 0.15s ease; }
-    .skin-card:hover { transform: translateY(-2px); }
-    .skin-card.selected { border-color: #10d981; background: linear-gradient(180deg, #ecfdf5 0%, #fff 100%); box-shadow: 0 0 0 3px rgba(16,217,129,0.22); }
-    .skin-card canvas { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); box-shadow: 0 6px 14px rgba(15,23,42,0.28); }
-    .skin-card .btn-3d { width: 100%; font-size: 0.82rem; padding: 8px 10px; border-radius: 12px; }
-    .minimap-shell { width: 128px; height: 128px; background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(186,230,253,0.75)); border: 2.5px solid #fff; box-shadow: 0 8px 22px rgba(15,35,70,0.32); }
-    .timer-pill { background: rgba(255,255,255,0.92); border: 2.5px solid #fff; box-shadow: 0 6px 0 rgba(15,35,70,0.14), 0 10px 22px rgba(15,35,70,0.24); font-size: clamp(1.2rem, 2.5vw, 1.65rem); }
+
+    .game-logo { font-size: clamp(1.85rem, 3.6vw, 3rem); line-height: 1; color: #fff; text-shadow: 0 2px 0 #0284c7, 0 4px 0 #0369a1, 0 6px 0 #1e3a8a, 0 10px 22px rgba(15,23,42,0.42); }
+    .logo-3d-tag { background: linear-gradient(180deg, #ffdd57 0%, #ff7a00 100%); color: #451a03; font-size: 0.52em; box-shadow: inset 0 -3px 0 #b45309; text-shadow: none; }
+    .skin-ring-frame { width: clamp(104px, 17vh, 138px); height: clamp(104px, 17vh, 138px); background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(219,234,254,0.75)); border: 3px solid #fff; box-shadow: 0 10px 26px rgba(15,35,70,0.28), 0 0 22px rgba(56,189,248,0.42); transition: transform 0.2s ease; }
+    .skin-ring-frame:hover { transform: scale(1.04); }
+    .name-input-wrap { background: rgba(255,255,255,0.95); border: 2px solid #fff; box-shadow: inset 0 -2px 0 rgba(21,34,56,0.12), 0 6px 14px rgba(15,35,70,0.14); }
+
+    /* Modals */
+    .modal-backdrop { background: rgba(15,28,56,0.54); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .shop-modal { width: min(860px, 94%); max-height: 90%; display: flex; flex-direction: column; overflow: hidden; animation: popIn 0.2s ease; }
+    .shop-tab { border: 2px solid #e2e8f0; background: #f8fafc; color: var(--ink-muted); line-height: 1.2; white-space: nowrap; transition: all 0.15s ease; }
+    .shop-tab.active { background: linear-gradient(180deg, #38bdf8, #2563eb); color: #fff; border-color: #2563eb; box-shadow: inset 0 -3px 0 #1d4ed8; }
+    .shop-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; align-content: start; }
+    .skin-card { background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%); border: 2px solid #e2e8f0; box-shadow: 0 4px 10px rgba(15,35,70,0.08); line-height: 1.25; }
+    .skin-card.selected { border-color: #10d981; background: linear-gradient(180deg, #ecfdf5 0%, #fff 100%); box-shadow: 0 0 0 2px rgba(16,217,129,0.28); }
+    .skin-card canvas { width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); box-shadow: 0 4px 12px rgba(15,23,42,0.25); }
+    .skin-card .btn-3d { width: 100%; font-size: 0.8rem; padding: 8px 10px; border-radius: 11px; }
+    .gameover-card { max-height: 90%; overflow-y: auto; animation: popIn 0.22s ease; }
+
+    /* HUD */
+    .minimap-shell { width: 108px; height: 108px; background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(186,230,253,0.75)); border: 2.5px solid #fff; box-shadow: 0 6px 18px rgba(15,35,70,0.3); }
+    .level-panel { width: 124px; }
+    .timer-pill { background: rgba(255,255,255,0.92); border: 2px solid #fff; box-shadow: inset 0 -3px 0 rgba(15,35,70,0.12), 0 8px 18px rgba(15,35,70,0.22); font-size: clamp(1.1rem, 2.2vw, 1.5rem); line-height: 1.15; white-space: nowrap; }
     .timer-pill.urgent { background: linear-gradient(180deg, #ff5f56, #dc2626); color: #fff; border-color: #fecaca; animation: urgentPulse 0.65s ease-in-out infinite; }
-    .lb-card { width: 196px; }
-    .lb-row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 5px; font-size: 0.8rem; padding: 3px 6px; border-radius: 8px; font-weight: 600; color: var(--ink-dark); }
+    .lb-card { width: 196px; max-width: 210px; }
+    .lb-row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 5px; font-size: 0.78rem; padding: 3px 6px; border-radius: 8px; font-weight: 600; color: var(--ink-dark); line-height: 1.2; }
     .lb-row.is-player { background: linear-gradient(90deg, #bae6fd, #e0f2fe); color: #0369a1; font-weight: 800; box-shadow: inset 0 0 0 1.5px #38bdf8; }
     .lb-row.pinned { margin-top: 3px; border-top: 1px dashed #cbd5e1; padding-top: 5px; }
     .lb-row:first-child .lb-rank { color: #d97706; }
+
     .float-popup { position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%); font-family: var(--font-display); font-weight: 800; white-space: nowrap; pointer-events: none; animation: floatPop 1.05s cubic-bezier(.22,1,.36,1) forwards; text-shadow: 0 3px 0 rgba(0,0,0,0.25), 0 6px 14px rgba(0,0,0,0.25); }
     .float-popup.score { font-size: 1.35rem; color: #fef08a; }
-    .float-popup.sizeup { font-size: 2.1rem; color: #4ade80; top: 38%; }
-    .float-popup.kill { font-size: 1.95rem; color: #ff6b6b; top: 36%; }
-    #countdown-banner { font-size: clamp(3.5rem, 9vw, 6.5rem); text-shadow: 0 5px 0 #0284c7, 0 10px 0 #1e3a8a, 0 18px 36px rgba(0,0,0,0.45); animation: countPop 0.55s cubic-bezier(.34,1.56,.64,1); }
+    .float-popup.sizeup { font-size: 2.05rem; color: #4ade80; top: 38%; }
+    .float-popup.kill { font-size: 1.9rem; color: #ff6b6b; top: 36%; }
+    #countdown-banner { font-size: clamp(3.2rem, 8.5vw, 6rem); text-shadow: 0 5px 0 #0284c7, 0 10px 0 #1e3a8a, 0 18px 36px rgba(0,0,0,0.45); animation: countPop 0.55s cubic-bezier(.34,1.56,.64,1); }
     #countdown-banner.go { color: #fef08a; text-shadow: 0 5px 0 #d97706, 0 10px 0 #92400e, 0 18px 36px rgba(0,0,0,0.45); }
-    #touch-joystick { width: 112px; height: 112px; margin-left: -56px; margin-top: -56px; border: 3px solid rgba(255,255,255,0.72); background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(56,189,248,0.12)); box-shadow: 0 0 24px rgba(0,184,255,0.35); }
-    #touch-knob { width: 46px; height: 46px; margin-left: -23px; margin-top: -23px; background: radial-gradient(circle at 35% 30%, #fff, #38bdf8); border: 2.5px solid #fff; box-shadow: 0 4px 12px rgba(15,23,42,0.35); }
+    #touch-joystick { width: 110px; height: 110px; margin-left: -55px; margin-top: -55px; border: 3px solid rgba(255,255,255,0.72); background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(56,189,248,0.12)); box-shadow: 0 0 24px rgba(0,184,255,0.35); }
+    #touch-knob { width: 44px; height: 44px; margin-left: -22px; margin-top: -22px; background: radial-gradient(circle at 35% 30%, #fff, #38bdf8); border: 2.5px solid #fff; box-shadow: 0 4px 12px rgba(15,23,42,0.35); }
     .respawn-svg { transform: rotate(-90deg); }
     .respawn-ring-fg { fill: none; stroke: #00b8ff; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 276.46; stroke-dashoffset: 0; transition: stroke-dashoffset 0.25s linear; }
-    .go-rank-badge { background: linear-gradient(180deg, #38bdf8, #2563eb); box-shadow: 0 5px 0 #1d4ed8, 0 10px 20px rgba(37,99,235,0.35); }
-    .go-rank-badge.win { background: linear-gradient(180deg, #ffd84d, #ff8c00); color: #451a03; box-shadow: 0 5px 0 #b45309, 0 10px 24px rgba(255,140,0,0.42); }
-    @keyframes pulsePlay { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+    .go-rank-badge { background: linear-gradient(180deg, #38bdf8, #2563eb); box-shadow: inset 0 -4px 0 #1d4ed8, 0 8px 18px rgba(37,99,235,0.32); }
+    .go-rank-badge.win { background: linear-gradient(180deg, #ffd84d, #ff8c00); color: #451a03; box-shadow: inset 0 -4px 0 #b45309, 0 8px 20px rgba(255,140,0,0.38); }
+
+    /* Keyframes */
     @keyframes sheenSweep { 0%,70% { left: -45%; } 100% { left: 130%; } }
     @keyframes coinSpin { 0%,100% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg); } }
-    @keyframes urgentPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-    @keyframes popIn { 0% { opacity: 0; transform: scale(0.86); } 100% { opacity: 1; transform: scale(1); } }
-    @keyframes countPop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(1.7); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
-    @keyframes floatPop { 0% { opacity: 0; transform: translate(-50%,-30%) scale(0.7); } 20% { opacity: 1; transform: translate(-50%,-60%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%,-175%) scale(0.95); } }
-    @media (max-height: 540px), (max-width: 920px) {
-      #menu-overlay { padding: 8px 12px; }
-      .menu-grid { grid-template-columns: minmax(195px, 1fr) minmax(220px, 1.1fr) minmax(190px, 0.95fr); gap: 10px; }
+    @keyframes urgentPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes countPop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(1.65); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+    @keyframes floatPop { 0% { opacity: 0; transform: translate(-50%,-30%) scale(0.75); } 20% { opacity: 1; transform: translate(-50%,-60%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%,-170%) scale(0.95); } }
+
+    /* Compact Landscape Mobile / Tablet (844x390, 667x375, 1024x600 & auto-rotated portrait) */
+    @media (max-height: 520px), (max-width: 920px), (orientation: portrait) and (max-width: 520px) {
+      #menu-overlay { padding: 6px 12px; gap: 6px; }
+      .menu-topbar { min-height: 36px; }
+      .btn-hub { padding: 6px 12px; font-size: 0.8rem; border-radius: 12px; }
+      .icon-toggle { width: 34px; height: 34px; border-radius: 11px; font-size: 1rem; }
+      .menu-grid { grid-template-columns: minmax(185px, 1fr) minmax(205px, 1.12fr) minmax(185px, 0.95fr); gap: 10px; }
+      .menu-col { gap: 8px; }
+      .arcade-card { border-radius: 15px; }
+      .section-box { padding: 8px 10px; gap: 6px; }
+      .choice-card { padding: 5px 8px; gap: 7px; border-radius: 11px; }
+      .choice-icon, .map-swatch { width: 26px; height: 26px; font-size: 0.9rem; border-radius: 8px; }
       .choice-desc { display: none; }
-      .game-logo { font-size: clamp(1.45rem, 3.2vw, 2.2rem); }
-      .skin-ring-frame { width: 88px; height: 88px; }
-      .btn-play { padding: 10px 20px; font-size: 1.05rem; }
-      .minimap-shell { width: 96px; height: 96px; }
-    }
-    @media (max-width: 700px) and (orientation: portrait) {
-      .menu-grid { grid-template-columns: 1fr; overflow-y: auto; align-content: start; padding-bottom: 16px; }
-      .menu-center { order: -1; }
+      .game-logo { font-size: clamp(1.3rem, 3vw, 1.95rem); }
+      .skin-ring-frame { width: 78px; height: 78px; padding: 4px; }
+      .btn-play { padding: 9px 18px; font-size: 1rem; border-radius: 14px; }
+      .btn-shop { padding: 9px 12px; font-size: 0.9rem; border-radius: 14px; }
+      .stat-item { padding: 5px 8px; }
+      .minimap-shell { width: 84px; height: 84px; }
+      .level-panel { width: 106px; padding: 4px 8px; }
+      .lb-card { width: 164px; padding: 6px 8px; }
+      .lb-row { font-size: 0.72rem; padding: 2px 5px; }
     }
   </style>
 </head>
 <body>
-  <canvas id="game-canvas" class="fixed inset-0 w-full h-full block" aria-label="Vortex City 3D Arena"></canvas>
+  <div id="app-stage">
+  <canvas id="game-canvas" class="absolute inset-0 w-full h-full block" aria-label="Vortex City 3D Arena"></canvas>
 
   <!-- ==================== MENU OVERLAY ==================== -->
-  <section id="menu-overlay" class="fixed inset-0 z-20 flex flex-col justify-between pointer-events-auto" aria-label="Menu chính">
-    <header class="flex items-center justify-between gap-3 shrink-0">
+  <section id="menu-overlay" class="absolute inset-0 z-20 flex flex-col justify-between pointer-events-auto" aria-label="Menu chính">
+    <header class="menu-topbar flex items-center justify-between gap-3">
       <a href="../index.html" class="btn-3d btn-hub" id="btn-back-hub">← Trang Chủ</a>
       <div class="flex items-center gap-2">
-        <div class="coin-pill inline-flex items-center gap-2 rounded-full py-1 pl-2 px-4 font-disp font-bold text-base" title="Số Coin hiện có">
+        <div class="coin-pill inline-flex items-center gap-2 rounded-full py-1 pl-2 px-4 font-disp font-bold text-sm" title="Số Coin hiện có">
           <span class="coin-icon w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold">★</span>
           <span id="coin-balance">0</span>
         </div>
-        <button type="button" class="icon-toggle inline-flex items-center justify-center text-xl cursor-pointer" id="btn-sound" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">🔊</button>
-        <button type="button" class="icon-toggle inline-flex items-center justify-center text-xl cursor-pointer" id="btn-vibrate" title="Bật/Tắt rung" aria-label="Bật/Tắt rung">📳</button>
+        <button type="button" class="icon-toggle inline-flex items-center justify-center text-lg cursor-pointer" id="btn-sound" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">🔊</button>
+        <button type="button" class="icon-toggle inline-flex items-center justify-center text-lg cursor-pointer" id="btn-vibrate" title="Bật/Tắt rung" aria-label="Bật/Tắt rung">📳</button>
       </div>
     </header>
 
-    <main class="menu-grid grid items-center flex-1 min-h-0 w-full mx-auto py-2">
+    <main class="menu-grid">
       <!-- Left Column: Modes & Maps -->
-      <div class="flex flex-col gap-3 min-h-0">
-        <div class="arcade-card p-3 flex flex-col gap-2">
+      <div class="menu-col">
+        <div class="arcade-card section-box p-3 flex flex-col gap-2">
           <div class="font-disp text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">🎮 Chế Độ Chơi</div>
           <div class="flex flex-col gap-2" id="mode-list">
             <button type="button" class="choice-card active flex items-center gap-2 px-3 py-2 cursor-pointer text-left" data-mode="classic">
-              <span class="choice-icon shrink-0 inline-flex items-center justify-center text-lg">⏱️</span>
+              <span class="choice-icon shrink-0 inline-flex items-center justify-center text-base">⏱️</span>
               <span class="flex flex-col min-w-0">
-                <span class="font-disp font-bold text-sm leading-tight text-slate-800">Cổ Điển 2:00</span>
+                <span class="font-disp font-bold text-sm text-slate-800 truncate">Cổ Điển 2:00</span>
                 <span class="choice-desc text-xs text-slate-500 truncate">Đua điểm cao nhất, hồi sinh sau 3s</span>
               </span>
             </button>
             <button type="button" class="choice-card flex items-center gap-2 px-3 py-2 cursor-pointer text-left" data-mode="royale">
-              <span class="choice-icon shrink-0 inline-flex items-center justify-center text-lg">🔥</span>
+              <span class="choice-icon shrink-0 inline-flex items-center justify-center text-base">🔥</span>
               <span class="flex flex-col min-w-0">
-                <span class="font-disp font-bold text-sm leading-tight text-slate-800">Sinh Tồn (BR)</span>
+                <span class="font-disp font-bold text-sm text-slate-800 truncate">Sinh Tồn (BR)</span>
                 <span class="choice-desc text-xs text-slate-500 truncate">Vòng bo thu hẹp, sống sót cuối cùng</span>
               </span>
             </button>
             <button type="button" class="choice-card flex items-center gap-2 px-3 py-2 cursor-pointer text-left" data-mode="solo">
-              <span class="choice-icon shrink-0 inline-flex items-center justify-center text-lg">🧹</span>
+              <span class="choice-icon shrink-0 inline-flex items-center justify-center text-base">🧹</span>
               <span class="flex flex-col min-w-0">
-                <span class="font-disp font-bold text-sm leading-tight text-slate-800">Dọn Sạch (Solo)</span>
+                <span class="font-disp font-bold text-sm text-slate-800 truncate">Dọn Sạch (Solo)</span>
                 <span class="choice-desc text-xs text-slate-500 truncate">Một mình nuốt sạch 100% thành phố</span>
               </span>
             </button>
           </div>
         </div>
 
-        <div class="arcade-card p-3 flex flex-col gap-2">
+        <div class="arcade-card section-box p-3 flex flex-col gap-2">
           <div class="font-disp text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">🗺️ Bản Đồ 3D</div>
           <div class="grid grid-cols-3 gap-2" id="map-list">
             <button type="button" class="choice-card active flex flex-col items-center text-center py-2 px-2 gap-1 cursor-pointer" data-map="city">
-              <span class="map-swatch city inline-flex items-center justify-center text-base">🏙️</span>
-              <span class="font-disp font-bold text-xs text-slate-800">Thành Phố</span>
+              <span class="map-swatch city inline-flex items-center justify-center text-sm">🏙️</span>
+              <span class="font-disp font-bold text-xs text-slate-800 truncate w-full">Thành Phố</span>
             </button>
             <button type="button" class="choice-card flex flex-col items-center text-center py-2 px-2 gap-1 cursor-pointer" data-map="park">
-              <span class="map-swatch park inline-flex items-center justify-center text-base">🌳</span>
-              <span class="font-disp font-bold text-xs text-slate-800">Công Viên</span>
+              <span class="map-swatch park inline-flex items-center justify-center text-sm">🌳</span>
+              <span class="font-disp font-bold text-xs text-slate-800 truncate w-full">Công Viên</span>
             </button>
             <button type="button" class="choice-card flex flex-col items-center text-center py-2 px-2 gap-1 cursor-pointer" data-map="industrial">
-              <span class="map-swatch industrial inline-flex items-center justify-center text-base">🏭</span>
-              <span class="font-disp font-bold text-xs text-slate-800">Khu CN</span>
+              <span class="map-swatch industrial inline-flex items-center justify-center text-sm">🏭</span>
+              <span class="font-disp font-bold text-xs text-slate-800 truncate w-full">Khu CN</span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Center Column: Logo, Skin Preview, Name & Play -->
-      <div class="menu-center flex flex-col items-center justify-center text-center gap-3 min-h-0">
+      <div class="menu-col menu-center">
         <h1 class="game-logo font-disp font-extrabold tracking-wide">
           VORTEX CITY <span class="logo-3d-tag inline-block ml-1 px-2 py-1 rounded-xl">3D</span>
         </h1>
@@ -185,33 +219,33 @@
         <div class="w-full max-w-xs flex flex-col gap-2">
           <div class="name-input-wrap flex items-center rounded-2xl px-3 py-1">
             <span class="mr-2 text-base">👤</span>
-            <input type="text" id="player-name-input" maxlength="14" placeholder="Nhập tên của bạn..." value="Player" autocomplete="off" class="w-full border-0 focus:outline-none bg-transparent font-disp text-base font-bold text-slate-800 py-1">
+            <input type="text" id="player-name-input" maxlength="14" placeholder="Nhập tên của bạn..." value="Player" autocomplete="off" class="w-full border-0 focus:outline-none bg-transparent font-disp text-sm font-bold text-slate-800 py-1">
           </div>
           <button type="button" class="btn-3d btn-play w-full" id="btn-play">▶ CHƠI NGAY</button>
         </div>
       </div>
 
       <!-- Right Column: Skin Shop & Stats -->
-      <div class="flex flex-col gap-3 min-h-0">
+      <div class="menu-col">
         <button type="button" class="btn-3d btn-shop w-full" id="btn-open-shop">
           <span>🎨 KHO SKIN</span>
           <span class="bg-white/20 border border-white/30 px-2 py-1 rounded-full text-xs font-bold" id="skin-count-badge">1/13</span>
         </button>
 
-        <div class="arcade-card p-3 flex flex-col gap-2">
+        <div class="arcade-card section-box p-3 flex flex-col gap-2">
           <div class="font-disp text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">🏆 Thành Tích Cá Nhân</div>
           <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 border border-white">
+            <div class="stat-item flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 border border-white">
               <span class="text-xs font-semibold text-slate-500">⭐ Điểm cao nhất</span>
-              <span class="font-disp font-bold text-base text-slate-800" id="stat-best-score">0</span>
+              <span class="font-disp font-bold text-sm text-slate-800" id="stat-best-score">0</span>
             </div>
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 border border-white">
+            <div class="stat-item flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 border border-white">
               <span class="text-xs font-semibold text-slate-500">👑 Tổng trận thắng</span>
-              <span class="font-disp font-bold text-base text-slate-800" id="stat-wins">0</span>
+              <span class="font-disp font-bold text-sm text-slate-800" id="stat-wins">0</span>
             </div>
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 border border-white">
+            <div class="stat-item flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 border border-white">
               <span class="text-xs font-semibold text-slate-500">🌀 Vật thể đã nuốt</span>
-              <span class="font-disp font-bold text-base text-slate-800" id="stat-total-eaten">0</span>
+              <span class="font-disp font-bold text-sm text-slate-800" id="stat-total-eaten">0</span>
             </div>
           </div>
         </div>
@@ -220,37 +254,37 @@
   </section>
 
   <!-- ==================== SKIN SHOP MODAL ==================== -->
-  <div class="modal-backdrop fixed inset-0 z-40 flex items-center justify-center p-4 hidden" id="skin-shop-modal" role="dialog" aria-modal="true" aria-label="Kho Skin">
-    <div class="arcade-card shop-modal flex flex-col p-5 gap-3">
-      <div class="flex items-center justify-between gap-3">
-        <h2 class="font-disp text-2xl font-extrabold text-slate-800">🎨 KHO SKIN HỐ ĐEN</h2>
+  <div class="modal-backdrop absolute inset-0 z-40 flex items-center justify-center p-4 hidden" id="skin-shop-modal" role="dialog" aria-modal="true" aria-label="Kho Skin">
+    <div class="arcade-card shop-modal p-4 gap-3">
+      <div class="flex items-center justify-between gap-3 shrink-0">
+        <h2 class="font-disp text-xl font-extrabold text-slate-800">🎨 KHO SKIN HỐ ĐEN</h2>
         <div class="flex items-center gap-2">
-          <div class="coin-pill inline-flex items-center gap-2 rounded-full py-1 pl-2 px-4 font-disp font-bold text-base">
+          <div class="coin-pill inline-flex items-center gap-2 rounded-full py-1 pl-2 px-4 font-disp font-bold text-sm">
             <span class="coin-icon w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold">★</span>
             <span id="shop-coin-balance">0</span>
           </div>
-          <button type="button" class="w-9 h-9 rounded-xl border-0 bg-rose-100 text-red-600 font-extrabold text-lg cursor-pointer shadow" id="btn-close-shop" aria-label="Đóng">✕</button>
+          <button type="button" class="w-9 h-9 rounded-xl border-0 bg-rose-100 text-red-600 font-extrabold text-base cursor-pointer shadow" id="btn-close-shop" aria-label="Đóng">✕</button>
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2" id="shop-tabs">
-        <button type="button" class="shop-tab active font-disp font-bold text-sm px-4 py-1 rounded-full cursor-pointer" data-cat="neon">Cơ bản (Neon)</button>
-        <button type="button" class="shop-tab font-disp font-bold text-sm px-4 py-1 rounded-full cursor-pointer" data-cat="scifi">Vũ trụ (Sci-Fi)</button>
-        <button type="button" class="shop-tab font-disp font-bold text-sm px-4 py-1 rounded-full cursor-pointer" data-cat="elemental">Nguyên tố</button>
-        <button type="button" class="shop-tab font-disp font-bold text-sm px-4 py-1 rounded-full cursor-pointer" data-cat="fun">Vui nhộn</button>
+      <div class="flex flex-wrap gap-2 shrink-0" id="shop-tabs">
+        <button type="button" class="shop-tab active font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="neon">Cơ bản (Neon)</button>
+        <button type="button" class="shop-tab font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="scifi">Vũ trụ (Sci-Fi)</button>
+        <button type="button" class="shop-tab font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="elemental">Nguyên tố</button>
+        <button type="button" class="shop-tab font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="fun">Vui nhộn</button>
       </div>
 
-      <div class="shop-grid grid gap-3 overflow-y-auto p-1 flex-1" id="shop-grid"></div>
+      <div class="shop-grid p-1" id="shop-grid"></div>
     </div>
   </div>
 
   <!-- ==================== IN-GAME HUD ==================== -->
-  <section id="game-hud" class="fixed inset-0 z-10 pointer-events-none hidden" aria-label="Thông số trận đấu">
+  <section id="game-hud" class="absolute inset-0 z-10 pointer-events-none hidden" aria-label="Thông số trận đấu">
     <div class="absolute top-3 left-3 flex flex-col items-center gap-2">
       <div class="minimap-shell rounded-full p-1 overflow-hidden">
         <canvas id="minimap-canvas" width="128" height="128" class="w-full h-full rounded-full block bg-slate-900/80"></canvas>
       </div>
-      <div class="w-36 px-3 py-2 rounded-2xl bg-white/90 border-2 border-white shadow-lg flex flex-col gap-1">
+      <div class="level-panel px-2 py-2 rounded-2xl bg-white/90 border-2 border-white shadow-lg flex flex-col gap-1">
         <div class="flex items-center justify-between font-disp font-bold text-xs">
           <span class="bg-blue-600 text-white px-2 py-1 rounded-full" id="hud-level">Lv 1</span>
           <span class="text-slate-800" id="hud-score-text">0</span>
@@ -263,7 +297,7 @@
 
     <div class="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
       <div class="timer-pill px-5 py-1 rounded-full font-disp font-extrabold text-slate-800 tracking-wide flex items-center gap-2" id="hud-timer-box">02:00</div>
-      <div class="px-3 py-1 rounded-full bg-slate-900/80 text-white border-2 border-white/30 font-disp font-bold text-sm hidden" id="hud-sub-pill">0%</div>
+      <div class="px-3 py-1 rounded-full bg-slate-900/80 text-white border-2 border-white/30 font-disp font-bold text-xs hidden" id="hud-sub-pill">0%</div>
     </div>
 
     <div class="absolute top-3 right-3 flex flex-col items-end gap-2">
@@ -277,32 +311,32 @@
     </div>
   </section>
 
-  <div id="feedback-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-20" aria-live="polite"></div>
-  <div id="countdown-banner" class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none font-disp font-black text-white hidden">3</div>
+  <div id="feedback-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20" aria-live="polite"></div>
+  <div id="countdown-banner" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none font-disp font-black text-white hidden">3</div>
 
   <!-- Touch Floating Joystick -->
-  <div id="touch-joystick" class="fixed z-20 pointer-events-none rounded-full hidden">
+  <div id="touch-joystick" class="absolute z-20 pointer-events-none rounded-full hidden">
     <div id="touch-knob" class="absolute left-1/2 top-1/2 rounded-full"></div>
   </div>
 
   <!-- ==================== RESPAWN OVERLAY ==================== -->
-  <div id="respawn-overlay" class="modal-backdrop fixed inset-0 z-30 flex items-center justify-center hidden" aria-live="assertive">
+  <div id="respawn-overlay" class="modal-backdrop absolute inset-0 z-30 flex items-center justify-center hidden" aria-live="assertive">
     <div class="arcade-card px-6 py-4 flex flex-col items-center gap-3 text-center">
       <div class="relative w-20 h-20 flex items-center justify-center">
         <svg viewBox="0 0 100 100" width="80" height="80" class="respawn-svg absolute inset-0">
           <circle cx="50" cy="50" r="44" fill="none" stroke="#e2e8f0" stroke-width="9"></circle>
           <circle class="respawn-ring-fg" id="respawn-ring-progress" cx="50" cy="50" r="44"></circle>
         </svg>
-        <span class="font-disp text-4xl font-extrabold text-slate-800" id="respawn-seconds">3</span>
+        <span class="font-disp text-3xl font-extrabold text-slate-800" id="respawn-seconds">3</span>
       </div>
-      <div class="font-disp font-bold text-lg text-slate-800">Bị nuốt! Đang hồi sinh an toàn...</div>
-      <div class="text-sm text-slate-500">Giữ lại 75% kích thước &amp; điểm số</div>
+      <div class="font-disp font-bold text-base text-slate-800">Bị nuốt! Đang hồi sinh an toàn...</div>
+      <div class="text-xs text-slate-500">Giữ lại 75% kích thước &amp; điểm số</div>
     </div>
   </div>
 
   <!-- ==================== GAME OVER MODAL ==================== -->
-  <div class="modal-backdrop fixed inset-0 z-40 flex items-center justify-center p-4 hidden" id="gameover-modal" role="dialog" aria-modal="true" aria-label="Kết quả trận đấu">
-    <div class="arcade-card w-full max-w-md p-6 flex flex-col items-center gap-4 text-center">
+  <div class="modal-backdrop absolute inset-0 z-40 flex items-center justify-center p-4 hidden" id="gameover-modal" role="dialog" aria-modal="true" aria-label="Kết quả trận đấu">
+    <div class="arcade-card gameover-card w-full max-w-md p-5 flex flex-col items-center gap-4 text-center">
       <div class="go-rank-badge px-6 py-2 rounded-full font-disp text-2xl font-extrabold text-white" id="go-rank-badge">#1 QUÁN QUÂN!</div>
       <div class="px-3 py-1 rounded-full font-disp text-xs font-bold text-white bg-amber-500 hidden" id="go-new-best">✨ KỶ LỤC MỚI!</div>
       <div class="grid grid-cols-3 gap-2 w-full">
@@ -320,10 +354,11 @@
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3 w-full">
-        <button type="button" class="btn-3d btn-play text-base py-3 px-3 rounded-2xl" id="btn-play-again">↻ Chơi lại ngay</button>
-        <button type="button" class="btn-3d btn-blue text-base py-3 px-3 rounded-2xl" id="btn-go-menu">🏠 Về sảnh / Đổi Skin</button>
+        <button type="button" class="btn-3d btn-play text-sm py-3 px-3 rounded-2xl" id="btn-play-again">↻ Chơi lại ngay</button>
+        <button type="button" class="btn-3d btn-blue text-sm py-3 px-3 rounded-2xl" id="btn-go-menu">🏠 Về sảnh / Đổi Skin</button>
       </div>
     </div>
+  </div>
   </div>
 
   <!-- Script Load Order -->
@@ -442,7 +477,7 @@
         nameEl.textContent = skin.name;
 
         const reqEl = document.createElement('div');
-        reqEl.className = 'text-xs text-slate-500 font-semibold min-h-4';
+        reqEl.className = 'text-xs text-slate-500 font-semibold';
         const prog = getAchievementProgress(skin);
         if (isUnlocked) reqEl.textContent = isSelected ? 'Đang trang bị' : 'Đã sở hữu';
         else if (prog) reqEl.textContent = skin.unlockText || prog.label;
@@ -509,7 +544,7 @@
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(r, h); ctx.moveTo(0, r); ctx.lineTo(w, r); ctx.stroke();
 
-      const worldHalf = (data && data.worldHalf) || (Config && Config.WORLD_HALF) || 200;
+      const worldHalf = (data && data.worldHalf) || (Config && Config.WORLD_HALF) || 180;
       const toMap = (val) => r + (val / worldHalf) * (r - 8);
 
       const safeR = (data && data.safeZone && data.safeZone.active) ? data.safeZone.radius : (data && data.safeZoneRadius);
@@ -575,7 +610,7 @@
       if (!item || !item.text) return;
       if (item.type === 'countdown') {
         countdownBanner.textContent = item.text;
-        countdownBanner.className = 'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none font-disp font-black text-white' + (item.text === 'GO!' ? ' go' : '');
+        countdownBanner.className = 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none font-disp font-black text-white' + (item.text === 'GO!' ? ' go' : '');
         void countdownBanner.offsetWidth;
         clearTimeout(countdownTimer);
         countdownTimer = setTimeout(() => countdownBanner.classList.add('hidden'), item.text === 'GO!' ? 750 : 920);
@@ -607,7 +642,22 @@
       if (state === 'MENU') syncMenuUI();
     }
 
-    // ==================== EVENT WIRING ====================
+    // ==================== ORIENTATION LOCK & EVENT WIRING ====================
+    function tryLockLandscape() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') screen.orientation.lock('landscape').catch(() => {});
+        const capSO = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation;
+        if (capSO && typeof capSO.lock === 'function') Promise.resolve(capSO.lock({ orientation: 'landscape' })).catch(() => {});
+      } catch (_) {}
+    }
+    tryLockLandscape();
+    window.addEventListener('pointerdown', tryLockLandscape, { once: true, passive: true });
+    window.addEventListener('touchstart', tryLockLandscape, { once: true, passive: true });
+
+    const toStageCoords = (cx, cy) => (window.innerHeight > window.innerWidth)
+      ? { x: cy, y: window.innerWidth - cx }
+      : { x: cx, y: cy };
+
     $('mode-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-mode]');
       if (!btn) return;
@@ -660,6 +710,7 @@
     });
 
     const startGame = () => {
+      tryLockLandscape();
       refreshSaveData();
       preMatchBestScore = saveData.bestScore || 0;
       const name = $('player-name-input').value.trim() || 'Player';
@@ -691,7 +742,8 @@
     canvas.addEventListener('touchstart', (e) => {
       if (currentState !== 'PLAYING' || joyTouchId !== null || !e.changedTouches.length) return;
       const t = e.changedTouches[0];
-      joyTouchId = t.identifier; joyOriginX = t.clientX; joyOriginY = t.clientY;
+      const pt = toStageCoords(t.clientX, t.clientY);
+      joyTouchId = t.identifier; joyOriginX = pt.x; joyOriginY = pt.y;
       touchJoystick.style.left = `${joyOriginX}px`;
       touchJoystick.style.top = `${joyOriginY}px`;
       touchKnob.style.transform = 'translate(0px, 0px)';
@@ -702,7 +754,8 @@
       if (joyTouchId === null) return;
       for (const t of e.changedTouches) {
         if (t.identifier !== joyTouchId) continue;
-        let dx = t.clientX - joyOriginX, dy = t.clientY - joyOriginY;
+        const pt = toStageCoords(t.clientX, t.clientY);
+        let dx = pt.x - joyOriginX, dy = pt.y - joyOriginY;
         const dist = Math.hypot(dx, dy);
         if (dist > JOY_MAX) { dx = (dx / dist) * JOY_MAX; dy = (dy / dist) * JOY_MAX; }
         touchKnob.style.transform = `translate(${dx}px, ${dy}px)`;

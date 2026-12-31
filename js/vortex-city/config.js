@@ -141,7 +141,7 @@
   };
 
   VC.Config = {
-    WORLD_SIZE: 400, WORLD_HALF: 200, GRID_CELL_SIZE: 20,
+    WORLD_SIZE: 360, WORLD_HALF: 180, GRID_CELL_SIZE: 20,
     MODES, MAPS, LEVELS, SKINS, BOT_NAMES, Storage,
     getSkinById, getLevelForScore
   };

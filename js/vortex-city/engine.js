@@ -28,6 +28,8 @@
   }
 
   function pickBotSkin(idx) {
+    const showcase = ['accretion-blackhole', 'quantum-portal', 'frost-core', 'monster-jaws', 'glazed-donut', 'royal-gold', 'magma-rift', 'storm-bolt', 'nebula-galaxy', 'cyan-pulse'];
+    if (idx < showcase.length) return showcase[idx];
     const skins = VC.Config && VC.Config.SKINS;
     if (Array.isArray(skins) && skins.length) return skins[idx % skins.length].id;
     return 'ruby-red';
@@ -101,10 +103,25 @@
     if (callbacks.onFeedback) callbacks.onFeedback(item);
   }
 
+  function getStageSize() {
+    const stage = (canvas && canvas.parentElement) || document.getElementById('app-stage');
+    const w = (stage && stage.clientWidth) || window.innerWidth;
+    const h = (stage && stage.clientHeight) || window.innerHeight;
+    return { w: Math.max(1, w), h: Math.max(1, h) };
+  }
+
+  function toStageCoords(clientX, clientY) {
+    if (window.innerHeight > window.innerWidth) {
+      return { x: clientY, y: window.innerWidth - clientX };
+    }
+    return { x: clientX, y: clientY };
+  }
+
   function worldToScreen(wx, wy, wz) {
     if (!camera || !canvas) return { x: 0.5, y: 0.45 };
+    const { w, h } = getStageSize();
     const v = new THREE.Vector3(wx, wy, wz).project(camera);
-    return { x: (v.x * 0.5 + 0.5) * canvas.clientWidth, y: (-v.y * 0.5 + 0.5) * canvas.clientHeight };
+    return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
   }
 
   function checkSwallowProps(hole) {
@@ -384,9 +401,9 @@
   function updateCamera(dt) {
     if (!camera) return;
     if (state === 'MENU') {
-      const ang = elapsed * 0.14;
-      const r = 82;
-      camera.position.set(Math.cos(ang) * r, 58, Math.sin(ang) * r);
+      const ang = elapsed * 0.12;
+      const r = 68;
+      camera.position.set(Math.cos(ang) * r, 46, Math.sin(ang) * r);
       camera.lookAt(0, 0, 0);
       return;
     }
@@ -394,7 +411,7 @@
     const tz = player ? player.z : 0;
     camX += (tx - camX) * Math.min(1, dt * 8);
     camZ += (tz - camZ) * Math.min(1, dt * 8);
-    const targetH = 24 + (player ? player.radius : 2.2) * 3.1;
+    const targetH = 22 + (player ? player.radius : 2.2) * 4.4;
     camHeight += (targetH - camHeight) * 0.05;
     let sx = 0, sy = 0;
     if (shake > 0.01) {
@@ -402,7 +419,7 @@
       sy = (Math.random() - 0.5) * shake * 1.4;
       shake = Math.max(0, shake - dt * 3.5);
     }
-    camera.position.set(camX + sx, camHeight + sy, camZ + camHeight * 0.7);
+    camera.position.set(camX + sx, camHeight + sy, camZ + camHeight * 0.67);
     camera.lookAt(camX, 0, camZ);
   }
 
@@ -496,14 +513,15 @@
 
   function bindEvents() {
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
     window.addEventListener('keydown', (e) => { keys[e.code] = true; });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
-      const rect = canvas.getBoundingClientRect();
-      const dx = e.clientX - (rect.left + rect.width * 0.5);
-      const dy = e.clientY - (rect.top + rect.height * 0.5);
+      const pt = toStageCoords(e.clientX, e.clientY);
+      const { w, h } = getStageSize();
+      const dx = pt.x - w * 0.5, dy = pt.y - h * 0.5;
       const d = Math.hypot(dx, dy);
       if (d > 14) {
         const s = Math.min(1, d / 90);
@@ -519,9 +537,10 @@
     canvas.addEventListener('touchstart', (e) => {
       if (state !== 'PLAYING' || touchJoy.active || !e.changedTouches.length) return;
       const t = e.changedTouches[0];
+      const pt = toStageCoords(t.clientX, t.clientY);
       touchJoy.active = true; touchJoy.id = t.identifier;
-      touchJoy.startX = touchJoy.curX = t.clientX;
-      touchJoy.startY = touchJoy.curY = t.clientY;
+      touchJoy.startX = touchJoy.curX = pt.x;
+      touchJoy.startY = touchJoy.curY = pt.y;
       touchJoy.dx = 0; touchJoy.dz = 0;
     }, { passive: true });
 
@@ -530,7 +549,8 @@
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
         if (t.identifier === touchJoy.id) {
-          const dx = t.clientX - touchJoy.startX, dy = t.clientY - touchJoy.startY;
+          const pt = toStageCoords(t.clientX, t.clientY);
+          const dx = pt.x - touchJoy.startX, dy = pt.y - touchJoy.startY;
           const maxR = 56, d = Math.hypot(dx, dy);
           const cl = Math.min(d, maxR);
           touchJoy.curX = touchJoy.startX + (d > 0 ? (dx / d) * cl : 0);
@@ -557,9 +577,8 @@
 
   function handleResize() {
     if (!canvas || !renderer || !camera) return;
-    const w = canvas.clientWidth || window.innerWidth;
-    const h = canvas.clientHeight || window.innerHeight;
-    camera.aspect = w / Math.max(1, h);
+    const { w, h } = getStageSize();
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
@@ -579,7 +598,8 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(48, (canvas.clientWidth || window.innerWidth) / Math.max(1, canvas.clientHeight || window.innerHeight), 0.5, 650);
+      const { w, h } = getStageSize();
+      camera = new THREE.PerspectiveCamera(48, w / h, 0.5, 650);
       handleResize();
       bindEvents();
       rebuildWorld(currentMap);
