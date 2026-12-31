@@ -4,7 +4,8 @@
   let canvas = null, renderer = null, scene = null, camera = null;
   let world = null, holes = [], player = null, fallingProps = [];
   let callbacks = {};
-  let state = 'MENU';
+  let state = 'MENU', isMobile = false;
+  let _projVec = null;
   let currentMap = 'city', currentMode = 'classic', currentSkin = 'ruby-red', playerName = 'Player';
   let rafId = 0, lastTs = 0, elapsed = 0;
   let matchTimer = 120, countdown = 0, lastCountdownInt = -1, lastUrgentSec = -1;
@@ -119,8 +120,9 @@
   function worldToScreen(wx, wy, wz) {
     if (!camera || !canvas) return { x: 0.5, y: 0.45 };
     const { w, h } = getStageSize();
-    const v = new THREE.Vector3(wx, wy, wz).project(camera);
-    return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
+    if (!_projVec) _projVec = new THREE.Vector3();
+    _projVec.set(wx, wy, wz).project(camera);
+    return { x: (_projVec.x * 0.5 + 0.5) * w, y: (-_projVec.y * 0.5 + 0.5) * h };
   }
 
   function checkSwallowProps(hole) {
@@ -439,7 +441,7 @@
         holes[i].update(dt, elapsed);
       }
       updateFallingProps(dt);
-      if (world && typeof world.update === 'function') world.update(dt, 0, 0, 180);
+      if (world && typeof world.update === 'function') world.update(dt, 0, 0, isMobile ? 115 : 155);
     } else if (state === 'PLAYING' || state === 'RESPAWNING') {
       if (countdown > 0) {
         countdown -= dt;
@@ -508,9 +510,9 @@
           }
         }
       }
-      if (world && typeof world.update === 'function') world.update(dt, camX, camZ, camHeight * 1.9 + 55);
+      if (world && typeof world.update === 'function') world.update(dt, camX, camZ, isMobile ? camHeight * 1.45 + 32 : camHeight * 1.75 + 45);
       hudAccum += dt;
-      if (hudAccum >= 0.08 && callbacks.onHudUpdate) {
+      if (hudAccum >= 0.10 && callbacks.onHudUpdate) {
         hudAccum = 0;
         callbacks.onHudUpdate(buildHudPayload());
       }
@@ -535,8 +537,8 @@
       const { w, h } = getStageSize();
       const dx = pt.x - w * 0.5, dy = pt.y - h * 0.5;
       const d = Math.hypot(dx, dy);
-      if (d > 14) {
-        const s = Math.min(1, d / 90);
+      if (d > 8) {
+        const s = Math.min(1, d / 70);
         pointer.active = true;
         pointer.dx = (dx / d) * s;
         pointer.dz = (dy / d) * s;
@@ -558,21 +560,23 @@
 
     canvas.addEventListener('touchmove', (e) => {
       if (!touchJoy.active) return;
+      if (state === 'PLAYING' && e.cancelable) e.preventDefault();
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
         if (t.identifier === touchJoy.id) {
           const pt = toStageCoords(t.clientX, t.clientY);
           const dx = pt.x - touchJoy.startX, dy = pt.y - touchJoy.startY;
-          const maxR = 56, d = Math.hypot(dx, dy);
+          const maxR = 48, fullR = 32, d = Math.hypot(dx, dy);
           const cl = Math.min(d, maxR);
           touchJoy.curX = touchJoy.startX + (d > 0 ? (dx / d) * cl : 0);
           touchJoy.curY = touchJoy.startY + (d > 0 ? (dy / d) * cl : 0);
-          touchJoy.dx = d > 6 ? (dx / d) * (cl / maxR) : 0;
-          touchJoy.dz = d > 6 ? (dy / d) * (cl / maxR) : 0;
+          const mag = d > 4 ? Math.min(1, d / fullR) : 0;
+          touchJoy.dx = d > 4 ? (dx / d) * mag : 0;
+          touchJoy.dz = d > 4 ? (dy / d) * mag : 0;
           break;
         }
       }
-    }, { passive: true });
+    }, { passive: false });
 
     const endTouch = (e) => {
       if (!touchJoy.active) return;
@@ -605,10 +609,11 @@
         playerName = saved.playerName || playerName;
         if (VC.Audio) { VC.Audio.setEnabled(saved.sound !== false); VC.Audio.setVibrate(saved.vibrate !== false); }
       }
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || window.innerWidth < 900 || window.innerHeight < 550;
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
+      renderer.shadowMap.enabled = !isMobile;
+      if (!isMobile) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       scene = new THREE.Scene();
       const { w, h } = getStageSize();
       camera = new THREE.PerspectiveCamera(48, w / h, 0.5, 650);
@@ -684,6 +689,7 @@
     setSound(on) { if (VC.Audio) VC.Audio.setEnabled(on); },
     setVibrate(on) { if (VC.Audio) VC.Audio.setVibrate(on); },
     getState() { return state; },
-    getMinimapData
+    getMinimapData,
+    getPerfStats() { return renderer ? { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, isMobile } : { calls: 0, triangles: 0, isMobile }; }
   };
 })();

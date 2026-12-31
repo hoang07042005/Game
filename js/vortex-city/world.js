@@ -48,6 +48,7 @@
       this.grid = new Map();
       this._nextId = 1;
       this._time = 0;
+      this._cullFrame = 0;
       this._geos = new Map();
       this._mats = new Map();
       this._texs = [];
@@ -113,26 +114,50 @@
         }
       }, 1, 1));
 
-      // 3. Asphalt road with grain + curb edge lines
+      // 3. Asphalt road with grain + curb edge lines + baked white dashed center line (0 extra draw calls!)
       this._roadTex = this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
         ctx.fillStyle = hex(m.road); ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 500; i++) {
+        for (let i = 0; i < 420; i++) {
           ctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.08)';
           ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
         }
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
         ctx.fillRect(0, 3, w, 2); ctx.fillRect(0, h - 5, w, 2);
-      }, 48, 1));
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(20, h * 0.5 - 2, 56, 4);
+      }, 64, 1));
 
       this._roadTexV = this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
         ctx.fillStyle = hex(m.road); ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 500; i++) {
+        for (let i = 0; i < 420; i++) {
           ctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.08)';
           ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
         }
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
         ctx.fillRect(3, 0, 2, h); ctx.fillRect(w - 5, 0, 2, h);
-      }, 1, 48));
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(w * 0.5 - 2, 20, 4, 56);
+      }, 1, 64));
+
+      // Intersection asphalt + 4-sided zebra crosswalks baked into 1 texture (36 draw calls instead of 720!)
+      this._intersectionTex = this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
+        ctx.fillStyle = hex(m.road); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#e2e8f0';
+        for (let s = 26; s <= 94; s += 16) {
+          ctx.fillRect(4, s, 14, 8); ctx.fillRect(w - 18, s, 14, 8);
+          ctx.fillRect(s, 4, 8, 14); ctx.fillRect(s, h - 18, 8, 14);
+        }
+      }));
+
+      // Picket fence texture (1 mesh panel instead of 14 pickets)
+      this._fenceMat = this._texMat('fence_tex', this._regTex(makeCanvasTex(128, 64, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, 18, w, 7); ctx.fillRect(0, 44, w, 7);
+        for (let x = 4; x < w; x += 18) {
+          ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x, 12); ctx.lineTo(x + 6, 3); ctx.lineTo(x + 12, 12); ctx.lineTo(x + 12, h); ctx.closePath(); ctx.fill();
+        }
+      })), { roughness: 0.75, alphaTest: 0.5, side: THREE.DoubleSide });
 
       // 4. Glass skyscraper curtain-wall textures (3 sleek architectural palettes)
       const glassThemes = [
@@ -294,40 +319,27 @@
       swMatZ.map.needsUpdate = true; swMatZ.map.repeat.set(2, 64);
       const rdMatX = this._texMat('rd_mx', this._roadTex, { roughness: 0.86, metalness: 0.04 });
       const rdMatZ = this._texMat('rd_mz', this._roadTexV, { roughness: 0.86, metalness: 0.04 });
-      const dashMat = this._mat('dash_m', () => new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
-      const crossMat = this._mat('cw_m', () => new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
+      const intMat = this._texMat('int_m', this._intersectionTex, { roughness: 0.86, metalness: 0.04 });
 
       const swGeoX = this._geo('sw_x', () => new THREE.PlaneGeometry(S, HALF_CORRIDOR * 2));
       const swGeoZ = this._geo('sw_z', () => new THREE.PlaneGeometry(HALF_CORRIDOR * 2, S));
       const rdGeoX = this._geo('rd_x', () => new THREE.PlaneGeometry(S, ROAD_WIDTH));
       const rdGeoZ = this._geo('rd_z', () => new THREE.PlaneGeometry(ROAD_WIDTH, S));
-      const dashGeoX = this._geo('dash_x', () => new THREE.PlaneGeometry(4.0, 0.34));
-      const dashGeoZ = this._geo('dash_z', () => new THREE.PlaneGeometry(0.34, 4.0));
-      const cwGeoX = this._geo('cw_x', () => new THREE.PlaneGeometry(2.5, 0.82));
-      const cwGeoZ = this._geo('cw_z', () => new THREE.PlaneGeometry(0.82, 2.5));
+      const intGeo = this._geo('int_sq', () => new THREE.PlaneGeometry(18.5, 18.5));
 
       for (const pos of ROAD_POSITIONS) {
         const swX = new THREE.Mesh(swGeoX, swMatX); swX.rotation.x = -Math.PI * 0.5; swX.position.set(0, 0.02, pos); this._envGroup.add(swX);
         const swZ = new THREE.Mesh(swGeoZ, swMatZ); swZ.rotation.x = -Math.PI * 0.5; swZ.position.set(pos, 0.025, 0); this._envGroup.add(swZ);
         const rdX = new THREE.Mesh(rdGeoX, rdMatX); rdX.rotation.x = -Math.PI * 0.5; rdX.position.set(0, 0.05, pos); this._envGroup.add(rdX);
         const rdZ = new THREE.Mesh(rdGeoZ, rdMatZ); rdZ.rotation.x = -Math.PI * 0.5; rdZ.position.set(pos, 0.055, 0); this._envGroup.add(rdZ);
-
-        for (let d = -H + 8; d <= H - 8; d += 9) {
-          if (ROAD_POSITIONS.some((rp) => Math.abs(d - rp) < 10.5)) continue;
-          const dx = new THREE.Mesh(dashGeoX, dashMat); dx.rotation.x = -Math.PI * 0.5; dx.position.set(d, 0.072, pos); this._envGroup.add(dx);
-          const dz = new THREE.Mesh(dashGeoZ, dashMat); dz.rotation.x = -Math.PI * 0.5; dz.position.set(pos, 0.072, d); this._envGroup.add(dz);
-        }
       }
 
-      // Crosswalks at every intersection
+      // Single-mesh crosswalk intersections (36 draw calls total!)
       for (const rx of ROAD_POSITIONS) {
         for (const rz of ROAD_POSITIONS) {
-          for (let s = -4.2; s <= 4.2; s += 2.1) {
-            const c1 = new THREE.Mesh(cwGeoX, crossMat); c1.rotation.x = -Math.PI * 0.5; c1.position.set(rx + 8.3, 0.075, rz + s); this._envGroup.add(c1);
-            const c2 = new THREE.Mesh(cwGeoX, crossMat); c2.rotation.x = -Math.PI * 0.5; c2.position.set(rx - 8.3, 0.075, rz + s); this._envGroup.add(c2);
-            const c3 = new THREE.Mesh(cwGeoZ, crossMat); c3.rotation.x = -Math.PI * 0.5; c3.position.set(rx + s, 0.075, rz + 8.3); this._envGroup.add(c3);
-            const c4 = new THREE.Mesh(cwGeoZ, crossMat); c4.rotation.x = -Math.PI * 0.5; c4.position.set(rx + s, 0.075, rz - 8.3); this._envGroup.add(c4);
-          }
+          const sq = new THREE.Mesh(intGeo, intMat);
+          sq.rotation.x = -Math.PI * 0.5; sq.position.set(rx, 0.068, rz);
+          this._envGroup.add(sq);
         }
       }
 
@@ -356,283 +368,177 @@
         const pantsM = this._stdMat(pick(PALETTE_PANTS), 0.8);
         const shirtM = this._stdMat(pick(PALETTE_SHIRT), 0.72);
         const skinM = this._stdMat(pick([0xffd6b0, 0xf1c27d, 0xe0ac69, 0xc68642]), 0.65);
-        const hairM = this._stdMat(pick(PALETTE_HAIR), 0.8);
-        const legGeo = this._geo('ped_leg', () => new THREE.CylinderGeometry(0.11, 0.09, 0.68, 6));
+        const legGeo = this._geo('ped_leg', () => new THREE.CylinderGeometry(0.11, 0.09, 0.68, 5));
         const legL = new THREE.Mesh(legGeo, pantsM); legL.position.set(-0.14, 0.34, 0);
         const legR = new THREE.Mesh(legGeo, pantsM); legR.position.set(0.14, 0.34, 0);
-        const torso = new THREE.Mesh(this._geo('ped_torso', () => new THREE.CylinderGeometry(0.24, 0.21, 0.68, 7)), shirtM);
+        const torso = new THREE.Mesh(this._geo('ped_torso', () => new THREE.CylinderGeometry(0.3, 0.22, 0.72, 6)), shirtM);
         torso.position.y = 0.98;
-        const armGeo = this._geo('ped_arm', () => new THREE.CylinderGeometry(0.08, 0.07, 0.56, 6));
-        const armL = new THREE.Mesh(armGeo, shirtM); armL.position.set(-0.31, 0.96, 0); armL.rotation.z = 0.14;
-        const armR = new THREE.Mesh(armGeo, shirtM); armR.position.set(0.31, 0.96, 0); armR.rotation.z = -0.14;
-        const neck = new THREE.Mesh(this._geo('ped_neck', () => new THREE.CylinderGeometry(0.08, 0.09, 0.14, 6)), skinM);
-        neck.position.y = 1.36;
-        const head = new THREE.Mesh(this._geo('ped_head', () => new THREE.SphereGeometry(0.22, 10, 8)), skinM);
+        const head = new THREE.Mesh(this._geo('ped_head', () => new THREE.SphereGeometry(0.24, 8, 6)), skinM);
         head.position.y = 1.56;
-        const hair = new THREE.Mesh(this._geo('ped_hair', () => new THREE.SphereGeometry(0.23, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.58)), hairM);
-        hair.position.y = 1.59;
-        g.add(legL, legR, torso, armL, armR, neck, head, hair);
-        g.userData.legL = legL; g.userData.legR = legR; g.userData.armL = armL; g.userData.armR = armR;
+        g.add(legL, legR, torso, head);
+        g.userData.legL = legL; g.userData.legR = legR;
       } else if (type === 'cone') {
         const base = new THREE.Mesh(this._geo('cone_b', () => new THREE.BoxGeometry(0.92, 0.12, 0.92)), this._stdMat(0x1f2937, 0.85));
         base.position.y = 0.06;
-        const body = new THREE.Mesh(this._geo('cone_c', () => new THREE.CylinderGeometry(0.08, 0.36, 1.05, 10)), this._stdMat(0xff6b00, 0.5));
+        const body = new THREE.Mesh(this._geo('cone_c', () => new THREE.CylinderGeometry(0.08, 0.36, 1.05, 8)), this._stdMat(0xff6b00, 0.5));
         body.position.y = 0.62;
-        const band1 = new THREE.Mesh(this._geo('cone_s1', () => new THREE.CylinderGeometry(0.16, 0.21, 0.16, 10)), this._stdMat(0xffffff, 0.3, 0.1, 0xffffff, 0.15));
-        band1.position.y = 0.82;
-        const band2 = new THREE.Mesh(this._geo('cone_s2', () => new THREE.CylinderGeometry(0.25, 0.30, 0.16, 10)), this._stdMat(0xffffff, 0.3, 0.1, 0xffffff, 0.15));
-        band2.position.y = 0.48;
-        g.add(base, body, band1, band2);
+        const band = new THREE.Mesh(this._geo('cone_s1', () => new THREE.CylinderGeometry(0.19, 0.26, 0.24, 8)), this._stdMat(0xffffff, 0.3, 0.1, 0xffffff, 0.15));
+        band.position.y = 0.68;
+        g.add(base, body, band);
       } else if (type === 'trashcan') {
-        const body = new THREE.Mesh(this._geo('trash_b', () => new THREE.CylinderGeometry(0.44, 0.38, 1.05, 10)), this._stdMat(0x15803d, 0.5, 0.3));
+        const body = new THREE.Mesh(this._geo('trash_b', () => new THREE.CylinderGeometry(0.44, 0.38, 1.05, 8)), this._stdMat(0x15803d, 0.5, 0.3));
         body.position.y = 0.54;
-        const rib = new THREE.Mesh(this._geo('trash_r', () => new THREE.TorusGeometry(0.43, 0.04, 6, 12)), this._stdMat(0x166534, 0.5, 0.35));
-        rib.rotation.x = Math.PI * 0.5; rib.position.y = 0.85;
-        const dome = new THREE.Mesh(this._geo('trash_d', () => new THREE.SphereGeometry(0.44, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5)), this._stdMat(0x334155, 0.45, 0.4));
+        const dome = new THREE.Mesh(this._geo('trash_d', () => new THREE.SphereGeometry(0.44, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.5)), this._stdMat(0x334155, 0.45, 0.4));
         dome.position.y = 1.05;
-        const slot = new THREE.Mesh(this._geo('trash_s', () => new THREE.BoxGeometry(0.38, 0.2, 0.18)), this._stdMat(0x0f172a, 0.9));
-        slot.position.set(0, 1.18, 0.34);
-        g.add(body, rib, dome, slot);
+        g.add(body, dome);
       } else if (type === 'hydrant') {
         const redM = this._stdMat(0xdc2626, 0.4, 0.25);
         const capM = this._stdMat(0xe2e8f0, 0.35, 0.55);
-        const base = new THREE.Mesh(this._geo('hyd_b', () => new THREE.CylinderGeometry(0.34, 0.4, 0.18, 8)), redM);
-        base.position.y = 0.09;
-        const barrel = new THREE.Mesh(this._geo('hyd_c', () => new THREE.CylinderGeometry(0.24, 0.26, 0.82, 8)), redM);
-        barrel.position.y = 0.55;
-        const nozzle = new THREE.Mesh(this._geo('hyd_n', () => new THREE.CylinderGeometry(0.1, 0.1, 0.68, 6)), capM);
+        const barrel = new THREE.Mesh(this._geo('hyd_c', () => new THREE.CylinderGeometry(0.24, 0.34, 0.92, 7)), redM);
+        barrel.position.y = 0.46;
+        const nozzle = new THREE.Mesh(this._geo('hyd_n', () => new THREE.CylinderGeometry(0.1, 0.1, 0.68, 5)), capM);
         nozzle.rotation.z = Math.PI * 0.5; nozzle.position.y = 0.72;
-        const dome = new THREE.Mesh(this._geo('hyd_d', () => new THREE.SphereGeometry(0.26, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.5)), redM);
-        dome.position.y = 0.95;
-        const nut = new THREE.Mesh(this._geo('hyd_t', () => new THREE.CylinderGeometry(0.08, 0.08, 0.14, 6)), capM);
-        nut.position.y = 1.22;
-        g.add(base, barrel, nozzle, dome, nut);
+        const dome = new THREE.Mesh(this._geo('hyd_d', () => new THREE.SphereGeometry(0.26, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.5)), redM);
+        dome.position.y = 0.92;
+        g.add(barrel, nozzle, dome);
       } else if (type === 'mailbox') {
         const post = new THREE.Mesh(this._geo('mb_p', () => new THREE.BoxGeometry(0.16, 0.95, 0.16)), this._stdMat(0x334155, 0.6, 0.3));
         post.position.y = 0.47;
         const box = new THREE.Mesh(this._geo('mb_b', () => new THREE.BoxGeometry(0.55, 0.45, 0.72)), this._stdMat(pick([0x2563eb, 0xdc2626]), 0.45, 0.25));
         box.position.y = 1.05;
-        const top = new THREE.Mesh(this._geo('mb_t', () => new THREE.CylinderGeometry(0.275, 0.275, 0.72, 8, 1, false, 0, Math.PI)), box.material);
+        const top = new THREE.Mesh(this._geo('mb_t', () => new THREE.CylinderGeometry(0.275, 0.275, 0.72, 7, 1, false, 0, Math.PI)), box.material);
         top.rotation.z = Math.PI * 0.5; top.rotation.y = Math.PI * 0.5; top.position.y = 1.27;
         g.add(post, box, top);
       } else if (type === 'bench') {
         const woodM = this._stdMat(0xb45309, 0.8);
         const ironM = this._stdMat(0x1e293b, 0.45, 0.5);
-        const slatG = this._geo('bnc_sl', () => new THREE.BoxGeometry(2.2, 0.08, 0.2));
-        for (let i = 0; i < 3; i++) {
-          const s = new THREE.Mesh(slatG, woodM); s.position.set(0, 0.54, -0.22 + i * 0.22); g.add(s);
-        }
-        for (let i = 0; i < 2; i++) {
-          const b = new THREE.Mesh(slatG, woodM); b.rotation.x = Math.PI * 0.42; b.position.set(0, 0.78 + i * 0.22, -0.34); g.add(b);
-        }
-        const legG = this._geo('bnc_lg', () => new THREE.BoxGeometry(0.12, 0.56, 0.68));
-        const armG = this._geo('bnc_ar', () => new THREE.BoxGeometry(0.12, 0.08, 0.62));
-        [-0.92, 0.92].forEach((lx) => {
-          const l = new THREE.Mesh(legG, ironM); l.position.set(lx, 0.28, 0);
-          const a = new THREE.Mesh(armG, ironM); a.position.set(lx, 0.72, -0.02);
-          g.add(l, a);
-        });
+        const seat = new THREE.Mesh(this._geo('bnc_st', () => new THREE.BoxGeometry(2.2, 0.12, 0.66)), woodM);
+        seat.position.y = 0.54;
+        const back = new THREE.Mesh(this._geo('bnc_bk', () => new THREE.BoxGeometry(2.2, 0.46, 0.1)), woodM);
+        back.rotation.x = -0.18; back.position.set(0, 0.86, -0.3);
+        const legG = this._geo('bnc_lg', () => new THREE.BoxGeometry(0.14, 0.58, 0.68));
+        const legL = new THREE.Mesh(legG, ironM); legL.position.set(-0.92, 0.29, 0);
+        const legR = new THREE.Mesh(legG, ironM); legR.position.set(0.92, 0.29, 0);
+        g.add(seat, back, legL, legR);
       } else if (type === 'lamppost') {
         const metalM = this._stdMat(0x1e293b, 0.4, 0.55);
-        const base = new THREE.Mesh(this._geo('lmp_bs', () => new THREE.CylinderGeometry(0.22, 0.34, 0.55, 8)), metalM);
-        base.position.y = 0.27;
-        const pole = new THREE.Mesh(this._geo('lmp_pl', () => new THREE.CylinderGeometry(0.09, 0.16, 4.4, 8)), metalM);
-        pole.position.y = 2.4;
-        const neck = new THREE.Mesh(this._geo('lmp_nk', () => new THREE.CylinderGeometry(0.07, 0.08, 0.95, 6)), metalM);
+        const pole = new THREE.Mesh(this._geo('lmp_pl', () => new THREE.CylinderGeometry(0.09, 0.22, 4.7, 6)), metalM);
+        pole.position.y = 2.35;
+        const neck = new THREE.Mesh(this._geo('lmp_nk', () => new THREE.CylinderGeometry(0.07, 0.08, 0.95, 5)), metalM);
         neck.rotation.z = -0.85; neck.position.set(0.36, 4.78, 0);
         const hood = new THREE.Mesh(this._geo('lmp_hd', () => new THREE.ConeGeometry(0.38, 0.28, 6)), metalM);
         hood.position.set(0.75, 4.98, 0);
         const bulb = new THREE.Mesh(this._geo('lmp_bl', () => new THREE.CylinderGeometry(0.22, 0.16, 0.34, 6)), this._stdMat(0xfef08a, 0.2, 0, 0xfde047, 0.7));
         bulb.position.set(0.75, 4.72, 0);
-        g.add(base, pole, neck, hood, bulb);
+        g.add(pole, neck, hood, bulb);
       } else if (type === 'flower') {
-        const pot = new THREE.Mesh(this._geo('flw_pt', () => new THREE.CylinderGeometry(0.46, 0.32, 0.52, 8)), this._stdMat(0xc2410c, 0.85));
-        pot.position.y = 0.26;
-        const rim = new THREE.Mesh(this._geo('flw_rm', () => new THREE.CylinderGeometry(0.5, 0.48, 0.1, 8)), this._stdMat(0x9a3412, 0.85));
-        rim.position.y = 0.52;
+        const pot = new THREE.Mesh(this._geo('flw_pt', () => new THREE.CylinderGeometry(0.48, 0.32, 0.54, 7)), this._stdMat(0xc2410c, 0.85));
+        pot.position.y = 0.27;
         const leaf = new THREE.Mesh(this._geo('flw_lf', () => new THREE.DodecahedronGeometry(0.45, 0)), this._stdMat(0x16a34a, 0.8));
         leaf.position.y = 0.72;
-        const blMat = this._stdMat(pick([0xf43f5e, 0xfacc15, 0xa855f7, 0xfb923c, 0xec4899]), 0.6);
-        const blGeo = this._geo('flw_bl', () => new THREE.SphereGeometry(0.18, 6, 6));
-        [[-0.2, 0.98, 0.14], [0.22, 0.96, -0.1], [0, 1.08, -0.12]].forEach(([bx, by, bz]) => {
-          const b = new THREE.Mesh(blGeo, blMat); b.position.set(bx, by, bz); g.add(b);
-        });
-        g.add(pot, rim, leaf);
+        const bloom = new THREE.Mesh(this._geo('flw_bl', () => new THREE.DodecahedronGeometry(0.32, 0)), this._stdMat(pick([0xf43f5e, 0xfacc15, 0xa855f7, 0xfb923c, 0xec4899]), 0.6));
+        bloom.position.y = 1.05;
+        g.add(pot, leaf, bloom);
       } else if (type === 'fence') {
-        const woodM = this._stdMat(0xf1f5f9, 0.75);
-        const railG = this._geo('fen_rl', () => new THREE.BoxGeometry(3.4, 0.14, 0.1));
-        const r1 = new THREE.Mesh(railG, woodM); r1.position.y = 0.95;
-        const r2 = new THREE.Mesh(railG, woodM); r2.position.y = 0.42;
-        const pktG = this._geo('fen_pk', () => new THREE.BoxGeometry(0.18, 1.25, 0.08));
-        const capG = this._geo('fen_cp', () => new THREE.ConeGeometry(0.13, 0.24, 4));
-        for (let px = -1.5; px <= 1.5; px += 0.5) {
-          const p = new THREE.Mesh(pktG, woodM); p.position.set(px, 0.64, 0);
-          const c = new THREE.Mesh(capG, woodM); c.rotation.y = Math.PI * 0.25; c.position.set(px, 1.38, 0);
-          g.add(p, c);
-        }
-        g.add(r1, r2);
+        const panel = new THREE.Mesh(this._geo('fen_pn', () => new THREE.PlaneGeometry(3.4, 1.35)), this._fenceMat);
+        panel.position.y = 0.68;
+        const postG = this._geo('fen_ps', () => new THREE.BoxGeometry(0.18, 1.42, 0.18));
+        const postM = this._stdMat(0xe2e8f0, 0.75);
+        const pL = new THREE.Mesh(postG, postM); pL.position.set(-1.68, 0.71, 0);
+        const pR = new THREE.Mesh(postG, postM); pR.position.set(1.68, 0.71, 0);
+        g.add(panel, pL, pR);
       } else if (type === 'bush') {
         const m1 = this._stdMat(pick([0x16a34a, 0x22c55e, 0x15803d]), 0.88);
         const m2 = this._stdMat(pick([0x4ade80, 0x22c55e, 0x65a30d]), 0.85);
-        const g1 = this._geo('bsh_1', () => new THREE.IcosahedronGeometry(1.05, 1));
-        const g2 = this._geo('bsh_2', () => new THREE.IcosahedronGeometry(0.78, 1));
-        const p1 = new THREE.Mesh(g1, m1); p1.position.set(0, 0.88, 0);
-        const p2 = new THREE.Mesh(g2, m2); p2.position.set(0.78, 0.66, 0.24);
-        const p3 = new THREE.Mesh(g2, m1); p3.position.set(-0.74, 0.64, -0.2);
-        const p4 = new THREE.Mesh(g2, m2); p4.position.set(0.15, 0.72, -0.68);
-        g.add(p1, p2, p3, p4);
-        if (Math.random() < 0.6) {
-          const fm = this._stdMat(pick([0xf43f5e, 0xfacc15, 0xec4899]), 0.5);
-          const fg = this._geo('bsh_fl', () => new THREE.SphereGeometry(0.16, 5, 5));
-          [[-0.3, 1.48, 0.4], [0.45, 1.32, -0.2], [0.1, 1.62, 0.05]].forEach(([fx, fy, fz]) => {
-            const f = new THREE.Mesh(fg, fm); f.position.set(fx, fy, fz); g.add(f);
-          });
-        }
+        const g1 = this._geo('bsh_1', () => new THREE.IcosahedronGeometry(1.08, 0));
+        const g2 = this._geo('bsh_2', () => new THREE.IcosahedronGeometry(0.8, 0));
+        const p1 = new THREE.Mesh(g1, m1); p1.position.set(0, 0.9, 0);
+        const p2 = new THREE.Mesh(g2, m2); p2.position.set(0.76, 0.68, 0.2);
+        const p3 = new THREE.Mesh(g2, m1); p3.position.set(-0.72, 0.66, -0.2);
+        g.add(p1, p2, p3);
       } else if (type === 'scooter') {
         const paintM = this._stdMat(pick(PALETTE_CAR), 0.35, 0.3);
         const darkM = this._stdMat(0x1e293b, 0.75, 0.2);
-        const wGeo = this._geo('sct_wh', () => new THREE.CylinderGeometry(0.32, 0.32, 0.18, 10));
+        const wGeo = this._geo('sct_wh', () => new THREE.CylinderGeometry(0.32, 0.32, 0.18, 8));
         const w1 = new THREE.Mesh(wGeo, darkM); w1.rotation.z = Math.PI * 0.5; w1.position.set(0, 0.32, 0.72);
         const w2 = w1.clone(); w2.position.z = -0.68;
-        const deck = new THREE.Mesh(this._geo('sct_dk', () => new THREE.BoxGeometry(0.56, 0.24, 1.45)), paintM);
-        deck.position.set(0, 0.42, 0);
-        const rear = new THREE.Mesh(this._geo('sct_rr', () => new THREE.BoxGeometry(0.62, 0.48, 0.82)), paintM);
-        rear.position.set(0, 0.7, -0.42);
-        const seat = new THREE.Mesh(this._geo('sct_st', () => new THREE.BoxGeometry(0.5, 0.18, 0.74)), darkM);
-        seat.position.set(0, 0.98, -0.38);
-        const fork = new THREE.Mesh(this._geo('sct_fk', () => new THREE.CylinderGeometry(0.08, 0.11, 1.05, 6)), paintM);
-        fork.rotation.x = -0.22; fork.position.set(0, 0.88, 0.62);
-        const bar = new THREE.Mesh(this._geo('sct_hb', () => new THREE.CylinderGeometry(0.05, 0.05, 0.76, 6)), darkM);
-        bar.rotation.z = Math.PI * 0.5; bar.position.set(0, 1.38, 0.52);
-        const light = new THREE.Mesh(this._geo('sct_lt', () => new THREE.SphereGeometry(0.14, 6, 6)), this._stdMat(0xfef08a, 0.2, 0, 0xfef08a, 0.6));
-        light.position.set(0, 1.24, 0.68);
-        g.add(w1, w2, deck, rear, seat, fork, bar, light);
+        const body = new THREE.Mesh(this._geo('sct_dk', () => new THREE.BoxGeometry(0.58, 0.48, 1.55)), paintM);
+        body.position.set(0, 0.58, -0.05);
+        const fork = new THREE.Mesh(this._geo('sct_fk', () => new THREE.CylinderGeometry(0.08, 0.11, 1.05, 5)), darkM);
+        fork.rotation.x = -0.22; fork.position.set(0, 0.96, 0.62);
+        g.add(w1, w2, body, fork);
       } else if (type === 'sign') {
-        const pole = new THREE.Mesh(this._geo('sgn_pl', () => new THREE.CylinderGeometry(0.09, 0.11, 3.1, 6)), this._stdMat(0x64748b, 0.45, 0.5));
+        const pole = new THREE.Mesh(this._geo('sgn_pl', () => new THREE.CylinderGeometry(0.09, 0.11, 3.1, 5)), this._stdMat(0x64748b, 0.45, 0.5));
         pole.position.y = 1.55;
         const isStop = Math.random() < 0.55;
         const plate = new THREE.Mesh(
-          this._geo(isStop ? 'sgn_oct' : 'sgn_rnd', () => new THREE.CylinderGeometry(0.68, 0.68, 0.1, isStop ? 8 : 16)),
+          this._geo(isStop ? 'sgn_oct' : 'sgn_rnd', () => new THREE.CylinderGeometry(0.68, 0.68, 0.1, isStop ? 8 : 12)),
           isStop ? this._stopSignMat : this._speedSignMat
         );
         plate.rotation.x = Math.PI * 0.5; plate.position.set(0, 3.0, 0.08);
         g.add(pole, plate);
       } else if (type === 'cafe_table') {
-        const ironM = this._stdMat(0x334155, 0.45, 0.4);
-        const base = new THREE.Mesh(this._geo('caf_bs', () => new THREE.CylinderGeometry(0.45, 0.55, 0.1, 8)), ironM);
-        base.position.y = 0.05;
-        const pole = new THREE.Mesh(this._geo('caf_pl', () => new THREE.CylinderGeometry(0.07, 0.07, 2.75, 6)), ironM);
+        const pole = new THREE.Mesh(this._geo('caf_pl', () => new THREE.CylinderGeometry(0.08, 0.12, 2.75, 5)), this._stdMat(0x334155, 0.45, 0.4));
         pole.position.y = 1.38;
-        const top = new THREE.Mesh(this._geo('caf_tp', () => new THREE.CylinderGeometry(1.05, 1.05, 0.12, 12)), this._stdMat(0xf8fafc, 0.6));
+        const top = new THREE.Mesh(this._geo('caf_tp', () => new THREE.CylinderGeometry(1.05, 1.05, 0.14, 10)), this._stdMat(0xf8fafc, 0.6));
         top.position.y = 0.96;
         const umb = new THREE.Mesh(this._geo('caf_um', () => new THREE.ConeGeometry(1.95, 0.78, 8)), this._stdMat(pick(PALETTE_UMBRELLA), 0.75));
         umb.position.y = 2.85;
-        // 2 side chairs
-        const chSeat = this._geo('caf_cs', () => new THREE.BoxGeometry(0.54, 0.08, 0.54));
-        const chBack = this._geo('caf_cb', () => new THREE.BoxGeometry(0.54, 0.54, 0.08));
-        const chLeg = this._geo('caf_cl', () => new THREE.CylinderGeometry(0.05, 0.05, 0.52, 5));
         const chM = this._stdMat(0xb45309, 0.75);
-        [-1.25, 1.25].forEach((cx) => {
-          const s = new THREE.Mesh(chSeat, chM); s.position.set(cx, 0.54, 0);
-          const b = new THREE.Mesh(chBack, chM); b.position.set(cx + (cx > 0 ? 0.24 : -0.24), 0.82, 0); b.rotation.y = Math.PI * 0.5;
-          const l = new THREE.Mesh(chLeg, ironM); l.position.set(cx, 0.26, 0);
-          g.add(s, b, l);
-        });
-        g.add(base, pole, top, umb);
+        const chG = this._geo('caf_ch', () => new THREE.BoxGeometry(0.56, 0.54, 0.56));
+        const cL = new THREE.Mesh(chG, chM); cL.position.set(-1.22, 0.28, 0);
+        const cR = new THREE.Mesh(chG, chM); cR.position.set(1.22, 0.28, 0);
+        g.add(pole, top, umb, cL, cR);
       } else if (type === 'car') {
         const paintM = this._stdMat(pick(PALETTE_CAR), 0.3, 0.35);
         const glassM = this._stdMat(0x1e293b, 0.12, 0.65);
-        const bumperM = this._stdMat(0x1f2937, 0.7, 0.2);
         const tireM = this._stdMat(0x111827, 0.9);
-        const hubM = this._stdMat(0xe2e8f0, 0.3, 0.7);
-
-        const chassis = new THREE.Mesh(this._geo('car_ch', () => new THREE.BoxGeometry(2.26, 0.72, 4.45)), paintM);
-        chassis.position.y = 0.68;
-        const hood = new THREE.Mesh(this._geo('car_hd', () => new THREE.BoxGeometry(2.14, 0.22, 1.35)), paintM);
-        hood.rotation.x = 0.08; hood.position.set(0, 1.06, 1.42);
-        const cabin = new THREE.Mesh(this._geo('car_cb', () => new THREE.BoxGeometry(1.94, 0.76, 2.05)), paintM);
-        cabin.position.set(0, 1.4, -0.18);
-        const windF = new THREE.Mesh(this._geo('car_wf', () => new THREE.BoxGeometry(1.82, 0.62, 0.12)), glassM);
-        windF.rotation.x = -0.35; windF.position.set(0, 1.36, 0.88);
-        const windR = new THREE.Mesh(this._geo('car_wr', () => new THREE.BoxGeometry(1.82, 0.6, 0.12)), glassM);
-        windR.rotation.x = 0.35; windR.position.set(0, 1.36, -1.22);
-        const sideW = new THREE.Mesh(this._geo('car_sw', () => new THREE.BoxGeometry(1.98, 0.5, 1.65)), glassM);
-        sideW.position.set(0, 1.38, -0.18);
-        const bumpF = new THREE.Mesh(this._geo('car_bf', () => new THREE.BoxGeometry(2.3, 0.26, 0.24)), bumperM);
-        bumpF.position.set(0, 0.44, 2.24);
-        const bumpR = bumpF.clone(); bumpR.position.z = -2.24;
-
-        // Headlights & taillights
-        const hlM = this._stdMat(0xfef08a, 0.2, 0, 0xfef08a, 0.7);
-        const tlM = this._stdMat(0xef4444, 0.2, 0, 0xdc2626, 0.7);
-        const ltG = this._geo('car_lt', () => new THREE.BoxGeometry(0.42, 0.22, 0.1));
-        [-0.74, 0.74].forEach((lx) => {
-          const hl = new THREE.Mesh(ltG, hlM); hl.position.set(lx, 0.74, 2.23);
-          const tl = new THREE.Mesh(ltG, tlM); tl.position.set(lx, 0.74, -2.23);
-          g.add(hl, tl);
-        });
-        // Side mirrors
-        const mirG = this._geo('car_mr', () => new THREE.BoxGeometry(0.24, 0.14, 0.16));
-        [-1.12, 1.12].forEach((mx) => {
-          const mir = new THREE.Mesh(mirG, paintM); mir.position.set(mx, 1.16, 0.65); g.add(mir);
-        });
-        // 4 wheels with silver hubcaps
-        const wGeo = this._geo('car_wh', () => new THREE.CylinderGeometry(0.42, 0.42, 0.3, 12));
-        const hGeo = this._geo('car_hb', () => new THREE.CylinderGeometry(0.24, 0.24, 0.33, 8));
-        [[-1.12, 1.38], [1.12, 1.38], [-1.12, -1.38], [1.12, -1.38]].forEach(([wx, wz]) => {
-          const w = new THREE.Mesh(wGeo, tireM); w.rotation.z = Math.PI * 0.5; w.position.set(wx, 0.42, wz);
-          const h = new THREE.Mesh(hGeo, hubM); h.rotation.z = Math.PI * 0.5; h.position.set(wx, 0.42, wz);
-          g.add(w, h);
-        });
-        g.add(chassis, hood, cabin, windF, windR, sideW, bumpF, bumpR);
+        const chassis = new THREE.Mesh(this._geo('car_ch', () => new THREE.BoxGeometry(2.26, 0.78, 4.45)), paintM);
+        chassis.position.y = 0.72;
+        const cabin = new THREE.Mesh(this._geo('car_cb', () => new THREE.BoxGeometry(1.94, 0.68, 2.25)), glassM);
+        cabin.position.set(0, 1.38, -0.18);
+        const roof = new THREE.Mesh(this._geo('car_rf', () => new THREE.BoxGeometry(1.92, 0.16, 1.95)), paintM);
+        roof.position.set(0, 1.76, -0.18);
+        const hl = new THREE.Mesh(this._geo('car_hl', () => new THREE.BoxGeometry(1.85, 0.22, 0.1)), this._stdMat(0xfef08a, 0.2, 0, 0xfef08a, 0.7));
+        hl.position.set(0, 0.74, 2.24);
+        const tl = new THREE.Mesh(this._geo('car_tl', () => new THREE.BoxGeometry(1.85, 0.22, 0.1)), this._stdMat(0xef4444, 0.2, 0, 0xdc2626, 0.7));
+        tl.position.set(0, 0.74, -2.24);
+        const axGeo = this._geo('car_ax', () => new THREE.CylinderGeometry(0.42, 0.42, 2.42, 10));
+        const ax1 = new THREE.Mesh(axGeo, tireM); ax1.rotation.z = Math.PI * 0.5; ax1.position.set(0, 0.42, 1.38);
+        const ax2 = ax1.clone(); ax2.position.z = -1.38;
+        g.add(chassis, cabin, roof, hl, tl, ax1, ax2);
       } else if (type === 'truck') {
         const cabCol = pick([0xdc2626, 0x2563eb, 0xf59e0b, 0x059669]);
         const cabM = this._stdMat(cabCol, 0.35, 0.28);
         const glassM = this._stdMat(0x1e293b, 0.15, 0.6);
         const cargoM = this._stdMat(pick([0xf8fafc, 0xfef08a, 0xe0f2fe]), 0.65, 0.1);
         const tireM = this._stdMat(0x111827, 0.9);
-        const hubM = this._stdMat(0xcbd5e1, 0.3, 0.65);
-
         const cab = new THREE.Mesh(this._geo('trk_cb', () => new THREE.BoxGeometry(2.45, 1.85, 1.95)), cabM);
         cab.position.set(0, 1.4, 1.95);
         const wind = new THREE.Mesh(this._geo('trk_wn', () => new THREE.BoxGeometry(2.2, 0.78, 0.12)), glassM);
         wind.position.set(0, 1.78, 2.94);
-        const grill = new THREE.Mesh(this._geo('trk_gr', () => new THREE.BoxGeometry(1.4, 0.52, 0.12)), this._stdMat(0x334155, 0.4, 0.6));
-        grill.position.set(0, 0.96, 2.94);
         const cargo = new THREE.Mesh(this._geo('trk_cg', () => new THREE.BoxGeometry(2.68, 2.48, 4.35)), cargoM);
         cargo.position.set(0, 1.78, -1.12);
         const stripe = new THREE.Mesh(this._geo('trk_st', () => new THREE.BoxGeometry(2.74, 0.36, 4.38)), cabM);
         stripe.position.set(0, 1.5, -1.12);
-        const bump = new THREE.Mesh(this._geo('trk_bp', () => new THREE.BoxGeometry(2.58, 0.32, 0.28)), this._stdMat(0x1f2937, 0.6, 0.3));
-        bump.position.set(0, 0.58, 2.98);
-        const wGeo = this._geo('trk_wh', () => new THREE.CylinderGeometry(0.5, 0.5, 0.36, 12));
-        const hGeo = this._geo('trk_hb', () => new THREE.CylinderGeometry(0.28, 0.28, 0.39, 8));
-        [[-1.28, 1.95], [1.28, 1.95], [-1.28, -1.85], [1.28, -1.85]].forEach(([wx, wz]) => {
-          const w = new THREE.Mesh(wGeo, tireM); w.rotation.z = Math.PI * 0.5; w.position.set(wx, 0.5, wz);
-          const h = new THREE.Mesh(hGeo, hubM); h.rotation.z = Math.PI * 0.5; h.position.set(wx, 0.5, wz);
-          g.add(w, h);
-        });
-        g.add(cab, wind, grill, cargo, stripe, bump);
+        const axGeo = this._geo('trk_ax', () => new THREE.CylinderGeometry(0.5, 0.5, 2.82, 10));
+        const ax1 = new THREE.Mesh(axGeo, tireM); ax1.rotation.z = Math.PI * 0.5; ax1.position.set(0, 0.5, 1.95);
+        const ax2 = ax1.clone(); ax2.position.z = -1.85;
+        g.add(cab, wind, cargo, stripe, ax1, ax2);
       } else if (type === 'tree') {
         const barkM = this._stdMat(0x6d3b1e, 0.92);
-        const trunk = new THREE.Mesh(this._geo('tr_tk', () => new THREE.CylinderGeometry(0.32, 0.58, 2.9, 8)), barkM);
-        trunk.position.y = 1.45;
-        const br1 = new THREE.Mesh(this._geo('tr_br', () => new THREE.CylinderGeometry(0.14, 0.24, 1.5, 6)), barkM);
-        br1.rotation.z = 0.55; br1.position.set(-0.48, 2.75, 0.1);
-        const br2 = br1.clone(); br2.rotation.z = -0.5; br2.position.set(0.45, 2.85, -0.15);
-
+        const trunk = new THREE.Mesh(this._geo('tr_tk', () => new THREE.CylinderGeometry(0.32, 0.58, 3.0, 6)), barkM);
+        trunk.position.y = 1.5;
         const greens = this.mapId === 'industrial' ? [0x65a30d, 0x84cc16, 0xd97706] : [0x15803d, 0x16a34a, 0x22c55e, 0x4ade80];
         const m1 = this._stdMat(pick(greens), 0.85);
         const m2 = this._stdMat(pick(greens), 0.85);
-        const f1 = new THREE.Mesh(this._geo('tr_f1', () => new THREE.IcosahedronGeometry(1.95, 1)), m1);
-        f1.position.set(0, 4.35, 0);
-        const f2 = new THREE.Mesh(this._geo('tr_f2', () => new THREE.IcosahedronGeometry(1.45, 1)), m2);
-        f2.position.set(-1.15, 3.65, 0.55);
-        const f3 = new THREE.Mesh(this._geo('tr_f2', () => new THREE.IcosahedronGeometry(1.45, 1)), m1);
-        f3.position.set(1.12, 3.72, -0.45);
-        const f4 = new THREE.Mesh(this._geo('tr_f3', () => new THREE.IcosahedronGeometry(1.25, 1)), m2);
-        f4.position.set(0.15, 5.45, 0.25);
-        g.add(trunk, br1, br2, f1, f2, f3, f4);
+        const f1 = new THREE.Mesh(this._geo('tr_f1', () => new THREE.IcosahedronGeometry(2.0, 1)), m1);
+        f1.position.set(0, 4.4, 0);
+        const f2 = new THREE.Mesh(this._geo('tr_f2', () => new THREE.IcosahedronGeometry(1.45, 0)), m2);
+        f2.position.set(-1.1, 3.7, 0.45);
+        const f3 = new THREE.Mesh(this._geo('tr_f2', () => new THREE.IcosahedronGeometry(1.45, 0)), m1);
+        f3.position.set(1.1, 3.75, -0.4);
+        g.add(trunk, f1, f2, f3);
       } else if (type === 'kiosk') {
         const base = new THREE.Mesh(this._geo('ksk_bs', () => new THREE.BoxGeometry(3.4, 1.35, 2.6)), this._stdMat(0xfef3c7, 0.8));
         base.position.y = 0.68;
@@ -704,15 +610,11 @@
         dest.position.set(0, 3.05, 4.62);
         const ac = new THREE.Mesh(this._geo('bus_ac', () => new THREE.BoxGeometry(1.7, 0.42, 3.2)), this._stdMat(0xe2e8f0, 0.6));
         ac.position.set(0, 3.45, -0.4);
-        const tireM = this._stdMat(0x111827, 0.9), hubM = this._stdMat(0xe2e8f0, 0.3, 0.65);
-        const wGeo = this._geo('bus_wh', () => new THREE.CylinderGeometry(0.54, 0.54, 0.38, 12));
-        const hGeo = this._geo('bus_hb', () => new THREE.CylinderGeometry(0.28, 0.28, 0.41, 8));
-        [[-1.44, 2.9], [1.44, 2.9], [-1.44, -2.9], [1.44, -2.9]].forEach(([wx, wz]) => {
-          const w = new THREE.Mesh(wGeo, tireM); w.rotation.z = Math.PI * 0.5; w.position.set(wx, 0.54, wz);
-          const h = new THREE.Mesh(hGeo, hubM); h.rotation.z = Math.PI * 0.5; h.position.set(wx, 0.54, wz);
-          g.add(w, h);
-        });
-        g.add(body, wins, frontW, dest, ac);
+        const tireM = this._stdMat(0x111827, 0.9);
+        const axGeo = this._geo('bus_ax', () => new THREE.CylinderGeometry(0.54, 0.54, 3.12, 10));
+        const ax1 = new THREE.Mesh(axGeo, tireM); ax1.rotation.z = Math.PI * 0.5; ax1.position.set(0, 0.54, 2.9);
+        const ax2 = ax1.clone(); ax2.position.z = -2.9;
+        g.add(body, wins, frontW, dest, ac, ax1, ax2);
       } else if (type === 'warehouse') {
         const w = Math.round(radius * 1.65), h = 6.6, d = Math.round(radius * 1.35);
         const body = new THREE.Mesh(this._geo(`wh_${w}_${d}`, () => new THREE.BoxGeometry(w, h, d)), this._warehouseMat);
@@ -853,9 +755,9 @@
         this._spawnProp({ type: 'fountain', tier: 3, x: fx, z: fz, radius: 3.6, height: 3.6, score: 22 });
       });
 
-      const towerCap = this.mapId === 'park' ? 18 : 40;
+      const towerCap = this.mapId === 'park' ? 16 : 34;
       let placedT5 = 0, tries = 0;
-      while (placedT5 < towerCap && tries < 600) {
+      while (placedT5 < towerCap && tries < 500) {
         tries++;
         const x = rand(-195, 195), z = rand(-195, 195);
         if (Math.hypot(x, z) < 38 || this._isOnRoad(x, z, 11.5)) continue;
@@ -865,44 +767,44 @@
         placedT5++;
       }
 
-      // 2. Dense 4-Corner Bait Clusters (4 x 55 = ~220 Tier 1 props for instant action!)
+      // 2. Dense 4-Corner Bait Clusters (4 x 45 = ~180 Tier 1 props for instant action!)
       const corners = [[-270, -270], [270, -270], [-270, 270], [270, 270]];
       const baitTypes = ['cone', 'pedestrian', 'bench', 'flower', 'trashcan', 'hydrant', 'mailbox'];
       for (const [cx, cz] of corners) {
-        for (let i = 0; i < 55; i++) {
-          const ang = (i / 55) * Math.PI * 2 + rand(-0.2, 0.2);
-          const dist = rand(3, 36);
+        for (let i = 0; i < 45; i++) {
+          const ang = (i / 45) * Math.PI * 2 + rand(-0.2, 0.2);
+          const dist = rand(3, 34);
           const px = cx + Math.cos(ang) * dist;
           const pz = cz + Math.sin(ang) * dist;
           const t = baitTypes[i % baitTypes.length];
           const r = t === 'bench' ? 1.25 : rand(0.75, 1.05);
-          if (!this._isOnRoad(px, pz, 1) && !this._overlaps(px, pz, r, 0.4)) {
+          if (!this._isOnRoad(px, pz, 1) && !this._overlaps(px, pz, r, 0.45)) {
             this._spawnProp({ type: t, tier: 1, x: px, z: pz, radius: r, height: t === 'pedestrian' ? 1.8 : 1.2, score: randInt(1, 3), rotY: rand(0, Math.PI * 2) });
           }
         }
       }
 
-      // 3. Continuous Sidewalk Street Furniture along ALL 12 avenues (~900 Tier 1 props!)
+      // 3. Continuous Sidewalk Street Furniture along ALL 12 avenues (~580 Tier 1 props!)
       const swOffset = ROAD_WIDTH * 0.5 + 1.8;
       const streetT1 = ['lamppost', 'pedestrian', 'trashcan', 'hydrant', 'bench', 'pedestrian', 'mailbox', 'cone', 'flower'];
       let swIdx = 0;
       for (const rPos of ROAD_POSITIONS) {
-        for (let d = -H + 10; d <= H - 10; d += 12) {
+        for (let d = -H + 12; d <= H - 12; d += 18) {
           if (ROAD_POSITIONS.some((rp) => Math.abs(d - rp) < 12)) continue;
           for (const side of [-1, 1]) {
             const px = d + rand(-1.2, 1.2), pz = rPos + side * swOffset;
             const t = streetT1[swIdx++ % streetT1.length];
             const r = t === 'bench' ? 1.25 : 0.9;
-            if (!this._overlaps(px, pz, r, 0.45)) {
+            if (!this._overlaps(px, pz, r, 0.5)) {
               this._spawnProp({ type: t, tier: 1, x: px, z: pz, radius: r, height: t === 'lamppost' ? 4.8 : 1.6, score: randInt(1, 3), rotY: side > 0 ? Math.PI : 0 });
             }
           }
-          if (Math.abs(d) % 24 < 12) {
+          if (Math.abs(d) % 36 < 18) {
             for (const side of [-1, 1]) {
               const px = rPos + side * swOffset, pz = d + rand(-1.2, 1.2);
               const t = streetT1[swIdx++ % streetT1.length];
               const r = t === 'bench' ? 1.25 : 0.9;
-              if (!this._overlaps(px, pz, r, 0.45)) {
+              if (!this._overlaps(px, pz, r, 0.5)) {
                 this._spawnProp({ type: t, tier: 1, x: px, z: pz, radius: r, height: t === 'lamppost' ? 4.8 : 1.6, score: randInt(1, 3), rotY: side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5 });
               }
             }
@@ -910,14 +812,14 @@
         }
       }
 
-      // 4. Moving Vehicles on all 12 road lanes (72 cars, trucks & buses)
+      // 4. Moving Vehicles on all 12 road lanes (48 cars, trucks & buses)
       const laneOffset = 3.2;
       for (const rPos of ROAD_POSITIONS) {
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 4; i++) {
           const dir = i % 2 === 0 ? 1 : -1;
-          const x = -280 + i * 108 + rand(-15, 15);
+          const x = -265 + i * 165 + rand(-15, 15);
           const z = rPos + dir * laneOffset;
-          const kind = i === 5 ? 'bus' : (i === 1 || i === 3 ? 'truck' : 'car');
+          const kind = i === 3 ? 'bus' : (i === 1 ? 'truck' : 'car');
           const isBus = kind === 'bus';
           this._spawnProp({
             type: kind, tier: isBus ? 4 : 3, x, z,
@@ -929,54 +831,53 @@
             rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5
           });
         }
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 4; i++) {
           const dir = i % 2 === 0 ? 1 : -1;
           const x = rPos - dir * laneOffset;
-          const z = -280 + i * 108 + rand(-15, 15);
-          const kind = i === 4 ? 'bus' : (i === 2 ? 'truck' : 'car');
-          const isBus = kind === 'bus';
+          const z = -265 + i * 165 + rand(-15, 15);
+          const kind = i === 2 ? 'truck' : 'car';
           this._spawnProp({
-            type: kind, tier: isBus ? 4 : 3, x, z,
-            radius: isBus ? 5.1 : (kind === 'truck' ? 3.7 : 2.95),
-            height: isBus ? 3.3 : (kind === 'truck' ? 2.9 : 1.9),
-            score: isBus ? 48 : (kind === 'truck' ? 22 : 15),
+            type: kind, tier: 3, x, z,
+            radius: kind === 'truck' ? 3.7 : 2.95,
+            height: kind === 'truck' ? 2.9 : 1.9,
+            score: kind === 'truck' ? 22 : 15,
             isCar: true, isVehicle: true, roadAxis: 'z', roadDir: dir,
-            speed: isBus ? rand(8, 10.5) : rand(10, 14),
+            speed: rand(10, 14),
             rotY: dir > 0 ? 0 : Math.PI
           });
         }
       }
 
-      // 5. Tier 4 Buildings (~210 houses, shops, warehouses across all blocks)
+      // 5. Tier 4 Buildings (~160 houses, shops, warehouses across all blocks)
       const t4Pool = this.mapId === 'industrial'
         ? ['warehouse', 'warehouse', 'store', 'house']
         : (this.mapId === 'park' ? ['house', 'store', 'house'] : ['house', 'house', 'store', 'warehouse']);
       let placedT4 = 0; tries = 0;
-      while (placedT4 < 210 && tries < 2800) {
+      while (placedT4 < 160 && tries < 2200) {
         tries++;
         const x = rand(-H + 14, H - 14), z = rand(-H + 14, H - 14);
         if (Math.hypot(x, z) < 34 || this._isOnRoad(x, z, 7.2)) continue;
         if (corners.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < 30)) continue;
         const type = pick(t4Pool);
         const r = rand(5.0, 6.7);
-        if (this._overlaps(x, z, r, 1.2)) continue;
+        if (this._overlaps(x, z, r, 1.3)) continue;
         this._spawnProp({ type, tier: 4, x, z, radius: r, height: rand(6, 9.5), score: randInt(42, 74), rotY: pick([0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) });
         placedT4++;
       }
 
-      // 6. Tier 3 Static Props (~360 lush trees, kiosks, fountains, parked cars)
+      // 6. Tier 3 Static Props (~260 lush trees, kiosks, fountains, parked cars)
       const t3Pool = this.mapId === 'park'
         ? ['tree', 'tree', 'tree', 'tree', 'fountain', 'kiosk']
         : ['tree', 'tree', 'tree', 'kiosk', 'car', 'car', 'fountain'];
       let placedT3 = 0; tries = 0;
-      while (placedT3 < 360 && tries < 3600) {
+      while (placedT3 < 260 && tries < 2800) {
         tries++;
         const x = rand(-H + 12, H - 12), z = rand(-H + 12, H - 12);
         if (this._isOnRoad(x, z, 4.2)) continue;
         if (corners.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < 22)) continue;
         const type = pick(t3Pool);
         const r = type === 'fountain' ? 3.6 : (type === 'car' ? 2.95 : rand(2.75, 3.35));
-        if (this._overlaps(x, z, r, 0.85)) continue;
+        if (this._overlaps(x, z, r, 0.9)) continue;
         this._spawnProp({
           type, tier: 3, x, z, radius: r,
           height: type === 'tree' ? 6.2 : 3.4,
@@ -986,36 +887,40 @@
         placedT3++;
       }
 
-      // 7. Tier 2 Dense Block & Plaza Fillers (~640 bushes, cafe tables, scooters, fences, signs)
+      // 7. Tier 2 Block & Plaza Fillers (~420 bushes, cafe tables, scooters, fences, signs)
       const t2Pool = ['bush', 'cafe_table', 'scooter', 'fence', 'sign'];
       let placedT2 = 0; tries = 0;
-      while (placedT2 < 640 && tries < 5600) {
+      while (placedT2 < 420 && tries < 4000) {
         tries++;
         const x = rand(-H + 10, H - 10), z = rand(-H + 10, H - 10);
         if (this._isOnRoad(x, z, 2.0)) continue;
         const type = t2Pool[placedT2 % t2Pool.length];
         const r = rand(1.6, 2.15);
-        if (this._overlaps(x, z, r, 0.55)) continue;
+        if (this._overlaps(x, z, r, 0.6)) continue;
         this._spawnProp({ type, tier: 2, x, z, radius: r, height: type === 'sign' ? 3.4 : 2.1, score: randInt(4, 8), rotY: rand(0, Math.PI * 2) });
         placedT2++;
       }
 
-      // 8. Extra Tier 1 Plaza, Park & Courtyard Life (~620 pedestrians, flowers, cones, benches, bins, hydrants)
+      // 8. Extra Tier 1 Plaza, Park & Courtyard Life (~320 pedestrians, flowers, cones, benches, bins, hydrants)
       const t1Extra = ['pedestrian', 'flower', 'cone', 'bench', 'trashcan', 'hydrant', 'mailbox'];
       let placedT1 = 0; tries = 0;
-      while (placedT1 < 620 && tries < 5200) {
+      while (placedT1 < 320 && tries < 3200) {
         tries++;
         const x = rand(-H + 8, H - 8), z = rand(-H + 8, H - 8);
         if (this._isOnRoad(x, z, 1.3)) continue;
         const type = t1Extra[placedT1 % t1Extra.length];
         const r = type === 'bench' ? 1.25 : rand(0.75, 1.1);
-        if (this._overlaps(x, z, r, 0.4)) continue;
+        if (this._overlaps(x, z, r, 0.45)) continue;
         this._spawnProp({ type, tier: 1, x, z, radius: r, height: type === 'pedestrian' ? 1.8 : 1.3, score: randInt(1, 3), rotY: rand(0, Math.PI * 2) });
         placedT1++;
       }
     }
 
     spawnReplenishWave(count = 90, holes = []) {
+      let activeCount = 0;
+      for (let i = 0; i < this.props.length; i++) if (this.props[i].state !== 'EATEN') activeCount++;
+      const cap = Math.min(count, Math.max(0, 2300 - activeCount));
+      if (cap <= 0) return [];
       const H = this.worldHalf - 12;
       const activeHoles = Array.isArray(holes) ? holes.filter((h) => h && h.alive !== false) : [];
       const t1 = ['pedestrian', 'cone', 'flower', 'bench', 'trashcan', 'hydrant', 'mailbox'];
@@ -1023,9 +928,9 @@
       const t3 = ['tree', 'car', 'kiosk', 'fountain'];
       const t4 = ['house', 'store', 'warehouse'];
       const spawned = [];
-      const maxTries = count * 8;
+      const maxTries = cap * 8;
 
-      for (let t = 0; t < maxTries && spawned.length < count; t++) {
+      for (let t = 0; t < maxTries && spawned.length < cap; t++) {
         const roll = Math.random();
         let tier, type, r, h, score, isCar = false;
         if (roll < 0.45) {
@@ -1105,12 +1010,14 @@
       return out;
     }
 
-    // ---- Frame Update & Culling ----
+    // ---- Frame Update & Culling (zero-GC, 3-frame staggered visibility culling) ----
     update(dt, camX, camZ, viewRadius) {
       const step = Math.min(dt || 0.016, 0.05);
       this._time += step;
       const limit = this.worldHalf - 8;
-      const cull = typeof viewRadius === 'number' && viewRadius > 0;
+      const doCull = (this._cullFrame % 3) === 0;
+      this._cullFrame++;
+      const cull = doCull && typeof viewRadius === 'number' && viewRadius > 0;
       const cx = camX || 0, cz = camZ || 0;
 
       for (let i = 0; i < this.props.length; i++) {
@@ -1134,8 +1041,9 @@
           if (cull) {
             const dx = p.x - cx, dz = p.z - cz;
             const vr = viewRadius + p.radius;
-            p.mesh.visible = (dx * dx + dz * dz) <= vr * vr;
-          } else {
+            const vis = (dx * dx + dz * dz) <= vr * vr;
+            if (p.mesh.visible !== vis) p.mesh.visible = vis;
+          } else if (doCull && !p.mesh.visible) {
             p.mesh.visible = true;
           }
           if (p.spawnPop !== undefined && p.spawnPop < 1) {
@@ -1151,14 +1059,11 @@
             const swing = Math.sin(phase) * 0.42;
             p.mesh.position.y = p.origY + Math.abs(Math.sin(phase)) * 0.14;
             const ud = p.mesh.userData;
-            if (ud.legL) {
-              ud.legL.rotation.x = swing; ud.legR.rotation.x = -swing;
-              ud.armL.rotation.x = -swing * 0.7; ud.armR.rotation.x = swing * 0.7;
-            }
+            if (ud.legL) { ud.legL.rotation.x = swing; ud.legR.rotation.x = -swing; }
           }
         } else {
           if (!p.mesh.matrixAutoUpdate) p.mesh.matrixAutoUpdate = true;
-          p.mesh.visible = true;
+          if (!p.mesh.visible) p.mesh.visible = true;
         }
       }
     }

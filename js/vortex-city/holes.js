@@ -203,6 +203,7 @@
       this.aiState = 'FORAGE';
       this.aiHuntId = null; this.aiHuntTimer = 0; this.aiHuntCooldown = 0;
       this.aiWanderAngle = Math.random() * Math.PI * 2; this.aiWanderTimer = 0;
+      this.aiForageTimer = Math.random() * 0.35; this.aiTargetProp = null;
       this.particles = []; this.shockwaves = []; this.fxNodes = {};
 
       this.group = new THREE.Group();
@@ -737,7 +738,7 @@
       this._updateCrownVisibility();
     }
 
-    getSpeed() { return Math.max(7.5, 15.5 - 0.30 * this.radius); }
+    getSpeed() { return Math.max(11, 22 - 0.34 * this.radius); }
 
     addScore(pts, isCar) {
       const prevLv = this.level;
@@ -864,24 +865,32 @@
         }
       }
 
-      // 3. FORAGE
+      // 3. FORAGE (throttled spatial query every 0.35s per bot)
       this.aiState = 'FORAGE';
-      let bestProp = null, bestScore = -Infinity;
-      if (worldManager && typeof worldManager.queryNearby === 'function') {
-        const nearby = worldManager.queryNearby(this.x, this.z, Math.max(28, this.radius * 5.5));
-        const idealR = this.radius * 0.7;
-        for (let i = 0; i < nearby.length; i++) {
-          const p = nearby[i];
-          if (p.state !== 'IDLE' || p.radius > this.radius * 0.85) continue;
-          if (safeZone && safeZone.active && Math.hypot(p.x, p.z) > safeZone.radius - 4) continue;
-          const d = Math.hypot(p.x - this.x, p.z - this.z);
-          const fit = 1 / (0.35 + Math.abs(p.radius - idealR));
-          const val = fit * 18 + (p.score || 1) * 0.45 - d * 0.55;
-          if (val > bestScore) { bestScore = val; bestProp = p; }
-        }
+      this.aiForageTimer -= dt;
+      if (this.aiTargetProp && (this.aiTargetProp.state !== 'IDLE' || this.aiTargetProp.radius > this.radius * 0.85)) {
+        this.aiTargetProp = null;
       }
-      if (bestProp) {
-        const dx = bestProp.x - this.x, dz = bestProp.z - this.z, d = Math.hypot(dx, dz) || 1;
+      if (this.aiForageTimer <= 0 || !this.aiTargetProp) {
+        this.aiForageTimer = 0.35;
+        let bestProp = null, bestScore = -Infinity;
+        if (worldManager && typeof worldManager.queryNearby === 'function') {
+          const nearby = worldManager.queryNearby(this.x, this.z, Math.max(26, this.radius * 5.0));
+          const idealR = this.radius * 0.7;
+          for (let i = 0; i < nearby.length; i++) {
+            const p = nearby[i];
+            if (p.state !== 'IDLE' || p.radius > this.radius * 0.85) continue;
+            if (safeZone && safeZone.active && Math.hypot(p.x, p.z) > safeZone.radius - 4) continue;
+            const d = Math.hypot(p.x - this.x, p.z - this.z);
+            const fit = 1 / (0.35 + Math.abs(p.radius - idealR));
+            const val = fit * 18 + (p.score || 1) * 0.45 - d * 0.55;
+            if (val > bestScore) { bestScore = val; bestProp = p; }
+          }
+        }
+        this.aiTargetProp = bestProp;
+      }
+      if (this.aiTargetProp) {
+        const dx = this.aiTargetProp.x - this.x, dz = this.aiTargetProp.z - this.z, d = Math.hypot(dx, dz) || 1;
         this.dirX = dx / d; this.dirZ = dz / d;
       } else {
         this.aiWanderTimer -= dt;
@@ -896,20 +905,20 @@
 
     move(dt, worldHalf) {
       if (!this.alive) return;
-      const spd = this.getSpeed() * (this.isBot ? 0.94 : 1.0);
+      const spd = this.getSpeed() * (this.isBot ? 0.92 : 1.0);
       const mag = Math.hypot(this.dirX, this.dirZ);
       let tvx = 0, tvz = 0;
-      if (mag > 0.05) {
+      if (mag > 0.04) {
         const k = Math.min(1, mag);
         tvx = (this.dirX / mag) * spd * k;
         tvz = (this.dirZ / mag) * spd * k;
       }
-      const accel = Math.min(1, dt * 8);
+      const accel = Math.min(1, dt * 22);
       this.vx += (tvx - this.vx) * accel;
       this.vz += (tvz - this.vz) * accel;
       this.x += this.vx * dt;
       this.z += this.vz * dt;
-      const lim = Math.max(10, (worldHalf || 180) - Math.max(3, this.radius * 0.5));
+      const lim = Math.max(10, (worldHalf || 320) - Math.max(3, this.radius * 0.5));
       if (this.x < -lim) { this.x = -lim; this.vx = 0; } else if (this.x > lim) { this.x = lim; this.vx = 0; }
       if (this.z < -lim) { this.z = -lim; this.vz = 0; } else if (this.z > lim) { this.z = lim; this.vz = 0; }
     }
