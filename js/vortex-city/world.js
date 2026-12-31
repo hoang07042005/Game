@@ -9,10 +9,8 @@
 
   const PALETTE_CAR = [0xe03131, 0x1971c2, 0xf59f00, 0xf1f5f9, 0x0ca678, 0xe8590c, 0x7048e8, 0xd6336c];
   const PALETTE_BRIGHT = [0xe03131, 0x1c7ed6, 0xf59f00, 0x2f9e44, 0x7950f2, 0xe8590c, 0xd6336c, 0x0ca678];
-  const PALETTE_HOUSE = [0xe8d3ae, 0xe8b5ad, 0xb2cde2, 0xb6d6b4, 0xd0bfe0, 0xebc7a4, 0xdad4c5];
-  const PALETTE_ROOF = [0xb54434, 0x3a5875, 0x437361, 0xbd6e32, 0x5a4e6b, 0x485260];
-  const PALETTE_TOWER = [0xc2d0de, 0xb4c6d9, 0xd4cbbd, 0xb5cfcc, 0xc2bcd6];
-  const PALETTE_UMBRELLA = [0xd63939, 0x2274c7, 0xe89c20, 0x269966, 0xcf4a82, 0x6f50bd];
+  const PALETTE_HOUSE = [0xf2e3c6, 0xf0c9c2, 0xc7ddec, 0xc9e3c7, 0xdccde8, 0xf5d7ba, 0xe6e1d3];
+  const PALETTE_TOWER = [0xd4dfe8, 0xc8d8e6, 0xe3dbd0, 0xc8e0dd, 0xd6d0e6];
   const PALETTE_TREE = [0x358238, 0x469943, 0x2a6b2f, 0x57a649];
   const PALETTE_TREE_IND = [0x58753a, 0x75853c, 0xb06d2c, 0x486132];
 
@@ -45,7 +43,6 @@
   const _tmpEuler = new THREE.Euler();
   const _tmpScale = new THREE.Vector3();
 
-  // Merge multi-part BufferGeometries with baked vertex colors (1 draw call per thousands of instances!)
   function mergeGeos(parts) {
     const built = [];
     let totalVerts = 0;
@@ -85,80 +82,118 @@
     return merged;
   }
 
-  // Data-driven theme registry for all 6 maps
+  // Data-driven theme registry: dense trees + buildings + small swarm true to each map's identity
   const MAP_THEMES = {
     city: {
       layout: 'grid',
-      instTypes: ['cone', 'pedestrian', 'flower', 'trashcan', 'hydrant', 'bollard', 'crate', 'bench', 'bush', 'scooter'],
-      t3: ['tree', 'tree', 'tree', 'kiosk', 'car', 'car', 'fountain'],
-      t4: ['house', 'house', 'store', 'warehouse']
+      instSmall: ['cone', 'pedestrian', 'flower', 'trashcan', 'hydrant', 'bollard', 'crate', 'bench', 'bush', 'scooter'],
+      instTrees: ['tree', 'tree', 'pine'],
+      instBld4: ['house', 'house', 'store', 'apartment', 'apartment'],
+      instBld5: ['skyscraper'],
+      counts: { t5: 190, t4: 1250, t3: 850 }
     },
     park: {
       layout: 'grid',
-      instTypes: ['flower', 'pedestrian', 'bush', 'bench', 'flower', 'trashcan', 'cone', 'scooter', 'bollard'],
-      t3: ['tree', 'tree', 'tree', 'tree', 'fountain', 'kiosk'],
-      t4: ['house', 'store', 'house']
+      instSmall: ['flower', 'pedestrian', 'bush', 'bench', 'flower', 'trashcan', 'cone', 'scooter', 'bollard'],
+      instTrees: ['tree', 'tree', 'pine', 'pine'],
+      instBld4: ['gazebo', 'gazebo', 'house', 'store'],
+      instBld5: ['skyscraper'],
+      counts: { t5: 40, t4: 600, t3: 2250 }
     },
     industrial: {
       layout: 'grid',
-      instTypes: ['crate', 'cone', 'bollard', 'trashcan', 'hydrant', 'pedestrian', 'crate', 'scooter', 'bench'],
-      t3: ['car', 'car', 'tree', 'kiosk', 'fountain'],
-      t4: ['warehouse', 'warehouse', 'store', 'house']
+      instSmall: ['crate', 'cone', 'bollard', 'trashcan', 'hydrant', 'pedestrian', 'crate', 'scooter', 'bench'],
+      instTrees: ['tree', 'container', 'container'],
+      instBld4: ['warehouse', 'factory', 'factory', 'silo', 'apartment'],
+      instBld5: ['skyscraper'],
+      counts: { t5: 90, t4: 1200, t3: 1150 }
     },
     beach: {
       layout: 'coastal',
-      instTypes: ['starfish', 'lifebuoy', 'beach_ball', 'seashell', 'sunbed', 'beach_umbrella', 'cooler', 'surfboard'],
-      t3: ['palm_tree', 'palm_tree', 'palm_tree', 'icecream_stall', 'speedboat'],
-      t4: ['bungalow', 'bungalow', 'beach_bar']
+      instSmall: ['starfish', 'lifebuoy', 'beach_ball', 'seashell', 'sunbed', 'beach_umbrella', 'cooler', 'surfboard'],
+      instTrees: ['palm_tree'],
+      instBld4: ['bungalow', 'bungalow', 'beach_bar'],
+      instBld5: ['resort'],
+      counts: { t5: 95, t4: 780, t3: 1550 }
     },
     farm: {
       layout: 'organic',
-      instTypes: ['pumpkin', 'chicken', 'sheep', 'wood_post', 'crate', 'sunflower', 'hay_bale', 'melon'],
-      t3: ['apple_tree', 'apple_tree', 'cow', 'cow', 'tractor'],
-      t4: ['barn', 'barn', 'silo']
+      instSmall: ['pumpkin', 'chicken', 'sheep', 'wood_post', 'crate', 'sunflower', 'hay_bale', 'melon'],
+      instTrees: ['apple_tree', 'apple_tree', 'tree'],
+      instBld4: ['barn', 'silo', 'greenhouse', 'house'],
+      instBld5: ['farmhouse'],
+      counts: { t5: 75, t4: 860, t3: 1250 }
     },
     snow: {
       layout: 'snow_grid',
-      instTypes: ['snowman', 'gift_box', 'candy_cane', 'snowball', 'sapling', 'sled', 'snow_lantern'],
-      t3: ['snow_pine', 'snow_pine', 'snow_pine', 'cocoa_stall', 'snowplow'],
-      t4: ['chalet', 'chalet', 'store']
+      instSmall: ['snowman', 'gift_box', 'candy_cane', 'snowball', 'sapling', 'sled', 'snow_lantern'],
+      instTrees: ['snow_pine'],
+      instBld4: ['chalet', 'chalet', 'house'],
+      instBld5: ['ice_tower'],
+      counts: { t5: 95, t4: 880, t3: 1850 }
     }
   };
 
-  // Spec metadata for every instanced archetype
+  // Metadata for all instanced archetypes (Tier 1 through Tier 5!)
   const INST_META = {
-    cone: { tier: 1, radius: 0.72, height: 1.1, score: 1, tintable: false },
-    pedestrian: { tier: 1, radius: 0.8, height: 1.6, score: 2, tintable: true },
-    flower: { tier: 1, radius: 0.75, height: 1.15, score: 1, tintable: true },
-    trashcan: { tier: 1, radius: 0.72, height: 1.15, score: 2, tintable: false },
-    hydrant: { tier: 1, radius: 0.68, height: 1.0, score: 2, tintable: false },
-    bollard: { tier: 1, radius: 0.6, height: 1.05, score: 1, tintable: false },
-    crate: { tier: 1, radius: 0.88, height: 1.1, score: 2, tintable: true },
-    bench: { tier: 2, radius: 1.35, height: 1.0, score: 4, tintable: false },
-    bush: { tier: 2, radius: 1.35, height: 1.5, score: 4, tintable: false },
-    scooter: { tier: 2, radius: 1.3, height: 1.3, score: 5, tintable: true },
-    starfish: { tier: 1, radius: 0.72, height: 0.4, score: 1, tintable: true },
-    lifebuoy: { tier: 1, radius: 0.82, height: 0.45, score: 2, tintable: false },
-    beach_ball: { tier: 1, radius: 0.75, height: 1.1, score: 1, tintable: true },
-    seashell: { tier: 1, radius: 0.65, height: 0.5, score: 1, tintable: true },
-    sunbed: { tier: 2, radius: 1.3, height: 0.6, score: 4, tintable: true },
-    beach_umbrella: { tier: 2, radius: 1.4, height: 2.3, score: 5, tintable: true },
-    cooler: { tier: 1, radius: 0.85, height: 0.95, score: 2, tintable: true },
-    surfboard: { tier: 2, radius: 1.15, height: 2.4, score: 4, tintable: true },
-    pumpkin: { tier: 1, radius: 0.75, height: 0.9, score: 1, tintable: false },
-    chicken: { tier: 1, radius: 0.68, height: 1.0, score: 1, tintable: false },
-    sheep: { tier: 1, radius: 0.95, height: 1.25, score: 2, tintable: false },
-    wood_post: { tier: 1, radius: 0.62, height: 1.3, score: 1, tintable: false },
-    sunflower: { tier: 1, radius: 0.72, height: 1.6, score: 1, tintable: false },
-    hay_bale: { tier: 2, radius: 1.35, height: 1.8, score: 5, tintable: false },
-    melon: { tier: 1, radius: 0.72, height: 0.8, score: 1, tintable: false },
-    snowman: { tier: 1, radius: 0.85, height: 1.8, score: 2, tintable: false },
-    gift_box: { tier: 1, radius: 0.82, height: 1.0, score: 2, tintable: true },
-    candy_cane: { tier: 1, radius: 0.65, height: 1.6, score: 1, tintable: false },
-    snowball: { tier: 1, radius: 0.7, height: 0.85, score: 1, tintable: false },
-    sapling: { tier: 2, radius: 1.25, height: 2.4, score: 4, tintable: false },
-    sled: { tier: 2, radius: 1.25, height: 0.6, score: 4, tintable: false },
-    snow_lantern: { tier: 2, radius: 1.05, height: 2.1, score: 4, tintable: false }
+    // Tier 1-2
+    cone: { tier: 1, radius: 0.72, height: 1.1, score: 1, tint: 'none' },
+    pedestrian: { tier: 1, radius: 0.8, height: 1.6, score: 2, tint: 'bright' },
+    flower: { tier: 1, radius: 0.75, height: 1.15, score: 1, tint: 'bright' },
+    trashcan: { tier: 1, radius: 0.72, height: 1.15, score: 2, tint: 'none' },
+    hydrant: { tier: 1, radius: 0.68, height: 1.0, score: 2, tint: 'none' },
+    bollard: { tier: 1, radius: 0.6, height: 1.05, score: 1, tint: 'none' },
+    crate: { tier: 1, radius: 0.88, height: 1.1, score: 2, tint: 'bright' },
+    bench: { tier: 2, radius: 1.35, height: 1.0, score: 4, tint: 'none' },
+    bush: { tier: 2, radius: 1.35, height: 1.5, score: 4, tint: 'none' },
+    scooter: { tier: 2, radius: 1.3, height: 1.3, score: 5, tint: 'bright' },
+    starfish: { tier: 1, radius: 0.72, height: 0.4, score: 1, tint: 'bright' },
+    lifebuoy: { tier: 1, radius: 0.82, height: 0.45, score: 2, tint: 'none' },
+    beach_ball: { tier: 1, radius: 0.75, height: 1.1, score: 1, tint: 'bright' },
+    seashell: { tier: 1, radius: 0.65, height: 0.5, score: 1, tint: 'house' },
+    sunbed: { tier: 2, radius: 1.3, height: 0.6, score: 4, tint: 'bright' },
+    beach_umbrella: { tier: 2, radius: 1.4, height: 2.3, score: 5, tint: 'bright' },
+    cooler: { tier: 1, radius: 0.85, height: 0.95, score: 2, tint: 'bright' },
+    surfboard: { tier: 2, radius: 1.15, height: 2.4, score: 4, tint: 'bright' },
+    pumpkin: { tier: 1, radius: 0.75, height: 0.9, score: 1, tint: 'none' },
+    chicken: { tier: 1, radius: 0.68, height: 1.0, score: 1, tint: 'none' },
+    sheep: { tier: 1, radius: 0.95, height: 1.25, score: 2, tint: 'none' },
+    wood_post: { tier: 1, radius: 0.62, height: 1.3, score: 1, tint: 'none' },
+    sunflower: { tier: 1, radius: 0.72, height: 1.6, score: 1, tint: 'none' },
+    hay_bale: { tier: 2, radius: 1.35, height: 1.8, score: 5, tint: 'none' },
+    melon: { tier: 1, radius: 0.72, height: 0.8, score: 1, tint: 'none' },
+    snowman: { tier: 1, radius: 0.85, height: 1.8, score: 2, tint: 'none' },
+    gift_box: { tier: 1, radius: 0.82, height: 1.0, score: 2, tint: 'bright' },
+    candy_cane: { tier: 1, radius: 0.65, height: 1.6, score: 1, tint: 'none' },
+    snowball: { tier: 1, radius: 0.7, height: 0.85, score: 1, tint: 'none' },
+    sapling: { tier: 2, radius: 1.25, height: 2.4, score: 4, tint: 'none' },
+    sled: { tier: 2, radius: 1.25, height: 0.6, score: 4, tint: 'none' },
+    snow_lantern: { tier: 2, radius: 1.05, height: 2.1, score: 4, tint: 'none' },
+    // Tier 3 Trees & Structures (instanced!)
+    tree: { tier: 3, radius: 2.75, height: 6.4, score: 14, tint: 'tree' },
+    pine: { tier: 3, radius: 2.6, height: 7.2, score: 14, tint: 'tree' },
+    palm_tree: { tier: 3, radius: 2.65, height: 6.8, score: 15, tint: 'none' },
+    apple_tree: { tier: 3, radius: 2.75, height: 6.4, score: 15, tint: 'none' },
+    snow_pine: { tier: 3, radius: 2.65, height: 7.4, score: 15, tint: 'none' },
+    container: { tier: 3, radius: 3.1, height: 2.8, score: 18, tint: 'bright' },
+    // Tier 4 Buildings (instanced!)
+    house: { tier: 4, radius: 5.0, height: 8.6, score: 48, tint: 'house' },
+    store: { tier: 4, radius: 5.2, height: 7.0, score: 52, tint: 'house' },
+    apartment: { tier: 4, radius: 5.6, height: 11.5, score: 62, tint: 'house' },
+    gazebo: { tier: 4, radius: 4.6, height: 5.8, score: 42, tint: 'none' },
+    warehouse: { tier: 4, radius: 5.8, height: 7.8, score: 58, tint: 'tower' },
+    factory: { tier: 4, radius: 6.2, height: 11.5, score: 68, tint: 'tower' },
+    bungalow: { tier: 4, radius: 4.9, height: 6.8, score: 46, tint: 'house' },
+    beach_bar: { tier: 4, radius: 4.8, height: 5.6, score: 45, tint: 'none' },
+    barn: { tier: 4, radius: 5.6, height: 8.8, score: 56, tint: 'none' },
+    silo: { tier: 4, radius: 4.2, height: 12.2, score: 52, tint: 'none' },
+    greenhouse: { tier: 4, radius: 5.2, height: 5.6, score: 46, tint: 'none' },
+    chalet: { tier: 4, radius: 5.2, height: 8.8, score: 54, tint: 'none' },
+    // Tier 5 Structures (instanced!)
+    skyscraper: { tier: 5, radius: 8.4, height: 25.0, score: 165, tint: 'tower' },
+    resort: { tier: 5, radius: 8.6, height: 18.5, score: 175, tint: 'house' },
+    farmhouse: { tier: 5, radius: 8.2, height: 12.5, score: 155, tint: 'house' },
+    ice_tower: { tier: 5, radius: 8.2, height: 21.0, score: 175, tint: 'none' }
   };
 
   function rand(min, max) { return min + Math.random() * (max - min); }
@@ -219,9 +254,7 @@
       this.scene.add(this._propGroup);
     }
 
-    isOnIce(x, z) {
-      return this.mapId === 'snow' && (x * x + z * z) < 64 * 64;
-    }
+    isOnIce(x, z) { return this.mapId === 'snow' && (x * x + z * z) < 64 * 64; }
 
     _geo(key, factory) {
       let g = this._geos.get(key);
@@ -378,51 +411,6 @@
         }, 3, 3));
       }
 
-      this._houseMats = PALETTE_HOUSE.map((col, idx) => {
-        const bg = hex(col);
-        const tex = this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
-          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.fillRect(0, 62, w, 4);
-          const xs = [20, 74], ys = [16, 76];
-          for (let r = 0; r < 2; r++) {
-            for (let c = 0; c < 2; c++) {
-              const wx = xs[c], wy = ys[r];
-              ctx.fillStyle = '#f8fafc'; ctx.fillRect(wx - 4, wy - 4, 42, 40);
-              ctx.fillStyle = (r + c + idx) % 4 === 0 ? '#f6d88b' : '#4a6b8a';
-              ctx.fillRect(wx, wy, 34, 32);
-              ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(wx + 3, wy + 3, 12, 26);
-              ctx.fillStyle = '#e2e8f0'; ctx.fillRect(wx - 6, wy + 33, 46, 5);
-            }
-          }
-        }));
-        return this._texMat(`house_m_${idx}`, tex);
-      });
-
-      this._towerMats = PALETTE_TOWER.map((col, idx) => {
-        const bg = hex(col);
-        const bandCol = ['#466d8f', '#3d7b80', '#586994', '#4a7a8c', '#5e6b8a'][idx % 5];
-        const tex = this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
-          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-          for (let i = 0; i < 4; i++) {
-            const y = 10 + i * 30;
-            ctx.fillStyle = '#eef4fa'; ctx.fillRect(8, y - 2, w - 16, 18);
-            ctx.fillStyle = bandCol; ctx.fillRect(10, y, w - 20, 14);
-            ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(14, y + 2, 32, 10);
-          }
-        }));
-        return this._texMat(`tower_m_${idx}`, tex);
-      });
-
-      this._awningMats = ['#d95b5b', '#4b86d4', '#4da87d', '#e6a740'].map((col, idx) => {
-        const tex = this._regTex(makeCanvasTex(64, 64, (ctx, w, h) => {
-          for (let x = 0; x < w; x += 16) {
-            ctx.fillStyle = (x / 16) % 2 === 0 ? col : '#f8fafc';
-            ctx.fillRect(x, 0, 16, h);
-          }
-        }, 2, 1));
-        return this._texMat(`awning_${idx}`, tex);
-      });
-
       this._clockMat = this._texMat('clock_face', this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
         ctx.fillStyle = '#475569'; ctx.fillRect(0, 0, w, h);
         ctx.beginPath(); ctx.arc(64, 64, 54, 0, Math.PI * 2); ctx.fillStyle = '#fefce8'; ctx.fill();
@@ -524,13 +512,9 @@
     _buildRoadGrid(S, skipCenter) {
       const swMatX = this._texMat('sw_mx', this._regTex(this._sidewalkTex.clone())); swMatX.map.needsUpdate = true; swMatX.map.repeat.set(96, 2);
       const swMatZ = this._texMat('sw_mz', this._regTex(this._sidewalkTex.clone())); swMatZ.map.needsUpdate = true; swMatZ.map.repeat.set(2, 96);
-      const rdMatX = this._texMat('rd_mx', this._roadTex);
-      const rdMatZ = this._texMat('rd_mz', this._roadTexV);
-      const intMat = this._texMat('int_m', this._intersectionTex);
-      const swGeoX = this._geo('sw_x', () => new THREE.PlaneGeometry(S, HALF_CORRIDOR * 2));
-      const swGeoZ = this._geo('sw_z', () => new THREE.PlaneGeometry(HALF_CORRIDOR * 2, S));
-      const rdGeoX = this._geo('rd_x', () => new THREE.PlaneGeometry(S, ROAD_WIDTH));
-      const rdGeoZ = this._geo('rd_z', () => new THREE.PlaneGeometry(ROAD_WIDTH, S));
+      const rdMatX = this._texMat('rd_mx', this._roadTex), rdMatZ = this._texMat('rd_mz', this._roadTexV), intMat = this._texMat('int_m', this._intersectionTex);
+      const swGeoX = this._geo('sw_x', () => new THREE.PlaneGeometry(S, HALF_CORRIDOR * 2)), swGeoZ = this._geo('sw_z', () => new THREE.PlaneGeometry(HALF_CORRIDOR * 2, S));
+      const rdGeoX = this._geo('rd_x', () => new THREE.PlaneGeometry(S, ROAD_WIDTH)), rdGeoZ = this._geo('rd_z', () => new THREE.PlaneGeometry(ROAD_WIDTH, S));
       const intGeo = this._geo('int_sq', () => new THREE.PlaneGeometry(13.2, 13.2));
 
       for (const pos of ROAD_POSITIONS) {
@@ -557,12 +541,9 @@
       const boardwalk = new THREE.Mesh(this._geo('bw_g', () => new THREE.PlaneGeometry(11, S)), bwMat);
       boardwalk.rotation.x = -Math.PI * 0.5; boardwalk.position.set(212, 0.06, 0);
       const pierGeo = this._geo('pier_g', () => new THREE.PlaneGeometry(92, 10));
-      [-140, 0, 140].forEach((pz) => {
-        const pier = new THREE.Mesh(pierGeo, bwMat); pier.rotation.x = -Math.PI * 0.5; pier.position.set(262, 0.065, pz); this._envGroup.add(pier);
-      });
+      [-140, 0, 140].forEach((pz) => { const pier = new THREE.Mesh(pierGeo, bwMat); pier.rotation.x = -Math.PI * 0.5; pier.position.set(262, 0.065, pz); this._envGroup.add(pier); });
       const rdMatX = this._texMat('rd_mx', this._roadTex), rdMatZ = this._texMat('rd_mz', this._roadTexV);
-      const rdGeoX = this._geo('bch_rx', () => new THREE.PlaneGeometry(526, 8.2));
-      const rdGeoZ = this._geo('bch_rz', () => new THREE.PlaneGeometry(8.2, S));
+      const rdGeoX = this._geo('bch_rx', () => new THREE.PlaneGeometry(526, 8.2)), rdGeoZ = this._geo('bch_rz', () => new THREE.PlaneGeometry(8.2, S));
       BEACH_ROADS_X.forEach((rz) => { const r = new THREE.Mesh(rdGeoX, rdMatX); r.rotation.x = -Math.PI * 0.5; r.position.set(-55, 0.048, rz); this._envGroup.add(r); });
       BEACH_ROADS_Z.forEach((rx) => { const r = new THREE.Mesh(rdGeoZ, rdMatZ); r.rotation.x = -Math.PI * 0.5; r.position.set(rx, 0.052, 0); this._envGroup.add(r); });
       this._envGroup.add(ocean, foam, boardwalk);
@@ -572,12 +553,9 @@
       const S = this.worldSize;
       const fieldMat = this._texMat('field_m', this._fieldTex);
       const fieldGeo = this._geo('field_g', () => new THREE.PlaneGeometry(88, 88));
-      for (const [fx, fz] of FARM_FIELDS) {
-        const f = new THREE.Mesh(fieldGeo, fieldMat); f.rotation.x = -Math.PI * 0.5; f.position.set(fx, 0.02, fz); this._envGroup.add(f);
-      }
+      for (const [fx, fz] of FARM_FIELDS) { const f = new THREE.Mesh(fieldGeo, fieldMat); f.rotation.x = -Math.PI * 0.5; f.position.set(fx, 0.02, fz); this._envGroup.add(f); }
       const rdMatX = this._texMat('rd_mx', this._roadTex), rdMatZ = this._texMat('rd_mz', this._roadTexV);
-      const rdGeoX = this._geo('frm_rx', () => new THREE.PlaneGeometry(S, 7.8));
-      const rdGeoZ = this._geo('frm_rz', () => new THREE.PlaneGeometry(7.8, S));
+      const rdGeoX = this._geo('frm_rx', () => new THREE.PlaneGeometry(S, 7.8)), rdGeoZ = this._geo('frm_rz', () => new THREE.PlaneGeometry(7.8, S));
       FARM_ROADS.forEach((pos) => {
         const rx = new THREE.Mesh(rdGeoX, rdMatX); rx.rotation.x = -Math.PI * 0.5; rx.position.set(0, 0.045, pos); this._envGroup.add(rx);
         const rz = new THREE.Mesh(rdGeoZ, rdMatZ); rz.rotation.x = -Math.PI * 0.5; rz.position.set(pos, 0.048, 0); this._envGroup.add(rz);
@@ -587,211 +565,192 @@
       this._envGroup.add(yard);
     }
 
-    // ---- Instanced Multi-Part Merged Geometries (1 draw call per thousands of Tier 1/2 props!) ----
+    // ---- Instanced Multi-Part Merged Geometries (Tier 1..5 in 1 draw call per chunk!) ----
     _getInstancedGeo(type) {
       return this._geo(`inst_${type}`, () => {
-        if (type === 'cone') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(0.9, 0.14, 0.9), color: 0x334155, y: 0.07 },
-            { geo: new THREE.CylinderGeometry(0.1, 0.36, 1.05, 7), color: 0xf06520, y: 0.62 },
-            { geo: new THREE.CylinderGeometry(0.19, 0.27, 0.22, 7), color: 0xf8fafc, y: 0.7 }
-          ]);
+        // Tier 1-2
+        if (type === 'cone') return mergeGeos([{ geo: new THREE.BoxGeometry(0.9, 0.14, 0.9), color: 0x334155, y: 0.07 }, { geo: new THREE.CylinderGeometry(0.1, 0.36, 1.05, 6), color: 0xf06520, y: 0.62 }, { geo: new THREE.CylinderGeometry(0.19, 0.27, 0.22, 6), color: 0xf8fafc, y: 0.7 }]);
+        if (type === 'pedestrian') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.18, 0.16, 0.62, 5), color: 0x334155, y: 0.31 }, { geo: new THREE.CylinderGeometry(0.28, 0.24, 0.68, 6), color: 0xffffff, y: 0.94 }, { geo: new THREE.SphereGeometry(0.26, 6, 5), color: 0xf5cca8, y: 1.48 }]);
+        if (type === 'flower') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.48, 0.34, 0.52, 6), color: 0xc45a3b, y: 0.26 }, { geo: new THREE.IcosahedronGeometry(0.46, 0), color: 0x3d9140, y: 0.72 }, { geo: new THREE.IcosahedronGeometry(0.36, 0), color: 0xffffff, y: 1.08 }]);
+        if (type === 'trashcan') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.44, 0.38, 1.05, 6), color: 0x28824e, y: 0.52 }, { geo: new THREE.CylinderGeometry(0.47, 0.47, 0.18, 6), color: 0x475569, y: 1.1 }]);
+        if (type === 'hydrant') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.26, 0.34, 0.9, 6), color: 0xd63636, y: 0.45 }, { geo: new THREE.BoxGeometry(0.7, 0.18, 0.18), color: 0xe2e8f0, y: 0.68 }, { geo: new THREE.SphereGeometry(0.26, 6, 4), color: 0xd63636, y: 0.92 }]);
+        if (type === 'bollard') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.22, 0.26, 0.95, 6), color: 0x334155, y: 0.48 }, { geo: new THREE.CylinderGeometry(0.24, 0.24, 0.24, 6), color: 0xfacc15, y: 0.72 }]);
+        if (type === 'crate') return mergeGeos([{ geo: new THREE.BoxGeometry(1.05, 0.95, 1.05), color: 0xffffff, y: 0.48 }, { geo: new THREE.BoxGeometry(1.1, 0.16, 1.1), color: 0x7c4f2b, y: 0.85 }]);
+        if (type === 'bench') return mergeGeos([{ geo: new THREE.BoxGeometry(2.2, 0.14, 0.68), color: 0xc47533, y: 0.54 }, { geo: new THREE.BoxGeometry(2.2, 0.46, 0.12), color: 0xb06327, y: 0.88, z: -0.28, rx: -0.18 }, { geo: new THREE.BoxGeometry(0.16, 0.56, 0.68), color: 0x334155, x: -0.9, y: 0.28 }, { geo: new THREE.BoxGeometry(0.16, 0.56, 0.68), color: 0x334155, x: 0.9, y: 0.28 }]);
+        if (type === 'bush') return mergeGeos([{ geo: new THREE.IcosahedronGeometry(1.05, 0), color: 0x3b8a3e, y: 0.88 }, { geo: new THREE.IcosahedronGeometry(0.76, 0), color: 0x4ea349, x: 0.72, y: 0.66, z: 0.18 }, { geo: new THREE.IcosahedronGeometry(0.74, 0), color: 0x2f7535, x: -0.68, y: 0.64, z: -0.16 }]);
+        if (type === 'scooter') return mergeGeos([{ geo: new THREE.BoxGeometry(0.62, 0.5, 1.6), color: 0xffffff, y: 0.58 }, { geo: new THREE.CylinderGeometry(0.32, 0.32, 0.22, 6), color: 0x222938, y: 0.32, z: 0.68, rz: Math.PI * 0.5 }, { geo: new THREE.CylinderGeometry(0.32, 0.32, 0.22, 6), color: 0x222938, y: 0.32, z: -0.64, rz: Math.PI * 0.5 }, { geo: new THREE.CylinderGeometry(0.08, 0.1, 1.0, 5), color: 0x334155, y: 0.96, z: 0.58, rx: -0.2 }]);
+        if (type === 'starfish') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.62, 0.7, 0.22, 5), color: 0xffffff, y: 0.12 }]);
+        if (type === 'lifebuoy') return mergeGeos([{ geo: new THREE.TorusGeometry(0.58, 0.19, 5, 9), color: 0xe03131, y: 0.2, rx: Math.PI * 0.5 }, { geo: new THREE.BoxGeometry(1.4, 0.22, 0.3), color: 0xf8fafc, y: 0.2 }]);
+        if (type === 'beach_ball') return mergeGeos([{ geo: new THREE.SphereGeometry(0.56, 7, 5), color: 0xffffff, y: 0.56 }, { geo: new THREE.CylinderGeometry(0.58, 0.58, 0.22, 7), color: 0xf8fafc, y: 0.56 }]);
+        if (type === 'seashell') return mergeGeos([{ geo: new THREE.ConeGeometry(0.52, 0.42, 6), color: 0xffffff, y: 0.22 }]);
+        if (type === 'sunbed') return mergeGeos([{ geo: new THREE.BoxGeometry(1.05, 0.24, 2.25), color: 0xb8864b, y: 0.24 }, { geo: new THREE.BoxGeometry(0.92, 0.12, 1.95), color: 0xffffff, y: 0.4 }]);
+        if (type === 'beach_umbrella') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.08, 0.1, 2.1, 5), color: 0xe2e8f0, y: 1.05 }, { geo: new THREE.ConeGeometry(1.42, 0.58, 7), color: 0xffffff, y: 2.2 }]);
+        if (type === 'cooler') return mergeGeos([{ geo: new THREE.BoxGeometry(1.18, 0.82, 0.78), color: 0xffffff, y: 0.41 }, { geo: new THREE.BoxGeometry(1.25, 0.16, 0.85), color: 0xf8fafc, y: 0.88 }]);
+        if (type === 'surfboard') return mergeGeos([{ geo: new THREE.BoxGeometry(0.62, 2.3, 0.14), color: 0xffffff, y: 1.15, rx: -0.14 }, { geo: new THREE.BoxGeometry(0.2, 2.2, 0.16), color: 0xf8fafc, y: 1.15, rx: -0.14 }]);
+        if (type === 'pumpkin') return mergeGeos([{ geo: new THREE.SphereGeometry(0.56, 6, 5), color: 0xe86c1c, y: 0.46, sx: 1.15, sy: 0.82, sz: 1.15 }, { geo: new THREE.CylinderGeometry(0.08, 0.14, 0.3, 5), color: 0x3b7a33, y: 0.92 }]);
+        if (type === 'chicken') return mergeGeos([{ geo: new THREE.SphereGeometry(0.42, 6, 5), color: 0xf8fafc, y: 0.48 }, { geo: new THREE.SphereGeometry(0.24, 6, 5), color: 0xf8fafc, y: 0.86, z: 0.32 }, { geo: new THREE.BoxGeometry(0.12, 0.18, 0.22), color: 0xe03131, y: 1.08, z: 0.32 }]);
+        if (type === 'sheep') return mergeGeos([{ geo: new THREE.IcosahedronGeometry(0.72, 0), color: 0xf4f1ea, y: 0.88 }, { geo: new THREE.BoxGeometry(0.42, 0.4, 0.48), color: 0x2d3748, y: 1.0, z: 0.68 }, { geo: new THREE.BoxGeometry(0.6, 0.48, 0.8), color: 0x2d3748, y: 0.24 }]);
+        if (type === 'wood_post') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.2, 0.24, 1.3, 5), color: 0x7c4f2b, y: 0.65 }]);
+        if (type === 'sunflower') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.1, 0.12, 1.35, 5), color: 0x3b8a3e, y: 0.68 }, { geo: new THREE.CylinderGeometry(0.46, 0.46, 0.14, 6), color: 0xf5c420, y: 1.4, rx: Math.PI * 0.4 }, { geo: new THREE.CylinderGeometry(0.24, 0.24, 0.18, 6), color: 0x5c3a1e, y: 1.4, rx: Math.PI * 0.4 }]);
+        if (type === 'hay_bale') return mergeGeos([{ geo: new THREE.CylinderGeometry(1.08, 1.08, 1.65, 7), color: 0xd9a83c, y: 1.08, rz: Math.PI * 0.5 }]);
+        if (type === 'melon') return mergeGeos([{ geo: new THREE.SphereGeometry(0.55, 6, 5), color: 0x2b7a3d, y: 0.46, sx: 1.2, sy: 0.9, sz: 0.95 }, { geo: new THREE.CylinderGeometry(0.06, 0.08, 0.22, 5), color: 0x65a30d, y: 0.92 }]);
+        if (type === 'snowman') return mergeGeos([{ geo: new THREE.SphereGeometry(0.58, 6, 5), color: 0xf8fafc, y: 0.52 }, { geo: new THREE.SphereGeometry(0.4, 6, 5), color: 0xf8fafc, y: 1.3 }, { geo: new THREE.ConeGeometry(0.1, 0.42, 5), color: 0xf97316, y: 1.3, z: 0.44, rx: Math.PI * 0.5 }, { geo: new THREE.CylinderGeometry(0.26, 0.34, 0.44, 6), color: 0x1e293b, y: 1.78 }]);
+        if (type === 'gift_box') return mergeGeos([{ geo: new THREE.BoxGeometry(0.98, 0.9, 0.98), color: 0xffffff, y: 0.45 }, { geo: new THREE.BoxGeometry(1.04, 0.94, 0.22), color: 0xfacc15, y: 0.47 }]);
+        if (type === 'candy_cane') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.15, 0.15, 1.45, 5), color: 0xf8fafc, y: 0.72 }, { geo: new THREE.TorusGeometry(0.3, 0.14, 5, 7, Math.PI), color: 0xe03131, x: 0.3, y: 1.45 }]);
+        if (type === 'snowball') return mergeGeos([{ geo: new THREE.SphereGeometry(0.44, 6, 5), color: 0xf4f8fc, y: 0.4 }, { geo: new THREE.SphereGeometry(0.32, 6, 5), color: 0xe8f1fa, x: 0.42, y: 0.28, z: 0.18 }]);
+        if (type === 'sapling') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.18, 0.24, 0.9, 5), color: 0x6e472b, y: 0.45 }, { geo: new THREE.ConeGeometry(1.05, 1.7, 6), color: 0x285e43, y: 1.5 }, { geo: new THREE.ConeGeometry(0.65, 0.9, 6), color: 0xf4f8fc, y: 2.15 }]);
+        if (type === 'sled') return mergeGeos([{ geo: new THREE.BoxGeometry(1.05, 0.16, 2.05), color: 0xb85a32, y: 0.38 }, { geo: new THREE.BoxGeometry(1.15, 0.2, 2.15), color: 0x334155, y: 0.16 }]);
+        if (type === 'snow_lantern') return mergeGeos([{ geo: new THREE.CylinderGeometry(0.38, 0.48, 1.3, 6), color: 0x94a3b8, y: 0.65 }, { geo: new THREE.BoxGeometry(0.6, 0.6, 0.6), color: 0xfef08a, y: 1.55 }, { geo: new THREE.ConeGeometry(0.68, 0.42, 6), color: 0xf1f5f9, y: 2.05 }]);
+
+        // Tier 3 Instanced Trees & Structures
+        if (type === 'tree') return mergeGeos([
+          { geo: new THREE.CylinderGeometry(0.38, 0.62, 3.2, 6), color: 0x7c4f2b, y: 1.6 },
+          { geo: new THREE.IcosahedronGeometry(2.3, 0), color: 0xffffff, y: 4.8 },
+          { geo: new THREE.IcosahedronGeometry(1.65, 0), color: 0xdedede, x: -1.15, y: 4.0, z: 0.45 },
+          { geo: new THREE.IcosahedronGeometry(1.65, 0), color: 0xf0f0f0, x: 1.15, y: 4.1, z: -0.4 }
+        ]);
+        if (type === 'pine') return mergeGeos([
+          { geo: new THREE.CylinderGeometry(0.36, 0.56, 2.8, 6), color: 0x7c4f2b, y: 1.4 },
+          { geo: new THREE.ConeGeometry(2.55, 3.9, 6), color: 0xe8e8e8, y: 4.1 },
+          { geo: new THREE.ConeGeometry(1.85, 3.3, 6), color: 0xffffff, y: 6.1 }
+        ]);
+        if (type === 'palm_tree') {
+          const parts = [
+            { geo: new THREE.CylinderGeometry(0.3, 0.5, 3.1, 6), color: 0x8c6239, x: -0.2, y: 1.5, rz: 0.16 },
+            { geo: new THREE.CylinderGeometry(0.22, 0.32, 3.0, 6), color: 0x8c6239, x: -0.15, y: 4.3, rz: -0.18 }
+          ];
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            parts.push({ geo: new THREE.ConeGeometry(0.82, 3.3, 4), color: i % 2 ? 0x4fb353 : 0x3b9e49, x: Math.cos(a) * 1.4, y: 5.75, z: Math.sin(a) * 1.4, rx: Math.sin(a) * 1.15, rz: -Math.cos(a) * 1.15 });
+          }
+          return mergeGeos(parts);
         }
-        if (type === 'pedestrian') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.18, 0.16, 0.62, 6), color: 0x334155, y: 0.31 },
-            { geo: new THREE.CylinderGeometry(0.28, 0.24, 0.68, 7), color: 0xffffff, y: 0.94 },
-            { geo: new THREE.SphereGeometry(0.26, 7, 5), color: 0xf5cca8, y: 1.48 }
-          ]);
-        }
-        if (type === 'flower') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.48, 0.34, 0.52, 7), color: 0xc45a3b, y: 0.26 },
-            { geo: new THREE.IcosahedronGeometry(0.46, 0), color: 0x3d9140, y: 0.72 },
-            { geo: new THREE.IcosahedronGeometry(0.36, 0), color: 0xffffff, y: 1.08 }
-          ]);
-        }
-        if (type === 'trashcan') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.44, 0.38, 1.05, 7), color: 0x28824e, y: 0.52 },
-            { geo: new THREE.CylinderGeometry(0.47, 0.47, 0.18, 7), color: 0x475569, y: 1.1 }
-          ]);
-        }
-        if (type === 'hydrant') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.26, 0.34, 0.9, 7), color: 0xd63636, y: 0.45 },
-            { geo: new THREE.BoxGeometry(0.7, 0.18, 0.18), color: 0xe2e8f0, y: 0.68 },
-            { geo: new THREE.SphereGeometry(0.26, 6, 5), color: 0xd63636, y: 0.92 }
-          ]);
-        }
-        if (type === 'bollard') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.22, 0.26, 0.95, 7), color: 0x334155, y: 0.48 },
-            { geo: new THREE.CylinderGeometry(0.24, 0.24, 0.24, 7), color: 0xfacc15, y: 0.72 }
-          ]);
-        }
-        if (type === 'crate') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(1.05, 0.95, 1.05), color: 0xffffff, y: 0.48 },
-            { geo: new THREE.BoxGeometry(1.1, 0.16, 1.1), color: 0x7c4f2b, y: 0.85 }
-          ]);
-        }
-        if (type === 'bench') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(2.2, 0.14, 0.68), color: 0xc47533, y: 0.54 },
-            { geo: new THREE.BoxGeometry(2.2, 0.46, 0.12), color: 0xb06327, y: 0.88, z: -0.28, rx: -0.18 },
-            { geo: new THREE.BoxGeometry(0.16, 0.56, 0.68), color: 0x334155, x: -0.9, y: 0.28 },
-            { geo: new THREE.BoxGeometry(0.16, 0.56, 0.68), color: 0x334155, x: 0.9, y: 0.28 }
-          ]);
-        }
-        if (type === 'bush') {
-          return mergeGeos([
-            { geo: new THREE.IcosahedronGeometry(1.05, 0), color: 0x3b8a3e, y: 0.88 },
-            { geo: new THREE.IcosahedronGeometry(0.76, 0), color: 0x4ea349, x: 0.72, y: 0.66, z: 0.18 },
-            { geo: new THREE.IcosahedronGeometry(0.74, 0), color: 0x2f7535, x: -0.68, y: 0.64, z: -0.16 }
-          ]);
-        }
-        if (type === 'scooter') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(0.62, 0.5, 1.6), color: 0xffffff, y: 0.58 },
-            { geo: new THREE.CylinderGeometry(0.32, 0.32, 0.22, 7), color: 0x222938, y: 0.32, z: 0.68, rz: Math.PI * 0.5 },
-            { geo: new THREE.CylinderGeometry(0.32, 0.32, 0.22, 7), color: 0x222938, y: 0.32, z: -0.64, rz: Math.PI * 0.5 },
-            { geo: new THREE.CylinderGeometry(0.08, 0.1, 1.0, 5), color: 0x334155, y: 0.96, z: 0.58, rx: -0.2 }
-          ]);
-        }
-        // Beach instanced archetypes
-        if (type === 'starfish') {
-          return mergeGeos([{ geo: new THREE.CylinderGeometry(0.62, 0.7, 0.22, 5), color: 0xffffff, y: 0.12 }]);
-        }
-        if (type === 'lifebuoy') {
-          return mergeGeos([
-            { geo: new THREE.TorusGeometry(0.58, 0.19, 5, 10), color: 0xe03131, y: 0.2, rx: Math.PI * 0.5 },
-            { geo: new THREE.BoxGeometry(1.4, 0.22, 0.3), color: 0xf8fafc, y: 0.2 }
-          ]);
-        }
-        if (type === 'beach_ball') {
-          return mergeGeos([
-            { geo: new THREE.SphereGeometry(0.56, 8, 6), color: 0xffffff, y: 0.56 },
-            { geo: new THREE.CylinderGeometry(0.58, 0.58, 0.22, 8), color: 0xf8fafc, y: 0.56 }
-          ]);
-        }
-        if (type === 'seashell') {
-          return mergeGeos([{ geo: new THREE.ConeGeometry(0.52, 0.42, 6), color: 0xffffff, y: 0.22 }]);
-        }
-        if (type === 'sunbed') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(1.05, 0.24, 2.25), color: 0xb8864b, y: 0.24 },
-            { geo: new THREE.BoxGeometry(0.92, 0.12, 1.95), color: 0xffffff, y: 0.4 }
-          ]);
-        }
-        if (type === 'beach_umbrella') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.08, 0.1, 2.1, 5), color: 0xe2e8f0, y: 1.05 },
-            { geo: new THREE.ConeGeometry(1.42, 0.58, 7), color: 0xffffff, y: 2.2 }
-          ]);
-        }
-        if (type === 'cooler') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(1.18, 0.82, 0.78), color: 0xffffff, y: 0.41 },
-            { geo: new THREE.BoxGeometry(1.25, 0.16, 0.85), color: 0xf8fafc, y: 0.88 }
-          ]);
-        }
-        if (type === 'surfboard') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(0.62, 2.3, 0.14), color: 0xffffff, y: 1.15, rx: -0.14 },
-            { geo: new THREE.BoxGeometry(0.2, 2.2, 0.16), color: 0xf8fafc, y: 1.15, rx: -0.14 }
-          ]);
-        }
-        // Farm instanced archetypes
-        if (type === 'pumpkin') {
-          return mergeGeos([
-            { geo: new THREE.SphereGeometry(0.56, 7, 5), color: 0xe86c1c, y: 0.46, sx: 1.15, sy: 0.82, sz: 1.15 },
-            { geo: new THREE.CylinderGeometry(0.08, 0.14, 0.3, 5), color: 0x3b7a33, y: 0.92 }
-          ]);
-        }
-        if (type === 'chicken') {
-          return mergeGeos([
-            { geo: new THREE.SphereGeometry(0.42, 6, 5), color: 0xf8fafc, y: 0.48 },
-            { geo: new THREE.SphereGeometry(0.24, 6, 5), color: 0xf8fafc, y: 0.86, z: 0.32 },
-            { geo: new THREE.BoxGeometry(0.12, 0.18, 0.22), color: 0xe03131, y: 1.08, z: 0.32 }
-          ]);
-        }
-        if (type === 'sheep') {
-          return mergeGeos([
-            { geo: new THREE.IcosahedronGeometry(0.72, 0), color: 0xf4f1ea, y: 0.88 },
-            { geo: new THREE.BoxGeometry(0.42, 0.4, 0.48), color: 0x2d3748, y: 1.0, z: 0.68 },
-            { geo: new THREE.BoxGeometry(0.6, 0.48, 0.8), color: 0x2d3748, y: 0.24 }
-          ]);
-        }
-        if (type === 'wood_post') {
-          return mergeGeos([{ geo: new THREE.CylinderGeometry(0.2, 0.24, 1.3, 6), color: 0x7c4f2b, y: 0.65 }]);
-        }
-        if (type === 'sunflower') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.1, 0.12, 1.35, 5), color: 0x3b8a3e, y: 0.68 },
-            { geo: new THREE.CylinderGeometry(0.46, 0.46, 0.14, 7), color: 0xf5c420, y: 1.4, rx: Math.PI * 0.4 },
-            { geo: new THREE.CylinderGeometry(0.24, 0.24, 0.18, 7), color: 0x5c3a1e, y: 1.4, rx: Math.PI * 0.4 }
-          ]);
-        }
-        if (type === 'hay_bale') {
-          return mergeGeos([{ geo: new THREE.CylinderGeometry(1.08, 1.08, 1.65, 8), color: 0xd9a83c, y: 1.08, rz: Math.PI * 0.5 }]);
-        }
-        if (type === 'melon') {
-          return mergeGeos([
-            { geo: new THREE.SphereGeometry(0.55, 7, 5), color: 0x2b7a3d, y: 0.46, sx: 1.2, sy: 0.9, sz: 0.95 },
-            { geo: new THREE.CylinderGeometry(0.06, 0.08, 0.22, 5), color: 0x65a30d, y: 0.92 }
-          ]);
-        }
-        // Snow instanced archetypes
-        if (type === 'snowman') {
-          return mergeGeos([
-            { geo: new THREE.SphereGeometry(0.58, 7, 5), color: 0xf8fafc, y: 0.52 },
-            { geo: new THREE.SphereGeometry(0.4, 7, 5), color: 0xf8fafc, y: 1.3 },
-            { geo: new THREE.ConeGeometry(0.1, 0.42, 5), color: 0xf97316, y: 1.3, z: 0.44, rx: Math.PI * 0.5 },
-            { geo: new THREE.CylinderGeometry(0.26, 0.34, 0.44, 6), color: 0x1e293b, y: 1.78 }
-          ]);
-        }
-        if (type === 'gift_box') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(0.98, 0.9, 0.98), color: 0xffffff, y: 0.45 },
-            { geo: new THREE.BoxGeometry(1.04, 0.94, 0.22), color: 0xfacc15, y: 0.47 }
-          ]);
-        }
-        if (type === 'candy_cane') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.15, 0.15, 1.45, 6), color: 0xf8fafc, y: 0.72 },
-            { geo: new THREE.TorusGeometry(0.3, 0.14, 5, 7, Math.PI), color: 0xe03131, x: 0.3, y: 1.45 }
-          ]);
-        }
-        if (type === 'snowball') {
-          return mergeGeos([
-            { geo: new THREE.SphereGeometry(0.44, 6, 5), color: 0xf4f8fc, y: 0.4 },
-            { geo: new THREE.SphereGeometry(0.32, 6, 5), color: 0xe8f1fa, x: 0.42, y: 0.28, z: 0.18 }
-          ]);
-        }
-        if (type === 'sapling') {
-          return mergeGeos([
-            { geo: new THREE.CylinderGeometry(0.18, 0.24, 0.9, 5), color: 0x6e472b, y: 0.45 },
-            { geo: new THREE.ConeGeometry(1.05, 1.7, 6), color: 0x285e43, y: 1.5 },
-            { geo: new THREE.ConeGeometry(0.65, 0.9, 6), color: 0xf4f8fc, y: 2.15 }
-          ]);
-        }
-        if (type === 'sled') {
-          return mergeGeos([
-            { geo: new THREE.BoxGeometry(1.05, 0.16, 2.05), color: 0xb85a32, y: 0.38 },
-            { geo: new THREE.BoxGeometry(1.15, 0.2, 2.15), color: 0x334155, y: 0.16 }
-          ]);
-        }
-        // snow_lantern
+        if (type === 'apple_tree') return mergeGeos([
+          { geo: new THREE.CylinderGeometry(0.38, 0.62, 3.2, 6), color: 0x7c4f2b, y: 1.6 },
+          { geo: new THREE.IcosahedronGeometry(2.3, 0), color: 0x469943, y: 4.8 },
+          { geo: new THREE.IcosahedronGeometry(1.6, 0), color: 0x358238, x: -1.1, y: 4.0, z: 0.4 },
+          { geo: new THREE.SphereGeometry(0.32, 5, 4), color: 0xe03131, x: -1.1, y: 5.1, z: 1.3 },
+          { geo: new THREE.SphereGeometry(0.32, 5, 4), color: 0xe03131, x: 1.2, y: 4.8, z: 1.0 },
+          { geo: new THREE.SphereGeometry(0.32, 5, 4), color: 0xe03131, x: 0.1, y: 5.7, z: -1.4 }
+        ]);
+        if (type === 'snow_pine') return mergeGeos([
+          { geo: new THREE.CylinderGeometry(0.38, 0.58, 2.5, 6), color: 0x6e472b, y: 1.25 },
+          { geo: new THREE.ConeGeometry(2.6, 3.7, 6), color: 0x285e43, y: 3.7 },
+          { geo: new THREE.ConeGeometry(1.9, 3.1, 6), color: 0x327352, y: 5.5 },
+          { geo: new THREE.ConeGeometry(1.3, 1.9, 6), color: 0xf4f8fc, y: 6.9 }
+        ]);
+        if (type === 'container') return mergeGeos([
+          { geo: new THREE.BoxGeometry(2.6, 2.5, 6.2), color: 0xffffff, y: 1.25 },
+          { geo: new THREE.BoxGeometry(2.7, 2.6, 0.35), color: 0x334155, y: 1.25, z: 2.95 },
+          { geo: new THREE.BoxGeometry(2.7, 2.6, 0.35), color: 0x334155, y: 1.25, z: -2.95 }
+        ]);
+
+        // Tier 4 Instanced Buildings (clean pastel walls + large cozy windows + contrasting roofs!)
+        if (type === 'house') return mergeGeos([
+          { geo: new THREE.BoxGeometry(7.2, 6.2, 6.2), color: 0xffffff, y: 3.1 },
+          { geo: new THREE.BoxGeometry(7.8, 0.45, 6.8), color: 0xf1f5f9, y: 6.35 },
+          { geo: new THREE.ConeGeometry(5.8, 3.4, 4), color: 0xb54434, y: 8.2, ry: Math.PI * 0.25 },
+          { geo: new THREE.BoxGeometry(1.8, 1.6, 6.36), color: 0x3a5a78, x: -1.7, y: 4.1 },
+          { geo: new THREE.BoxGeometry(1.8, 1.6, 6.36), color: 0x3a5a78, x: 1.7, y: 4.1 },
+          { geo: new THREE.BoxGeometry(1.5, 2.3, 0.22), color: 0x7c4f2b, y: 1.15, z: 3.16 }
+        ]);
+        if (type === 'store') return mergeGeos([
+          { geo: new THREE.BoxGeometry(8.0, 6.0, 6.4), color: 0xffffff, y: 3.0 },
+          { geo: new THREE.BoxGeometry(8.5, 0.85, 6.9), color: 0x3a5875, y: 6.35 },
+          { geo: new THREE.BoxGeometry(8.2, 0.48, 1.8), color: 0xd95b5b, y: 3.3, z: 3.85, rx: 0.2 },
+          { geo: new THREE.BoxGeometry(6.2, 2.4, 0.22), color: 0x3a648a, y: 1.4, z: 3.24 }
+        ]);
+        if (type === 'apartment') return mergeGeos([
+          { geo: new THREE.BoxGeometry(8.4, 10.6, 7.6), color: 0xffffff, y: 5.3 },
+          { geo: new THREE.BoxGeometry(8.9, 0.9, 8.1), color: 0x437361, y: 10.9 },
+          { geo: new THREE.BoxGeometry(8.56, 1.5, 7.76), color: 0x3a5a78, y: 3.4 },
+          { geo: new THREE.BoxGeometry(8.56, 1.5, 7.76), color: 0x3a5a78, y: 7.4 }
+        ]);
+        if (type === 'gazebo') return mergeGeos([
+          { geo: new THREE.CylinderGeometry(4.0, 4.4, 0.7, 8), color: 0xd6cfc2, y: 0.35 },
+          { geo: new THREE.CylinderGeometry(0.24, 0.24, 3.6, 5), color: 0x8c5a32, x: -2.4, y: 2.4, z: -2.4 },
+          { geo: new THREE.CylinderGeometry(0.24, 0.24, 3.6, 5), color: 0x8c5a32, x: 2.4, y: 2.4, z: -2.4 },
+          { geo: new THREE.CylinderGeometry(0.24, 0.24, 3.6, 5), color: 0x8c5a32, x: -2.4, y: 2.4, z: 2.4 },
+          { geo: new THREE.CylinderGeometry(0.24, 0.24, 3.6, 5), color: 0x8c5a32, x: 2.4, y: 2.4, z: 2.4 },
+          { geo: new THREE.ConeGeometry(4.8, 2.4, 8), color: 0x437361, y: 5.3 }
+        ]);
+        if (type === 'warehouse') return mergeGeos([
+          { geo: new THREE.BoxGeometry(9.4, 6.4, 7.8), color: 0xffffff, y: 3.2 },
+          { geo: new THREE.CylinderGeometry(0.2, 7.4, 2.4, 4), color: 0x5a687a, y: 7.6, ry: Math.PI * 0.25 },
+          { geo: new THREE.BoxGeometry(3.2, 3.4, 0.24), color: 0x3b4454, y: 1.75, z: 3.96 }
+        ]);
+        if (type === 'factory') return mergeGeos([
+          { geo: new THREE.BoxGeometry(10.0, 6.6, 8.2), color: 0xffffff, y: 3.3 },
+          { geo: new THREE.BoxGeometry(10.4, 0.8, 8.6), color: 0x485260, y: 6.9 },
+          { geo: new THREE.CylinderGeometry(0.85, 1.25, 8.5, 7), color: 0x9c5544, x: 3.0, y: 9.8, z: -2.0 },
+          { geo: new THREE.BoxGeometry(3.4, 3.4, 0.24), color: 0x2b3340, x: -1.8, y: 1.75, z: 4.16 }
+        ]);
+        if (type === 'bungalow') return mergeGeos([
+          { geo: new THREE.BoxGeometry(6.8, 4.4, 5.8), color: 0xffffff, y: 2.2 },
+          { geo: new THREE.ConeGeometry(5.8, 3.2, 4), color: 0xc48a3b, y: 6.0, ry: Math.PI * 0.25 },
+          { geo: new THREE.BoxGeometry(2.0, 2.4, 0.24), color: 0x4a3320, y: 1.2, z: 2.96 }
+        ]);
+        if (type === 'beach_bar') return mergeGeos([
+          { geo: new THREE.BoxGeometry(6.8, 2.2, 4.4), color: 0xd9a066, y: 1.1 },
+          { geo: new THREE.BoxGeometry(7.2, 0.35, 4.8), color: 0x8c5a32, y: 2.35 },
+          { geo: new THREE.ConeGeometry(5.6, 2.2, 4), color: 0xd95b5b, y: 5.1, ry: Math.PI * 0.25 },
+          { geo: new THREE.CylinderGeometry(0.22, 0.22, 3.2, 5), color: 0x7c4f2b, x: -2.8, y: 3.0, z: 1.6 },
+          { geo: new THREE.CylinderGeometry(0.22, 0.22, 3.2, 5), color: 0x7c4f2b, x: 2.8, y: 3.0, z: 1.6 }
+        ]);
+        if (type === 'barn') return mergeGeos([
+          { geo: new THREE.BoxGeometry(8.0, 5.8, 9.4), color: 0xc4362c, y: 2.9 },
+          { geo: new THREE.CylinderGeometry(0.4, 7.2, 3.5, 4), color: 0x475569, y: 7.55, ry: Math.PI * 0.25 },
+          { geo: new THREE.BoxGeometry(3.4, 3.8, 0.24), color: 0xf8fafc, y: 1.9, z: 4.76 },
+          { geo: new THREE.BoxGeometry(2.8, 3.2, 0.28), color: 0x9e2820, y: 1.9, z: 4.78 }
+        ]);
+        if (type === 'silo') return mergeGeos([
+          { geo: new THREE.CylinderGeometry(3.1, 3.3, 10.6, 10), color: 0xdbe2ea, y: 5.3 },
+          { geo: new THREE.SphereGeometry(3.1, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.5), color: 0x94a3b8, y: 10.6 }
+        ]);
+        if (type === 'greenhouse') return mergeGeos([
+          { geo: new THREE.BoxGeometry(7.2, 1.4, 9.0), color: 0xd6cfc2, y: 0.7 },
+          { geo: new THREE.BoxGeometry(6.8, 3.0, 8.6), color: 0x9ed8f5, y: 2.9 },
+          { geo: new THREE.CylinderGeometry(0.4, 6.2, 2.0, 4), color: 0xbce6fa, y: 5.4, ry: Math.PI * 0.25 }
+        ]);
+        if (type === 'chalet') return mergeGeos([
+          { geo: new THREE.BoxGeometry(7.4, 5.4, 8.0), color: 0x8f5b34, y: 2.7 },
+          { geo: new THREE.BoxGeometry(7.58, 1.7, 3.0), color: 0xfef08a, y: 2.9 },
+          { geo: new THREE.ConeGeometry(6.6, 4.2, 4), color: 0xf1f6fb, y: 7.4, ry: Math.PI * 0.25 }
+        ]);
+
+        // Tier 5 Instanced Landmark Structures
+        if (type === 'skyscraper') return mergeGeos([
+          { geo: new THREE.BoxGeometry(10.8, 17.5, 10.8), color: 0xffffff, y: 8.75 },
+          { geo: new THREE.BoxGeometry(11.0, 2.2, 11.0), color: 0x3f6587, y: 5.2 },
+          { geo: new THREE.BoxGeometry(11.0, 2.2, 11.0), color: 0x3f6587, y: 10.8 },
+          { geo: new THREE.BoxGeometry(11.0, 2.2, 11.0), color: 0x3f6587, y: 15.6 },
+          { geo: new THREE.BoxGeometry(8.0, 6.5, 8.0), color: 0xf0f4f8, y: 20.75 },
+          { geo: new THREE.BoxGeometry(8.6, 1.0, 8.6), color: 0x4f6d8a, y: 24.2 },
+          { geo: new THREE.CylinderGeometry(0.16, 0.45, 5.0, 5), color: 0xe2e8f0, y: 27.0 }
+        ]);
+        if (type === 'resort') return mergeGeos([
+          { geo: new THREE.BoxGeometry(12.2, 13.5, 9.6), color: 0xffffff, y: 6.75 },
+          { geo: new THREE.BoxGeometry(12.4, 2.0, 9.8), color: 0x3894b8, y: 5.2 },
+          { geo: new THREE.BoxGeometry(12.4, 2.0, 9.8), color: 0x3894b8, y: 10.2 },
+          { geo: new THREE.BoxGeometry(8.4, 5.2, 7.0), color: 0xf5ead6, y: 16.1 },
+          { geo: new THREE.BoxGeometry(6.8, 0.4, 5.4), color: 0x38bdf8, y: 18.8 }
+        ]);
+        if (type === 'farmhouse') return mergeGeos([
+          { geo: new THREE.BoxGeometry(10.8, 8.4, 9.0), color: 0xffffff, y: 4.2 },
+          { geo: new THREE.BoxGeometry(11.0, 1.8, 9.2), color: 0x3a5a78, y: 5.6 },
+          { geo: new THREE.ConeGeometry(8.8, 4.2, 4), color: 0xb54434, y: 10.5, ry: Math.PI * 0.25 },
+          { geo: new THREE.BoxGeometry(11.8, 0.6, 2.4), color: 0xc4a480, y: 0.3, z: 5.4 }
+        ]);
+        // ice_tower
         return mergeGeos([
-          { geo: new THREE.CylinderGeometry(0.38, 0.48, 1.3, 6), color: 0x94a3b8, y: 0.65 },
-          { geo: new THREE.BoxGeometry(0.6, 0.6, 0.6), color: 0xfef08a, y: 1.55 },
-          { geo: new THREE.ConeGeometry(0.68, 0.42, 6), color: 0xf1f5f9, y: 2.05 }
+          { geo: new THREE.BoxGeometry(9.6, 13.5, 9.6), color: 0xb8e3fa, y: 6.75 },
+          { geo: new THREE.BoxGeometry(6.8, 5.5, 6.8), color: 0x90d5f5, y: 16.25 },
+          { geo: new THREE.ConeGeometry(4.2, 7.5, 6), color: 0x6ec3eb, y: 22.7 }
         ]);
       });
     }
 
-    // ---- Hero Tier 3-5 THREE.Group Prop Models ----
+    // ---- Hero Moving Vehicles & Unique Animated Landmarks ----
     _createHeroMesh(type, radius, height) {
       const g = new THREE.Group();
       const sh = new THREE.Mesh(this._shadowGeo, this._shadowMat);
@@ -843,32 +802,19 @@
         const ax1 = new THREE.Mesh(axGeo, this._lambert(0x222938)); ax1.rotation.z = Math.PI * 0.5; ax1.position.set(0, 0.58, 2.9);
         const ax2 = ax1.clone(); ax2.position.z = -2.9;
         g.add(body, wins, roofCap, ax1, ax2);
-      } else if (type === 'tree' || type === 'apple_tree') {
-        const barkM = this._lambert(0x7c4f2b), pal = this.mapId === 'industrial' ? PALETTE_TREE_IND : PALETTE_TREE;
-        const isPine = this.mapId === 'park' && type === 'tree' && Math.random() < 0.45;
-        const trunk = new THREE.Mesh(this._geo('tr_tk', () => new THREE.CylinderGeometry(0.42, 0.68, 3.4, 6)), barkM); trunk.position.y = 1.7;
-        const m1 = this._lambert(pick(pal), true), m2 = this._lambert(pick(pal), true);
-        if (isPine) {
-          const c1 = new THREE.Mesh(this._geo('tr_p1', () => new THREE.ConeGeometry(2.7, 4.0, 7)), m1); c1.position.y = 4.4;
-          const c2 = new THREE.Mesh(this._geo('tr_p2', () => new THREE.ConeGeometry(2.0, 3.4, 7)), m2); c2.position.y = 6.4;
-          g.add(trunk, c1, c2);
-        } else {
-          const f1 = new THREE.Mesh(this._geo('tr_f1', () => new THREE.IcosahedronGeometry(2.45, 1)), m1); f1.position.set(0, 4.95, 0);
-          const f2 = new THREE.Mesh(this._geo('tr_f2', () => new THREE.IcosahedronGeometry(1.75, 0)), m2); f2.position.set(-1.3, 4.15, 0.5);
-          const f3 = new THREE.Mesh(this._geo('tr_f2', () => new THREE.IcosahedronGeometry(1.75, 0)), m1); f3.position.set(1.25, 4.2, -0.45);
-          g.add(trunk, f1, f2, f3);
-          if (type === 'apple_tree') {
-            const apM = this._lambert(0xe03131), apG = this._geo('ap_g', () => new THREE.SphereGeometry(0.28, 6, 5));
-            [[-1.2, 5.1, 1.4], [1.4, 4.8, 1.1], [0.2, 5.8, -1.6]].forEach(([ax, ay, az]) => { const a = new THREE.Mesh(apG, apM); a.position.set(ax, ay, az); g.add(a); });
-          }
-        }
-      } else if (type === 'kiosk' || type === 'icecream_stall' || type === 'cocoa_stall') {
-        const baseCol = type === 'icecream_stall' ? 0xfbcfe8 : (type === 'cocoa_stall' ? 0x8c5a32 : 0xf5e6c8);
-        const base = new THREE.Mesh(this._geo('ksk_bs', () => new THREE.BoxGeometry(4.0, 1.65, 3.0)), this._lambert(baseCol)); base.position.y = 0.82;
-        const win = new THREE.Mesh(this._geo('ksk_wn', () => new THREE.BoxGeometry(3.7, 1.4, 2.75)), this._lambert(type === 'cocoa_stall' ? 0xf6c86e : 0x3a5570)); win.position.y = 2.25;
-        const awning = new THREE.Mesh(this._geo('ksk_aw', () => new THREE.BoxGeometry(4.5, 0.44, 3.7)), type === 'cocoa_stall' ? this._lambert(0xf1f5f9) : pick(this._awningMats));
-        awning.rotation.x = 0.14; awning.position.set(0, 3.22, 0.18);
-        g.add(base, win, awning);
+      } else if (type === 'speedboat') {
+        const hull = new THREE.Mesh(this._geo('bt_hl', () => new THREE.BoxGeometry(2.4, 0.95, 5.2)), this._lambert(0xf8fafc)); hull.position.y = 0.55;
+        const stripe = new THREE.Mesh(this._geo('bt_st', () => new THREE.BoxGeometry(2.48, 0.32, 5.1)), this._lambert(pick([0x06b6d4, 0xe03131, 0x2563eb]))); stripe.position.y = 0.82;
+        const wind = new THREE.Mesh(this._geo('bt_wn', () => new THREE.BoxGeometry(1.9, 0.65, 1.4)), this._lambert(0x284766)); wind.rotation.x = -0.35; wind.position.set(0, 1.25, 0.4);
+        g.add(hull, stripe, wind);
+      } else if (type === 'tractor') {
+        const paintM = this._lambert(pick([0xd63636, 0x2f9e44, 0x1971c2])), tireM = this._lambert(0x1e2430);
+        const hood = new THREE.Mesh(this._geo('trc_h', () => new THREE.BoxGeometry(1.65, 1.2, 2.5)), paintM); hood.position.set(0, 1.3, 0.9);
+        const cab = new THREE.Mesh(this._geo('trc_c', () => new THREE.BoxGeometry(1.9, 1.6, 1.7)), this._lambert(0x284766)); cab.position.set(0, 2.1, -0.95);
+        const roof = new THREE.Mesh(this._geo('trc_r', () => new THREE.BoxGeometry(2.05, 0.22, 1.85)), paintM); roof.position.set(0, 2.98, -0.95);
+        const bigW = new THREE.Mesh(this._geo('trc_bw', () => new THREE.CylinderGeometry(0.95, 0.95, 2.6, 10)), tireM); bigW.rotation.z = Math.PI * 0.5; bigW.position.set(0, 0.95, -0.95);
+        const smW = new THREE.Mesh(this._geo('trc_sw', () => new THREE.CylinderGeometry(0.55, 0.55, 2.1, 8)), tireM); smW.rotation.z = Math.PI * 0.5; smW.position.set(0, 0.55, 1.55);
+        g.add(hood, cab, roof, bigW, smW);
       } else if (type === 'fountain') {
         const stoneM = this._lambert(0xe2e6ec), waterM = this._lambert(0x5ec2eb, false, 0x38bdf8, 0.2);
         const basin = new THREE.Mesh(this._geo('fnt_bs', () => new THREE.CylinderGeometry(3.8, 4.2, 1.05, 8)), stoneM); basin.position.y = 0.52;
@@ -876,36 +822,6 @@
         const bowl = new THREE.Mesh(this._geo('fnt_bw', () => new THREE.CylinderGeometry(1.75, 0.75, 1.8, 8)), stoneM); bowl.position.y = 1.95;
         const jet = new THREE.Mesh(this._geo('fnt_jt', () => new THREE.SphereGeometry(0.82, 8, 6)), this._lambert(0xb8e6fa, false, 0x7dd3fc, 0.25)); jet.position.y = 3.25;
         g.add(basin, water, bowl, jet);
-      } else if (type === 'house') {
-        const floors = randInt(2, 3), h = floors * 3.1, w = Math.round(radius * 1.45), d = Math.round(radius * 1.25);
-        const wall = new THREE.Mesh(this._geo(`hs_${w}_${h}_${d}`, () => new THREE.BoxGeometry(w, h, d)), pick(this._houseMats)); wall.position.y = h * 0.5;
-        const eaves = new THREE.Mesh(this._geo(`hse_${w}_${d}`, () => new THREE.BoxGeometry(w + 0.8, 0.5, d + 0.8)), this._lambert(0xf1f5f9)); eaves.position.y = h + 0.25;
-        const roof = new THREE.Mesh(this._geo(`hsr_${w}_${d}`, () => new THREE.ConeGeometry(Math.max(w, d) * 0.84, 3.6, 4)), this._lambert(pick(PALETTE_ROOF)));
-        roof.rotation.y = Math.PI * 0.25; roof.position.y = h + 2.2;
-        const door = new THREE.Mesh(this._geo('hs_dr', () => new THREE.BoxGeometry(1.6, 2.45, 0.24)), this._lambert(0x824c28)); door.position.set(0, 1.22, d * 0.5 + 0.08);
-        g.add(wall, eaves, roof, door);
-      } else if (type === 'store') {
-        const w = Math.round(radius * 1.6), h = 6.6, d = Math.round(radius * 1.3);
-        const body = new THREE.Mesh(this._geo(`st_${w}_${d}`, () => new THREE.BoxGeometry(w, h, d)), pick(this._houseMats)); body.position.y = h * 0.5;
-        const parapet = new THREE.Mesh(this._geo(`str_${w}_${d}`, () => new THREE.BoxGeometry(w + 0.5, 0.9, d + 0.5)), this._lambert(pick(PALETTE_ROOF))); parapet.position.y = h + 0.45;
-        const awning = new THREE.Mesh(this._geo(`sta_${w}`, () => new THREE.BoxGeometry(w + 0.3, 0.46, 1.85)), pick(this._awningMats)); awning.rotation.x = 0.22; awning.position.set(0, 3.3, d * 0.5 + 0.8);
-        const glass = new THREE.Mesh(this._geo(`stg_${w}`, () => new THREE.BoxGeometry(w * 0.8, 2.6, 0.22)), this._lambert(0x3a648a)); glass.position.set(0, 1.45, d * 0.5 + 0.06);
-        g.add(body, parapet, awning, glass);
-      } else if (type === 'warehouse') {
-        const w = Math.round(radius * 1.65), h = 6.8, d = Math.round(radius * 1.35);
-        const body = new THREE.Mesh(this._geo(`wh_${w}_${d}`, () => new THREE.BoxGeometry(w, h, d)), this._lambert(pick([0xc4cad4, 0xd4c4b0, 0xb8c4cc]))); body.position.y = h * 0.5;
-        const roof = new THREE.Mesh(this._geo(`whr_${w}_${d}`, () => new THREE.CylinderGeometry(0.2, Math.max(w, d) * 0.8, 2.6, 4)), this._lambert(pick([0x5a687a, 0x9c5544, 0x4d736e])));
-        roof.rotation.y = Math.PI * 0.25; roof.position.y = h + 1.3;
-        const d1 = new THREE.Mesh(this._geo('wh_dr', () => new THREE.BoxGeometry(3.0, 3.5, 0.22)), this._lambert(0x3b4454)); d1.position.set(0, 1.85, d * 0.5 + 0.06);
-        g.add(body, roof, d1);
-      } else if (type === 'skyscraper') {
-        const w = Math.round(radius * 1.3), h = Math.round(height), mat = pick(this._towerMats);
-        const shaftH = Math.round(h * 0.72), topW = Math.round(w * 0.74), topH = Math.round(h * 0.28);
-        const shaft = new THREE.Mesh(this._geo(`sks_${w}_${shaftH}`, () => new THREE.BoxGeometry(w, shaftH, w)), mat); shaft.position.y = shaftH * 0.5;
-        const topTier = new THREE.Mesh(this._geo(`skt_${topW}_${topH}`, () => new THREE.BoxGeometry(topW, topH, topW)), mat); topTier.position.y = shaftH + topH * 0.5;
-        const parapet = new THREE.Mesh(this._geo(`skp_${topW}`, () => new THREE.BoxGeometry(topW + 0.8, 1.1, topW + 0.8)), this._lambert(pick([0x4f6d8a, 0x5c7a78, 0x6b607a, 0x8a5b52]))); parapet.position.y = shaftH + topH + 0.5;
-        const spire = new THREE.Mesh(this._geo('sky_sp', () => new THREE.CylinderGeometry(0.16, 0.45, 5.5, 6)), this._lambert(0xe2e8f0)); spire.position.y = shaftH + topH + 3.6;
-        g.add(shaft, topTier, parapet, spire);
       } else if (type === 'clock_tower') {
         const w = 9.4, h = Math.round(height);
         const shaft = new THREE.Mesh(this._geo('clk_sh', () => new THREE.BoxGeometry(w, h, w)), this._lambert(0xf0e1c4)); shaft.position.y = h * 0.5;
@@ -925,29 +841,6 @@
         const lintel = new THREE.Mesh(this._geo('mon_ln', () => new THREE.BoxGeometry(10.2, 2.8, 3.8)), marbleM); lintel.position.y = 13.8;
         const obelisk = new THREE.Mesh(this._geo('mon_ob', () => new THREE.CylinderGeometry(0.9, 2.2, 8.8, 4)), goldM); obelisk.rotation.y = Math.PI * 0.25; obelisk.position.y = 19.6;
         g.add(base, pL, pR, lintel, obelisk);
-      } else if (type === 'palm_tree') {
-        const barkM = this._lambert(0x8c6239), leafM = this._lambert(pick([0x3b9e49, 0x4fb353, 0x2e8540]), true);
-        const t1 = new THREE.Mesh(this._geo('plm_t1', () => new THREE.CylinderGeometry(0.32, 0.52, 3.2, 6)), barkM); t1.rotation.z = 0.16; t1.position.set(-0.2, 1.55, 0);
-        const t2 = new THREE.Mesh(this._geo('plm_t2', () => new THREE.CylinderGeometry(0.24, 0.34, 3.1, 6)), barkM); t2.rotation.z = -0.18; t2.position.set(-0.15, 4.4, 0);
-        const frondG = this._geo('plm_fr', () => new THREE.ConeGeometry(0.85, 3.4, 4));
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2;
-          const fr = new THREE.Mesh(frondG, leafM); fr.position.set(Math.cos(a) * 1.45, 5.85, Math.sin(a) * 1.45);
-          fr.rotation.z = -Math.cos(a) * 1.15; fr.rotation.x = Math.sin(a) * 1.15; g.add(fr);
-        }
-        g.add(t1, t2);
-      } else if (type === 'speedboat') {
-        const hull = new THREE.Mesh(this._geo('bt_hl', () => new THREE.BoxGeometry(2.4, 0.95, 5.2)), this._lambert(0xf8fafc)); hull.position.y = 0.55;
-        const stripe = new THREE.Mesh(this._geo('bt_st', () => new THREE.BoxGeometry(2.48, 0.32, 5.1)), this._lambert(pick([0x06b6d4, 0xe03131, 0x2563eb]))); stripe.position.y = 0.82;
-        const wind = new THREE.Mesh(this._geo('bt_wn', () => new THREE.BoxGeometry(1.9, 0.65, 1.4)), this._lambert(0x284766)); wind.rotation.x = -0.35; wind.position.set(0, 1.25, 0.4);
-        g.add(hull, stripe, wind);
-      } else if (type === 'bungalow' || type === 'beach_bar') {
-        const w = radius * 1.45, h = 4.6, d = radius * 1.25;
-        const base = new THREE.Mesh(this._geo(`bng_${Math.round(w)}`, () => new THREE.BoxGeometry(w, h, d)), this._lambert(type === 'beach_bar' ? 0xd9a066 : 0xe8d0a9)); base.position.y = h * 0.5;
-        const roof = new THREE.Mesh(this._geo(`bngr_${Math.round(w)}`, () => new THREE.ConeGeometry(Math.max(w, d) * 0.88, 3.2, 4)), this._lambert(0xc48a3b, true));
-        roof.rotation.y = Math.PI * 0.25; roof.position.y = h + 1.6;
-        const door = new THREE.Mesh(this._geo('bng_dr', () => new THREE.BoxGeometry(2.2, 2.5, 0.24)), this._lambert(0x4a3320)); door.position.set(0, 1.25, d * 0.5 + 0.06);
-        g.add(base, roof, door);
       } else if (type === 'lighthouse') {
         const b1 = new THREE.Mesh(this._geo('lh_1', () => new THREE.CylinderGeometry(3.4, 4.6, 8, 10)), this._lambert(0xf8fafc)); b1.position.y = 4;
         const b2 = new THREE.Mesh(this._geo('lh_2', () => new THREE.CylinderGeometry(2.7, 3.4, 6, 10)), this._lambert(0xe03131)); b2.position.y = 11;
@@ -955,38 +848,6 @@
         const lamp = new THREE.Mesh(this._geo('lh_l', () => new THREE.CylinderGeometry(2.0, 2.0, 2.8, 10)), this._lambert(0xfef08a, false, 0xfacc15, 0.75)); lamp.position.y = 21.4;
         const cap = new THREE.Mesh(this._geo('lh_c', () => new THREE.ConeGeometry(2.8, 3.2, 10)), this._lambert(0xd63636)); cap.position.y = 24.4;
         g.add(b1, b2, b3, lamp, cap);
-      } else if (type === 'resort') {
-        const w = 13.5, h = 15.5, d = 10.5;
-        const b1 = new THREE.Mesh(this._geo('res_1', () => new THREE.BoxGeometry(w, h, d)), this._lambert(0xf5ead6)); b1.position.y = h * 0.5;
-        const b2 = new THREE.Mesh(this._geo('res_2', () => new THREE.BoxGeometry(w * 0.68, 6.5, d * 0.72)), this._lambert(0xf5ead6)); b2.position.y = h + 3.25;
-        const pool = new THREE.Mesh(this._geo('res_p', () => new THREE.BoxGeometry(w * 0.56, 0.4, d * 0.56)), this._lambert(0x38bdf8, false, 0x0ea5e9, 0.3)); pool.position.y = h + 6.6;
-        const band = new THREE.Mesh(this._geo('res_b', () => new THREE.BoxGeometry(w + 0.3, 2.2, d + 0.3)), this._lambert(0x3894b8)); band.position.y = 8.5;
-        g.add(b1, b2, pool, band);
-      } else if (type === 'cow') {
-        const body = new THREE.Mesh(this._geo('cw_b', () => new THREE.BoxGeometry(1.4, 1.2, 2.4)), this._lambert(0xf8fafc)); body.position.y = 1.2;
-        const patch = new THREE.Mesh(this._geo('cw_p', () => new THREE.BoxGeometry(1.44, 0.72, 0.95)), this._lambert(0x222938)); patch.position.set(0, 1.32, -0.2);
-        const head = new THREE.Mesh(this._geo('cw_h', () => new THREE.BoxGeometry(0.85, 0.8, 0.92)), this._lambert(0xf8fafc)); head.position.set(0, 1.65, 1.5);
-        const legs = new THREE.Mesh(this._geo('cw_l', () => new THREE.BoxGeometry(1.2, 0.65, 2.1)), this._lambert(0x2d3748)); legs.position.y = 0.32;
-        g.add(body, patch, head, legs);
-      } else if (type === 'tractor') {
-        const paintM = this._lambert(pick([0xd63636, 0x2f9e44, 0x1971c2])), tireM = this._lambert(0x1e2430);
-        const hood = new THREE.Mesh(this._geo('trc_h', () => new THREE.BoxGeometry(1.65, 1.2, 2.5)), paintM); hood.position.set(0, 1.3, 0.9);
-        const cab = new THREE.Mesh(this._geo('trc_c', () => new THREE.BoxGeometry(1.9, 1.6, 1.7)), this._lambert(0x284766)); cab.position.set(0, 2.1, -0.95);
-        const roof = new THREE.Mesh(this._geo('trc_r', () => new THREE.BoxGeometry(2.05, 0.22, 1.85)), paintM); roof.position.set(0, 2.98, -0.95);
-        const bigW = new THREE.Mesh(this._geo('trc_bw', () => new THREE.CylinderGeometry(0.95, 0.95, 2.6, 10)), tireM); bigW.rotation.z = Math.PI * 0.5; bigW.position.set(0, 0.95, -0.95);
-        const smW = new THREE.Mesh(this._geo('trc_sw', () => new THREE.CylinderGeometry(0.55, 0.55, 2.1, 8)), tireM); smW.rotation.z = Math.PI * 0.5; smW.position.set(0, 0.55, 1.55);
-        g.add(hood, cab, roof, bigW, smW);
-      } else if (type === 'barn') {
-        const w = 8.4, h = 6.2, d = 10.2;
-        const body = new THREE.Mesh(this._geo('brn_b', () => new THREE.BoxGeometry(w, h, d)), this._lambert(0xc4362c)); body.position.y = h * 0.5;
-        const roof = new THREE.Mesh(this._geo('brn_r', () => new THREE.CylinderGeometry(0.4, 7.6, 3.8, 4)), this._lambert(0x475569)); roof.rotation.y = Math.PI * 0.25; roof.position.y = h + 1.9;
-        const door = new THREE.Mesh(this._geo('brn_d', () => new THREE.BoxGeometry(3.6, 4.0, 0.24)), this._lambert(0xf8fafc)); door.position.set(0, 2.0, d * 0.5 + 0.08);
-        const doorIn = new THREE.Mesh(this._geo('brn_di', () => new THREE.BoxGeometry(3.0, 3.4, 0.28)), this._lambert(0x9e2820)); doorIn.position.set(0, 2.0, d * 0.5 + 0.1);
-        g.add(body, roof, door, doorIn);
-      } else if (type === 'silo') {
-        const cyl = new THREE.Mesh(this._geo('slo_c', () => new THREE.CylinderGeometry(3.2, 3.4, 11.5, 12)), this._lambert(0xdbe2ea)); cyl.position.y = 5.75;
-        const dome = new THREE.Mesh(this._geo('slo_d', () => new THREE.SphereGeometry(3.2, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.5)), this._lambert(0x94a3b8)); dome.position.y = 11.5;
-        g.add(cyl, dome);
       } else if (type === 'windmill') {
         const tower = new THREE.Mesh(this._geo('wm_t', () => new THREE.CylinderGeometry(2.6, 5.2, 19, 8)), this._lambert(0xe8d5b7)); tower.position.y = 9.5;
         const cap = new THREE.Mesh(this._geo('wm_c', () => new THREE.ConeGeometry(3.4, 4.2, 8)), this._lambert(0xb54434)); cap.position.y = 21.1;
@@ -1000,24 +861,6 @@
         );
         this._spinners.push(hub);
         g.add(tower, cap, hub);
-      } else if (type === 'farmhouse') {
-        const w = 11.5, h = 9.2, d = 9.5;
-        const body = new THREE.Mesh(this._geo('fh_b', () => new THREE.BoxGeometry(w, h, d)), this._houseMats[0]); body.position.y = h * 0.5;
-        const roof = new THREE.Mesh(this._geo('fh_r', () => new THREE.ConeGeometry(9.4, 4.5, 4)), this._lambert(0xb54434)); roof.rotation.y = Math.PI * 0.25; roof.position.y = h + 2.25;
-        const porch = new THREE.Mesh(this._geo('fh_p', () => new THREE.BoxGeometry(w + 1.2, 0.6, 2.6)), this._lambert(0xc4a480)); porch.position.set(0, 0.3, d * 0.5 + 1.1);
-        g.add(body, roof, porch);
-      } else if (type === 'snow_pine') {
-        const trunk = new THREE.Mesh(this._geo('sp_tk', () => new THREE.CylinderGeometry(0.42, 0.62, 2.6, 6)), this._lambert(0x6e472b)); trunk.position.y = 1.3;
-        const c1 = new THREE.Mesh(this._geo('sp_1', () => new THREE.ConeGeometry(2.7, 3.8, 7)), this._lambert(0x285e43, true)); c1.position.y = 3.8;
-        const c2 = new THREE.Mesh(this._geo('sp_2', () => new THREE.ConeGeometry(2.0, 3.2, 7)), this._lambert(0x327352, true)); c2.position.y = 5.6;
-        const cap = new THREE.Mesh(this._geo('sp_3', () => new THREE.ConeGeometry(1.35, 2.0, 7)), this._lambert(0xf4f8fc, true)); cap.position.y = 7.0;
-        g.add(trunk, c1, c2, cap);
-      } else if (type === 'chalet') {
-        const w = 7.6, h = 5.8, d = 8.4;
-        const body = new THREE.Mesh(this._geo('chl_b', () => new THREE.BoxGeometry(w, h, d)), this._lambert(0x8f5b34)); body.position.y = h * 0.5;
-        const win = new THREE.Mesh(this._geo('chl_w', () => new THREE.BoxGeometry(w + 0.16, 1.8, 3.2)), this._lambert(0xfef08a, false, 0xfacc15, 0.45)); win.position.y = 3.1;
-        const roof = new THREE.Mesh(this._geo('chl_r', () => new THREE.ConeGeometry(6.8, 4.4, 4)), this._lambert(0xf1f6fb)); roof.rotation.y = Math.PI * 0.25; roof.position.y = h + 2.1;
-        g.add(body, win, roof);
       } else if (type === 'ice_castle') {
         const iceM = this._lambert(0xb8e3fa), trimM = this._lambert(0x6ec3eb);
         const keep = new THREE.Mesh(this._geo('ic_k', () => new THREE.BoxGeometry(11.5, 13, 11.5)), iceM); keep.position.y = 6.5;
@@ -1081,7 +924,7 @@
     }
 
     _overlaps(x, z, radius, minGap = 0.5) {
-      const nearby = this.queryNearby(x, z, radius + 12);
+      const nearby = this.queryNearby(x, z, radius + 11);
       for (let i = 0; i < nearby.length; i++) {
         const p = nearby[i];
         const minD = p.radius + radius + minGap;
@@ -1091,6 +934,14 @@
       return false;
     }
 
+    _tintColorFor(meta) {
+      if (meta.tint === 'bright') return pick(PALETTE_BRIGHT);
+      if (meta.tint === 'house') return pick(PALETTE_HOUSE);
+      if (meta.tint === 'tower') return pick(PALETTE_TOWER);
+      if (meta.tint === 'tree') return pick(this.mapId === 'industrial' ? PALETTE_TREE_IND : PALETTE_TREE);
+      return 0xffffff;
+    }
+
     _populateWorld() {
       const layout = this.theme.layout;
       if (layout === 'coastal') this._populateBeachHeroes();
@@ -1098,8 +949,8 @@
       else if (layout === 'snow_grid') this._populateSnowHeroes();
       else this._populateUrbanHeroes();
 
-      // Carpet the entire 640x640 world with ~19,000-22,000 InstancedMesh Tier 1 & Tier 2 props!
-      this._populateInstancedSwarm();
+      // Build ALL instanced props (4-5x denser Tier 5 buildings, Tier 4 houses, Tier 3 trees + ~15-17k Tier 1-2 swarm!)
+      this._populateAllInstanced();
     }
 
     _populateUrbanHeroes() {
@@ -1109,79 +960,44 @@
       [[-22, -22], [22, -22], [-22, 22], [22, 22]].forEach(([fx, fz]) => {
         this._spawnHero({ type: 'fountain', tier: 3, x: fx, z: fz, radius: 3.8, height: 3.6, score: 22 });
       });
-
-      const towerCap = this.mapId === 'park' ? 16 : 34;
-      let placed = 0, tries = 0;
-      while (placed < towerCap && tries < 500) {
-        tries++;
-        const x = rand(-195, 195), z = rand(-195, 195);
-        if (Math.hypot(x, z) < 38 || this._isOnRoad(x, z, 11.5)) continue;
-        const r = rand(8.6, 11.4);
-        if (this._overlaps(x, z, r, 2.0)) continue;
-        this._spawnHero({ type: 'skyscraper', tier: 5, x, z, radius: r, height: rand(22, 34), score: randInt(130, 235) });
-        placed++;
-      }
       this._populateGridVehicles(['car', 'truck', 'bus']);
-      this._populateHeroScatter(165, 290, (x, z) => Math.hypot(x, z) < 34 || PARK_CENTERS.some(([cx, cz]) => Math.abs(x - cx) < 33 && Math.abs(z - cz) < 33));
     }
 
     _populateBeachHeroes() {
       this._spawnHero({ type: 'lighthouse', tier: 5, x: 196, z: -26, radius: 9.2, height: 25, score: 250 });
       this._spawnHero({ type: 'lighthouse', tier: 5, x: 196, z: -195, radius: 9.2, height: 25, score: 220 });
-      [[-75, -75], [-75, 75], [75, -75], [75, 75], [-210, -75], [-210, 75]].forEach(([rx, rz]) => {
-        this._spawnHero({ type: 'resort', tier: 5, x: rx, z: rz, radius: 10.5, height: 22, score: 210, rotY: Math.PI * 0.5 });
-      });
       for (let i = 0; i < 14; i++) {
         const dir = i % 2 === 0 ? 1 : -1;
-        this._spawnHero({
-          type: 'speedboat', tier: 3, x: 245 + (i % 3) * 26, z: -270 + i * 40,
-          radius: 3.1, height: 2.0, score: 18, isCar: true, isVehicle: true,
-          roadAxis: 'z', roadDir: dir, speed: rand(11, 16), rotY: dir > 0 ? 0 : Math.PI
-        });
+        this._spawnHero({ type: 'speedboat', tier: 3, x: 245 + (i % 3) * 26, z: -270 + i * 40, radius: 3.1, height: 2.0, score: 18, isCar: true, isVehicle: true, roadAxis: 'z', roadDir: dir, speed: rand(11, 16), rotY: dir > 0 ? 0 : Math.PI });
       }
       for (const rz of BEACH_ROADS_X) {
         for (let i = 0; i < 4; i++) {
           const dir = i % 2 === 0 ? 1 : -1;
-          this._spawnHero({
-            type: 'car', tier: 3, x: -270 + i * 145, z: rz + dir * 2.1,
-            radius: 3.0, height: 2.0, score: 15, isCar: true, isVehicle: true,
-            roadAxis: 'x', roadDir: dir, speed: rand(10, 14), rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5
-          });
+          this._spawnHero({ type: 'car', tier: 3, x: -270 + i * 145, z: rz + dir * 2.1, radius: 3.0, height: 2.0, score: 15, isCar: true, isVehicle: true, roadAxis: 'x', roadDir: dir, speed: rand(10, 14), rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5 });
         }
       }
-      this._populateHeroScatter(145, 320, (x, z) => x > 180 || Math.hypot(x - 196, z + 26) < 20, -this.worldHalf + 12, 202);
     }
 
     _populateFarmHeroes() {
       this._spawnHero({ type: 'windmill', tier: 5, x: 0, z: 0, radius: 10.5, height: 24, score: 250 });
-      [[-70, -70], [70, -70], [-70, 70], [70, 70]].forEach(([fx, fz], idx) => {
-        this._spawnHero({ type: idx % 2 === 0 ? 'farmhouse' : 'windmill', tier: 5, x: fx, z: fz, radius: 10.2, height: 22, score: 210 });
+      [[-70, -70], [70, 70]].forEach(([fx, fz]) => {
+        this._spawnHero({ type: 'windmill', tier: 5, x: fx, z: fz, radius: 10.2, height: 22, score: 210 });
       });
       for (const rPos of FARM_ROADS) {
         for (let i = 0; i < 4; i++) {
           const dir = i % 2 === 0 ? 1 : -1;
-          this._spawnHero({
-            type: 'tractor', tier: 3, x: -260 + i * 160, z: rPos + dir * 2.0,
-            radius: 3.1, height: 3.0, score: 18, isCar: true, isVehicle: true,
-            roadAxis: 'x', roadDir: dir, speed: rand(9, 13), rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5
-          });
-          this._spawnHero({
-            type: 'tractor', tier: 3, x: rPos - dir * 2.0, z: -260 + i * 160,
-            radius: 3.1, height: 3.0, score: 18, isCar: true, isVehicle: true,
-            roadAxis: 'z', roadDir: dir, speed: rand(9, 13), rotY: dir > 0 ? 0 : Math.PI
-          });
+          this._spawnHero({ type: 'tractor', tier: 3, x: -260 + i * 160, z: rPos + dir * 2.0, radius: 3.1, height: 3.0, score: 18, isCar: true, isVehicle: true, roadAxis: 'x', roadDir: dir, speed: rand(9, 13), rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5 });
+          this._spawnHero({ type: 'tractor', tier: 3, x: rPos - dir * 2.0, z: -260 + i * 160, radius: 3.1, height: 3.0, score: 18, isCar: true, isVehicle: true, roadAxis: 'z', roadDir: dir, speed: rand(9, 13), rotY: dir > 0 ? 0 : Math.PI });
         }
       }
-      this._populateHeroScatter(145, 310, (x, z) => Math.hypot(x, z) < 38 || FARM_FIELDS.some(([fx, fz]) => Math.abs(x - fx) < 36 && Math.abs(z - fz) < 36));
     }
 
     _populateSnowHeroes() {
       this._spawnHero({ type: 'xmas_tree', tier: 5, x: 0, z: 0, radius: 10.5, height: 26, score: 250 });
-      [[-88, -88], [88, -88], [-88, 88], [88, 88], [-176, 0], [176, 0], [0, -176], [0, 176]].forEach(([cx, cz]) => {
+      [[-88, -88], [88, -88], [-88, 88], [88, 88]].forEach(([cx, cz]) => {
         this._spawnHero({ type: 'ice_castle', tier: 5, x: cx, z: cz, radius: 10.2, height: 23, score: 215 });
       });
       this._populateGridVehicles(['snowplow', 'car', 'snowplow']);
-      this._populateHeroScatter(160, 300, (x, z) => Math.hypot(x, z) < 68);
     }
 
     _populateGridVehicles(kinds) {
@@ -1190,89 +1006,110 @@
         for (let i = 0; i < 4; i++) {
           const dir = i % 2 === 0 ? 1 : -1;
           const kind = kinds[i % kinds.length], isBus = kind === 'bus';
-          this._spawnHero({
-            type: kind, tier: isBus ? 4 : 3, x: -265 + i * 165 + rand(-15, 15), z: rPos + dir * laneOffset,
-            radius: isBus ? 5.1 : (kind === 'truck' || kind === 'snowplow' ? 3.8 : 3.1),
-            height: isBus ? 3.5 : 2.5, score: isBus ? 48 : 18, isCar: true, isVehicle: true,
-            roadAxis: 'x', roadDir: dir, speed: isBus ? rand(8, 10.5) : rand(10.5, 14.5), rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5
-          });
+          this._spawnHero({ type: kind, tier: isBus ? 4 : 3, x: -265 + i * 165 + rand(-15, 15), z: rPos + dir * laneOffset, radius: isBus ? 5.1 : (kind === 'truck' || kind === 'snowplow' ? 3.8 : 3.1), height: isBus ? 3.5 : 2.5, score: isBus ? 48 : 18, isCar: true, isVehicle: true, roadAxis: 'x', roadDir: dir, speed: isBus ? rand(8, 10.5) : rand(10.5, 14.5), rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5 });
           const kind2 = kinds[(i + 1) % kinds.length] === 'bus' ? 'car' : kinds[(i + 1) % kinds.length];
-          this._spawnHero({
-            type: kind2, tier: 3, x: rPos - dir * laneOffset, z: -265 + i * 165 + rand(-15, 15),
-            radius: kind2 === 'truck' || kind2 === 'snowplow' ? 3.8 : 3.1, height: 2.5, score: 18,
-            isCar: true, isVehicle: true, roadAxis: 'z', roadDir: dir, speed: rand(10, 14), rotY: dir > 0 ? 0 : Math.PI
-          });
+          this._spawnHero({ type: kind2, tier: 3, x: rPos - dir * laneOffset, z: -265 + i * 165 + rand(-15, 15), radius: kind2 === 'truck' || kind2 === 'snowplow' ? 3.8 : 3.1, height: 2.5, score: 18, isCar: true, isVehicle: true, roadAxis: 'z', roadDir: dir, speed: rand(10, 14), rotY: dir > 0 ? 0 : Math.PI });
         }
       }
     }
 
-    _populateHeroScatter(n4, n3, skipT4Fn, minX, maxX) {
-      const H = this.worldHalf, xLo = minX !== undefined ? minX : -H + 14, xHi = maxX !== undefined ? maxX : H - 14, th = this.theme;
-      let placed = 0, tries = 0;
-      while (placed < n4 && tries < n4 * 16) {
-        tries++;
-        const x = rand(xLo, xHi), z = rand(-H + 14, H - 14);
-        if (this._isOnRoad(x, z, 6.8) || (skipT4Fn && skipT4Fn(x, z))) continue;
-        const type = pick(th.t4), r = rand(5.1, 6.8);
-        if (this._overlaps(x, z, r, 1.1)) continue;
-        this._spawnHero({ type, tier: 4, x, z, radius: r, height: rand(6.2, 9.6), score: randInt(42, 74), rotY: pick([0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) });
-        placed++;
-      }
-      placed = 0; tries = 0;
-      while (placed < n3 && tries < n3 * 12) {
-        tries++;
-        const x = rand(xLo, xHi), z = rand(-H + 12, H - 12);
-        if (this._isOnRoad(x, z, 3.6)) continue;
-        const type = pick(th.t3);
-        const isCar = type === 'car' || type === 'tractor' || type === 'speedboat' || type === 'snowplow';
-        const r = type === 'fountain' ? 3.8 : (isCar ? 3.0 : rand(2.8, 3.35));
-        if (this._overlaps(x, z, r, 0.7)) continue;
-        this._spawnHero({ type, tier: 3, x, z, radius: r, height: 5.5, score: randInt(12, 24), isCar, rotY: isCar ? pick([0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) : rand(0, Math.PI * 2) });
-        placed++;
-      }
-    }
-
-    // ---- 20x Denser Chunked (3x3) InstancedMesh Swarm (~19,000-22,000 props, chunk-culled for 60 FPS!) ----
-    _populateInstancedSwarm() {
-      const H = this.worldHalf - 8;
-      const types = this.theme.instTypes;
+    // ---- Unified 3x3 Chunked InstancedMesh Builder for Tier 5, Tier 4, Tier 3 Trees & Tier 1-2 Swarm ----
+    _populateAllInstanced() {
+      const H = this.worldHalf - 10;
       const CHUNKS = 3;
-      const chunkSpan = (this.worldSize) / CHUNKS;
+      const chunkSpan = this.worldSize / CHUNKS;
       const isBeach = this.mapId === 'beach';
-      const xMax = isBeach ? 222 : H;
-      const step = isBeach ? 3.65 : 3.95;
-
-      // Buckets keyed by "ci_cj_type" so each 213x213 chunk can be distance-culled as a unit!
+      const xHi = isBeach ? 204 : H;
+      const th = this.theme;
       const buckets = new Map();
+      const placedBig = []; // temporary tracker for fast overlap checks
+
+      const addItem = (type, x, z, rotY, baseScale) => {
+        const ci = Math.max(0, Math.min(CHUNKS - 1, Math.floor((x + this.worldHalf) / chunkSpan)));
+        const cj = Math.max(0, Math.min(CHUNKS - 1, Math.floor((z + this.worldHalf) / chunkSpan)));
+        const key = `${ci}_${cj}_${type}`;
+        let b = buckets.get(key);
+        if (!b) { b = { ci, cj, type, items: [] }; buckets.set(key, b); }
+        b.items.push({ x, z, rotY, baseScale });
+      };
+
+      // Reserve small clear breathing zone around Classic/BR spawn ring (r=185) at angle 0 so Lv1 never spawns inside a building
+      const isNearMainSpawn = (x, z) => Math.hypot(x - 185, z) < 14;
+
+      // Helper to scatter dense Tier 5 / Tier 4 / Tier 3 instanced structures & register temporarily in grid
+      const scatterBig = (targetCount, pool, roadPad, minGap, snapRot, scaleMin, scaleMax, skipFn) => {
+        let n = 0;
+        const maxTries = targetCount * 14;
+        for (let t = 0; t < maxTries && n < targetCount; t++) {
+          const x = rand(-H, xHi), z = rand(-H, H);
+          if (this._isOnRoad(x, z, roadPad) || isNearMainSpawn(x, z)) continue;
+          if (skipFn && skipFn(x, z)) continue;
+          const type = pool[n % pool.length];
+          const meta = INST_META[type];
+          const sc = rand(scaleMin, scaleMax);
+          const r = meta.radius * sc;
+          if (this._overlaps(x, z, r, minGap)) continue;
+          const rotY = snapRot ? pick([0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) : rand(0, Math.PI * 2);
+          addItem(type, x, z, rotY, sc);
+          // Insert lightweight proxy into grid so subsequent placements never overlap!
+          const proxy = { x, z, radius: r, state: 'IDLE', _cellKey: null };
+          this.insertProp(proxy);
+          placedBig.push(proxy);
+          n++;
+        }
+      };
+
+      const inPark = (x, z) => this.mapId === 'city' && PARK_CENTERS.some(([cx, cz]) => Math.abs(x - cx) < 32 && Math.abs(z - cz) < 32);
+      const inSnowRink = (x, z) => this.mapId === 'snow' && Math.hypot(x, z) < 68;
+      const inFarmField = (x, z) => this.mapId === 'farm' && FARM_FIELDS.some(([fx, fz]) => Math.abs(x - fx) < 34 && Math.abs(z - fz) < 34);
+      const inCenterPlaza = (x, z) => Math.hypot(x, z) < 34;
+
+      // 1. Dense Tier 5 Instanced Skyscrapers / Resorts / Farmhouses / Ice Towers
+      scatterBig(th.counts.t5, th.instBld5, 8.2, 1.4, true, 0.9, 1.15, (x, z) => inCenterPlaza(x, z) || inPark(x, z) || inSnowRink(x, z) || inFarmField(x, z) || (isBeach && x > 155));
+
+      // 2. Dense Tier 4 Instanced Houses / Shops / Apartments / Factories / Bungalows / Barns / Chalets
+      scatterBig(th.counts.t4, th.instBld4, 5.2, 0.85, true, 0.86, 1.14, (x, z) => inCenterPlaza(x, z) || inPark(x, z) || inSnowRink(x, z) || inFarmField(x, z) || (isBeach && x > 175));
+
+      // 3. Dense Tier 3 Instanced Trees / Pines / Palms / Apple Trees / Snow Pines / Containers
+      scatterBig(th.counts.t3, th.instTrees, 2.5, 0.45, false, 0.84, 1.18, (x, z) => inSnowRink(x, z));
+
+      // 4. Dense Tier 1 & Tier 2 Instanced Swarm (~15,000-17,000 small swallowable props filling every lane & courtyard!)
+      const smallTypes = th.instSmall;
+      const smallXMax = isBeach ? 222 : H;
+      const step = isBeach ? 3.8 : 4.15;
       let seq = 0;
-      for (let gx = -H; gx <= xMax; gx += step) {
+      for (let gx = -H; gx <= smallXMax; gx += step) {
         for (let gz = -H; gz <= H; gz += step) {
-          const x = gx + rand(-1.05, 1.05);
-          const z = gz + rand(-1.05, 1.05);
+          const x = gx + rand(-1.1, 1.1), z = gz + rand(-1.1, 1.1);
           if (Math.abs(x) > H || Math.abs(z) > H) continue;
-          if (this._isOnRoad(x, z, 0.7)) continue;
-          const type = types[(seq++) % types.length];
+          if (this._isOnRoad(x, z, 0.65)) continue;
+          const type = smallTypes[(seq++) % smallTypes.length];
           const meta = INST_META[type] || INST_META.cone;
-          if (this._overlaps(x, z, meta.radius, 0.35)) continue;
-          const ci = Math.max(0, Math.min(CHUNKS - 1, Math.floor((x + this.worldHalf) / chunkSpan)));
-          const cj = Math.max(0, Math.min(CHUNKS - 1, Math.floor((z + this.worldHalf) / chunkSpan)));
-          const key = `${ci}_${cj}_${type}`;
-          let arr = buckets.get(key);
-          if (!arr) { arr = { ci, cj, type, items: [] }; buckets.set(key, arr); }
-          arr.items.push({ x, z, rotY: rand(0, Math.PI * 2), baseScale: rand(0.88, 1.14) });
+          if (this._overlaps(x, z, meta.radius, 0.3)) continue;
+          addItem(type, x, z, rand(0, Math.PI * 2), rand(0.88, 1.14));
         }
       }
 
-      const SPARE = 10;
+      // Remove temporary proxies from grid before registering real instanced props
+      for (let i = 0; i < placedBig.length; i++) {
+        const pr = placedBig[i];
+        if (pr._cellKey) {
+          const cell = this.grid.get(pr._cellKey);
+          if (cell) { cell.delete(pr); if (cell.size === 0) this.grid.delete(pr._cellKey); }
+        }
+      }
+
+      // Build 3x3 Chunked InstancedMeshes with spare slots for zero-alloc replenish waves
       buckets.forEach(({ ci, cj, type, items }) => {
         const meta = INST_META[type] || INST_META.cone;
         const geo = this._getInstancedGeo(type);
-        const totalCap = items.length + SPARE;
+        const spare = meta.tier <= 3 ? 8 : 2;
+        const totalCap = items.length + spare;
         const instMesh = new THREE.InstancedMesh(geo, this._instMat, totalCap);
         instMesh.frustumCulled = false;
         const centerX = -this.worldHalf + (ci + 0.5) * chunkSpan;
         const centerZ = -this.worldHalf + (cj + 0.5) * chunkSpan;
-        instMesh.userData = { propType: type, centerX, centerZ, halfSpan: chunkSpan * 0.5 + 8 };
+        instMesh.userData = { propType: type, centerX, centerZ, halfSpan: chunkSpan * 0.5 + 10 };
 
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
@@ -1281,12 +1118,12 @@
           _dummy.scale.setScalar(it.baseScale);
           _dummy.updateMatrix();
           instMesh.setMatrixAt(i, _dummy.matrix);
-          _tmpCol.setHex(meta.tintable ? pick(PALETTE_BRIGHT) : 0xffffff);
+          _tmpCol.setHex(this._tintColorFor(meta));
           instMesh.setColorAt(i, _tmpCol);
 
           const prop = {
             id: this._nextId++, isInstanced: true, instMesh, instIndex: i, mesh: null,
-            x: it.x, z: it.z, radius: meta.radius, height: meta.height,
+            x: it.x, z: it.z, radius: meta.radius * it.baseScale, height: meta.height * it.baseScale,
             score: meta.score, tier: meta.tier, type, isCar: false,
             state: 'IDLE', fallProgress: 0, targetHole: null, origY: 0,
             rotY: it.rotY, baseScale: it.baseScale,
@@ -1299,9 +1136,11 @@
 
         for (let i = items.length; i < totalCap; i++) {
           instMesh.setMatrixAt(i, _zeroMat);
-          _tmpCol.setHex(meta.tintable ? pick(PALETTE_BRIGHT) : 0xffffff);
+          _tmpCol.setHex(this._tintColorFor(meta));
           instMesh.setColorAt(i, _tmpCol);
-          this._freeInstSlots.push({ instMesh, instIndex: i, type, centerX, centerZ, halfSpan: chunkSpan * 0.5 - 4 });
+          if (meta.tier <= 3) {
+            this._freeInstSlots.push({ instMesh, instIndex: i, type, centerX, centerZ, halfSpan: chunkSpan * 0.5 - 4 });
+          }
         }
         instMesh.instanceMatrix.needsUpdate = true;
         if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
@@ -1310,7 +1149,7 @@
       });
     }
 
-    // ---- Unified Transform API for engine.js (handles both InstancedMesh & THREE.Group) ----
+    // ---- Unified Transform API for engine.js ----
     applyPropTransform(p, x, y, z, rx, ry, rz, scale) {
       if (p.isInstanced) {
         if (!p.instMesh || p.instIndex < 0) return;
@@ -1331,7 +1170,7 @@
 
     spawnReplenishWave(count = 400, holes = []) {
       const H = this.worldHalf - 10;
-      const xHi = this.mapId === 'beach' ? 220 : H;
+      const xHi = this.mapId === 'beach' ? 216 : H;
       const activeHoles = Array.isArray(holes) ? holes.filter((h) => h && h.alive !== false) : [];
       const spawned = [];
       const limit = Math.min(count, this._freeInstSlots.length);
@@ -1345,7 +1184,7 @@
         for (let tries = 0; tries < 10; tries++) {
           const x = Math.min(xHi, Math.max(-H, (slot.centerX || 0) + rand(-(slot.halfSpan || H), slot.halfSpan || H)));
           const z = Math.min(H, Math.max(-H, (slot.centerZ || 0) + rand(-(slot.halfSpan || H), slot.halfSpan || H)));
-          if (this._isOnRoad(x, z, 1.0)) continue;
+          if (this._isOnRoad(x, z, meta.radius + 0.8)) continue;
           let nearHole = false;
           for (let j = 0; j < activeHoles.length; j++) {
             const hl = activeHoles[j], minD = (hl.radius || 2.5) + meta.radius + 8;
@@ -1353,10 +1192,11 @@
             if (dx * dx + dz * dz < minD * minD) { nearHole = true; break; }
           }
           if (nearHole) continue;
-          const rotY = rand(0, Math.PI * 2), baseScale = rand(0.88, 1.14);
+          const rotY = meta.tier >= 4 ? pick([0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) : rand(0, Math.PI * 2);
+          const baseScale = rand(0.88, 1.12);
           const prop = {
             id: this._nextId++, isInstanced: true, instMesh: slot.instMesh, instIndex: slot.instIndex, mesh: null,
-            x, z, radius: meta.radius, height: meta.height, score: meta.score, tier: meta.tier,
+            x, z, radius: meta.radius * baseScale, height: meta.height * baseScale, score: meta.score, tier: meta.tier,
             type: slot.type, isCar: false, state: 'IDLE', fallProgress: 0, targetHole: null, origY: 0,
             rotY, baseScale, isVehicle: false, roadAxis: null, roadDir: 0, speed: 0,
             spawnPop: 0.05, _cellKey: null
@@ -1388,10 +1228,7 @@
     removeProp(p) {
       if (p._cellKey) {
         const cell = this.grid.get(p._cellKey);
-        if (cell) {
-          cell.delete(p);
-          if (cell.size === 0) this.grid.delete(p._cellKey);
-        }
+        if (cell) { cell.delete(p); if (cell.size === 0) this.grid.delete(p._cellKey); }
         p._cellKey = null;
       }
       if (p.isInstanced && p.instMesh && p.instIndex >= 0) {
@@ -1436,14 +1273,13 @@
       return out;
     }
 
-    // ---- Frame Update (only touches ~650 hero props + popping instances = blazing 60 FPS!) ----
+    // ---- Frame Update (3x3 chunk culling + ~60 hero vehicles/landmarks) ----
     update(dt, camX, camZ, viewRadius) {
       const step = Math.min(dt || 0.016, 0.05);
       this._time += step;
       if (this._waterTex) this._waterTex.offset.y = (this._waterTex.offset.y + step * 0.14) % 1;
       for (let i = 0; i < this._spinners.length; i++) this._spinners[i].rotation.z += step * 0.85;
 
-      // Animate pop-in scale for replenished instanced props
       for (let i = this._poppingProps.length - 1; i >= 0; i--) {
         const p = this._poppingProps[i];
         if (p.state !== 'IDLE') { this._poppingProps.splice(i, 1); continue; }
@@ -1460,7 +1296,6 @@
       const cull = doCull && typeof viewRadius === 'number' && viewRadius > 0;
       const cx = camX || 0, cz = camZ || 0;
 
-      // Chunk-cull 3x3 InstancedMesh batches (cuts rendered triangles by ~75%!)
       if (doCull) {
         for (let i = 0; i < this._instMeshes.length; i++) {
           const im = this._instMeshes[i];

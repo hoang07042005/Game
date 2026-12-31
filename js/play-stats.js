@@ -18,6 +18,7 @@
     "tower-defense": { version: "1.0.0", size: "111.5 KB" },
     "vua-tu-vung": { version: "1.0.0", size: "101.0 KB" },
     "water-sort": { version: "1.0.0", size: "50.3 KB" },
+    "wood-bolts": { version: "1.0.0", size: "120.0 KB" },
   };
   const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
   const normId = (id) => { const s = String(id || "").trim(); return ID_ALIASES[s] || s; };

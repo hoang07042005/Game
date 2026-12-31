@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="wbWall" cx="50%" cy="35%" r="80%">
+      <stop offset="0%" stop-color="#3b2618"/>
+      <stop offset="60%" stop-color="#1e130c"/>
+      <stop offset="100%" stop-color="#0c0704"/>
+    </radialGradient>
+    <linearGradient id="wbBoard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b47b48"/>
+      <stop offset="50%" stop-color="#945f32"/>
+      <stop offset="100%" stop-color="#704420"/>
+    </linearGradient>
+    <linearGradient id="wbSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <filter id="wbDrop" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="wbGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#wbWall)"/>
+  <!-- Wooden puzzle board frame -->
+  <g filter="url(#wbDrop)">
+    <rect x="130" y="42" width="540" height="366" rx="28" fill="#523015" stroke="#c88d55" stroke-opacity="0.35" stroke-width="3"/>
+    <rect x="150" y="62" width="500" height="326" rx="20" fill="url(#wbBoard)"/>
+    <path d="M160 120 Q400 106 640 124 M160 220 Q380 236 640 218 M160 320 Q420 306 640 326" fill="none" stroke="#5c3617" stroke-opacity="0.32" stroke-width="4"/>
+  </g>
+  <!-- Empty threaded holes -->
+  <g>
+    <circle cx="230" cy="128" r="18" fill="#261408" stroke="#d49b66" stroke-opacity="0.5" stroke-width="3"/>
+    <circle cx="230" cy="128" r="11" fill="#120903"/>
+    <circle cx="570" cy="128" r="18" fill="#261408" stroke="#d49b66" stroke-opacity="0.5" stroke-width="3"/>
+    <circle cx="570" cy="128" r="11" fill="#120903"/>
+    <circle cx="400" cy="322" r="18" fill="#261408" stroke="#d49b66" stroke-opacity="0.5" stroke-width="3"/>
+    <circle cx="400" cy="322" r="11" fill="#120903"/>
+  </g>
+  <!-- Layer 1: Blue Plank -->
+  <g transform="rotate(-14 330 220)" filter="url(#wbDrop)">
+    <rect x="195" y="182" width="290" height="54" rx="27" fill="#4F82B8" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2.5"/>
+    <circle cx="225" cy="209" r="11" fill="#1e1107"/>
+    <circle cx="455" cy="209" r="11" fill="#1e1107"/>
+  </g>
+  <!-- Layer 2: Teal Plank -->
+  <g transform="rotate(18 470 225)" filter="url(#wbDrop)">
+    <rect x="330" y="196" width="280" height="54" rx="27" fill="#5C9E7D" stroke="#a7f3d0" stroke-opacity="0.45" stroke-width="2.5"/>
+    <circle cx="360" cy="223" r="11" fill="#1e1107"/>
+    <circle cx="580" cy="223" r="11" fill="#1e1107"/>
+  </g>
+  <!-- Layer 3: Coral Horizontal Plank -->
+  <g filter="url(#wbDrop)">
+    <rect x="235" y="128" width="330" height="56" rx="28" fill="#D96B52" stroke="#fecaca" stroke-opacity="0.45" stroke-width="2.5"/>
+    <circle cx="268" cy="156" r="11" fill="#1e1107"/>
+    <circle cx="532" cy="156" r="11" fill="#1e1107"/>
+  </g>
+  <!-- Layer 4: Amber Vertical Plank -->
+  <g filter="url(#wbDrop)">
+    <rect x="372" y="112" width="56" height="218" rx="28" fill="#D4A03D" stroke="#fef08a" stroke-opacity="0.5" stroke-width="2.5"/>
+    <circle cx="400" cy="144" r="11" fill="#1e1107"/>
+    <circle cx="400" cy="296" r="11" fill="#1e1107"/>
+  </g>
+  <!-- Metallic Bolts -->
+  <g filter="url(#wbDrop)">
+    <circle cx="268" cy="156" r="19" fill="url(#wbSteel)" stroke="#f8fafc" stroke-width="2.5"/>
+    <rect x="255" y="153" width="26" height="6" rx="3" fill="#1e293b" transform="rotate(-22 268 156)"/>
+    <circle cx="532" cy="156" r="19" fill="url(#wbSteel)" stroke="#f8fafc" stroke-width="2.5"/>
+    <rect x="519" y="153" width="26" height="6" rx="3" fill="#1e293b" transform="rotate(35 532 156)"/>
+    <circle cx="400" cy="296" r="19" fill="url(#wbSteel)" stroke="#f8fafc" stroke-width="2.5"/>
+    <rect x="387" y="293" width="26" height="6" rx="3" fill="#1e293b" transform="rotate(15 400 296)"/>
+  </g>
+  <!-- Selected / Active Glowing Bolt -->
+  <g filter="url(#wbGlow)">
+    <circle cx="400" cy="144" r="23" fill="none" stroke="#38bdf8" stroke-width="3.5" opacity="0.9"/>
+    <circle cx="400" cy="144" r="20" fill="url(#wbSteel)" stroke="#e0f2fe" stroke-width="2.5"/>
+    <rect x="386" y="141" width="28" height="6" rx="3" fill="#0f172a" transform="rotate(-45 400 144)"/>
+  </g>
+</svg>
