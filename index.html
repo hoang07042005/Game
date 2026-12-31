@@ -928,7 +928,6 @@
           <img src="${g.logo}" alt="${g.title}" loading="lazy" decoding="async" class="play-rank-icon border play-border shadow-xs" />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold truncate leading-snug">${g.title}</div>
-            <div class="text-xs play-muted truncate mt-0.5">${g.category} • ${g.badge}</div>
             <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] play-muted mt-0.5">
               <span class="font-bold text-amber-500 inline-flex items-center gap-0.5 whitespace-nowrap">${m.ratingCount > 0 ? `${starSvg(true, 12)} ${m.avgRating.toFixed(1)} (${formatCount(m.ratingCount)})` : "Chưa đánh giá"}</span>
               <span class="whitespace-nowrap inline-flex items-center gap-1.5"><span aria-hidden="true">•</span><span>${formatCount(m.playCount)} lượt chơi</span></span>
