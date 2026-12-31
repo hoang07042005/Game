@@ -46,4 +46,5 @@ npm run apk:debug    # Sync Android + build APK debug (android/app/build/outputs
 
 ## Tải app Android (APK)
 
+- **Tải bản APK mới nhất:** [GameHub APK (Google Drive)](https://drive.google.com/file/d/1WgEE9suw-X5Mixv-lYskLfTZnUUyvOT7/view?usp=drive_link)
 - Có thể tải và cài đặt trực tiếp file **APK** trên thiết bị Android (bật *Cài đặt từ nguồn không xác định* nếu được hỏi), hoặc tự build bằng lệnh `npm run apk:debug`.
