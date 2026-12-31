@@ -6,7 +6,7 @@
   let callbacks = {};
   let state = 'MENU', isMobile = false;
   let _projVec = null;
-  let currentMap = 'city', currentMode = 'classic', currentSkin = 'ruby-red', playerName = 'Player';
+  let currentMap = 'city', activeMapId = 'city', currentMode = 'classic', currentSkin = 'ruby-red', playerName = 'Player';
   let rafId = 0, lastTs = 0, elapsed = 0;
   let matchTimer = 120, countdown = 0, lastCountdownInt = -1, lastUrgentSec = -1;
   let respawnTimer = 0, lastRespawnInt = -1, replenishTimer = 20;
@@ -73,11 +73,22 @@
     scene.add(safeZone.wall);
   }
 
+  function resolveConcreteMap(mapId, excludeId) {
+    const st = VC.Config && VC.Config.Storage;
+    if (mapId === 'random') {
+      if (st && typeof st.pickRandomMapId === 'function') return st.pickRandomMapId(excludeId);
+      const ids = (VC.Config && VC.Config.MAPS) ? Object.keys(VC.Config.MAPS) : ['city'];
+      const pool = ids.length > 1 && excludeId ? ids.filter((id) => id !== excludeId) : ids;
+      return pool[Math.floor(Math.random() * pool.length)] || 'city';
+    }
+    return mapId || activeMapId || 'city';
+  }
+
   function rebuildWorld(mapId) {
-    currentMap = mapId || currentMap || 'city';
+    activeMapId = resolveConcreteMap(mapId || activeMapId || 'city');
     if (world && typeof world.dispose === 'function') world.dispose();
     if (VC.World && VC.World.WorldManager) {
-      world = new VC.World.WorldManager(scene, currentMap);
+      world = new VC.World.WorldManager(scene, activeMapId);
     }
   }
 
@@ -318,7 +329,7 @@
     const score = player ? Math.floor(player.score) : 0;
     const coinsEarned = Math.max(10, Math.floor(score * 0.35) + (isWin ? 80 : rank <= 3 ? 35 : 10));
     const summary = {
-      mode: currentMode, map: currentMap, rank, totalPlayers: holes.length,
+      mode: currentMode, map: activeMapId, rank, totalPlayers: holes.length,
       score, isWin, eatenCount: player ? player.eatenCount : 0,
       carsEaten: player ? player.carsEaten : 0,
       maxLevel: player ? player.maxLevel : 1,
@@ -486,11 +497,12 @@
         }
 
         if (state === 'PLAYING') applyPlayerInput();
+        const hasIce = !!(world && typeof world.isOnIce === 'function');
         for (let i = 0; i < holes.length; i++) {
           const h = holes[i];
           if (!h.alive) continue;
           if (h.isBot) h.updateAI(dt, holes, world, safeZone.active ? safeZone : null);
-          h.move(dt, wh);
+          h.move(dt, wh, hasIce && world.isOnIce(h.x, h.z));
           checkSwallowProps(h);
         }
         checkHoleVsHole();
@@ -608,12 +620,18 @@
     init(cvs, cbs) {
       canvas = cvs;
       callbacks = cbs || {};
-      const saved = VC.Config && VC.Config.Storage ? VC.Config.Storage.load() : null;
+      const st = VC.Config && VC.Config.Storage;
+      const saved = st ? st.load() : null;
       if (saved) {
         currentSkin = saved.selectedSkin || currentSkin;
         playerName = saved.playerName || playerName;
+        if (saved.selectedMap) currentMap = saved.selectedMap;
         if (VC.Audio) { VC.Audio.setEnabled(saved.sound !== false); VC.Audio.setVibrate(saved.vibrate !== false); }
       }
+      if (st && typeof st.isAllMapsUnlocked === 'function' && st.isAllMapsUnlocked() && (!saved || !saved.selectedMap || saved.selectedMap === 'random')) {
+        currentMap = 'random';
+      }
+      activeMapId = resolveConcreteMap(currentMap);
       isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || window.innerWidth < 900 || window.innerHeight < 550;
       renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
@@ -627,7 +645,7 @@
       camera = new THREE.PerspectiveCamera(50, w / h, 0.5, 650);
       handleResize();
       bindEvents();
-      rebuildWorld(currentMap);
+      rebuildWorld(activeMapId);
       spawnMenuBots();
       emitState('MENU');
       lastTs = 0;
@@ -635,9 +653,11 @@
       rafId = requestAnimationFrame(tick);
     },
     setMap(mapId) {
-      if (!mapId || mapId === currentMap) return;
+      if (!mapId) return;
       currentMap = mapId;
-      if (state === 'MENU') { rebuildWorld(currentMap); spawnMenuBots(); }
+      const nextConcrete = resolveConcreteMap(mapId, activeMapId);
+      if (state === 'MENU' && nextConcrete !== activeMapId) { rebuildWorld(nextConcrete); spawnMenuBots(); }
+      else activeMapId = nextConcrete;
     },
     setMode(modeId) { if (modeId) currentMode = modeId; },
     setSkin(skinId) {
@@ -650,14 +670,28 @@
       if (player) player.setName(playerName);
     },
     startMatch(opts) {
+      const st = VC.Config && VC.Config.Storage;
+      const allUnlocked = !!(st && typeof st.isAllMapsUnlocked === 'function' && st.isAllMapsUnlocked());
+      let rolledRandom = false;
       if (opts) {
-        if (opts.map) currentMap = opts.map;
         if (opts.mode) currentMode = opts.mode;
         if (opts.skin || opts.skinId) currentSkin = opts.skin || opts.skinId;
         if (opts.playerName) playerName = opts.playerName;
       }
+      const reqMap = opts && opts.map;
+      const explicitMap = !!(opts && opts.explicitMap);
+      if (reqMap === 'random' || (!reqMap && currentMap === 'random') || (allUnlocked && !explicitMap && (!reqMap || reqMap === 'random'))) {
+        currentMap = 'random';
+        activeMapId = resolveConcreteMap('random', activeMapId);
+        rolledRandom = true;
+      } else if (reqMap) {
+        currentMap = reqMap;
+        activeMapId = resolveConcreteMap(reqMap);
+      } else {
+        activeMapId = resolveConcreteMap(currentMap);
+      }
       if (VC.Audio) VC.Audio.init();
-      rebuildWorld(currentMap);
+      rebuildWorld(activeMapId);
       clearHoles();
       disposeZone();
       const wh = getWorldHalf();
@@ -685,18 +719,23 @@
       replenishTimer = 20;
       countdown = 3.0; lastCountdownInt = -1; lastUrgentSec = -1;
       camX = player.x; camZ = player.z; camHeight = 32; shake = 0;
-      emitState('PLAYING', { mode: currentMode, map: currentMap });
+      emitState('PLAYING', { mode: currentMode, map: activeMapId });
+      if (rolledRandom) {
+        const mapCfg = (VC.Config && VC.Config.MAPS && VC.Config.MAPS[activeMapId]) || { icon: '', name: activeMapId };
+        emitFeedback({ type: 'replenish', text: '🗺️ ' + (mapCfg.icon ? mapCfg.icon + ' ' : '') + (mapCfg.name || activeMapId) });
+      }
       if (callbacks.onHudUpdate) callbacks.onHudUpdate(buildHudPayload());
     },
     returnToMenu() {
       disposeZone();
-      rebuildWorld(currentMap);
+      rebuildWorld(resolveConcreteMap(currentMap, activeMapId));
       spawnMenuBots();
       emitState('MENU');
     },
     setSound(on) { if (VC.Audio) VC.Audio.setEnabled(on); },
     setVibrate(on) { if (VC.Audio) VC.Audio.setVibrate(on); },
     getState() { return state; },
+    getActiveMapId() { return activeMapId; },
     getMinimapData,
     getPerfStats() { return renderer ? { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, isMobile } : { calls: 0, triangles: 0, isMobile }; }
   };

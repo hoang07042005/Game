@@ -10,10 +10,14 @@
   };
 
   const MAPS = {
-    city: { id: 'city', name: 'Thành Phố', desc: 'Đô thị rực rỡ nắng vàng', sky: 0x76bce0, fog: 0xc2e2f4, fogNear: 155, fogFar: 360, ground: 0xb5bbc4, road: 0x3b4250, sidewalk: 0xd6cfc2, grass: 0x4b8a3b, sunColor: 0xfff0d4, sunIntensity: 0.96, hemiSky: 0xaad6f5, hemiGround: 0x485244, accent: 0x22c55e },
-    park: { id: 'park', name: 'Công Viên', desc: 'Vườn cây xanh mát & quảng trường', sky: 0x84c9e8, fog: 0xc8e8f7, fogNear: 155, fogFar: 355, ground: 0x4e8c3e, road: 0x5c544b, sidewalk: 0xd8d0c0, grass: 0x458036, sunColor: 0xfff4d8, sunIntensity: 0.94, hemiSky: 0xb4e0f7, hemiGround: 0x3e5438, accent: 0x10b981 },
-    industrial: { id: 'industrial', name: 'Khu Công Nghiệp', desc: 'Nhà máy & bến cảng hoàng hôn', sky: 0xd98f64, fog: 0xe8b594, fogNear: 140, fogFar: 340, ground: 0x7a808a, road: 0x363b45, sidewalk: 0xa8adb8, grass: 0x596b44, sunColor: 0xffb880, sunIntensity: 1.02, hemiSky: 0xffcca6, hemiGround: 0x453f3a, accent: 0xf97316 }
+    city: { id: 'city', name: 'Thành Phố', icon: '🏙️', desc: 'Đô thị rực rỡ nắng vàng', price: 0, unlockType: 'free', unlockText: 'Miễn phí', layoutType: 'grid', sky: 0x76bce0, fog: 0xc2e2f4, fogNear: 155, fogFar: 360, ground: 0xb5bbc4, road: 0x3b4250, sidewalk: 0xd6cfc2, grass: 0x4b8a3b, sunColor: 0xfff0d4, sunIntensity: 0.96, hemiSky: 0xaad6f5, hemiGround: 0x485244, accent: 0x22c55e },
+    park: { id: 'park', name: 'Công Viên', icon: '🌳', desc: 'Vườn cây xanh mát & quảng trường', price: 150, unlockType: 'coins', unlockText: '150 Xu', layoutType: 'grid', sky: 0x84c9e8, fog: 0xc8e8f7, fogNear: 155, fogFar: 355, ground: 0x4e8c3e, road: 0x5c544b, sidewalk: 0xd8d0c0, grass: 0x458036, sunColor: 0xfff4d8, sunIntensity: 0.94, hemiSky: 0xb4e0f7, hemiGround: 0x3e5438, accent: 0x10b981 },
+    industrial: { id: 'industrial', name: 'Khu CN', icon: '🏭', desc: 'Nhà máy & bến cảng hoàng hôn', price: 250, unlockType: 'coins', unlockText: '250 Xu', layoutType: 'grid', sky: 0xd98f64, fog: 0xe8b594, fogNear: 140, fogFar: 340, ground: 0x7a808a, road: 0x363b45, sidewalk: 0xa8adb8, grass: 0x596b44, sunColor: 0xffb880, sunIntensity: 1.02, hemiSky: 0xffcca6, hemiGround: 0x453f3a, accent: 0xf97316 },
+    beach: { id: 'beach', name: 'Bãi Biển', icon: '🏖️', desc: 'Cát vàng, hàng dừa & biển xanh ngọc', price: 350, unlockType: 'coins', unlockText: '350 Xu', layoutType: 'coastal', sky: 0x60c5f1, fog: 0xb8e8fb, fogNear: 155, fogFar: 365, ground: 0xe4cc96, road: 0x9c7b56, sidewalk: 0xd9be8a, grass: 0x5ca353, water: 0x2ba8d9, sunColor: 0xfff6dc, sunIntensity: 0.98, hemiSky: 0x9ee2ff, hemiGround: 0x8a7954, accent: 0x06b6d4 },
+    farm: { id: 'farm', name: 'Nông Trại', icon: '🚜', desc: 'Đồng cỏ xanh, ruộng lúa & cối xay gió', price: 450, unlockType: 'coins', unlockText: '450 Xu', layoutType: 'organic', sky: 0x86c8e8, fog: 0xcbe8f6, fogNear: 155, fogFar: 360, ground: 0x689e47, road: 0x8c6848, sidewalk: 0xc7ad89, grass: 0x5c913e, sunColor: 0xfff1cf, sunIntensity: 0.96, hemiSky: 0xbce4f7, hemiGround: 0x595e3a, accent: 0x84cc16 },
+    snow: { id: 'snow', name: 'Thị Trấn Tuyết', icon: '❄️', desc: 'Làng tuyết trắng & sân băng trung tâm', price: 600, unlockType: 'coins', unlockText: '600 Xu', layoutType: 'snow_grid', sky: 0x9ec8e6, fog: 0xd8eaf7, fogNear: 150, fogFar: 350, ground: 0xdce6f0, road: 0x697687, sidewalk: 0xc7d4e3, grass: 0xcfe0ee, ice: 0x8ed2f0, sunColor: 0xf4f9ff, sunIntensity: 0.92, hemiSky: 0xd0e8fa, hemiGround: 0x738599, accent: 0x38bdf8 }
   };
+  const MAP_IDS = Object.keys(MAPS);
 
   const LEVELS = [
     { level: 1, minScore: 0, label: 'Hố Nhỏ', radiusBonus: 0 },
@@ -32,7 +36,7 @@
     { id: 'emerald-pulse', name: 'Xanh Ngọc', category: 'neon', price: 180, unlockType: 'coins', unlockReq: 180, unlockText: '180 Xu', coreColor: '#021a10', rimColor: '#10b981', glowColor: '#34d399', accentColor: '#a7f3d0', style: 'neon' },
     { id: 'void-purple', name: 'Void Purple', category: 'neon', price: 250, unlockType: 'coins', unlockReq: 250, unlockText: '250 Xu', coreColor: '#0c031a', rimColor: '#a855f7', glowColor: '#c084fc', accentColor: '#e9d5ff', style: 'vortex' },
     { id: 'solar-gold', name: 'Solar Gold', category: 'neon', price: 300, unlockType: 'coins', unlockReq: 300, unlockText: '300 Xu', coreColor: '#1a1002', rimColor: '#facc15', glowColor: '#fde047', accentColor: '#fef08a', style: 'solar' },
-    { id: 'cat-neko', name: 'Mèo Cam Neko', category: 'animal', price: 0, unlockType: 'free', unlockReq: 0, unlockText: 'Miễn phí', coreColor: '#1a0a02', rimColor: '#f97316', glowColor: '#fb923c', accentColor: '#fda4af', style: 'cat' },
+    { id: 'cat-neko', name: 'Mèo Cam Neko', category: 'animal', price: 100, unlockType: 'coins', unlockReq: 100, unlockText: '100 Xu', coreColor: '#1a0a02', rimColor: '#f97316', glowColor: '#fb923c', accentColor: '#fda4af', style: 'cat' },
     { id: 'shiba-dog', name: 'Chó Shiba', category: 'animal', price: 200, unlockType: 'coins', unlockReq: 200, unlockText: '200 Xu', coreColor: '#1a1004', rimColor: '#d97706', glowColor: '#fde68a', accentColor: '#fef3c7', style: 'shiba' },
     { id: 'frog-king', name: 'Ếch Xanh', category: 'animal', price: 250, unlockType: 'coins', unlockReq: 250, unlockText: '250 Xu', coreColor: '#051a08', rimColor: '#22c55e', glowColor: '#86efac', accentColor: '#fb7185', style: 'frog' },
     { id: 'panda-cute', name: 'Gấu Trúc Panda', category: 'animal', price: 350, unlockType: 'coins', unlockReq: 350, unlockText: '350 Xu', coreColor: '#09090b', rimColor: '#f8fafc', glowColor: '#cbd5e1', accentColor: '#18181b', style: 'panda' },
@@ -60,10 +64,13 @@
 
   const DEFAULT_SAVE = {
     coins: 0, bestScore: 0, wins: 0, totalEaten: 0, carsEaten: 0, royaleWins: 0,
-    unlockedSkins: ['ruby-red', 'cat-neko'], selectedSkin: 'ruby-red', playerName: 'Player', sound: true, vibrate: true
+    unlockedSkins: ['ruby-red'], selectedSkin: 'ruby-red',
+    unlockedMaps: ['city'], selectedMap: 'city',
+    playerName: 'Player', sound: true, vibrate: true
   };
 
   function getSkinById(id) { return SKINS.find((s) => s.id === id) || SKINS[0]; }
+  function getMapById(id) { return MAPS[id] || MAPS.city; }
 
   function getLevelForScore(score) {
     let cur = LEVELS[0];
@@ -88,13 +95,17 @@
         const raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
         const data = Object.assign({}, DEFAULT_SAVE, parsed);
-        if (!Array.isArray(data.unlockedSkins) || !data.unlockedSkins.length) data.unlockedSkins = ['ruby-red', 'cat-neko'];
+        if (!Array.isArray(data.unlockedSkins) || !data.unlockedSkins.length) data.unlockedSkins = ['ruby-red'];
         if (!data.unlockedSkins.includes('ruby-red')) data.unlockedSkins.unshift('ruby-red');
-        if (!data.unlockedSkins.includes('cat-neko')) data.unlockedSkins.push('cat-neko');
         if (!data.unlockedSkins.includes(data.selectedSkin)) data.selectedSkin = 'ruby-red';
+        if (!Array.isArray(data.unlockedMaps) || !data.unlockedMaps.length) data.unlockedMaps = ['city'];
+        if (!data.unlockedMaps.includes('city')) data.unlockedMaps.unshift('city');
+        const allMaps = MAP_IDS.every((id) => data.unlockedMaps.includes(id));
+        if (data.selectedMap === 'random' && !allMaps) data.selectedMap = 'city';
+        else if (data.selectedMap !== 'random' && !data.unlockedMaps.includes(data.selectedMap)) data.selectedMap = 'city';
         return data;
       } catch (_) {
-        return Object.assign({}, DEFAULT_SAVE, { unlockedSkins: ['ruby-red', 'cat-neko'] });
+        return Object.assign({}, DEFAULT_SAVE, { unlockedSkins: ['ruby-red'], unlockedMaps: ['city'] });
       }
     },
     save(data) {
@@ -123,6 +134,43 @@
         this.save(data);
       }
       return data;
+    },
+    isMapUnlocked(id) {
+      return this.load().unlockedMaps.includes(id);
+    },
+    isAllMapsUnlocked(data) {
+      const d = data || this.load();
+      return MAP_IDS.every((id) => Array.isArray(d.unlockedMaps) && d.unlockedMaps.includes(id));
+    },
+    unlockMap(id) {
+      const map = MAPS[id];
+      const data = this.load();
+      if (!map) return { ok: false, reason: 'not_found', data, allUnlocked: this.isAllMapsUnlocked(data) };
+      if (data.unlockedMaps.includes(id)) return { ok: true, reason: 'already_unlocked', data, allUnlocked: this.isAllMapsUnlocked(data) };
+      if (map.unlockType === 'coins') {
+        if (data.coins < map.price) return { ok: false, reason: 'insufficient_coins', data, allUnlocked: false };
+        data.coins -= map.price;
+      }
+      data.unlockedMaps.push(id);
+      const allUnlocked = this.isAllMapsUnlocked(data);
+      if (allUnlocked) data.selectedMap = 'random';
+      this.save(data);
+      return { ok: true, reason: 'unlocked', data, allUnlocked };
+    },
+    selectMap(id) {
+      const data = this.load();
+      if (id === 'random' && this.isAllMapsUnlocked(data)) {
+        data.selectedMap = 'random';
+        this.save(data);
+      } else if (data.unlockedMaps.includes(id)) {
+        data.selectedMap = id;
+        this.save(data);
+      }
+      return data;
+    },
+    pickRandomMapId(excludeId) {
+      const pool = excludeId && MAP_IDS.length > 1 ? MAP_IDS.filter((id) => id !== excludeId) : MAP_IDS;
+      return pool[Math.floor(Math.random() * pool.length)];
     },
     recordMatch(stats) {
       const s = stats || {};
@@ -154,8 +202,8 @@
 
   VC.Config = {
     WORLD_SIZE: 640, WORLD_HALF: 320, GRID_CELL_SIZE: 24,
-    MODES, MAPS, LEVELS, SKINS, BOT_NAMES, Storage,
-    getSkinById, getLevelForScore
+    MODES, MAPS, MAP_IDS, LEVELS, SKINS, BOT_NAMES, Storage,
+    getSkinById, getMapById, getLevelForScore
   };
   VC.Storage = Storage;
 })(typeof window !== 'undefined' ? window : globalThis);

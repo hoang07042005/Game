@@ -903,7 +903,7 @@
       }
     }
 
-    move(dt, worldHalf) {
+    move(dt, worldHalf, onIce) {
       if (!this.alive) return;
       const spd = this.getSpeed() * (this.isBot ? 0.92 : 1.0);
       const mag = Math.hypot(this.dirX, this.dirZ);
@@ -913,7 +913,7 @@
         tvx = (this.dirX / mag) * spd * k;
         tvz = (this.dirZ / mag) * spd * k;
       }
-      const accel = Math.min(1, dt * 22);
+      const accel = Math.min(1, dt * (onIce ? 6.5 : 22));
       this.vx += (tvx - this.vx) * accel;
       this.vz += (tvz - this.vz) * accel;
       this.x += this.vx * dt;

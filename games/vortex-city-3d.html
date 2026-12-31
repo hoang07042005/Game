@@ -60,6 +60,14 @@
     .map-swatch.city { background: linear-gradient(135deg, #38bdf8, #fbbf24); }
     .map-swatch.park { background: linear-gradient(135deg, #34d399, #16a34a); }
     .map-swatch.industrial { background: linear-gradient(135deg, #fb923c, #ef4444); }
+    .map-swatch.beach { background: linear-gradient(135deg, #06b6d4, #fde047); }
+    .map-swatch.farm { background: linear-gradient(135deg, #84cc16, #ea580c); }
+    .map-swatch.snow { background: linear-gradient(135deg, #bae6fd, #60a5fa); }
+    .map-swatch.random { background: linear-gradient(135deg, #a855f7, #ec4899, #f59e0b); }
+    .map-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-content: start; }
+    .map-banner { height: 58px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; text-shadow: 0 3px 8px rgba(0,0,0,0.28); }
+    .map-random-bar { border: 2px solid #cbd5e1; background: linear-gradient(135deg, #f8fafc, #eef2ff); }
+    .map-random-bar.active { border-color: #10d981; background: linear-gradient(135deg, #ecfdf5, #e0f2fe); box-shadow: 0 0 0 2px rgba(16,217,129,0.25); }
 
     .game-logo { font-size: clamp(1.85rem, 3.6vw, 3rem); line-height: 1; color: #fff; text-shadow: 0 2px 0 #0284c7, 0 4px 0 #0369a1, 0 6px 0 #1e3a8a, 0 10px 22px rgba(15,23,42,0.42); }
     .logo-3d-tag { background: linear-gradient(180deg, #ffdd57 0%, #ff7a00 100%); color: #451a03; font-size: 0.52em; box-shadow: inset 0 -3px 0 #b45309; text-shadow: none; }
@@ -190,21 +198,20 @@
         </div>
 
         <div class="arcade-card section-box p-3 flex flex-col gap-2">
-          <div class="font-disp text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">🗺️ Bản Đồ 3D</div>
-          <div class="grid grid-cols-3 gap-1" id="map-list">
-            <button type="button" class="choice-card map-btn active flex flex-col items-center text-center gap-1 cursor-pointer" data-map="city">
-              <span class="map-swatch city inline-flex items-center justify-center text-sm">🏙️</span>
-              <span class="map-label font-disp font-bold text-slate-800">Thành Phố</span>
-            </button>
-            <button type="button" class="choice-card map-btn flex flex-col items-center text-center gap-1 cursor-pointer" data-map="park">
-              <span class="map-swatch park inline-flex items-center justify-center text-sm">🌳</span>
-              <span class="map-label font-disp font-bold text-slate-800">Công Viên</span>
-            </button>
-            <button type="button" class="choice-card map-btn flex flex-col items-center text-center gap-1 cursor-pointer" data-map="industrial">
-              <span class="map-swatch industrial inline-flex items-center justify-center text-sm">🏭</span>
-              <span class="map-label font-disp font-bold text-slate-800">Khu CN</span>
-            </button>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-disp text-xs font-bold uppercase tracking-wider text-slate-500">🗺️ Bản Đồ 3D</span>
+            <span class="font-disp text-xs font-bold text-blue-600 bg-sky-100 px-2 py-1 rounded-full" id="map-count-badge">1/6</span>
           </div>
+          <button type="button" class="choice-card active flex items-center justify-between gap-2 px-3 py-2 cursor-pointer text-left w-full" id="btn-open-maps">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="map-swatch city shrink-0 inline-flex items-center justify-center text-base" id="menu-map-icon">🏙️</span>
+              <span class="flex flex-col min-w-0">
+                <span class="font-disp font-bold text-sm text-slate-800 truncate" id="menu-map-name">Thành Phố</span>
+                <span class="choice-desc text-xs text-slate-500 truncate" id="menu-map-sub">Đổi / Mở khóa bản đồ</span>
+              </span>
+            </span>
+            <span class="font-disp font-bold text-xs text-blue-600 shrink-0">Đổi ▸</span>
+          </button>
         </div>
       </div>
 
@@ -234,7 +241,7 @@
       <div class="menu-col">
         <button type="button" class="btn-3d btn-shop w-full" id="btn-open-shop">
           <span>🎨 KHO SKIN</span>
-          <span class="bg-white/20 border border-white/30 px-2 py-1 rounded-full text-xs font-bold" id="skin-count-badge">2/24</span>
+          <span class="bg-white/20 border border-white/30 px-2 py-1 rounded-full text-xs font-bold" id="skin-count-badge">1/24</span>
         </button>
 
         <div class="arcade-card section-box p-3 flex flex-col gap-2">
@@ -281,6 +288,35 @@
       </div>
 
       <div class="shop-grid p-1" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MAP SELECTOR MODAL ==================== -->
+  <div class="modal-backdrop absolute inset-0 z-40 flex items-center justify-center p-4 hidden" id="map-modal" role="dialog" aria-modal="true" aria-label="Chọn Bản Đồ 3D">
+    <div class="arcade-card shop-modal p-4 gap-3">
+      <div class="flex items-center justify-between gap-3 shrink-0">
+        <h2 class="font-disp text-xl font-extrabold text-slate-800">🗺️ CHỌN BẢN ĐỒ 3D</h2>
+        <div class="flex items-center gap-2">
+          <div class="coin-pill inline-flex items-center gap-2 rounded-full py-1 pl-2 px-4 font-disp font-bold text-sm">
+            <span class="coin-icon w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-extrabold">★</span>
+            <span id="map-coin-balance">0</span>
+          </div>
+          <button type="button" class="w-9 h-9 rounded-xl border-0 bg-rose-100 text-red-600 font-extrabold text-base cursor-pointer shadow" id="btn-close-maps" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+
+      <div class="map-random-bar rounded-2xl p-3 flex items-center justify-between gap-3 shrink-0" id="map-random-banner">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="map-swatch random shrink-0 inline-flex items-center justify-center text-base">🎲</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-disp font-bold text-sm text-slate-800">Ngẫu Nhiên (Bất kỳ map nào)</span>
+            <span class="text-xs text-slate-500" id="map-random-desc">Mở khóa đủ 6/6 bản đồ để bật Ngẫu Nhiên</span>
+          </div>
+        </div>
+        <button type="button" class="btn-3d btn-blue text-xs shrink-0" id="btn-select-random" disabled>🔒 Khóa (1/6)</button>
+      </div>
+
+      <div class="map-grid p-1" id="map-grid"></div>
     </div>
   </div>
 
@@ -379,6 +415,7 @@
     'use strict';
     const VC = window.VortexCity || {};
     const Config = VC.Config;
+    const Audio = VC.Audio;
     const Holes = VC.Holes;
     const Engine = VC.Engine;
 
@@ -386,6 +423,7 @@
     const canvas = $('game-canvas');
     const menuOverlay = $('menu-overlay');
     const shopModal = $('skin-shop-modal');
+    const mapModal = $('map-modal');
     const gameHud = $('game-hud');
     const respawnOverlay = $('respawn-overlay');
     const gameoverModal = $('gameover-modal');
@@ -409,11 +447,34 @@
     let lastLevelText = '', lastScoreText = '', lastXpWidth = '';
     let saveData = Config && Config.Storage ? Config.Storage.load() : {
       coins: 0, bestScore: 0, wins: 0, totalEaten: 0, carsEaten: 0, royaleWins: 0,
-      unlockedSkins: ['ruby-red'], selectedSkin: 'ruby-red', playerName: 'Player', sound: true, vibrate: true
+      unlockedSkins: ['ruby-red'], selectedSkin: 'ruby-red',
+      unlockedMaps: ['city'], selectedMap: 'city',
+      playerName: 'Player', sound: true, vibrate: true
     };
 
     const getSkins = () => (Config && Array.isArray(Config.SKINS)) ? Config.SKINS : [];
     const getSkinById = (id) => getSkins().find((s) => s.id === id) || getSkins()[0] || null;
+    const getMaps = () => {
+      if (!Config || !Config.MAPS) return [];
+      return Array.isArray(Config.MAPS) ? Config.MAPS : Object.values(Config.MAPS);
+    };
+    const getMapById = (id) => getMaps().find((m) => m.id === id) || getMaps()[0] || null;
+    const isMapUnlocked = (id) => (Config && Config.Storage && Config.Storage.isMapUnlocked)
+      ? Config.Storage.isMapUnlocked(id)
+      : (saveData.unlockedMaps || ['city']).includes(id);
+    const isAllMapsUnlocked = () => (Config && Config.Storage && Config.Storage.isAllMapsUnlocked)
+      ? Config.Storage.isAllMapsUnlocked()
+      : getMaps().length > 0 && getMaps().every((m) => isMapUnlocked(m.id));
+
+    if (isAllMapsUnlocked()) {
+      selectedMap = 'random';
+      saveData.selectedMap = 'random';
+      if (Config && Config.Storage) Config.Storage.save(saveData);
+    } else if (saveData.selectedMap && isMapUnlocked(saveData.selectedMap)) {
+      selectedMap = saveData.selectedMap;
+    } else {
+      selectedMap = 'city';
+    }
 
     function refreshSaveData() {
       if (Config && Config.Storage) saveData = Config.Storage.load();
@@ -439,13 +500,33 @@
       refreshSaveData();
       checkAutoUnlocks();
       const totalSkins = getSkins().length || 24;
+      const maps = getMaps();
+      const totalMaps = maps.length || 6;
+      const unlockedMapsCount = maps.filter((m) => isMapUnlocked(m.id)).length || 1;
       $('coin-balance').textContent = (saveData.coins || 0).toLocaleString('vi-VN');
       $('shop-coin-balance').textContent = (saveData.coins || 0).toLocaleString('vi-VN');
+      $('map-coin-balance').textContent = (saveData.coins || 0).toLocaleString('vi-VN');
       $('stat-best-score').textContent = (saveData.bestScore || 0).toLocaleString('vi-VN');
       $('stat-wins').textContent = (saveData.wins || 0).toLocaleString('vi-VN');
       $('stat-total-eaten').textContent = (saveData.totalEaten || 0).toLocaleString('vi-VN');
       $('skin-count-badge').textContent = `${(saveData.unlockedSkins || []).length}/${totalSkins}`;
+      $('map-count-badge').textContent = `${unlockedMapsCount}/${totalMaps}`;
       $('player-name-input').value = saveData.playerName || 'Player';
+
+      const iconEl = $('menu-map-icon');
+      if (selectedMap === 'random' && isAllMapsUnlocked()) {
+        iconEl.className = 'map-swatch random shrink-0 inline-flex items-center justify-center text-base';
+        iconEl.textContent = '🎲';
+        $('menu-map-name').textContent = 'Ngẫu Nhiên';
+        $('menu-map-sub').textContent = 'Bất kỳ map nào (6/6)';
+      } else {
+        const curMap = getMapById(selectedMap);
+        const mid = curMap ? curMap.id : 'city';
+        iconEl.className = `map-swatch ${mid} shrink-0 inline-flex items-center justify-center text-base`;
+        iconEl.textContent = (curMap && curMap.icon) || '🏙️';
+        $('menu-map-name').textContent = (curMap && curMap.name) || 'Thành Phố';
+        $('menu-map-sub').textContent = isAllMapsUnlocked() ? 'Đổi map / Bật Ngẫu Nhiên' : `Mở khóa thêm (${unlockedMapsCount}/${totalMaps})`;
+      }
 
       const skin = getSkinById(saveData.selectedSkin);
       $('menu-skin-name').textContent = skin ? skin.name : 'Ruby Red';
@@ -528,6 +609,120 @@
             if (Config && Config.Storage) Config.Storage.save(saveData);
             if (Engine && Engine.setSkin) Engine.setSkin(skin.id);
             syncMenuUI(); renderShopGrid();
+          });
+          card.appendChild(btn);
+        }
+        grid.appendChild(card);
+      }
+    }
+
+    function hexColor(c, fallback) {
+      if (typeof c === 'number') return '#' + c.toString(16).padStart(6, '0');
+      return typeof c === 'string' ? c : fallback;
+    }
+
+    function renderMapGrid() {
+      refreshSaveData();
+      const maps = getMaps();
+      const total = maps.length || 6;
+      const unlockedCount = maps.filter((m) => isMapUnlocked(m.id)).length;
+      const allUnlocked = isAllMapsUnlocked();
+
+      const banner = $('map-random-banner');
+      const btnRand = $('btn-select-random');
+      banner.classList.toggle('active', allUnlocked && selectedMap === 'random');
+      if (!allUnlocked) {
+        $('map-random-desc').textContent = `Mở khóa đủ ${total}/${total} bản đồ để bật Ngẫu Nhiên`;
+        btnRand.className = 'btn-3d btn-blue text-xs shrink-0';
+        btnRand.textContent = `🔒 Khóa (${unlockedCount}/${total})`;
+        btnRand.disabled = true;
+      } else if (selectedMap === 'random') {
+        $('map-random-desc').textContent = 'Đang bật — mỗi trận sẽ tự động quay 1 trong 6 bản đồ!';
+        btnRand.className = 'btn-3d btn-mint text-xs shrink-0';
+        btnRand.textContent = '✓ Đang bật';
+        btnRand.disabled = true;
+      } else {
+        $('map-random-desc').textContent = 'Đã mở khóa đủ 6/6! Bật để tự động quay bản đồ ngẫu nhiên.';
+        btnRand.className = 'btn-3d btn-blue text-xs shrink-0';
+        btnRand.textContent = '🎲 Bật Ngẫu Nhiên';
+        btnRand.disabled = false;
+      }
+
+      const grid = $('map-grid');
+      grid.innerHTML = '';
+      for (const m of maps) {
+        const unlocked = isMapUnlocked(m.id);
+        const isSel = selectedMap === m.id;
+        const card = document.createElement('div');
+        card.className = 'skin-card flex flex-col gap-2 p-3 rounded-2xl text-left' + (isSel ? ' selected' : '');
+
+        const preview = document.createElement('div');
+        preview.className = 'map-banner w-full';
+        const c1 = hexColor(m.sky, '#38bdf8');
+        const c2 = hexColor(m.accent || m.grass || m.ground, '#22c55e');
+        preview.style.background = `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`;
+        preview.textContent = m.icon || '🗺️';
+
+        const title = document.createElement('div');
+        title.className = 'font-disp font-bold text-sm text-slate-800';
+        title.textContent = m.name;
+
+        const desc = document.createElement('div');
+        desc.className = 'text-xs text-slate-500';
+        desc.textContent = m.desc || '';
+
+        card.append(preview, title, desc);
+
+        if (isSel) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn-3d btn-mint'; btn.textContent = '✓ Đang chọn'; btn.disabled = true;
+          card.appendChild(btn);
+        } else if (unlocked) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn-3d btn-blue'; btn.textContent = 'Chọn';
+          btn.addEventListener('click', () => {
+            selectedMap = m.id;
+            saveData.selectedMap = m.id;
+            if (Config && Config.Storage) Config.Storage.save(saveData);
+            if (Engine && Engine.setMap) Engine.setMap(m.id);
+            syncMenuUI(); renderMapGrid();
+          });
+          card.appendChild(btn);
+        } else {
+          const price = m.price || 0;
+          const canBuy = (saveData.coins || 0) >= price;
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn-3d btn-gold';
+          btn.textContent = `🔓 Mở khóa (${price.toLocaleString('vi-VN')} Xu)`;
+          btn.disabled = !canBuy;
+          btn.addEventListener('click', () => {
+            refreshSaveData();
+            if ((saveData.coins || 0) < price) return;
+            const raw = (Config && Config.Storage && Config.Storage.unlockMap)
+              ? Config.Storage.unlockMap(m.id)
+              : (() => {
+                saveData.coins -= price;
+                saveData.unlockedMaps = saveData.unlockedMaps || ['city'];
+                if (!saveData.unlockedMaps.includes(m.id)) saveData.unlockedMaps.push(m.id);
+                if (Config && Config.Storage) Config.Storage.save(saveData);
+                return { ok: true };
+              })();
+            const ok = (raw && typeof raw === 'object') ? !!raw.ok : !!raw;
+            if (!ok) return;
+            refreshSaveData();
+            if (Audio && Audio.playSizeUp) Audio.playSizeUp();
+            if (isAllMapsUnlocked()) {
+              selectedMap = 'random';
+              saveData.selectedMap = 'random';
+              if (Config && Config.Storage) Config.Storage.save(saveData);
+              if (Engine && Engine.setMap) Engine.setMap('random');
+            } else {
+              selectedMap = m.id;
+              saveData.selectedMap = m.id;
+              if (Config && Config.Storage) Config.Storage.save(saveData);
+              if (Engine && Engine.setMap) Engine.setMap(m.id);
+            }
+            syncMenuUI(); renderMapGrid();
           });
           card.appendChild(btn);
         }
@@ -647,7 +842,10 @@
       gameHud.classList.toggle('hidden', state !== 'PLAYING' && state !== 'RESPAWNING');
       respawnOverlay.classList.toggle('hidden', state !== 'RESPAWNING');
       gameoverModal.classList.toggle('hidden', state !== 'GAME_OVER');
-      if (state !== 'MENU') shopModal.classList.add('hidden');
+      if (state !== 'MENU') {
+        shopModal.classList.add('hidden');
+        mapModal.classList.add('hidden');
+      }
       if (state !== 'PLAYING') {
         countdownBanner.classList.add('hidden');
         touchJoystick.classList.add('hidden');
@@ -704,12 +902,18 @@
       if (Engine && Engine.setMode) Engine.setMode(selectedMode);
     });
 
-    $('map-list').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-map]');
-      if (!btn) return;
-      selectedMap = btn.dataset.map;
-      $('map-list').querySelectorAll('.choice-card').forEach((c) => c.classList.toggle('active', c === btn));
-      if (Engine && Engine.setMap) Engine.setMap(selectedMap);
+    const openMaps = () => { syncMenuUI(); renderMapGrid(); mapModal.classList.remove('hidden'); };
+    const closeMaps = () => { mapModal.classList.add('hidden'); };
+    $('btn-open-maps').addEventListener('click', openMaps);
+    $('btn-close-maps').addEventListener('click', closeMaps);
+    mapModal.addEventListener('click', (e) => { if (e.target === mapModal) closeMaps(); });
+    $('btn-select-random').addEventListener('click', () => {
+      if (!isAllMapsUnlocked()) return;
+      selectedMap = 'random';
+      saveData.selectedMap = 'random';
+      if (Config && Config.Storage) Config.Storage.save(saveData);
+      if (Engine && Engine.setMap) Engine.setMap('random');
+      syncMenuUI(); renderMapGrid();
     });
 
     $('player-name-input').addEventListener('input', (e) => {
@@ -760,7 +964,7 @@
         if (Engine.setMode) Engine.setMode(selectedMode);
         if (Engine.setMap) Engine.setMap(selectedMap);
         if (Engine.setSkin) Engine.setSkin(saveData.selectedSkin);
-        if (Engine.startMatch) Engine.startMatch({ mode: selectedMode, map: selectedMap, skin: saveData.selectedSkin, skinId: saveData.selectedSkin, playerName: name });
+        if (Engine.startMatch) Engine.startMatch({ mode: selectedMode, map: selectedMap, explicitMap: selectedMap !== 'random', skin: saveData.selectedSkin, skinId: saveData.selectedSkin, playerName: name });
       }
     };
 
@@ -926,6 +1130,7 @@
       if (Engine.setSound) Engine.setSound(saveData.sound !== false);
       if (Engine.setVibrate) Engine.setVibrate(saveData.vibrate !== false);
       if (Engine.setSkin) Engine.setSkin(saveData.selectedSkin);
+      if (Engine.setMap) Engine.setMap(selectedMap);
       if (Engine.setPlayerName) Engine.setPlayerName(saveData.playerName || 'Player');
     }
     syncPreviewLoop();
