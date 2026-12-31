@@ -575,7 +575,7 @@
 
     const BOARD_W = 420;
     const BOARD_H = 580;
-    const LAYER_COLORS = ['#E8C89E', '#4EA391', '#E07157', '#4A80B8', '#E2B13C'];
+    const LAYER_COLORS = ['#E8C99B', '#52A695', '#E06552', '#4D8AC4', '#E5B742'];
     const SAVE_KEY = 'wood_bolts_save_v1';
 
     const SKINS = {
@@ -1134,63 +1134,63 @@
       const s = def.shape;
       if (s === 'bar2' || s === 'bar3' || s === 'bar4') {
         const count = s === 'bar2' ? 2 : s === 'bar3' ? 3 : 4;
-        const span = s === 'bar2' ? 120 : s === 'bar3' ? 140 : 160;
-        const h = 36;
-        const r = h / 2;
-        parts.push(Bodies.rectangle(0, 0, span, h, { ...opts, chamfer: { radius: r - 1 } }));
+        const span = s === 'bar2' ? 164 : s === 'bar3' ? 184 : 194;
+        const h = 38;
+        const r = 7;
+        parts.push(Bodies.rectangle(0, 0, span, h, { ...opts, chamfer: { radius: r } }));
         if (count === 2) localHoles = [{ lx: -60, ly: 0 }, { lx: 60, ly: 0 }];
         else if (count === 3) localHoles = [{ lx: -70, ly: 0 }, { lx: 0, ly: 0 }, { lx: 70, ly: 0 }];
         else localHoles = [{ lx: -75, ly: 0 }, { lx: -25, ly: 0 }, { lx: 25, ly: 0 }, { lx: 75, ly: 0 }];
         drawShape = (c, ox, oy) => roundRectPath(c, -span / 2 - ox, -h / 2 - oy, span, h, r);
       } else if (s === 'L') {
-        const t = 34;
-        // Vertical bar at x=-33, y=[-67..33], Horizontal bar at x=[-33..67], y=33
-        parts.push(Bodies.rectangle(-33, -17, t, 134, opts));
-        parts.push(Bodies.rectangle(17, 33, 134, t, opts));
+        const t = 38;
+        // Vertical bar at x=-33, y=[-89..52], Horizontal bar at x=[-52..89], y=33
+        parts.push(Bodies.rectangle(-33, -18.5, t, 141, { ...opts, chamfer: { radius: 6 } }));
+        parts.push(Bodies.rectangle(18.5, 33, 141, t, { ...opts, chamfer: { radius: 6 } }));
         localHoles = [{ lx: -33, ly: -67 }, { lx: -33, ly: 33 }, { lx: 67, ly: 33 }];
         drawShape = (c, ox, oy) => {
           c.beginPath();
-          c.moveTo(-50 - ox, -84 - oy);
-          c.lineTo(-16 - ox, -84 - oy);
-          c.lineTo(-16 - ox, 16 - oy);
-          c.lineTo(84 - ox, 16 - oy);
-          c.lineTo(84 - ox, 50 - oy);
-          c.lineTo(-50 - ox, 50 - oy);
+          c.moveTo(-52 - ox, -89 - oy);
+          c.lineTo(-14 - ox, -89 - oy);
+          c.lineTo(-14 - ox, 14 - oy);
+          c.lineTo(89 - ox, 14 - oy);
+          c.lineTo(89 - ox, 52 - oy);
+          c.lineTo(-52 - ox, 52 - oy);
           c.closePath();
         };
       } else if (s === 'T') {
-        const t = 34;
-        parts.push(Bodies.rectangle(0, -33, 174, t, opts));
-        parts.push(Bodies.rectangle(0, 17, t, 134, opts));
+        const t = 38;
+        parts.push(Bodies.rectangle(0, -33, 184, t, { ...opts, chamfer: { radius: 6 } }));
+        parts.push(Bodies.rectangle(0, 18.5, t, 141, { ...opts, chamfer: { radius: 6 } }));
         localHoles = [{ lx: -70, ly: -33 }, { lx: 0, ly: -33 }, { lx: 70, ly: -33 }, { lx: 0, ly: 67 }];
         drawShape = (c, ox, oy) => {
           c.beginPath();
-          c.moveTo(-87 - ox, -50 - oy);
-          c.lineTo(87 - ox, -50 - oy);
-          c.lineTo(87 - ox, -16 - oy);
-          c.lineTo(17 - ox, -16 - oy);
-          c.lineTo(17 - ox, 84 - oy);
-          c.lineTo(-17 - ox, 84 - oy);
-          c.lineTo(-17 - ox, -16 - oy);
-          c.lineTo(-87 - ox, -16 - oy);
+          c.moveTo(-92 - ox, -52 - oy);
+          c.lineTo(92 - ox, -52 - oy);
+          c.lineTo(92 - ox, -14 - oy);
+          c.lineTo(19 - ox, -14 - oy);
+          c.lineTo(19 - ox, 89 - oy);
+          c.lineTo(-19 - ox, 89 - oy);
+          c.lineTo(-19 - ox, -14 - oy);
+          c.lineTo(-92 - ox, -14 - oy);
           c.closePath();
         };
       } else if (s === 'U') {
-        const t = 30;
-        parts.push(Bodies.rectangle(-70, -18, t, 140, opts));
-        parts.push(Bodies.rectangle(70, -18, t, 140, opts));
-        parts.push(Bodies.rectangle(0, 37, 170, t, opts));
+        const t = 36;
+        parts.push(Bodies.rectangle(-70, -18, t, 154, { ...opts, chamfer: { radius: 6 } }));
+        parts.push(Bodies.rectangle(70, -18, t, 154, { ...opts, chamfer: { radius: 6 } }));
+        parts.push(Bodies.rectangle(0, 37, 176, t, { ...opts, chamfer: { radius: 6 } }));
         localHoles = [{ lx: -70, ly: -73 }, { lx: 70, ly: -73 }, { lx: -70, ly: 37 }, { lx: 70, ly: 37 }];
         drawShape = (c, ox, oy) => {
           c.beginPath();
-          c.moveTo(-85 - ox, -88 - oy);
-          c.lineTo(-55 - ox, -88 - oy);
-          c.lineTo(-55 - ox, 22 - oy);
-          c.lineTo(55 - ox, 22 - oy);
-          c.lineTo(55 - ox, -88 - oy);
-          c.lineTo(85 - ox, -88 - oy);
-          c.lineTo(85 - ox, 52 - oy);
-          c.lineTo(-85 - ox, 52 - oy);
+          c.moveTo(-88 - ox, -95 - oy);
+          c.lineTo(-52 - ox, -95 - oy);
+          c.lineTo(-52 - ox, 19 - oy);
+          c.lineTo(52 - ox, 19 - oy);
+          c.lineTo(52 - ox, -95 - oy);
+          c.lineTo(88 - ox, -95 - oy);
+          c.lineTo(88 - ox, 55 - oy);
+          c.lineTo(-88 - ox, 55 - oy);
           c.closePath();
         };
       } else if (s === 'circle') {
@@ -1199,7 +1199,7 @@
         localHoles = [{ lx: 0, ly: 0 }, { lx: -24, ly: 0 }, { lx: 24, ly: 0 }];
         drawShape = (c, ox, oy) => { c.beginPath(); c.arc(-ox, -oy, r, 0, Math.PI * 2); };
       } else if (s === 'hex') {
-        const r = 48;
+        const r = 50;
         parts.push(Bodies.polygon(0, 0, 6, r, opts));
         localHoles = [{ lx: 0, ly: 0 }, { lx: -22, ly: 0 }, { lx: 22, ly: 0 }];
         drawShape = (c, ox, oy) => {
@@ -1212,13 +1212,13 @@
           c.closePath();
         };
       } else { // star
-        const r = 48;
+        const r = 52;
         parts.push(Bodies.polygon(0, 0, 5, r, opts));
         localHoles = [{ lx: 0, ly: 0 }, { lx: 0, ly: -20 }];
         drawShape = (c, ox, oy) => {
           c.beginPath();
           for (let i = 0; i < 10; i++) {
-            const rad = i % 2 === 0 ? r : r * 0.52;
+            const rad = i % 2 === 0 ? r : r * 0.58;
             const a = (Math.PI / 5) * i - Math.PI / 2;
             const px = Math.cos(a) * rad - ox, py = Math.sin(a) * rad - oy;
             if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
@@ -1807,25 +1807,25 @@
         ctx.restore();
       }
 
-      // Planks drawn bottom-to-top by layer (0..4) — ZERO black outlines!
+      // Planks drawn bottom-to-top by layer (0..4) — 3D chamfered wood slabs
       const sortedPlanks = planks.filter(p => !p.removed).sort((a, b) => a.layer - b.layer);
       for (const p of sortedPlanks) {
-        const darkSide = shadeHex(p.color, -0.22);
+        const darkSide = shadeHex(p.color, -0.25);
         ctx.save();
         ctx.translate(p.body.position.x, p.body.position.y);
         ctx.rotate(p.body.angle);
 
-        // Layered drop shadow
+        // Layered drop shadow onto board/planks below
         ctx.save();
-        ctx.shadowColor = 'rgba(18, 8, 2, 0.45)';
-        ctx.shadowBlur = 7 + p.layer * 4;
-        ctx.shadowOffsetY = 4 + p.layer * 2.5;
+        ctx.shadowColor = 'rgba(18, 8, 2, 0.44)';
+        ctx.shadowBlur = 6 + p.layer * 3;
+        ctx.shadowOffsetY = 4 + p.layer * 2;
         p.drawShape(ctx, p.comX, p.comY);
         ctx.fillStyle = darkSide;
         ctx.fill();
         ctx.restore();
 
-        // 3D underside thickness bevel (+4px in world Y)
+        // 3D extruded wooden side-wall thickness (+4px vertical world offset)
         ctx.save();
         const ux = Math.sin(p.body.angle) * 4;
         const uy = Math.cos(p.body.angle) * 4;
@@ -1840,21 +1840,34 @@
         ctx.fillStyle = p.color;
         ctx.fill();
 
-        // Wood grain + glossy top highlight + warm bottom inner bevel (clipped)
+        // Real organic wood grain fibers + crisp 3D chamfered bevel rim (clipped)
         ctx.save();
         p.drawShape(ctx, p.comX, p.comY);
         ctx.clip();
-        ctx.strokeStyle = 'rgba(70, 35, 10, 0.1)';
-        ctx.lineWidth = 1.2;
-        for (let g = -60; g <= 60; g += 12) {
-          ctx.beginPath();
-          ctx.moveTo(-110, g);
-          ctx.bezierCurveTo(-35, g - 4, 35, g + 4, 110, g);
-          ctx.stroke();
+        if (boardTexImg.complete && boardTexImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.22;
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(boardTexImg, -140, -140, 280, 280);
+          ctx.restore();
         }
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.lineWidth = 2.6;
+        // Bottom/right darker chamfered bevel
+        ctx.save();
+        ctx.translate(-1, -1);
+        p.drawShape(ctx, p.comX, p.comY);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.lineWidth = 2;
         ctx.stroke();
+        ctx.restore();
+        // Top/left light-catching chamfered bevel
+        ctx.save();
+        ctx.translate(1, 1);
+        p.drawShape(ctx, p.comX, p.comY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
         ctx.restore();
 
         // Plank holes (clean dark chamfered wood)
@@ -1863,7 +1876,7 @@
           ctx.arc(h.lx, h.ly, 9.5, 0, Math.PI * 2);
           ctx.fillStyle = '#261308';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 240, 210, 0.28)';
+          ctx.strokeStyle = 'rgba(255, 240, 210, 0.26)';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -1952,36 +1965,61 @@
         ctx.shadowOffsetY = 2.5;
       }
 
-      // 3D Chrome Metallic Screw Head
-      const grad = ctx.createRadialGradient(-3.5, -3.5, 1.5, 0, 0, 12);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.38, '#dce1e8');
-      grad.addColorStop(0.75, '#939ca9');
-      grad.addColorStop(1, '#59616e');
+      const BOLT_VISUAL_RADIUS = 11.5;
+
+      if (!glow) {
+        // Countersunk wood indentation shadow around screw base
+        ctx.beginPath();
+        ctx.arc(0, 0.6, BOLT_VISUAL_RADIUS + 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(20, 10, 2, 0.34)';
+        ctx.fill();
+      }
+
+      // Neutral warm brushed-silver metallic dome
+      const grad = ctx.createRadialGradient(-3.5, -3.5, 1.2, 0, 0, BOLT_VISUAL_RADIUS);
+      grad.addColorStop(0, '#FBFBF9');
+      grad.addColorStop(0.38, '#D4D6D3');
+      grad.addColorStop(0.76, '#969997');
+      grad.addColorStop(1, '#686B69');
       ctx.beginPath();
-      ctx.arc(0, 0, 11.8, 0, Math.PI * 2);
+      ctx.arc(0, 0, BOLT_VISUAL_RADIUS, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
       ctx.shadowColor = 'transparent';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#444745';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, BOLT_VISUAL_RADIUS - 0.8, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 0.9;
       ctx.stroke();
 
-      // Sculpted 3D recessed Phillips '+' cross slot
+      // Crisp tapered Phillips '+' recess (55% of radius)
       ctx.save();
       ctx.rotate(angle + 0.42);
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-      ctx.lineWidth = 3.2;
+      const arm = BOLT_VISUAL_RADIUS * 0.56;
+      const cw = 2.1;
+      const tw = 0.65;
       ctx.beginPath();
-      ctx.moveTo(-5.2, 0.9); ctx.lineTo(5.8, 0.9);
-      ctx.moveTo(0.9, -5.2); ctx.lineTo(0.9, 5.8);
-      ctx.stroke();
-      ctx.strokeStyle = '#3b4250';
-      ctx.lineWidth = 3.0;
+      ctx.moveTo(-tw, -arm); ctx.lineTo(tw, -arm);
+      ctx.lineTo(cw, -cw); ctx.lineTo(arm, -tw);
+      ctx.lineTo(arm, tw); ctx.lineTo(cw, cw);
+      ctx.lineTo(tw, arm); ctx.lineTo(-tw, arm);
+      ctx.lineTo(-cw, cw); ctx.lineTo(-arm, tw);
+      ctx.lineTo(-arm, -tw); ctx.lineTo(-cw, -cw);
+      ctx.closePath();
+      ctx.fillStyle = '#343739';
+      ctx.fill();
+
+      // Thin specular silver edge along bottom-right inner bevels
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.moveTo(-5.5, 0); ctx.lineTo(5.5, 0);
-      ctx.moveTo(0, -5.5); ctx.lineTo(0, 5.5);
+      ctx.moveTo(tw, -arm + 0.6); ctx.lineTo(cw, -cw);
+      ctx.lineTo(arm - 0.5, -tw);
+      ctx.moveTo(arm - 0.5, tw); ctx.lineTo(cw, cw);
+      ctx.lineTo(tw, arm - 0.5);
       ctx.stroke();
       ctx.restore();
 
