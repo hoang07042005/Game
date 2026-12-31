@@ -405,24 +405,29 @@
     if (!camera) return;
     if (state === 'MENU') {
       const ang = elapsed * 0.12;
-      const r = 68;
-      camera.position.set(Math.cos(ang) * r, 46, Math.sin(ang) * r);
+      const r = 66;
+      camera.position.set(Math.cos(ang) * r, 40, Math.sin(ang) * r);
       camera.lookAt(0, 0, 0);
+      if (scene && scene.fog) { scene.fog.near = 135; scene.fog.far = 360; }
       return;
     }
     const tx = player ? player.x : 0;
     const tz = player ? player.z : 0;
     camX += (tx - camX) * Math.min(1, dt * 8);
     camZ += (tz - camZ) * Math.min(1, dt * 8);
-    const targetH = 22 + (player ? player.radius : 2.2) * 4.4;
+    const targetH = 18 + (player ? player.radius : 2.2) * 3.8;
     camHeight += (targetH - camHeight) * 0.05;
+    if (scene && scene.fog) {
+      scene.fog.near = Math.max(165, camHeight * 4.2);
+      scene.fog.far = Math.max(420, camHeight * 9.0);
+    }
     let sx = 0, sy = 0;
     if (shake > 0.01) {
       sx = (Math.random() - 0.5) * shake * 1.8;
       sy = (Math.random() - 0.5) * shake * 1.4;
       shake = Math.max(0, shake - dt * 3.5);
     }
-    camera.position.set(camX + sx, camHeight + sy, camZ + camHeight * 0.67);
+    camera.position.set(camX + sx, camHeight + sy, camZ + camHeight * 0.84);
     camera.lookAt(camX, 0, camZ);
   }
 
@@ -612,11 +617,14 @@
       isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || window.innerWidth < 900 || window.innerHeight < 550;
       renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.90;
       renderer.shadowMap.enabled = !isMobile;
       if (!isMobile) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       scene = new THREE.Scene();
       const { w, h } = getStageSize();
-      camera = new THREE.PerspectiveCamera(48, w / h, 0.5, 650);
+      camera = new THREE.PerspectiveCamera(50, w / h, 0.5, 650);
       handleResize();
       bindEvents();
       rebuildWorld(currentMap);

@@ -129,23 +129,23 @@
   }
 
   function makeNameSprite(name, isPlayer) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const c = document.createElement('canvas'); c.width = 256; c.height = 56;
     const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, 256, 64);
-    ctx.fillStyle = isPlayer ? 'rgba(15,23,42,0.84)' : 'rgba(15,23,42,0.66)';
-    ctx.strokeStyle = isPlayer ? '#38bdf8' : 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 3;
-    const r = 16;
+    ctx.clearRect(0, 0, 256, 56);
+    ctx.fillStyle = isPlayer ? 'rgba(15,23,42,0.68)' : 'rgba(15,23,42,0.52)';
+    ctx.strokeStyle = isPlayer ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    const r = 18;
     ctx.beginPath();
-    ctx.moveTo(20 + r, 10); ctx.lineTo(236 - r, 10); ctx.quadraticCurveTo(236, 10, 236, 10 + r);
-    ctx.lineTo(236, 54 - r); ctx.quadraticCurveTo(236, 54, 236 - r, 54);
-    ctx.lineTo(20 + r, 54); ctx.quadraticCurveTo(20, 54, 20, 54 - r);
-    ctx.lineTo(20, 10 + r); ctx.quadraticCurveTo(20, 10, 20 + r, 10);
+    ctx.moveTo(28 + r, 10); ctx.lineTo(228 - r, 10); ctx.quadraticCurveTo(228, 10, 228, 10 + r);
+    ctx.lineTo(228, 46 - r); ctx.quadraticCurveTo(228, 46, 228 - r, 46);
+    ctx.lineTo(28 + r, 46); ctx.quadraticCurveTo(28, 46, 28, 46 - r);
+    ctx.lineTo(28, 10 + r); ctx.quadraticCurveTo(28, 10, 28 + r, 10);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.font = 'bold 26px Outfit, Fredoka, system-ui, sans-serif';
+    ctx.font = '600 22px Outfit, Fredoka, system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = isPlayer ? '#fde047' : '#ffffff';
-    ctx.fillText((name || 'Player').slice(0, 14), 128, 33);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText((name || 'Player').slice(0, 14), 128, 29);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
     sp.renderOrder = 20;
     return sp;
@@ -788,9 +788,9 @@
     _syncScale() {
       const r = this.radius;
       this.visualGroup.scale.set(r, 1, r);
-      const labelScale = Math.max(3.6, Math.min(11, r * 1.15));
-      this.nameSprite.scale.set(labelScale * 2.1, labelScale * 0.52, 1);
-      this.nameSprite.position.set(0, Math.min(6.5, 1.8 + r * 0.22), 0);
+      const labelScale = Math.max(2.2, Math.min(6.4, r * 0.72));
+      this.nameSprite.scale.set(labelScale * 2.2, labelScale * 0.48, 1);
+      this.nameSprite.position.set(0, Math.min(5.2, 1.4 + r * 0.18), 0);
       if (this.crown) this.crown.scale.setScalar(Math.max(0.9, Math.min(2.6, r * 0.22)));
     }
 

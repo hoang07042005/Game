@@ -10,9 +10,9 @@
   };
 
   const MAPS = {
-    city: { id: 'city', name: 'Thành Phố', desc: 'Đô thị rực rỡ nắng vàng', sky: 0x74c7ff, fog: 0xaad8ff, fogNear: 95, fogFar: 285, ground: 0x66bb6a, road: 0x3b404c, sidewalk: 0xd8dce3, grass: 0x57b85c, sunColor: 0xfff7e6, sunIntensity: 1.05, hemiSky: 0x99dcff, hemiGround: 0x4b7042, accent: 0x22c55e },
-    park: { id: 'park', name: 'Công Viên', desc: 'Vườn cây xanh mát & quảng trường', sky: 0x8be2ff, fog: 0xbef0ff, fogNear: 95, fogFar: 275, ground: 0x4caf50, road: 0x7d7468, sidewalk: 0xe9e2d0, grass: 0x43a047, sunColor: 0xfffbe8, sunIntensity: 1.0, hemiSky: 0xb2f0ff, hemiGround: 0x386636, accent: 0x10b981 },
-    industrial: { id: 'industrial', name: 'Khu Công Nghiệp', desc: 'Nhà máy & bến cảng hoàng hôn', sky: 0xff9e68, fog: 0xffbe88, fogNear: 85, fogFar: 265, ground: 0x6a6e75, road: 0x2e3138, sidewalk: 0xa8aeb8, grass: 0x6b7c59, sunColor: 0xffb36b, sunIntensity: 1.15, hemiSky: 0xffcfa3, hemiGround: 0x423d3a, accent: 0xf97316 }
+    city: { id: 'city', name: 'Thành Phố', desc: 'Đô thị rực rỡ nắng vàng', sky: 0x76bce0, fog: 0xc2e2f4, fogNear: 155, fogFar: 360, ground: 0xb5bbc4, road: 0x3b4250, sidewalk: 0xd6cfc2, grass: 0x4b8a3b, sunColor: 0xfff0d4, sunIntensity: 0.96, hemiSky: 0xaad6f5, hemiGround: 0x485244, accent: 0x22c55e },
+    park: { id: 'park', name: 'Công Viên', desc: 'Vườn cây xanh mát & quảng trường', sky: 0x84c9e8, fog: 0xc8e8f7, fogNear: 155, fogFar: 355, ground: 0x4e8c3e, road: 0x5c544b, sidewalk: 0xd8d0c0, grass: 0x458036, sunColor: 0xfff4d8, sunIntensity: 0.94, hemiSky: 0xb4e0f7, hemiGround: 0x3e5438, accent: 0x10b981 },
+    industrial: { id: 'industrial', name: 'Khu Công Nghiệp', desc: 'Nhà máy & bến cảng hoàng hôn', sky: 0xd98f64, fog: 0xe8b594, fogNear: 140, fogFar: 340, ground: 0x7a808a, road: 0x363b45, sidewalk: 0xa8adb8, grass: 0x596b44, sunColor: 0xffb880, sunIntensity: 1.02, hemiSky: 0xffcca6, hemiGround: 0x453f3a, accent: 0xf97316 }
   };
 
   const LEVELS = [
