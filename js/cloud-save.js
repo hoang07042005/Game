@@ -42,6 +42,7 @@
   let currentUser = null;
   let currentAccessToken = null;
   let currentDisplayName = "";
+  let currentAvatarUrl = "";
   let isAdminUser = false;
   let storageWrapped = false;
   let cfg = {
@@ -210,13 +211,21 @@
   }
 
   async function syncProfileOnLogin() {
-    if (!sb || !currentUser) { currentDisplayName = ""; return; }
+    if (!sb || !currentUser) { currentDisplayName = ""; currentAvatarUrl = ""; return; }
     const fallback = (currentUser.user_metadata?.display_name || "").trim() || (currentUser.email || "").split("@")[0] || "Cloud";
     currentDisplayName = fallback;
+    currentAvatarUrl = (currentUser.avatar_url || currentUser.user_metadata?.avatar_url || "").trim();
     try { await sb.rpc("touch_last_login"); } catch {}
     try {
-      const { data, error } = await sb.from("profiles").select("display_name").eq("user_id", currentUser.id).maybeSingle();
-      if (!error && data?.display_name && data.display_name.trim()) currentDisplayName = data.display_name.trim();
+      const { data, error } = await sb.from("profiles").select("display_name, avatar_url").eq("user_id", currentUser.id).maybeSingle();
+      if (!error && data) {
+        if (data.display_name && data.display_name.trim()) currentDisplayName = data.display_name.trim();
+        if (typeof data.avatar_url === "string" && data.avatar_url.trim()) {
+          currentAvatarUrl = data.avatar_url.trim();
+          currentUser = { ...currentUser, avatar_url: currentAvatarUrl, user_metadata: { ...(currentUser.user_metadata || {}), avatar_url: currentAvatarUrl } };
+          if (typeof cfg.onAuthChange === "function") { try { cfg.onAuthChange(currentUser, isAdminUser); } catch {} }
+        }
+      }
     } catch {}
   }
 
@@ -1431,29 +1440,71 @@
     }
   }
 
+  function dataUrlToBlob(dataUrl) {
+    const m = /^data:(image\/(png|jpeg|jpg|webp|gif));base64,(.+)$/i.exec(dataUrl);
+    if (!m) return null;
+    const rawSub = m[2].toLowerCase();
+    const ext = rawSub === "jpeg" ? "jpg" : rawSub;
+    const mime = rawSub === "jpg" ? "image/jpeg" : m[1].toLowerCase();
+    const bin = atob(m[3]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return { blob: new Blob([bytes], { type: mime }), mime, ext };
+  }
+
   async function updateAvatar(avatarUrl) {
     const val = typeof avatarUrl === "string" ? avatarUrl.trim() : "";
-    if (!currentUser) return { error: null, localOnly: true };
+    if (!currentUser) return { error: null, localOnly: true, avatar_url: val || null };
     if (LOCAL_ONLY_MODE) {
       const users = readJsonLS(LOCAL_KEYS.users, []);
       const idx = users.findIndex((x) => x.id === currentUser.id);
       if (idx >= 0) { users[idx].avatar_url = val; writeJsonLS(LOCAL_KEYS.users, users); }
+      currentAvatarUrl = val;
       currentUser = { ...currentUser, avatar_url: val, user_metadata: { ...(currentUser.user_metadata || {}), avatar_url: val } };
       if (typeof cfg.onAuthChange === "function") { try { cfg.onAuthChange(currentUser, isAdminUser); } catch {} }
-      return { error: null, localOnly: true };
+      return { error: null, localOnly: true, avatar_url: val };
     }
-    if (/^data:image\//i.test(val) || val.length > 500) {
-      return { error: null, localOnly: true, message: "Ảnh tải lên được lưu trên thiết bị này (giới hạn DB avatar_url là 500 ký tự)." };
+    if (!sb) return { error: "Chưa cấu hình Supabase.", localOnly: true, avatar_url: null };
+    let finalUrl = val;
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(val)) {
+      try {
+        const parsed = dataUrlToBlob(val);
+        if (!parsed) return { error: "Định dạng ảnh không hợp lệ.", localOnly: true, avatar_url: null };
+        const path = `${currentUser.id}/avatar.${parsed.ext}`;
+        const { error: upErr } = await sb.storage.from("avatars").upload(path, parsed.blob, { upsert: true, contentType: parsed.mime });
+        if (upErr) {
+          return {
+            error: upErr?.message || "Không tải được ảnh lên Storage.",
+            localOnly: true,
+            avatar_url: null,
+            message: "Ảnh đang lưu trên thiết bị (chưa tạo bucket avatars trên Supabase).",
+          };
+        }
+        const pub = sb.storage.from("avatars").getPublicUrl(path);
+        const pubUrl = pub?.data?.publicUrl || "";
+        if (!pubUrl) return { error: "Không lấy được đường dẫn ảnh công khai.", localOnly: true, avatar_url: null };
+        finalUrl = `${pubUrl}${pubUrl.includes("?") ? "&" : "?"}t=${Date.now()}`;
+        if (finalUrl.length > 500) return { error: "Đường dẫn ảnh quá dài (giới hạn 500 ký tự).", localOnly: true, avatar_url: null };
+      } catch (err) {
+        return {
+          error: err?.message || "Không tải được ảnh lên Storage.",
+          localOnly: true,
+          avatar_url: null,
+          message: "Ảnh đang lưu trên thiết bị (chưa tạo bucket avatars trên Supabase).",
+        };
+      }
+    } else if (/^data:image\//i.test(val) || val.length > 500) {
+      return { error: null, localOnly: true, avatar_url: null, message: "Ảnh tải lên được lưu trên thiết bị này (giới hạn DB avatar_url là 500 ký tự)." };
     }
-    if (!sb) return { error: { message: "Chưa cấu hình Supabase" } };
     try {
-      const { error } = await sb.from("profiles").update({ avatar_url: val }).eq("user_id", currentUser.id);
-      if (error) return { error };
-      currentUser = { ...currentUser, avatar_url: val, user_metadata: { ...(currentUser.user_metadata || {}), avatar_url: val } };
+      const { error } = await sb.from("profiles").update({ avatar_url: finalUrl }).eq("user_id", currentUser.id);
+      if (error) return { error: error.message || String(error), localOnly: true, avatar_url: null };
+      currentAvatarUrl = finalUrl;
+      currentUser = { ...currentUser, avatar_url: finalUrl, user_metadata: { ...(currentUser.user_metadata || {}), avatar_url: finalUrl } };
       if (typeof cfg.onAuthChange === "function") { try { cfg.onAuthChange(currentUser, isAdminUser); } catch {} }
-      return { error: null };
+      return { error: null, localOnly: false, avatar_url: finalUrl };
     } catch (err) {
-      return { error: { message: err?.message || String(err) } };
+      return { error: err?.message || String(err), localOnly: true, avatar_url: null };
     }
   }
 

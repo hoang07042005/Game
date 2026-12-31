@@ -44,12 +44,12 @@
   }
 
   function get(user) {
-    const local = readLocal();
     const remote = typeof user?.avatar_url === "string" ? user.avatar_url.trim()
       : (typeof user?.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url.trim() : "");
-    if (local && /^data:image\//i.test(local)) return local;
-    if (remote && isValidValue(remote)) return remote;
-    return local || "";
+    if (remote && (remote.startsWith("preset:") || /^https:\/\//i.test(remote)) && isValidValue(remote)) return remote;
+    const local = readLocal();
+    if (local) return local;
+    return remote && isValidValue(remote) ? remote : "";
   }
 
   function set(val) {

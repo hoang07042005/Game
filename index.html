@@ -1474,9 +1474,16 @@
     const profileAuthDot = document.getElementById("profileAuthDot");
     const profileNavBtn = document.getElementById("profileNavBtn");
     const DEFAULT_PROFILE_ICON_HTML = profileNavBtn ? profileNavBtn.innerHTML : "";
+    let lastHydratedAvatarUid = null;
+    let hydratedNavAvatar = null;
     const syncProfileNavAvatar = (user) => {
       if (!profileNavBtn) return;
-      const u = user !== undefined ? user : window.CloudSave?.getUser?.();
+      const baseUser = user !== undefined ? user : window.CloudSave?.getUser?.();
+      const uid = baseUser ? (baseUser.id || baseUser.email || "") : "";
+      const hasCloudAvatar = Boolean(baseUser?.avatar_url || baseUser?.user_metadata?.avatar_url);
+      const u = baseUser && !hasCloudAvatar && hydratedNavAvatar?.uid === uid
+        ? { ...baseUser, avatar_url: hydratedNavAvatar.url, user_metadata: { ...(baseUser.user_metadata || {}), avatar_url: hydratedNavAvatar.url } }
+        : baseUser;
       const av = window.UserAvatar?.get ? window.UserAvatar.get(u) : "";
       if (av && window.UserAvatar?.toHtml) {
         const dot = `<span id="profileAuthDot" class="${u ? "" : "hidden"}" style="position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:9999px;background:var(--play-green);border:2px solid var(--play-bg);"></span>`;
@@ -1487,7 +1494,20 @@
       const dotEl = document.getElementById("profileAuthDot");
       if (dotEl) dotEl.classList.toggle("hidden", !u);
     };
-    const syncProfileAuthDot = (user) => syncProfileNavAvatar(user);
+    const hydrateNavAvatar = (user) => {
+      if (!user) { lastHydratedAvatarUid = null; hydratedNavAvatar = null; return; }
+      const uid = user.id || user.email || "";
+      if (user.avatar_url || user.user_metadata?.avatar_url) { hydratedNavAvatar = { uid, url: user.avatar_url || user.user_metadata.avatar_url }; lastHydratedAvatarUid = uid; return; }
+      if (!uid || lastHydratedAvatarUid === uid || !window.CloudSave?.getProfile) return;
+      lastHydratedAvatarUid = uid;
+      window.CloudSave.getProfile().then((prof) => {
+        const cur = window.CloudSave?.getUser?.();
+        if (!cur || (cur.id || cur.email || "") !== uid || !prof?.avatar_url) return;
+        hydratedNavAvatar = { uid, url: prof.avatar_url };
+        syncProfileNavAvatar({ ...cur, avatar_url: prof.avatar_url, user_metadata: { ...(cur.user_metadata || {}), avatar_url: prof.avatar_url } });
+      }).catch(() => {});
+    };
+    const syncProfileAuthDot = (user) => { syncProfileNavAvatar(user); hydrateNavAvatar(user); };
     const refreshAvatarsInView = () => {
       syncProfileNavAvatar();
       if (typeof currentRatings !== "undefined" && currentRatings.length) renderRatingsList(currentRatings);

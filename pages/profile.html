@@ -101,7 +101,6 @@
     .pf-user-row .pf-avatar-wrap { margin: 0; flex-shrink: 0; }
     .pf-user-info { min-width: 0; flex: 1; }
     .pf-user-row .pf-name-row { margin-top: 0; justify-content: flex-start; }
-    .pf-user-row .pf-meta { justify-content: flex-start; }
     .pf-role-badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.01em; }
     .pf-role-admin { background: var(--play-green-soft); color: var(--play-green); border: 1px solid color-mix(in srgb, var(--play-green) 30%, transparent); }
     .pf-role-player { background: var(--info-bg); color: var(--info-fg); }
@@ -276,23 +275,25 @@
         </div>
       </div>
 
-      <div id="accountUserState" class="hidden pf-user-row">
-        <div class="pf-avatar-wrap">
-          <div id="profileAvatar" class="pf-avatar" aria-hidden="true">G</div>
-          <button id="profileAvatarEditBtn" type="button" class="pf-avatar-edit" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-          </button>
+      <div id="accountUserState" class="hidden">
+        <div class="pf-user-row">
+          <div class="pf-avatar-wrap">
+            <div id="profileAvatar" class="pf-avatar" aria-hidden="true">G</div>
+            <button id="profileAvatarEditBtn" type="button" class="pf-avatar-edit" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </button>
+          </div>
+          <div class="pf-user-info">
+            <div class="pf-name-row">
+              <h1 id="profileDisplayName" class="pf-name">Người chơi</h1>
+              <span id="profileRoleBadge" class="pf-role-badge pf-role-player">Người chơi</span>
+            </div>
+            <p id="profileEmail" class="pf-email"></p>
+          </div>
         </div>
-        <div class="pf-user-info">
-          <div class="pf-name-row">
-            <h1 id="profileDisplayName" class="pf-name">Người chơi</h1>
-            <span id="profileRoleBadge" class="pf-role-badge pf-role-player">Người chơi</span>
-          </div>
-          <p id="profileEmail" class="pf-email"></p>
-          <div id="profileMetaRow" class="hidden pf-meta">
-            <span id="profileLastLogin"></span>
-            <span id="profileAccountStatus"></span>
-          </div>
+        <div id="profileMetaRow" class="hidden pf-meta">
+          <span id="profileLastLogin"></span>
+          <span id="profileAccountStatus"></span>
         </div>
       </div>
 
@@ -802,7 +803,25 @@
       renderAvatar($("avatarPreview"), currentAvatarName, next);
       renderAvatarPresets();
       if (window.CloudSave?.getUser?.() && window.CloudSave?.updateAvatar) {
-        try { await window.CloudSave.updateAvatar(next); } catch {}
+        try {
+          const res = await window.CloudSave.updateAvatar(next);
+          if (res?.avatar_url && !res.localOnly) {
+            if (window.UserAvatar?.set) window.UserAvatar.set(res.avatar_url);
+            currentAvatarVal = res.avatar_url;
+            renderAvatar($("profileAvatar"), currentAvatarName, res.avatar_url);
+            renderAvatar($("avatarPreview"), currentAvatarName, res.avatar_url);
+            renderAvatarPresets();
+            toastMsg(next ? "Đã cập nhật và đồng bộ ảnh đại diện" : "Đã chuyển về chữ cái tên", "ok");
+            return;
+          }
+          if (res?.localOnly || res?.error) {
+            toastMsg(res.message || res.error || "Chỉ lưu trên thiết bị này.", "err");
+            return;
+          }
+        } catch (err) {
+          toastMsg(err?.message || "Chỉ lưu trên thiết bị này.", "err");
+          return;
+        }
       }
       toastMsg(next ? "Đã cập nhật ảnh đại diện" : "Đã chuyển về chữ cái tên", "ok");
     }
