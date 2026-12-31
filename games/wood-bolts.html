@@ -9,176 +9,272 @@
   <link rel="stylesheet" href="../styles/tailwind.css" />
   <style>
     :root {
-      --bg-outer: #231710;
-      --bg-panel: #382417;
-      --bg-accent: #d4a03d;
-      --text-main: #f7ebd9;
-      --text-muted: #cbb59b;
-      --btn-bg: #4d3221;
-      --btn-border: #785238;
+      --bg-outer: #1a0f08;
+      --bg-panel: #382112;
+      --bg-card-top: #4b2d18;
+      --bg-card-bot: #29170b;
+      --wood-border: #7a4c25;
+      --wood-border-dark: #452710;
+      --bg-accent: #f5b942;
+      --text-main: #fff5e6;
+      --text-muted: #d6bc9c;
+      --btn-bg: #54331b;
+      --btn-border: #8c5a30;
     }
     body.skin-walnut {
-      --bg-outer: #16100c;
-      --bg-panel: #261b14;
-      --bg-accent: #c98e46;
-      --text-main: #f2e6d8;
-      --text-muted: #b09a82;
-      --btn-bg: #36251b;
-      --btn-border: #5c402f;
+      --bg-outer: #110b08;
+      --bg-panel: #261810;
+      --bg-card-top: #362217;
+      --bg-card-bot: #1c100a;
+      --wood-border: #613d26;
+      --wood-border-dark: #331e11;
+      --bg-accent: #e09f4f;
+      --text-main: #f5eadc;
+      --text-muted: #b59d84;
+      --btn-bg: #3d2618;
+      --btn-border: #6b452d;
     }
     body.skin-cyberpunk {
-      --bg-outer: #090d1a;
-      --bg-panel: #111933;
+      --bg-outer: #050814;
+      --bg-panel: #0f1733;
+      --bg-card-top: #152147;
+      --bg-card-bot: #090e21;
+      --wood-border: #00d2ff;
+      --wood-border-dark: #0e385c;
       --bg-accent: #00e5ff;
-      --text-main: #e6f7ff;
-      --text-muted: #7da2c4;
-      --btn-bg: #182347;
-      --btn-border: #2c4382;
+      --text-main: #e6f9ff;
+      --text-muted: #84b0d6;
+      --btn-bg: #17254f;
+      --btn-border: #2b4d8f;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
-      background: radial-gradient(circle at 50% 25%, var(--bg-panel), var(--bg-outer));
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(160, 95, 40, 0.22) 0%, transparent 65%),
+        radial-gradient(circle at 50% 50%, var(--bg-panel) 0%, var(--bg-outer) 100%);
       color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
     #app {
-      width: 100%; height: 100dvh; max-width: 520px; margin: 0 auto;
+      width: 100%; height: 100dvh; max-width: 500px; margin: 0 auto;
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 6px 10px 8px; position: relative;
+      padding: 8px 10px 10px; position: relative; gap: 4px;
     }
+
+    /* --- TOP HUD (~10%) --- */
     #topHud {
-      height: 10%; min-height: 50px; max-height: 68px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: rgba(0, 0, 0, 0.28); border: 1px solid var(--btn-border);
-      border-radius: 14px; padding: 6px 10px; backdrop-filter: blur(6px);
+      height: 10%; min-height: 54px; max-height: 68px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, var(--bg-card-top), var(--bg-card-bot));
+      border: 2px solid var(--wood-border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.45);
+      border-radius: 16px; padding: 6px 10px;
     }
     .hud-btn {
-      height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px;
-      background: var(--btn-bg); border: 1px solid var(--btn-border);
-      color: var(--text-main); font-weight: 700; font-size: 13px;
+      height: 38px; min-width: 38px; padding: 0 10px; border-radius: 11px;
+      background: linear-gradient(180deg, #6b4122, #462812);
+      border: 1.5px solid var(--btn-border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 3px 0 var(--wood-border-dark);
+      color: var(--text-main); font-weight: 800; font-size: 13px;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      cursor: pointer; text-decoration: none; transition: transform 0.12s, filter 0.12s;
+      cursor: pointer; text-decoration: none; transition: transform 0.1s, filter 0.12s;
     }
-    .hud-btn:active { transform: scale(0.94); }
-    .hud-btn:hover { filter: brightness(1.12); }
-    .hud-center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-    .hud-badges { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
-    .badge-pill {
-      padding: 2px 8px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
-      white-space: nowrap;
+    body.skin-cyberpunk .hud-btn {
+      background: linear-gradient(180deg, #1d3166, #101b3d);
+    }
+    .hud-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-border-dark); }
+    .hud-btn:hover { filter: brightness(1.1); }
+    .hud-center {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; min-width: 0;
+    }
+    .hud-level-title {
+      font-size: 13px; font-weight: 900; letter-spacing: 0.8px; color: #fde68a;
+      text-shadow: 0 2px 3px rgba(0,0,0,0.65); line-height: 1;
     }
     .timer-wrap {
-      width: 100%; max-width: 170px; display: flex; align-items: center; gap: 6px;
+      width: 100%; max-width: 155px; display: flex; align-items: center; gap: 6px;
     }
     .timer-bar-bg {
-      flex: 1; height: 8px; border-radius: 999px; background: rgba(0,0,0,0.45);
-      overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+      flex: 1; height: 10px; border-radius: 999px; background: rgba(0,0,0,0.55);
+      overflow: hidden; border: 1.5px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.7);
     }
     #hudTimerFill {
-      height: 100%; width: 100%; background: linear-gradient(90deg, #4ade80, #22c55e);
-      border-radius: 999px; transition: width 0.25s linear, background-color 0.25s;
+      height: 100%; width: 100%;
+      background: linear-gradient(180deg, #86efac, #22c55e);
+      border-radius: 999px; transition: width 0.25s linear;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
     }
-    #hudTimerFill.danger { background: linear-gradient(90deg, #f87171, #ef4444); animation: pulseDanger 0.7s infinite alternate; }
+    #hudTimerFill.danger {
+      background: linear-gradient(180deg, #fca5a5, #ef4444);
+      animation: pulseDanger 0.65s infinite alternate;
+    }
     @keyframes pulseDanger { from { filter: brightness(1); } to { filter: brightness(1.35); } }
-    #hudTimerText { font-size: 12px; font-weight: 800; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
-    #hudTimerText.danger { color: #f87171; }
+    #hudTimerText {
+      font-size: 12px; font-weight: 900; min-width: 36px; text-align: right;
+      font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
+    #hudTimerText.danger { color: #fca5a5; }
+    .coin-pill {
+      height: 32px; padding: 0 10px; border-radius: 999px;
+      background: rgba(0,0,0,0.42); border: 1.5px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a; font-size: 12px; font-weight: 900;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+    }
 
+    /* --- PLAYFIELD (~74%) --- */
     #playfieldWrap {
       flex: 1; height: 74%; min-height: 0; position: relative;
-      display: flex; align-items: center; justify-content: center; padding: 6px 0;
+      display: flex; align-items: center; justify-content: center; padding: 2px 0;
     }
     #gameCanvas {
       display: block; max-width: 100%; max-height: 100%;
-      border-radius: 16px; touch-action: none; cursor: pointer;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      border-radius: 18px; touch-action: none; cursor: pointer;
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55));
     }
     #boosterBanner {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92); color: #fde68a;
-      border: 1px solid #f59e0b; border-radius: 999px;
-      padding: 6px 14px; font-size: 12px; font-weight: 700;
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(180deg, #2d1b0e, #1a0f07); color: #fde68a;
+      border: 2px solid #f59e0b; border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 800;
       display: none; align-items: center; gap: 10px; z-index: 20;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45); white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.65); white-space: nowrap;
     }
     #boosterBanner.active { display: flex; }
     #btnCancelBooster {
-      background: #ef4444; color: #fff; border: none; border-radius: 999px;
-      padding: 3px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(180deg, #f87171, #dc2626); color: #fff;
+      border: none; border-radius: 999px; padding: 4px 10px;
+      font-size: 11px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 2px 0 #7f1d1d;
     }
 
     #tutorialHand {
       position: absolute; pointer-events: none; z-index: 15; display: none;
-      font-size: 32px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+      font-size: 34px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.75));
       transition: left 0.45s ease-in-out, top 0.45s ease-in-out, transform 0.2s;
     }
     #tutorialHand.active { display: block; animation: tutTap 1s infinite ease-in-out; }
     @keyframes tutTap {
       0%, 100% { transform: translate(-20%, -10%) scale(1); }
-      50% { transform: translate(-20%, -10%) scale(0.86); }
+      50% { transform: translate(-20%, -10%) scale(0.84); }
     }
 
+    /* --- BOOSTER BAR (~16%) --- */
     #boosterBar {
-      height: 16%; min-height: 70px; max-height: 92px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      padding: 6px; background: rgba(0,0,0,0.28); border: 1px solid var(--btn-border);
-      border-radius: 14px;
+      height: 16%; min-height: 74px; max-height: 92px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      padding: 8px 10px;
+      background: linear-gradient(180deg, var(--bg-card-top), var(--bg-card-bot));
+      border: 2px solid var(--wood-border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 14px rgba(0,0,0,0.45);
+      border-radius: 18px;
     }
     .booster-btn {
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; border-radius: 12px; background: var(--btn-bg); border: 1px solid var(--btn-border);
-      color: var(--text-main); cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      gap: 3px; border-radius: 13px;
+      background: linear-gradient(180deg, #734521, #4a2a12);
+      border: 1.5px solid #9e6536;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 0 #2e1808;
+      color: var(--text-main); cursor: pointer;
+      transition: transform 0.1s, filter 0.12s, box-shadow 0.12s;
     }
-    .booster-btn:active { transform: scale(0.94); }
-    .booster-btn.armed { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251,191,36,0.5); background: #6b451c; }
-    .booster-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .booster-icon { font-size: 20px; line-height: 1; }
-    .booster-label { font-size: 11px; font-weight: 700; }
+    body.skin-cyberpunk .booster-btn {
+      background: linear-gradient(180deg, #1d3166, #101b3d);
+      border-color: #2b549c;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 0 #070d1f;
+    }
+    .booster-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #2e1808; }
+    .booster-btn.armed {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #b45309, #78350f);
+      box-shadow: 0 0 16px rgba(251,191,36,0.55), 0 4px 0 #451a03;
+    }
+    .booster-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .booster-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+    .booster-label { font-size: 11px; font-weight: 800; letter-spacing: 0.2px; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
     .booster-count {
-      position: absolute; top: -5px; right: -4px; min-width: 20px; height: 20px;
-      border-radius: 999px; background: var(--bg-accent); color: #1a110a;
-      font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-      padding: 0 5px; border: 2px solid var(--bg-outer);
+      position: absolute; top: -6px; right: -5px; min-width: 22px; height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #2b1605; font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 5px; border: 2px solid #2b1605;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
     }
 
+    /* --- MODALS --- */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(8, 6, 4, 0.78);
-      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(8, 5, 3, 0.8);
+      backdrop-filter: blur(7px); display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 390px; max-height: 88dvh; overflow-y: auto;
-      background: linear-gradient(165deg, var(--bg-panel), var(--bg-outer));
-      border: 2px solid var(--btn-border); border-radius: 20px;
-      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+      width: 100%; max-width: 380px; max-height: 88dvh; overflow-y: auto;
+      background: linear-gradient(180deg, var(--bg-card-top), var(--bg-card-bot));
+      border: 3px solid var(--wood-border);
+      border-radius: 24px; padding: 22px 20px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 22px 55px rgba(0,0,0,0.75);
       display: flex; flex-direction: column; gap: 14px; text-align: center;
+      position: relative;
+    }
+    .modal-ribbon {
+      background: linear-gradient(180deg, #f5b942, #c97a16);
+      color: #291303; font-size: 18px; font-weight: 900; letter-spacing: 0.6px;
+      padding: 8px 18px; border-radius: 14px;
+      border: 2px solid #fde68a;
+      box-shadow: 0 4px 0 #784207, 0 8px 16px rgba(0,0,0,0.45);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.35);
     }
     .primary-btn {
-      width: 100%; padding: 12px 16px; border-radius: 12px; border: none;
-      background: linear-gradient(180deg, #f5b942, #d48b1d); color: #1f1206;
+      width: 100%; padding: 13px 16px; border-radius: 14px;
+      border: 2px solid #86efac;
+      background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16;
+      font-size: 16px; font-weight: 900; letter-spacing: 0.4px; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 5px 0 #14532d;
+      transition: transform 0.1s;
+    }
+    .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #14532d; }
+    .amber-btn {
+      width: 100%; padding: 12px 16px; border-radius: 14px;
+      border: 2px solid #fde68a;
+      background: linear-gradient(180deg, #fbbf24, #d97706); color: #291303;
       font-size: 15px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 4px 0 #995f0d; transition: transform 0.1s;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 5px 0 #78350f;
+      transition: transform 0.1s;
     }
-    .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #995f0d; }
+    .amber-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #78350f; }
     .secondary-btn {
-      width: 100%; padding: 10px 14px; border-radius: 12px;
-      background: var(--btn-bg); border: 1px solid var(--btn-border);
-      color: var(--text-main); font-size: 14px; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 11px 14px; border-radius: 13px;
+      background: linear-gradient(180deg, #633c1e, #412510);
+      border: 1.5px solid var(--btn-border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 0 var(--wood-border-dark);
+      color: var(--text-main); font-size: 14px; font-weight: 800; cursor: pointer;
+      transition: transform 0.1s;
     }
+    body.skin-cyberpunk .secondary-btn {
+      background: linear-gradient(180deg, #1d3166, #101b3d);
+    }
+    .secondary-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-border-dark); }
     .levels-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 52dvh; overflow-y: auto; padding: 2px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      max-height: 52dvh; overflow-y: auto; padding: 4px;
     }
     .level-tile {
-      padding: 10px 6px; border-radius: 12px; background: var(--btn-bg);
-      border: 1px solid var(--btn-border); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 12px 6px; border-radius: 14px;
+      background: linear-gradient(180deg, #633c1e, #3f230f);
+      border: 2px solid var(--btn-border);
+      box-shadow: 0 4px 0 var(--wood-border-dark);
+      color: var(--text-main); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
     }
-    .level-tile.locked { opacity: 0.42; cursor: not-allowed; }
+    .level-tile.locked { opacity: 0.4; cursor: not-allowed; }
     .level-tile.completed { border-color: #4ade80; }
     .diff-badge {
-      font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; text-transform: uppercase;
+      font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
     }
     .diff-easy { background: #14532d; color: #86efac; }
     .diff-medium { background: #713f12; color: #fde047; }
@@ -186,21 +282,21 @@
     .diff-expert { background: #7f1d1d; color: #fca5a5; }
     .setting-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,0.22);
-      border: 1px solid rgba(255,255,255,0.08); font-size: 14px; font-weight: 700;
+      padding: 10px 12px; border-radius: 13px; background: rgba(0,0,0,0.28);
+      border: 1.5px solid rgba(255,255,255,0.1); font-size: 14px; font-weight: 800;
     }
     .skin-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .skin-btn {
-      padding: 8px 6px; border-radius: 10px; border: 2px solid var(--btn-border);
+      padding: 10px 6px; border-radius: 12px; border: 2px solid var(--btn-border);
       background: var(--btn-bg); color: var(--text-main); font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .skin-btn.active { border-color: var(--bg-accent); box-shadow: 0 0 10px rgba(212,160,61,0.4); }
+    .skin-btn.active { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.45); }
 
     @media (orientation: landscape) and (max-height: 540px) {
-      #app { max-width: 780px; flex-direction: row; align-items: stretch; gap: 8px; padding: 6px; }
-      #topHud { width: 150px; height: 100%; max-height: none; flex-direction: column; justify-content: space-around; }
+      #app { max-width: 820px; flex-direction: row; align-items: stretch; gap: 10px; padding: 8px; }
+      #topHud { width: 162px; height: 100%; max-height: none; flex-direction: column; justify-content: space-around; }
       #playfieldWrap { height: 100%; flex: 1; padding: 0; }
-      #boosterBar { width: 92px; height: 100%; max-height: none; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+      #boosterBar { width: 96px; height: 100%; max-height: none; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
     }
   </style>
 </head>
@@ -208,20 +304,20 @@
   <div id="app">
     <header id="topHud">
       <div class="flex items-center gap-1.5">
-        <a href="../index.html" class="hud-btn" title="Back to GameHub">← Hub</a>
+        <a href="../index.html" class="hud-btn" title="Back to GameHub">←</a>
         <button id="btnPause" class="hud-btn" type="button" title="Settings &amp; Menu">⚙️</button>
       </div>
       <div class="hud-center">
-        <div class="hud-badges">
-          <span id="hudLevelBadge" class="badge-pill">LV. 1</span>
-          <span id="hudCoins" class="badge-pill">🪙 100</span>
-        </div>
+        <div id="hudLevelBadge" class="hud-level-title">LEVEL 1</div>
         <div class="timer-wrap">
           <div class="timer-bar-bg"><div id="hudTimerFill"></div></div>
           <span id="hudTimerText">01:30</span>
         </div>
       </div>
-      <button id="btnReplay" class="hud-btn" type="button" title="Restart Level">↻</button>
+      <div class="flex items-center gap-1.5">
+        <span id="hudCoins" class="coin-pill">🪙 120</span>
+        <button id="btnReplay" class="hud-btn" type="button" title="Restart Level">↻</button>
+      </div>
     </header>
 
     <main id="playfieldWrap">
@@ -235,22 +331,30 @@
 
     <footer id="boosterBar">
       <button id="btnUndo" class="booster-btn" type="button">
-        <span class="booster-icon">↩️</span>
+        <span class="booster-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </span>
         <span class="booster-label">Undo</span>
         <span id="countUndo" class="booster-count">5</span>
       </button>
       <button id="btnUnscrew" class="booster-btn" type="button">
-        <span class="booster-icon">🪛</span>
+        <span class="booster-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </span>
         <span class="booster-label">Unscrew</span>
         <span id="countUnscrew" class="booster-count">3</span>
       </button>
       <button id="btnDrill" class="booster-btn" type="button">
-        <span class="booster-icon">🔩</span>
+        <span class="booster-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </span>
         <span class="booster-label">Drill</span>
         <span id="countDrill" class="booster-count">2</span>
       </button>
       <button id="btnHammer" class="booster-btn" type="button">
-        <span class="booster-icon">🔨</span>
+        <span class="booster-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fca5a5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12l-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15L22 10.64"/><path d="M20.91 11.7l-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>
+        </span>
         <span class="booster-label">Hammer</span>
         <span id="countHammer" class="booster-count">2</span>
       </button>
@@ -260,14 +364,14 @@
   <!-- Main Menu Modal -->
   <div id="menuModal" class="modal-backdrop open">
     <div class="modal-card">
-      <div style="font-size: 38px; line-height: 1;">🔩🪵</div>
-      <h1 style="margin:0; font-size:22px; font-weight:900; letter-spacing:0.3px;">WOOD NUTS &amp; BOLTS</h1>
-      <p style="margin:0; font-size:13px; color:var(--text-muted);">Unscrew the bolts, drop every wooden plank!</p>
-      <div class="badge-pill" style="align-self:center; font-size:13px;">🪙 <span id="menuCoins">100</span> Coins</div>
+      <div class="modal-ribbon">WOOD NUTS &amp; BOLTS</div>
+      <div style="font-size: 42px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));">🔩🪵</div>
+      <p style="margin:0; font-size:13px; color:var(--text-muted); font-weight:700;">Unscrew the bolts &amp; drop every wooden plank!</p>
+      <div class="coin-pill" style="align-self:center; font-size:14px; height:36px; padding:0 16px;">🪙 <span id="menuCoins">120</span> Coins</div>
       <button id="btnPlayCurrent" class="primary-btn" type="button">PLAY - LEVEL 1</button>
       <div class="grid grid-cols-2 gap-2">
         <button id="btnOpenLevels" class="secondary-btn" type="button">📋 Levels</button>
-        <button id="btnOpenSettings" class="secondary-btn" type="button">⚙️ Settings &amp; Skins</button>
+        <button id="btnOpenSettings" class="secondary-btn" type="button">⚙️ Settings</button>
       </div>
       <a href="../index.html" class="secondary-btn" style="text-decoration:none; display:block;">← Back to GameHub</a>
     </div>
@@ -276,8 +380,8 @@
   <!-- Level Select Modal -->
   <div id="levelsModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="flex items-center justify-between">
-        <h2 style="margin:0; font-size:18px; font-weight:900;">SELECT LEVEL</h2>
+      <div class="flex items-center justify-between gap-2">
+        <div class="modal-ribbon" style="flex:1; font-size:16px; padding:6px 12px;">SELECT LEVEL</div>
         <button id="btnCloseLevels" class="hud-btn" type="button">✕</button>
       </div>
       <div id="levelsGrid" class="levels-grid"></div>
@@ -287,11 +391,11 @@
   <!-- Win Modal -->
   <div id="winModal" class="modal-backdrop">
     <div class="modal-card">
-      <div style="font-size:40px;">🎉</div>
-      <h2 style="margin:0; font-size:22px; font-weight:900; color:#4ade80;">LEVEL COMPLETE!</h2>
-      <div class="flex justify-center gap-4" style="font-size:14px; font-weight:700;">
-        <span>⏱️ <span id="winTime">00:00</span></span>
-        <span>🪙 +<span id="winCoins">25</span></span>
+      <div class="modal-ribbon">LEVEL COMPLETE!</div>
+      <div style="font-size:44px; line-height:1;">🏆</div>
+      <div class="flex justify-center gap-3">
+        <span class="coin-pill" style="border-color:rgba(255,255,255,0.2); color:#fff;">⏱️ <span id="winTime">00:00</span></span>
+        <span class="coin-pill">🪙 +<span id="winCoins">20</span></span>
       </div>
       <button id="btnNextLevel" class="primary-btn" type="button">NEXT LEVEL →</button>
       <div class="grid grid-cols-2 gap-2">
@@ -304,13 +408,13 @@
   <!-- Lose Modal -->
   <div id="loseModal" class="modal-backdrop">
     <div class="modal-card">
-      <div style="font-size:40px;">💥</div>
-      <h2 style="margin:0; font-size:22px; font-weight:900; color:#f87171;">LEVEL FAILED</h2>
-      <p id="loseReason" style="margin:0; font-size:14px; color:var(--text-muted);">Out of time!</p>
-      <button id="btnContinueTime" class="primary-btn" type="button">⏱️ Continue +30s (30 🪙)</button>
+      <div class="modal-ribbon" style="background:linear-gradient(180deg,#f87171,#dc2626); border-color:#fecaca; color:#fff;">LEVEL FAILED</div>
+      <div style="font-size:42px; line-height:1;">💥</div>
+      <p id="loseReason" style="margin:0; font-size:14px; color:var(--text-muted); font-weight:700;">Out of time!</p>
+      <button id="btnContinueTime" class="amber-btn" type="button">⏱️ Continue +30s (30 🪙)</button>
       <button id="btnContinueHole" class="secondary-btn" type="button">🔩 Continue +1 Hole (40 🪙)</button>
       <div class="grid grid-cols-2 gap-2">
-        <button id="btnLoseRetry" class="secondary-btn" type="button">↻ Retry</button>
+        <button id="btnLoseRetry" class="primary-btn" type="button" style="font-size:14px; padding:10px;">↻ Retry</button>
         <button id="btnLoseMenu" class="secondary-btn" type="button">🏠 Menu</button>
       </div>
     </div>
@@ -319,8 +423,8 @@
   <!-- Settings Modal -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="flex items-center justify-between">
-        <h2 style="margin:0; font-size:18px; font-weight:900;">SETTINGS &amp; SKINS</h2>
+      <div class="flex items-center justify-between gap-2">
+        <div class="modal-ribbon" style="flex:1; font-size:16px; padding:6px 12px;">SETTINGS &amp; SKINS</div>
         <button id="btnCloseSettings" class="hud-btn" type="button">✕</button>
       </div>
       <div class="setting-row">
@@ -335,7 +439,7 @@
         <span>📳 Haptic Vibration</span>
         <button id="toggleHaptic" class="hud-btn" type="button">ON</button>
       </div>
-      <div style="text-align:left; font-size:13px; font-weight:800;">🎨 Board Skin</div>
+      <div style="text-align:left; font-size:13px; font-weight:900; color:#fde68a;">🎨 Board Skin</div>
       <div class="skin-group">
         <button id="skinOak" class="skin-btn active" type="button">Oak</button>
         <button id="skinWalnut" class="skin-btn" type="button">Walnut</button>
@@ -864,6 +968,11 @@
     let boardHoles = []; // { id, x, y, bolt: null | { id, type, freezeCount, bombMoves, anim... }, lockedHole: bool, ripple: 0 }
     let planks = [];     // { id, shape, layer, color, body, holes:[{lx,ly}], drawFn, hasKey, removed }
     let constraints = [];
+    let pinBodies = [];
+    let pinnedPinPairs = new Set();
+    const PIN_CAT = 1 << 5;
+    const ALL_LAYERS_MASK = 0x1F;
+    const PIN_RADIUS = 8.5;
     let undoStack = [];
     let particles = [];
     let selectedHoleId = null;
@@ -878,7 +987,7 @@
     // --- Plank Geometry & Compound Bodies ---
     function createPlankEntity(def) {
       const layer = def.layer % 5;
-      const filter = { category: 1 << layer, mask: 1 << layer, group: 0 };
+      const filter = { category: 1 << layer, mask: (1 << layer) | PIN_CAT, group: 0 };
       const opts = { friction: 0.3, restitution: 0.12, frictionAir: 0.015, density: 0.002, collisionFilter: filter };
 
       let parts = [];
@@ -1030,9 +1139,18 @@
 
     function rebuildConstraints() {
       for (const c of constraints) Composite.remove(engine.world, c);
+      for (const pb of pinBodies) Composite.remove(engine.world, pb);
       constraints = [];
+      pinBodies = [];
+      pinnedPinPairs.clear();
       for (const bh of boardHoles) {
         if (!bh.bolt) continue;
+        const pinBody = Bodies.circle(bh.x, bh.y, PIN_RADIUS, {
+          isStatic: true, friction: 0.35, restitution: 0.15,
+          collisionFilter: { category: PIN_CAT, mask: ALL_LAYERS_MASK, group: 0 }
+        });
+        pinBodies.push(pinBody);
+        Composite.add(engine.world, pinBody);
         for (const p of planks) {
           if (p.removed) continue;
           for (const ph of p.holes) {
@@ -1048,6 +1166,7 @@
               });
               constraints.push(c);
               Composite.add(engine.world, c);
+              pinnedPinPairs.add(p.body.id + ':' + pinBody.id);
               break;
             }
           }
@@ -1167,9 +1286,23 @@
 
       if (engine) { World.clear(engine.world, false); Engine.clear(engine); }
       engine = Engine.create({ gravity: { x: 0, y: 1.15 } });
+      pinBodies = [];
+      pinnedPinPairs.clear();
+
+      function filterPinCollisions(ev) {
+        for (const pair of ev.pairs) {
+          const rA = pair.bodyA.parent || pair.bodyA;
+          const rB = pair.bodyB.parent || pair.bodyB;
+          if (pinnedPinPairs.has(rA.id + ':' + rB.id) || pinnedPinPairs.has(rB.id + ':' + rA.id)) {
+            pair.isActive = false;
+          }
+        }
+      }
 
       Events.on(engine, 'collisionStart', (ev) => {
+        filterPinCollisions(ev);
         for (const pair of ev.pairs) {
+          if (!pair.isActive) continue;
           const speed = Math.hypot(
             pair.bodyA.velocity.x - pair.bodyB.velocity.x,
             pair.bodyA.velocity.y - pair.bodyB.velocity.y
@@ -1177,6 +1310,7 @@
           if (speed > 1.2) AudioSys.playWoodClack(speed);
         }
       });
+      Events.on(engine, 'collisionActive', filterPinCollisions);
 
       boardHoles = lv.boardHoles.map(h => ({
         id: h.id, x: h.x, y: h.y, lockedHole: Boolean(h.lockedHole), bolt: null, ripple: 0
@@ -1445,20 +1579,36 @@
       ctx.textAlign = 'center';
       ctx.fillText('DROP ZONE', BOARD_W / 2, 515);
 
-      // Wooden Board Frame
+      // Wooden Board Frame (3D beveled + corner rivets)
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.45)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 6;
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
       ctx.fillStyle = skin.boardBg;
       roundRectPath(ctx, 20, 26, BOARD_W - 40, 416, 18);
       ctx.fill();
       ctx.restore();
 
       ctx.strokeStyle = skin.boardBorder;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       roundRectPath(ctx, 20, 26, BOARD_W - 40, 416, 18);
       ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, 23, 29, BOARD_W - 46, 410, 15);
+      ctx.stroke();
+
+      // Corner rivets
+      [[34, 40], [BOARD_W - 34, 40], [34, 428], [BOARD_W - 34, 428]].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
 
       // Subtle wood grain on board
       ctx.save();
@@ -1677,7 +1827,8 @@
       lastTickMs = now;
 
       if (gameState === 'playing' && engine) {
-        Engine.update(engine, 1000 / 60);
+        Engine.update(engine, 1000 / 120);
+        Engine.update(engine, 1000 / 120);
 
         timerAcc += dt;
         if (timerAcc >= 1) {
@@ -1761,7 +1912,7 @@
 
     function updateHudUI() {
       const lv = LEVELS[currentLevelIdx];
-      document.getElementById('hudLevelBadge').textContent = 'LV. ' + lv.id;
+      document.getElementById('hudLevelBadge').textContent = 'LEVEL ' + lv.id;
       document.getElementById('hudCoins').textContent = '🪙 ' + saveData.coins;
       updateTimerUI();
     }
