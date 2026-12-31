@@ -29,14 +29,25 @@
   const SKINS = [
     { id: 'ruby-red', name: 'Ruby Red', category: 'neon', price: 0, unlockType: 'free', unlockReq: 0, unlockText: 'Miễn phí', coreColor: '#120308', rimColor: '#ff2e55', glowColor: '#ff5c7c', accentColor: '#ff9eb1', style: 'neon' },
     { id: 'cyan-pulse', name: 'Cyan Pulse', category: 'neon', price: 150, unlockType: 'coins', unlockReq: 150, unlockText: '150 Xu', coreColor: '#02131c', rimColor: '#00e5ff', glowColor: '#4df3ff', accentColor: '#b3fcff', style: 'pulse' },
+    { id: 'emerald-pulse', name: 'Xanh Ngọc', category: 'neon', price: 180, unlockType: 'coins', unlockReq: 180, unlockText: '180 Xu', coreColor: '#021a10', rimColor: '#10b981', glowColor: '#34d399', accentColor: '#a7f3d0', style: 'neon' },
     { id: 'void-purple', name: 'Void Purple', category: 'neon', price: 250, unlockType: 'coins', unlockReq: 250, unlockText: '250 Xu', coreColor: '#0c031a', rimColor: '#a855f7', glowColor: '#c084fc', accentColor: '#e9d5ff', style: 'vortex' },
     { id: 'solar-gold', name: 'Solar Gold', category: 'neon', price: 300, unlockType: 'coins', unlockReq: 300, unlockText: '300 Xu', coreColor: '#1a1002', rimColor: '#facc15', glowColor: '#fde047', accentColor: '#fef08a', style: 'solar' },
+    { id: 'cat-neko', name: 'Mèo Cam Neko', category: 'animal', price: 0, unlockType: 'free', unlockReq: 0, unlockText: 'Miễn phí', coreColor: '#1a0a02', rimColor: '#f97316', glowColor: '#fb923c', accentColor: '#fda4af', style: 'cat' },
+    { id: 'shiba-dog', name: 'Chó Shiba', category: 'animal', price: 200, unlockType: 'coins', unlockReq: 200, unlockText: '200 Xu', coreColor: '#1a1004', rimColor: '#d97706', glowColor: '#fde68a', accentColor: '#fef3c7', style: 'shiba' },
+    { id: 'frog-king', name: 'Ếch Xanh', category: 'animal', price: 250, unlockType: 'coins', unlockReq: 250, unlockText: '250 Xu', coreColor: '#051a08', rimColor: '#22c55e', glowColor: '#86efac', accentColor: '#fb7185', style: 'frog' },
+    { id: 'panda-cute', name: 'Gấu Trúc Panda', category: 'animal', price: 350, unlockType: 'coins', unlockReq: 350, unlockText: '350 Xu', coreColor: '#09090b', rimColor: '#f8fafc', glowColor: '#cbd5e1', accentColor: '#18181b', style: 'panda' },
+    { id: 'bunny-pink', name: 'Thỏ Hồng', category: 'animal', price: 400, unlockType: 'coins', unlockReq: 400, unlockText: '400 Xu', coreColor: '#1a0512', rimColor: '#f472b6', glowColor: '#fbcfe8', accentColor: '#ffffff', style: 'bunny' },
+    { id: 'shark-jaws', name: 'Cá Mập Trắng', category: 'animal', price: 500, unlockType: 'coins', unlockReq: 500, unlockText: '500 Xu', coreColor: '#04121f', rimColor: '#3b82f6', glowColor: '#93c5fd', accentColor: '#f8fafc', style: 'shark' },
+    { id: 'lion-mane', name: 'Sư Tử Vàng', category: 'animal', price: 650, unlockType: 'coins', unlockReq: 650, unlockText: '650 Xu', coreColor: '#1c0f02', rimColor: '#f59e0b', glowColor: '#fcd34d', accentColor: '#b45309', style: 'lion' },
+    { id: 'dragon-fire', name: 'Rồng Lửa', category: 'animal', price: 900, unlockType: 'coins', unlockReq: 900, unlockText: '900 Xu', coreColor: '#190303', rimColor: '#dc2626', glowColor: '#f97316', accentColor: '#facc15', style: 'dragon' },
     { id: 'accretion-blackhole', name: 'Accretion Blackhole', category: 'scifi', price: 500, unlockType: 'coins', unlockReq: 500, unlockText: '500 Xu', coreColor: '#000000', rimColor: '#ff7b00', glowColor: '#ffb703', accentColor: '#ffffff', style: 'blackhole' },
+    { id: 'cyber-matrix', name: 'Ma Trận Cyber', category: 'scifi', price: 600, unlockType: 'coins', unlockReq: 600, unlockText: '600 Xu', coreColor: '#021406', rimColor: '#22c55e', glowColor: '#4ade80', accentColor: '#bbf7d0', style: 'portal' },
     { id: 'quantum-portal', name: 'Quantum Portal', category: 'scifi', price: 750, unlockType: 'coins', unlockReq: 750, unlockText: '750 Xu', coreColor: '#021614', rimColor: '#14f195', glowColor: '#00d2ff', accentColor: '#9945ff', style: 'portal' },
     { id: 'nebula-galaxy', name: 'Nebula Galaxy', category: 'scifi', price: 1000, unlockType: 'coins', unlockReq: 1000, unlockText: '1000 Xu', coreColor: '#09031f', rimColor: '#ec4899', glowColor: '#6366f1', accentColor: '#38bdf8', style: 'galaxy' },
     { id: 'magma-rift', name: 'Magma Rift', category: 'elemental', price: 1500, unlockType: 'coins', unlockReq: 1500, unlockText: '1500 Xu', coreColor: '#1a0500', rimColor: '#ff4500', glowColor: '#ff8c00', accentColor: '#ffe066', style: 'magma' },
     { id: 'frost-core', name: 'Frost Core', category: 'elemental', price: 0, unlockType: 'wins', unlockReq: 3, unlockText: 'Thắng 3 trận', coreColor: '#031524', rimColor: '#38bdf8', glowColor: '#bae6fd', accentColor: '#ffffff', style: 'frost' },
     { id: 'storm-bolt', name: 'Storm Bolt', category: 'elemental', price: 1500, unlockType: 'coins', unlockReq: 1500, unlockText: '1500 Xu', coreColor: '#080b1f', rimColor: '#60a5fa', glowColor: '#facc15', accentColor: '#e0f2fe', style: 'storm' },
+    { id: 'pizza-cheese', name: 'Pizza Phô Mai', category: 'fun', price: 450, unlockType: 'coins', unlockReq: 450, unlockText: '450 Xu', coreColor: '#1f0e03', rimColor: '#eab308', glowColor: '#fde047', accentColor: '#ef4444', style: 'pizza' },
     { id: 'monster-jaws', name: 'Monster Jaws', category: 'fun', price: 0, unlockType: 'cars', unlockReq: 100, unlockText: 'Nuốt 100 xe', coreColor: '#1c040b', rimColor: '#ef4444', glowColor: '#f43f5e', accentColor: '#fffbeb', style: 'jaws' },
     { id: 'glazed-donut', name: 'Glazed Donut', category: 'fun', price: 600, unlockType: 'coins', unlockReq: 600, unlockText: '600 Xu', coreColor: '#26140c', rimColor: '#f472b6', glowColor: '#fbcfe8', accentColor: '#fde047', style: 'donut' },
     { id: 'royal-gold', name: 'Royal Gold', category: 'fun', price: 0, unlockType: 'royale_win', unlockReq: 1, unlockText: 'Thắng 1 trận Sinh Tồn', coreColor: '#1c1203', rimColor: '#f59e0b', glowColor: '#fef08a', accentColor: '#ef4444', style: 'royal' }
@@ -49,7 +60,7 @@
 
   const DEFAULT_SAVE = {
     coins: 0, bestScore: 0, wins: 0, totalEaten: 0, carsEaten: 0, royaleWins: 0,
-    unlockedSkins: ['ruby-red'], selectedSkin: 'ruby-red', playerName: 'Player', sound: true, vibrate: true
+    unlockedSkins: ['ruby-red', 'cat-neko'], selectedSkin: 'ruby-red', playerName: 'Player', sound: true, vibrate: true
   };
 
   function getSkinById(id) { return SKINS.find((s) => s.id === id) || SKINS[0]; }
@@ -77,12 +88,13 @@
         const raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
         const data = Object.assign({}, DEFAULT_SAVE, parsed);
-        if (!Array.isArray(data.unlockedSkins) || !data.unlockedSkins.length) data.unlockedSkins = ['ruby-red'];
+        if (!Array.isArray(data.unlockedSkins) || !data.unlockedSkins.length) data.unlockedSkins = ['ruby-red', 'cat-neko'];
         if (!data.unlockedSkins.includes('ruby-red')) data.unlockedSkins.unshift('ruby-red');
+        if (!data.unlockedSkins.includes('cat-neko')) data.unlockedSkins.push('cat-neko');
         if (!data.unlockedSkins.includes(data.selectedSkin)) data.selectedSkin = 'ruby-red';
         return data;
       } catch (_) {
-        return Object.assign({}, DEFAULT_SAVE, { unlockedSkins: ['ruby-red'] });
+        return Object.assign({}, DEFAULT_SAVE, { unlockedSkins: ['ruby-red', 'cat-neko'] });
       }
     },
     save(data) {
@@ -141,7 +153,7 @@
   };
 
   VC.Config = {
-    WORLD_SIZE: 360, WORLD_HALF: 180, GRID_CELL_SIZE: 20,
+    WORLD_SIZE: 640, WORLD_HALF: 320, GRID_CELL_SIZE: 24,
     MODES, MAPS, LEVELS, SKINS, BOT_NAMES, Storage,
     getSkinById, getLevelForScore
   };

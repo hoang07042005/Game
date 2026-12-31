@@ -8,19 +8,19 @@
   let currentMap = 'city', currentMode = 'classic', currentSkin = 'ruby-red', playerName = 'Player';
   let rafId = 0, lastTs = 0, elapsed = 0;
   let matchTimer = 120, countdown = 0, lastCountdownInt = -1, lastUrgentSec = -1;
-  let respawnTimer = 0, lastRespawnInt = -1;
+  let respawnTimer = 0, lastRespawnInt = -1, replenishTimer = 20;
   let hudAccum = 0;
   let camX = 0, camZ = 0, camHeight = 36, shake = 0;
 
   // Battle Royale safe zone
-  const safeZone = { active: false, radius: 224, maxRadius: 224, minRadius: 14, mesh: null, wall: null };
+  const safeZone = { active: false, radius: 368, maxRadius: 368, minRadius: 16, mesh: null, wall: null };
 
   // Input state
   const keys = {};
   const pointer = { active: false, dx: 0, dz: 0 };
   const touchJoy = { active: false, id: null, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dz: 0 };
 
-  function getWorldHalf() { return (VC.Config && VC.Config.WORLD_HALF) || 200; }
+  function getWorldHalf() { return (VC.Config && VC.Config.WORLD_HALF) || 320; }
 
   function pickBotName(idx) {
     const names = (VC.Config && VC.Config.BOT_NAMES) || ['Vortex', 'Nova', 'Apex', 'Titan', 'Spark', 'Drift', 'Echo', 'Comet', 'Blitz', 'Orbit'];
@@ -28,7 +28,7 @@
   }
 
   function pickBotSkin(idx) {
-    const showcase = ['accretion-blackhole', 'quantum-portal', 'frost-core', 'monster-jaws', 'glazed-donut', 'royal-gold', 'magma-rift', 'storm-bolt', 'nebula-galaxy', 'cyan-pulse'];
+    const showcase = ['cat-neko', 'shiba-dog', 'frog-king', 'shark-jaws', 'dragon-fire', 'panda-cute', 'bunny-pink', 'lion-mane', 'pizza-cheese', 'accretion-blackhole', 'quantum-portal', 'monster-jaws'];
     if (idx < showcase.length) return showcase[idx];
     const skins = VC.Config && VC.Config.SKINS;
     if (Array.isArray(skins) && skins.length) return skins[idx % skins.length].id;
@@ -52,7 +52,7 @@
     disposeZone();
     const wh = getWorldHalf();
     safeZone.active = true;
-    safeZone.maxRadius = wh * 1.12;
+    safeZone.maxRadius = wh * 1.15;
     safeZone.radius = safeZone.maxRadius;
     safeZone.mesh = new THREE.Mesh(
       new THREE.RingGeometry(0.985, 1.015, 72),
@@ -83,10 +83,9 @@
   function spawnMenuBots() {
     clearHoles();
     disposeZone();
-    const wh = getWorldHalf();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const d = 45 + (i % 3) * 35;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const d = 55 + (i % 3) * 45;
       holes.push(new VC.Holes.HoleEntity(scene, {
         id: 'menu_bot_' + i, name: pickBotName(i), isPlayer: false, isBot: true,
         skinId: pickBotSkin(i), x: Math.cos(a) * d, z: Math.sin(a) * d, score: 15 + (i % 4) * 20
@@ -138,6 +137,7 @@
           p.state = 'FALLING';
           p.targetHole = hole;
           p.fallProgress = 0;
+          if (p.mesh) p.mesh.matrixAutoUpdate = true;
           if (typeof world.removeProp === 'function') world.removeProp(p);
           fallingProps.push(p);
         }
@@ -278,7 +278,8 @@
 
   function updateSafeZone(dt) {
     if (!safeZone.active) return;
-    safeZone.radius = Math.max(safeZone.minRadius, safeZone.radius - dt * 1.9);
+    const shrinkSpd = Math.max(1.9, getWorldHalf() / 115);
+    safeZone.radius = Math.max(safeZone.minRadius, safeZone.radius - dt * shrinkSpd);
     if (safeZone.mesh) safeZone.mesh.scale.setScalar(safeZone.radius);
     if (safeZone.wall) safeZone.wall.scale.set(safeZone.radius, 1, safeZone.radius);
 
@@ -438,7 +439,7 @@
         holes[i].update(dt, elapsed);
       }
       updateFallingProps(dt);
-      if (world && typeof world.update === 'function') world.update(dt, 0, 0, 260);
+      if (world && typeof world.update === 'function') world.update(dt, 0, 0, 180);
     } else if (state === 'PLAYING' || state === 'RESPAWNING') {
       if (countdown > 0) {
         countdown -= dt;
@@ -464,6 +465,17 @@
           if (matchTimer <= 0) { matchTimer = 0; finishMatch(false); }
         } else {
           updateSafeZone(dt);
+        }
+
+        // 20-second periodic prop replenish wave
+        replenishTimer -= dt;
+        if (replenishTimer <= 0) {
+          replenishTimer = 20;
+          if (world && typeof world.spawnReplenishWave === 'function') {
+            world.spawnReplenishWave(100, holes);
+            emitFeedback({ type: 'replenish', text: '✨ Đồ vật mới xuất hiện!' });
+            if (VC.Audio) VC.Audio.playTick(false);
+          }
         }
 
         if (state === 'PLAYING') applyPlayerInput();
@@ -496,7 +508,7 @@
           }
         }
       }
-      if (world && typeof world.update === 'function') world.update(dt, camX, camZ, Math.max(130, camHeight * 2.6));
+      if (world && typeof world.update === 'function') world.update(dt, camX, camZ, camHeight * 1.9 + 55);
       hudAccum += dt;
       if (hudAccum >= 0.08 && callbacks.onHudUpdate) {
         hudAccum = 0;
@@ -636,9 +648,9 @@
       clearHoles();
       disposeZone();
       const wh = getWorldHalf();
-      const botCount = currentMode === 'solo' ? 0 : 9;
+      const botCount = currentMode === 'solo' ? 0 : 12;
       const total = botCount + 1;
-      const ringR = currentMode === 'solo' ? 0 : Math.min(wh - 38, 125);
+      const ringR = currentMode === 'solo' ? 0 : Math.min(wh - 50, wh * 0.62);
 
       for (let i = 0; i < total; i++) {
         const isP = i === 0;
@@ -649,7 +661,7 @@
           id: isP ? 'player' : 'bot_' + i,
           name: isP ? playerName : pickBotName(i - 1),
           isPlayer: isP, isBot: !isP,
-          skinId: isP ? currentSkin : pickBotSkin(i + 1),
+          skinId: isP ? currentSkin : pickBotSkin(i - 1),
           x: sx, z: sz, score: 0
         });
         holes.push(h);
@@ -657,6 +669,7 @@
       }
       if (currentMode === 'royale') initZone();
       matchTimer = (VC.Config && VC.Config.MODES && VC.Config.MODES[currentMode] && VC.Config.MODES[currentMode].duration) || 120;
+      replenishTimer = 20;
       countdown = 3.0; lastCountdownInt = -1; lastUrgentSec = -1;
       camX = player.x; camZ = player.z; camHeight = 32; shake = 0;
       emitState('PLAYING', { mode: currentMode, map: currentMap });

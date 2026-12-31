@@ -90,10 +90,13 @@
     .lb-row.pinned { margin-top: 3px; border-top: 1px dashed #cbd5e1; padding-top: 5px; }
     .lb-row:first-child .lb-rank { color: #d97706; }
 
+    .map-btn { padding: 6px 3px; }
+    .map-label { font-size: 11px; line-height: 1.15; white-space: nowrap; }
     .float-popup { position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%); font-family: var(--font-display); font-weight: 800; white-space: nowrap; pointer-events: none; animation: floatPop 1.05s cubic-bezier(.22,1,.36,1) forwards; text-shadow: 0 3px 0 rgba(0,0,0,0.25), 0 6px 14px rgba(0,0,0,0.25); }
     .float-popup.score { font-size: 1.35rem; color: #fef08a; }
     .float-popup.sizeup { font-size: 2.05rem; color: #4ade80; top: 38%; }
     .float-popup.kill { font-size: 1.9rem; color: #ff6b6b; top: 36%; }
+    .float-popup.replenish { font-size: 1.25rem; color: #67e8f9; top: 24%; }
     #countdown-banner { font-size: clamp(3.2rem, 8.5vw, 6rem); text-shadow: 0 5px 0 #0284c7, 0 10px 0 #1e3a8a, 0 18px 36px rgba(0,0,0,0.45); animation: countPop 0.55s cubic-bezier(.34,1.56,.64,1); }
     #countdown-banner.go { color: #fef08a; text-shadow: 0 5px 0 #d97706, 0 10px 0 #92400e, 0 18px 36px rgba(0,0,0,0.45); }
     #touch-joystick { width: 110px; height: 110px; margin-left: -55px; margin-top: -55px; border: 3px solid rgba(255,255,255,0.72); background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(56,189,248,0.12)); box-shadow: 0 0 24px rgba(0,184,255,0.35); }
@@ -122,6 +125,8 @@
       .arcade-card { border-radius: 15px; }
       .section-box { padding: 8px 10px; gap: 6px; }
       .choice-card { padding: 5px 8px; gap: 7px; border-radius: 11px; }
+      .map-btn { padding: 5px 2px; gap: 4px; }
+      .map-label { font-size: 10.5px; }
       .choice-icon, .map-swatch { width: 26px; height: 26px; font-size: 0.9rem; border-radius: 8px; }
       .choice-desc { display: none; }
       .game-logo { font-size: clamp(1.3rem, 3vw, 1.95rem); }
@@ -186,18 +191,18 @@
 
         <div class="arcade-card section-box p-3 flex flex-col gap-2">
           <div class="font-disp text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">🗺️ Bản Đồ 3D</div>
-          <div class="grid grid-cols-3 gap-2" id="map-list">
-            <button type="button" class="choice-card active flex flex-col items-center text-center py-2 px-2 gap-1 cursor-pointer" data-map="city">
+          <div class="grid grid-cols-3 gap-1" id="map-list">
+            <button type="button" class="choice-card map-btn active flex flex-col items-center text-center gap-1 cursor-pointer" data-map="city">
               <span class="map-swatch city inline-flex items-center justify-center text-sm">🏙️</span>
-              <span class="font-disp font-bold text-xs text-slate-800 truncate w-full">Thành Phố</span>
+              <span class="map-label font-disp font-bold text-slate-800">Thành Phố</span>
             </button>
-            <button type="button" class="choice-card flex flex-col items-center text-center py-2 px-2 gap-1 cursor-pointer" data-map="park">
+            <button type="button" class="choice-card map-btn flex flex-col items-center text-center gap-1 cursor-pointer" data-map="park">
               <span class="map-swatch park inline-flex items-center justify-center text-sm">🌳</span>
-              <span class="font-disp font-bold text-xs text-slate-800 truncate w-full">Công Viên</span>
+              <span class="map-label font-disp font-bold text-slate-800">Công Viên</span>
             </button>
-            <button type="button" class="choice-card flex flex-col items-center text-center py-2 px-2 gap-1 cursor-pointer" data-map="industrial">
+            <button type="button" class="choice-card map-btn flex flex-col items-center text-center gap-1 cursor-pointer" data-map="industrial">
               <span class="map-swatch industrial inline-flex items-center justify-center text-sm">🏭</span>
-              <span class="font-disp font-bold text-xs text-slate-800 truncate w-full">Khu CN</span>
+              <span class="map-label font-disp font-bold text-slate-800">Khu CN</span>
             </button>
           </div>
         </div>
@@ -229,7 +234,7 @@
       <div class="menu-col">
         <button type="button" class="btn-3d btn-shop w-full" id="btn-open-shop">
           <span>🎨 KHO SKIN</span>
-          <span class="bg-white/20 border border-white/30 px-2 py-1 rounded-full text-xs font-bold" id="skin-count-badge">1/13</span>
+          <span class="bg-white/20 border border-white/30 px-2 py-1 rounded-full text-xs font-bold" id="skin-count-badge">2/24</span>
         </button>
 
         <div class="arcade-card section-box p-3 flex flex-col gap-2">
@@ -269,6 +274,7 @@
 
       <div class="flex flex-wrap gap-2 shrink-0" id="shop-tabs">
         <button type="button" class="shop-tab active font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="neon">Cơ bản (Neon)</button>
+        <button type="button" class="shop-tab font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="animal">🐾 Động vật</button>
         <button type="button" class="shop-tab font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="scifi">Vũ trụ (Sci-Fi)</button>
         <button type="button" class="shop-tab font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="elemental">Nguyên tố</button>
         <button type="button" class="shop-tab font-disp font-bold text-xs px-3 py-2 rounded-full cursor-pointer" data-cat="fun">Vui nhộn</button>
@@ -429,7 +435,7 @@
     function syncMenuUI() {
       refreshSaveData();
       checkAutoUnlocks();
-      const totalSkins = getSkins().length || 13;
+      const totalSkins = getSkins().length || 24;
       $('coin-balance').textContent = (saveData.coins || 0).toLocaleString('vi-VN');
       $('shop-coin-balance').textContent = (saveData.coins || 0).toLocaleString('vi-VN');
       $('stat-best-score').textContent = (saveData.bestScore || 0).toLocaleString('vi-VN');
@@ -642,17 +648,38 @@
       if (state === 'MENU') syncMenuUI();
     }
 
-    // ==================== ORIENTATION LOCK & EVENT WIRING ====================
-    function tryLockLandscape() {
+    // ==================== FULLSCREEN, ORIENTATION LOCK & EVENT WIRING ====================
+    function tryEnterFullscreenAndLandscape() {
       try {
+        if (window.GameHubNative) {
+          if (typeof window.GameHubNative.setFullscreen === 'function') window.GameHubNative.setFullscreen(true);
+          if (typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('landscape');
+        }
+        const capSB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+        if (capSB && typeof capSB.hide === 'function') Promise.resolve(capSB.hide()).catch(() => {});
+        const root = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (typeof root.requestFullscreen === 'function') root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+          else if (typeof root.webkitRequestFullscreen === 'function') root.webkitRequestFullscreen();
+        }
         if (screen.orientation && typeof screen.orientation.lock === 'function') screen.orientation.lock('landscape').catch(() => {});
         const capSO = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation;
         if (capSO && typeof capSO.lock === 'function') Promise.resolve(capSO.lock({ orientation: 'landscape' })).catch(() => {});
       } catch (_) {}
     }
-    tryLockLandscape();
-    window.addEventListener('pointerdown', tryLockLandscape, { once: true, passive: true });
-    window.addEventListener('touchstart', tryLockLandscape, { once: true, passive: true });
+    function restoreNativeDisplay() {
+      try {
+        if (window.GameHubNative) {
+          if (typeof window.GameHubNative.setFullscreen === 'function') window.GameHubNative.setFullscreen(false);
+          if (typeof window.GameHubNative.setOrientation === 'function') window.GameHubNative.setOrientation('auto');
+        }
+      } catch (_) {}
+    }
+    tryEnterFullscreenAndLandscape();
+    window.addEventListener('pointerdown', tryEnterFullscreenAndLandscape, { once: true, passive: true });
+    window.addEventListener('touchstart', tryEnterFullscreenAndLandscape, { once: true, passive: true });
+    window.addEventListener('pagehide', restoreNativeDisplay);
+    $('btn-back-hub').addEventListener('click', restoreNativeDisplay);
 
     const toStageCoords = (cx, cy) => (window.innerHeight > window.innerWidth)
       ? { x: cy, y: window.innerWidth - cx }
@@ -710,7 +737,7 @@
     });
 
     const startGame = () => {
-      tryLockLandscape();
+      tryEnterFullscreenAndLandscape();
       refreshSaveData();
       preMatchBestScore = saveData.bestScore || 0;
       const name = $('player-name-input').value.trim() || 'Player';

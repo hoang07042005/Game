@@ -39,6 +39,15 @@
   function resolveStyle(s) {
     const st = (s.style || '').toLowerCase();
     const id = (s.id || '').toLowerCase();
+    if (st === 'cat' || id.includes('cat') || id.includes('neko')) return 'cat';
+    if (st === 'shiba' || id.includes('shiba')) return 'shiba';
+    if (st === 'frog' || id.includes('frog')) return 'frog';
+    if (st === 'panda' || id.includes('panda')) return 'panda';
+    if (st === 'bunny' || id.includes('bunny')) return 'bunny';
+    if (st === 'shark' || id.includes('shark')) return 'shark';
+    if (st === 'lion' || id.includes('lion')) return 'lion';
+    if (st === 'dragon' || id.includes('dragon')) return 'dragon';
+    if (st === 'pizza' || id.includes('pizza')) return 'pizza';
     if (st === 'blackhole' || id.includes('accretion')) return 'blackhole';
     if (st === 'portal' || id.includes('portal')) return 'portal';
     if (st === 'galaxy' || id.includes('nebula') || id.includes('galaxy')) return 'galaxy';
@@ -260,7 +269,186 @@
       this.fxNodes.halo = halo;
 
       // Layer 2: Skin-specific DISTINCT 3D silhouette
-      if (st === 'blackhole') {
+      if (st === 'cat') {
+        const furMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.55 });
+        const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.4 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.14, 10, 36), furMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; this.visualGroup.add(ring);
+        const earGeo = new THREE.ConeGeometry(0.26, 0.52, 4), inEarGeo = new THREE.ConeGeometry(0.14, 0.3, 4);
+        [-0.68, 0.68].forEach((ex) => {
+          const ear = new THREE.Mesh(earGeo, furMat);
+          ear.position.set(ex, 0.34, -0.96); ear.rotation.set(-0.55, 0, ex < 0 ? 0.38 : -0.38);
+          const inE = new THREE.Mesh(inEarGeo, pinkMat);
+          inE.position.set(ex, 0.34, -0.91); inE.rotation.copy(ear.rotation);
+          this.visualGroup.add(ear, inE);
+        });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 }), pupMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        [-0.36, 0.36].forEach((ox) => {
+          const e = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), eyeMat); e.position.set(ox, 0.28, -1.04);
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.08), pupMat); p.position.set(ox, 0.29, -1.16);
+          this.visualGroup.add(e, p);
+        });
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 3), pinkMat);
+        nose.position.set(0, 0.26, -1.14); nose.rotation.x = Math.PI / 2; this.visualGroup.add(nose);
+        const wMat = new THREE.MeshBasicMaterial({ color: 0xfff7ed }), wGeo = new THREE.BoxGeometry(0.46, 0.03, 0.03);
+        [-1, 1].forEach((side) => {
+          [-0.14, 0, 0.14].forEach((ang, idx) => {
+            const w = new THREE.Mesh(wGeo, wMat);
+            w.position.set(side * 1.24, 0.22, -0.3 + idx * 0.14); w.rotation.y = side * ang;
+            this.visualGroup.add(w);
+          });
+        });
+      } else if (st === 'shiba') {
+        const tanMat = new THREE.MeshStandardMaterial({ color: 0xea9a3d, roughness: 0.6 });
+        const creamMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.15, 10, 36), tanMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; this.visualGroup.add(ring);
+        const earGeo = new THREE.ConeGeometry(0.24, 0.44, 4);
+        [-0.7, 0.7].forEach((ex) => {
+          const ear = new THREE.Mesh(earGeo, tanMat);
+          ear.position.set(ex, 0.34, -0.94); ear.rotation.set(-0.45, 0, ex < 0 ? 0.42 : -0.42);
+          this.visualGroup.add(ear);
+        });
+        const chkGeo = new THREE.SphereGeometry(0.18, 10, 8), eyeGeo = new THREE.SphereGeometry(0.1, 10, 8);
+        const darkMat = new THREE.MeshBasicMaterial({ color: 0x1c1917 });
+        [-0.42, 0.42].forEach((ox) => {
+          const chk = new THREE.Mesh(chkGeo, creamMat); chk.position.set(ox * 1.35, 0.22, -0.95);
+          const eye = new THREE.Mesh(eyeGeo, darkMat); eye.position.set(ox, 0.29, -1.06);
+          this.visualGroup.add(chk, eye);
+        });
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), darkMat);
+        nose.position.set(0, 0.27, -1.14); this.visualGroup.add(nose);
+      } else if (st === 'frog') {
+        const frogMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.4 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.15, 10, 36), frogMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; this.visualGroup.add(ring);
+        const wMat = new THREE.MeshBasicMaterial({ color: 0xffffff }), bMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+        const blushMat = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
+        [-0.52, 0.52].forEach((ox) => {
+          const lid = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), frogMat); lid.position.set(ox, 0.34, -0.98);
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), wMat); eye.position.set(ox, 0.38, -1.06);
+          const pup = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), bMat); pup.position.set(ox, 0.4, -1.21);
+          const chk = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), blushMat); chk.position.set(ox * 1.45, 0.22, -0.82);
+          this.visualGroup.add(lid, eye, pup, chk);
+        });
+      } else if (st === 'panda') {
+        const wMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+        const bMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.65 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.15, 10, 36), wMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; this.visualGroup.add(ring);
+        [-0.72, 0.72].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), bMat);
+          ear.position.set(ex, 0.28, -0.96); this.visualGroup.add(ear);
+        });
+        [-0.38, 0.38].forEach((ox) => {
+          const patch = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), bMat);
+          patch.scale.set(1.1, 0.7, 1.3); patch.position.set(ox, 0.27, -1.02);
+          const pup = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), wMat);
+          pup.position.set(ox, 0.32, -1.16);
+          this.visualGroup.add(patch, pup);
+        });
+        const bamboo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.65, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.4 }));
+        bamboo.rotation.z = Math.PI / 2; bamboo.position.set(0.85, 0.24, 0.8); this.visualGroup.add(bamboo);
+      } else if (st === 'bunny') {
+        const bMat = new THREE.MeshStandardMaterial({ color: 0xfce7f3, roughness: 0.5 });
+        const pMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.4 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.14, 10, 36), bMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; this.visualGroup.add(ring);
+        const earGrp = new THREE.Group();
+        [-0.42, 0.42].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), bMat);
+          ear.scale.set(0.8, 2.5, 0.6); ear.position.set(ex, 0.52, -1.02); ear.rotation.set(-0.6, 0, ex < 0 ? 0.22 : -0.22);
+          const inE = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), pMat);
+          inE.scale.set(0.7, 2.0, 0.4); inE.position.set(ex, 0.52, -0.96); inE.rotation.copy(ear.rotation);
+          earGrp.add(ear, inE);
+        });
+        this.visualGroup.add(earGrp);
+        this.fxNodes.ears = earGrp;
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+        [-0.36, 0.36].forEach((ox) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), eyeMat); eye.position.set(ox, 0.28, -1.06);
+          this.visualGroup.add(eye);
+        });
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), pMat); nose.position.set(0, 0.26, -1.14); this.visualGroup.add(nose);
+      } else if (st === 'shark') {
+        const sMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.25 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.14, 10, 36), sMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; this.visualGroup.add(ring);
+        const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.72, 4), sMat);
+        dorsal.position.set(0, 0.46, -1.06); dorsal.rotation.x = -0.35; this.visualGroup.add(dorsal);
+        [-1.22, 1.22].forEach((fx) => {
+          const fin = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.52, 4), sMat);
+          fin.position.set(fx, 0.22, 0.08); fin.rotation.z = fx < 0 ? 1.15 : -1.15;
+          this.visualGroup.add(fin);
+        });
+        const teethGrp = new THREE.Group(), tMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 }), tGeo = new THREE.ConeGeometry(0.11, 0.32, 4);
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          const t = new THREE.Mesh(tGeo, tMat); t.position.set(Math.cos(a) * 0.94, 0.18, Math.sin(a) * 0.94);
+          t.lookAt(0, 0.14, 0); t.rotateX(Math.PI / 2); teethGrp.add(t);
+        }
+        this.visualGroup.add(teethGrp);
+        this.fxNodes.jaws = teethGrp;
+      } else if (st === 'lion') {
+        const faceMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.55 });
+        const maneMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.7 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.13, 10, 36), faceMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.16; this.visualGroup.add(ring);
+        const maneGrp = new THREE.Group(), pGeo = new THREE.ConeGeometry(0.22, 0.44, 5);
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 14) * Math.PI * 2;
+          const m = new THREE.Mesh(pGeo, maneMat);
+          m.position.set(Math.cos(a) * 1.24, 0.18, Math.sin(a) * 1.24);
+          m.rotation.z = -Math.PI / 2; m.rotation.y = -a;
+          maneGrp.add(m);
+        }
+        this.visualGroup.add(maneGrp);
+        this.fxNodes.orbitGroup = maneGrp;
+        [-0.62, 0.62].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), faceMat);
+          ear.position.set(ex, 0.32, -0.95); this.visualGroup.add(ear);
+        });
+      } else if (st === 'dragon') {
+        const scMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.4, roughness: 0.35 });
+        const hornMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.7 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.15, 10, 28), scMat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; this.visualGroup.add(ring);
+        [-0.56, 0.56].forEach((hx) => {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.68, 6), hornMat);
+          horn.position.set(hx, 0.44, -1.04); horn.rotation.set(-0.65, 0, hx < 0 ? 0.35 : -0.35);
+          this.visualGroup.add(horn);
+        });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        [-0.36, 0.36].forEach((ox) => {
+          const e = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), eyeMat); e.position.set(ox, 0.3, -1.08);
+          this.visualGroup.add(e);
+        });
+        const embGrp = new THREE.Group(), eGeo = new THREE.BoxGeometry(0.1, 0.1, 0.1), eMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          const m = new THREE.Mesh(eGeo, eMat); m.position.set(Math.cos(a) * 1.12, 0.22, Math.sin(a) * 1.12);
+          m.userData = { phase: i * 0.6 }; embGrp.add(m);
+        }
+        this.visualGroup.add(embGrp);
+        this.fxNodes.embers = embGrp;
+      } else if (st === 'pizza') {
+        const crust = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.18, 12, 36), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.72 }));
+        crust.rotation.x = Math.PI / 2; crust.position.y = 0.16; this.visualGroup.add(crust);
+        const cheese = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.12, 10, 36), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 }));
+        cheese.rotation.x = Math.PI / 2; cheese.position.y = 0.2; this.visualGroup.add(cheese);
+        const topGrp = new THREE.Group(), pepGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.05, 10);
+        const pepMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+        const basMat = new THREE.MeshBasicMaterial({ color: 0x16a34a }), basGeo = new THREE.BoxGeometry(0.14, 0.04, 0.08);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const pep = new THREE.Mesh(pepGeo, pepMat); pep.position.set(Math.cos(a) * 1.0, 0.31, Math.sin(a) * 1.0); topGrp.add(pep);
+          if (i % 2 === 0) {
+            const b = new THREE.Mesh(basGeo, basMat); b.position.set(Math.cos(a + 0.38) * 1.02, 0.31, Math.sin(a + 0.38) * 1.02); b.rotation.y = a; topGrp.add(b);
+          }
+        }
+        this.visualGroup.add(topGrp);
+        this.fxNodes.orbitGroup = topGrp;
+      } else if (st === 'blackhole') {
         const photon = new THREE.Mesh(
           new THREE.TorusGeometry(1.01, 0.065, 10, 44),
           new THREE.MeshBasicMaterial({ color: 0xfff3c4 })
@@ -746,6 +934,10 @@
           this.fxNodes.jaws.scale.set(chomp, 1, chomp);
           this.fxNodes.jaws.rotation.y += dt * 0.7;
         }
+        if (this.fxNodes.ears) {
+          this.fxNodes.ears.position.y = Math.abs(Math.sin(time * 6.0)) * 0.12;
+          this.fxNodes.ears.rotation.z = Math.sin(time * 4.5) * 0.08;
+        }
         if (this.fxNodes.embers) {
           this.fxNodes.embers.rotation.y += dt * 1.1;
           this.fxNodes.embers.children.forEach((m) => { m.position.y = 0.16 + ((time * 1.4 + m.userData.phase) % 0.65); });
@@ -870,7 +1062,108 @@
     if (st === 'portal') { drawPoly(ctx, 6, r * 0.96, Math.PI / 6); ctx.fill(); }
     else { ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.fill(); }
 
-    if (st === 'blackhole') {
+    if (st === 'cat') {
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = Math.max(3.5, r * 0.24);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      [-1, 1].forEach((side) => {
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.moveTo(side * r * 0.32, -r * 0.92); ctx.lineTo(side * r * 0.96, -r * 1.38); ctx.lineTo(side * r * 0.96, -r * 0.45); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath(); ctx.moveTo(side * r * 0.46, -r * 0.88); ctx.lineTo(side * r * 0.84, -r * 1.18); ctx.lineTo(side * r * 0.84, -r * 0.58); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(side * r * 0.38, -r * 0.96, r * 0.16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111111'; ctx.fillRect(side * r * 0.38 - r * 0.03, -r * 1.08, r * 0.06, r * 0.24);
+        ctx.strokeStyle = '#fff7ed'; ctx.lineWidth = 1.5;
+        [-0.2, 0, 0.2].forEach((dy) => { ctx.beginPath(); ctx.moveTo(side * r * 0.95, dy * r); ctx.lineTo(side * r * 1.42, (dy - 0.08) * r); ctx.stroke(); });
+      });
+      ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(0, -r * 0.78, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    } else if (st === 'shiba') {
+      ctx.strokeStyle = '#ea9a3d'; ctx.lineWidth = Math.max(3.5, r * 0.24);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      [-1, 1].forEach((side) => {
+        ctx.fillStyle = '#ea9a3d';
+        ctx.beginPath(); ctx.moveTo(side * r * 0.34, -r * 0.9); ctx.lineTo(side * r * 0.94, -r * 1.32); ctx.lineTo(side * r * 0.96, -r * 0.48); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(side * r * 0.78, -r * 0.62, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(side * r * 0.38, -r * 0.94, r * 0.11, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(0, -r * 0.78, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    } else if (st === 'frog') {
+      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = Math.max(3.5, r * 0.24);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      [-0.5, 0.5].forEach((ox) => {
+        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(ox * r, -r * 1.02, r * 0.34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ox * r, -r * 1.04, r * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ox * r, -r * 1.06, r * 0.12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(ox * 1.55 * r, -r * 0.62, r * 0.14, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (st === 'panda') {
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = Math.max(3.5, r * 0.24);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      [-0.72, 0.72].forEach((ex) => {
+        ctx.fillStyle = '#18181b'; ctx.beginPath(); ctx.arc(ex * r, -r * 0.96, r * 0.3, 0, Math.PI * 2); ctx.fill();
+      });
+      [-0.38, 0.38].forEach((ox) => {
+        ctx.fillStyle = '#18181b'; ctx.beginPath(); ctx.ellipse(ox * r, -r * 0.96, r * 0.22, r * 0.16, ox * 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ox * r, -r * 0.98, r * 0.08, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (st === 'bunny') {
+      ctx.strokeStyle = '#fce7f3'; ctx.lineWidth = Math.max(3.5, r * 0.24);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      const bounce = Math.abs(Math.sin(t * 5)) * r * 0.1;
+      [-0.4, 0.4].forEach((ex) => {
+        ctx.save(); ctx.translate(ex * r, -r * 1.15 - bounce); ctx.rotate(ex * 0.25);
+        ctx.fillStyle = '#fce7f3'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.2, r * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.1, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      [-0.34, 0.34].forEach((ox) => { ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(ox * r, -r * 0.94, r * 0.1, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(0, -r * 0.78, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    } else if (st === 'shark') {
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(3.5, r * 0.24);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath(); ctx.moveTo(-r * 0.26, -r * 0.98); ctx.lineTo(0, -r * 1.56); ctx.lineTo(r * 0.28, -r * 0.98); ctx.closePath(); ctx.fill();
+      [-1, 1].forEach((side) => {
+        ctx.beginPath(); ctx.moveTo(side * r * 0.96, -r * 0.18); ctx.lineTo(side * r * 1.46, r * 0.18); ctx.lineTo(side * r * 0.96, r * 0.32); ctx.closePath(); ctx.fill();
+      });
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate((Math.PI * 2) / 8);
+        ctx.beginPath(); ctx.moveTo(r * 0.95, -r * 0.14); ctx.lineTo(r * 0.64, 0); ctx.lineTo(r * 0.95, r * 0.14); ctx.closePath(); ctx.fill();
+      }
+    } else if (st === 'lion') {
+      ctx.save(); ctx.rotate(t * 0.6);
+      ctx.fillStyle = '#c2410c';
+      for (let i = 0; i < 14; i++) {
+        ctx.rotate((Math.PI * 2) / 14);
+        ctx.beginPath(); ctx.moveTo(r * 0.92, -r * 0.18); ctx.lineTo(r * 1.42, 0); ctx.lineTo(r * 0.92, r * 0.18); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(3.5, r * 0.22);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      [-0.58, 0.58].forEach((ex) => { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(ex * r, -r * 0.96, r * 0.22, 0, Math.PI * 2); ctx.fill(); });
+    } else if (st === 'dragon') {
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(3.5, r * 0.24);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      [-1, 1].forEach((side) => {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.moveTo(side * r * 0.34, -r * 0.95); ctx.lineTo(side * r * 0.84, -r * 1.52); ctx.lineTo(side * r * 0.72, -r * 0.78); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(side * r * 0.36, -r * 0.96, r * 0.14, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (st === 'pizza') {
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = Math.max(5, r * 0.34);
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3.5, r * 0.2);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.stroke();
+      ctx.save(); ctx.rotate(t * 0.6);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98, r * 0.14, 0, Math.PI * 2); ctx.fill();
+        if (i % 2 === 0) {
+          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(Math.cos(a + 0.38) * r * 1.0, Math.sin(a + 0.38) * r * 1.0, r * 0.08, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    } else if (st === 'blackhole') {
       // Tilted glowing accretion disk + white-gold photon ring
       ctx.save();
       ctx.rotate(-0.35);

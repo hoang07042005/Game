@@ -2,7 +2,7 @@
   'use strict';
   const VC = (global.VortexCity = global.VortexCity || {});
 
-  const ROAD_POSITIONS = [-108, -36, 36, 108];
+  const ROAD_POSITIONS = [-220, -132, -44, 44, 132, 220];
   const ROAD_WIDTH = 13;
   const SIDEWALK_WIDTH = 3.5;
   const HALF_CORRIDOR = ROAD_WIDTH * 0.5 + SIDEWALK_WIDTH; // 10
@@ -33,16 +33,16 @@
 
   class WorldManager {
     constructor(scene, mapId) {
-      const cfg = VC.Config || { WORLD_SIZE: 360, WORLD_HALF: 180, GRID_CELL_SIZE: 20, MAPS: {} };
+      const cfg = VC.Config || { WORLD_SIZE: 640, WORLD_HALF: 320, GRID_CELL_SIZE: 24, MAPS: {} };
       this.scene = scene;
       this.mapId = cfg.MAPS && cfg.MAPS[mapId] ? mapId : 'city';
       this.mapCfg = (cfg.MAPS && cfg.MAPS[this.mapId]) || {
         sky: 0x74c7ff, fog: 0xaad8ff, fogNear: 95, fogFar: 285, ground: 0x66bb6a,
         road: 0x3b404c, sidewalk: 0xd8dce3, grass: 0x57b85c, sunColor: 0xfff7e6, sunIntensity: 1.05, hemiSky: 0x99dcff, hemiGround: 0x4b7042
       };
-      this.worldSize = cfg.WORLD_SIZE || 360;
-      this.worldHalf = cfg.WORLD_HALF || 180;
-      this.cellSize = cfg.GRID_CELL_SIZE || 20;
+      this.worldSize = cfg.WORLD_SIZE || 640;
+      this.worldHalf = cfg.WORLD_HALF || 320;
+      this.cellSize = cfg.GRID_CELL_SIZE || 24;
 
       this.props = [];
       this.grid = new Map();
@@ -97,7 +97,7 @@
           ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
           ctx.fillRect(Math.random() * w, Math.random() * h, 3, 5);
         }
-      }, 24, 24));
+      }, 42, 42));
 
       // 2. Tiled concrete sidewalk
       this._sidewalkTex = this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
@@ -122,7 +122,7 @@
         }
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
         ctx.fillRect(0, 3, w, 2); ctx.fillRect(0, h - 5, w, 2);
-      }, 28, 1));
+      }, 48, 1));
 
       this._roadTexV = this._regTex(makeCanvasTex(128, 128, (ctx, w, h) => {
         ctx.fillStyle = hex(m.road); ctx.fillRect(0, 0, w, h);
@@ -132,7 +132,7 @@
         }
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
         ctx.fillRect(3, 0, 2, h); ctx.fillRect(w - 5, 0, 2, h);
-      }, 1, 28));
+      }, 1, 48));
 
       // 4. Glass skyscraper curtain-wall textures (3 sleek architectural palettes)
       const glassThemes = [
@@ -289,9 +289,9 @@
 
       // Textured sidewalks & asphalt roads
       const swMatX = this._texMat('sw_mx', this._regTex(this._sidewalkTex.clone()), { roughness: 0.85 });
-      swMatX.map.needsUpdate = true; swMatX.map.repeat.set(36, 2);
+      swMatX.map.needsUpdate = true; swMatX.map.repeat.set(64, 2);
       const swMatZ = this._texMat('sw_mz', this._regTex(this._sidewalkTex.clone()), { roughness: 0.85 });
-      swMatZ.map.needsUpdate = true; swMatZ.map.repeat.set(2, 36);
+      swMatZ.map.needsUpdate = true; swMatZ.map.repeat.set(2, 64);
       const rdMatX = this._texMat('rd_mx', this._roadTex, { roughness: 0.86, metalness: 0.04 });
       const rdMatZ = this._texMat('rd_mz', this._roadTexV, { roughness: 0.86, metalness: 0.04 });
       const dashMat = this._mat('dash_m', () => new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
@@ -333,16 +333,16 @@
 
       // Central Grand Plaza
       const plazaTex = this._regTex(this._sidewalkTex.clone());
-      plazaTex.needsUpdate = true; plazaTex.repeat.set(6, 6);
+      plazaTex.needsUpdate = true; plazaTex.repeat.set(8, 8);
       const plazaPad = new THREE.Mesh(
-        this._geo('plaza_pad', () => new THREE.PlaneGeometry(52, 52)),
+        this._geo('plaza_pad', () => new THREE.PlaneGeometry(68, 68)),
         this._texMat('plaza_mat', plazaTex, { roughness: 0.82 })
       );
       plazaPad.rotation.x = -Math.PI * 0.5; plazaPad.position.set(0, 0.04, 0);
       this._envGroup.add(plazaPad);
 
       const plazaRing = new THREE.Mesh(
-        this._geo('plaza_ring', () => new THREE.RingGeometry(13.5, 19.5, 32)),
+        this._geo('plaza_ring', () => new THREE.RingGeometry(15.5, 22.5, 32)),
         this._stdMat(this.mapId === 'industrial' ? 0x8d95a3 : this.mapCfg.grass, 0.88, 0)
       );
       plazaRing.rotation.x = -Math.PI * 0.5; plazaRing.position.set(0, 0.06, 0);
@@ -791,6 +791,8 @@
       const origY = spec.origY || 0;
       mesh.position.set(spec.x, origY, spec.z);
       if (spec.rotY !== undefined) mesh.rotation.y = spec.rotY;
+      const isStatic = !spec.isVehicle && spec.type !== 'pedestrian' && !(spec.spawnPop < 1);
+      if (isStatic) { mesh.updateMatrix(); mesh.matrixAutoUpdate = false; }
       this._propGroup.add(mesh);
 
       const prop = {
@@ -812,9 +814,11 @@
         roadAxis: spec.roadAxis || null,
         roadDir: spec.roadDir || 0,
         speed: spec.speed || 0,
+        spawnPop: spec.spawnPop !== undefined ? spec.spawnPop : 1,
         _cellKey: null,
         _bobPhase: Math.random() * Math.PI * 2
       };
+      if (prop.spawnPop < 1) mesh.scale.setScalar(Math.max(0.05, prop.spawnPop));
       this.props.push(prop);
       this.insertProp(prop);
       return prop;
@@ -827,7 +831,7 @@
       return false;
     }
 
-    _overlaps(x, z, radius, minGap = 0.7) {
+    _overlaps(x, z, radius, minGap = 0.6) {
       const nearby = this.queryNearby(x, z, radius + 12);
       for (let i = 0; i < nearby.length; i++) {
         const p = nearby[i];
@@ -841,93 +845,79 @@
     _populateWorld() {
       const H = this.worldHalf;
 
-      // 1. Central Plaza Landmarks + Ring of Tier 5 Skyscrapers (~24 props)
+      // 1. Central Plaza Landmarks + Downtown Skyscrapers (~44 Tier 5 props)
       this._spawnProp({ type: 'monument', tier: 5, x: 0, z: 0, radius: 11.0, height: 26, score: 250 });
-      this._spawnProp({ type: 'clock_tower', tier: 5, x: -64, z: -64, radius: 9.2, height: 24, score: 195 });
-      [[-17, -17], [17, -17], [-17, 17], [17, 17]].forEach(([fx, fz]) => {
+      this._spawnProp({ type: 'clock_tower', tier: 5, x: -76, z: -76, radius: 9.2, height: 25, score: 195 });
+      this._spawnProp({ type: 'clock_tower', tier: 5, x: 76, z: 76, radius: 9.2, height: 25, score: 195 });
+      [[-22, -22], [22, -22], [-22, 22], [22, 22]].forEach(([fx, fz]) => {
         this._spawnProp({ type: 'fountain', tier: 3, x: fx, z: fz, radius: 3.6, height: 3.6, score: 22 });
       });
 
-      const towerSpots = [
-        [64, -64], [-64, 64], [64, 64],
-        [-72, -16], [-72, 16], [72, -16], [72, 16],
-        [-16, -72], [16, -72], [-16, 72], [16, 72],
-        [-86, -86], [86, -86], [-86, 86], [86, 86],
-        [-58, -86], [58, -86], [-58, 86], [58, 86],
-        [-86, -58], [86, 58], [-86, 58], [86, -58]
-      ];
-      const towerCap = this.mapId === 'park' ? 12 : 22;
-      for (let i = 0; i < Math.min(towerCap, towerSpots.length); i++) {
-        const [tx, tz] = towerSpots[i];
-        const r = rand(8.6, 11.2);
-        if (!this._overlaps(tx, tz, r, 1.8)) {
-          this._spawnProp({ type: 'skyscraper', tier: 5, x: tx, z: tz, radius: r, height: rand(22, 36), score: randInt(130, 225) });
-        }
+      const towerCap = this.mapId === 'park' ? 18 : 40;
+      let placedT5 = 0, tries = 0;
+      while (placedT5 < towerCap && tries < 600) {
+        tries++;
+        const x = rand(-195, 195), z = rand(-195, 195);
+        if (Math.hypot(x, z) < 38 || this._isOnRoad(x, z, 11.5)) continue;
+        const r = rand(8.6, 11.5);
+        if (this._overlaps(x, z, r, 2.2)) continue;
+        this._spawnProp({ type: 'skyscraper', tier: 5, x, z, radius: r, height: rand(22, 38), score: randInt(130, 235) });
+        placedT5++;
       }
 
-      // 2. Dense 4-Corner Bait Clusters (4 x 26 = ~104 Tier 1 props for instant action!)
-      const corners = [[-144, -144], [144, -144], [-144, 144], [144, 144]];
+      // 2. Dense 4-Corner Bait Clusters (4 x 55 = ~220 Tier 1 props for instant action!)
+      const corners = [[-270, -270], [270, -270], [-270, 270], [270, 270]];
       const baitTypes = ['cone', 'pedestrian', 'bench', 'flower', 'trashcan', 'hydrant', 'mailbox'];
       for (const [cx, cz] of corners) {
-        for (let i = 0; i < 26; i++) {
-          const ang = (i / 26) * Math.PI * 2 + rand(-0.18, 0.18);
-          const dist = rand(3.5, 25);
+        for (let i = 0; i < 55; i++) {
+          const ang = (i / 55) * Math.PI * 2 + rand(-0.2, 0.2);
+          const dist = rand(3, 36);
           const px = cx + Math.cos(ang) * dist;
           const pz = cz + Math.sin(ang) * dist;
           const t = baitTypes[i % baitTypes.length];
-          const r = t === 'bench' ? 1.25 : rand(0.75, 1.1);
-          if (!this._isOnRoad(px, pz, 1) && !this._overlaps(px, pz, r, 0.5)) {
+          const r = t === 'bench' ? 1.25 : rand(0.75, 1.05);
+          if (!this._isOnRoad(px, pz, 1) && !this._overlaps(px, pz, r, 0.4)) {
             this._spawnProp({ type: t, tier: 1, x: px, z: pz, radius: r, height: t === 'pedestrian' ? 1.8 : 1.2, score: randInt(1, 3), rotY: rand(0, Math.PI * 2) });
           }
         }
       }
 
-      // 3. Continuous Sidewalk Street Furniture along ALL roads (~190 Tier 1 & Tier 2 props!)
-      const swOffset = ROAD_WIDTH * 0.5 + 1.8; // 8.3 from road center
-      const streetT1 = ['lamppost', 'pedestrian', 'trashcan', 'hydrant', 'bench', 'pedestrian', 'mailbox', 'cone'];
+      // 3. Continuous Sidewalk Street Furniture along ALL 12 avenues (~900 Tier 1 props!)
+      const swOffset = ROAD_WIDTH * 0.5 + 1.8;
+      const streetT1 = ['lamppost', 'pedestrian', 'trashcan', 'hydrant', 'bench', 'pedestrian', 'mailbox', 'cone', 'flower'];
       let swIdx = 0;
       for (const rPos of ROAD_POSITIONS) {
-        for (let d = -H + 10; d <= H - 10; d += 14) {
-          if (ROAD_POSITIONS.some((rp) => Math.abs(d - rp) < 12.5)) continue;
-          // Horizontal road sidewalks (both sides)
+        for (let d = -H + 10; d <= H - 10; d += 12) {
+          if (ROAD_POSITIONS.some((rp) => Math.abs(d - rp) < 12)) continue;
           for (const side of [-1, 1]) {
-            const px = d + rand(-1.5, 1.5), pz = rPos + side * swOffset;
+            const px = d + rand(-1.2, 1.2), pz = rPos + side * swOffset;
             const t = streetT1[swIdx++ % streetT1.length];
-            const r = t === 'bench' ? 1.25 : 0.95;
-            if (!this._overlaps(px, pz, r, 0.6)) {
-              this._spawnProp({
-                type: t, tier: 1, x: px, z: pz, radius: r,
-                height: t === 'lamppost' ? 4.8 : 1.6, score: randInt(1, 3),
-                rotY: side > 0 ? Math.PI : 0
-              });
+            const r = t === 'bench' ? 1.25 : 0.9;
+            if (!this._overlaps(px, pz, r, 0.45)) {
+              this._spawnProp({ type: t, tier: 1, x: px, z: pz, radius: r, height: t === 'lamppost' ? 4.8 : 1.6, score: randInt(1, 3), rotY: side > 0 ? Math.PI : 0 });
             }
           }
-          // Vertical road sidewalks (both sides, staggered)
-          if (Math.abs(d) % 28 < 14) {
+          if (Math.abs(d) % 24 < 12) {
             for (const side of [-1, 1]) {
-              const px = rPos + side * swOffset, pz = d + rand(-1.5, 1.5);
+              const px = rPos + side * swOffset, pz = d + rand(-1.2, 1.2);
               const t = streetT1[swIdx++ % streetT1.length];
-              const r = t === 'bench' ? 1.25 : 0.95;
-              if (!this._overlaps(px, pz, r, 0.6)) {
-                this._spawnProp({
-                  type: t, tier: 1, x: px, z: pz, radius: r,
-                  height: t === 'lamppost' ? 4.8 : 1.6, score: randInt(1, 3),
-                  rotY: side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5
-                });
+              const r = t === 'bench' ? 1.25 : 0.9;
+              if (!this._overlaps(px, pz, r, 0.45)) {
+                this._spawnProp({ type: t, tier: 1, x: px, z: pz, radius: r, height: t === 'lamppost' ? 4.8 : 1.6, score: randInt(1, 3), rotY: side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5 });
               }
             }
           }
         }
       }
 
-      // 4. Moving Vehicles on all 8 road lanes (36 cars, trucks & buses)
+      // 4. Moving Vehicles on all 12 road lanes (72 cars, trucks & buses)
       const laneOffset = 3.2;
       for (const rPos of ROAD_POSITIONS) {
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) {
           const dir = i % 2 === 0 ? 1 : -1;
-          const x = -155 + i * 76 + rand(-12, 12);
+          const x = -280 + i * 108 + rand(-15, 15);
           const z = rPos + dir * laneOffset;
-          const kind = i === 4 ? 'bus' : (i === 1 ? 'truck' : 'car');
+          const kind = i === 5 ? 'bus' : (i === 1 || i === 3 ? 'truck' : 'car');
           const isBus = kind === 'bus';
           this._spawnProp({
             type: kind, tier: isBus ? 4 : 3, x, z,
@@ -939,54 +929,54 @@
             rotY: dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5
           });
         }
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 6; i++) {
           const dir = i % 2 === 0 ? 1 : -1;
           const x = rPos - dir * laneOffset;
-          const z = -150 + i * 95 + rand(-14, 14);
-          const kind = i === 2 ? 'truck' : 'car';
+          const z = -280 + i * 108 + rand(-15, 15);
+          const kind = i === 4 ? 'bus' : (i === 2 ? 'truck' : 'car');
+          const isBus = kind === 'bus';
           this._spawnProp({
-            type: kind, tier: 3, x, z,
-            radius: kind === 'truck' ? 3.7 : 2.95,
-            height: kind === 'truck' ? 2.9 : 1.9,
-            score: kind === 'truck' ? 22 : 15,
+            type: kind, tier: isBus ? 4 : 3, x, z,
+            radius: isBus ? 5.1 : (kind === 'truck' ? 3.7 : 2.95),
+            height: isBus ? 3.3 : (kind === 'truck' ? 2.9 : 1.9),
+            score: isBus ? 48 : (kind === 'truck' ? 22 : 15),
             isCar: true, isVehicle: true, roadAxis: 'z', roadDir: dir,
-            speed: rand(10, 14),
+            speed: isBus ? rand(8, 10.5) : rand(10, 14),
             rotY: dir > 0 ? 0 : Math.PI
           });
         }
       }
 
-      // 5. Tier 4 Buildings (~76 houses, shops, warehouses packed cleanly into blocks)
+      // 5. Tier 4 Buildings (~210 houses, shops, warehouses across all blocks)
       const t4Pool = this.mapId === 'industrial'
         ? ['warehouse', 'warehouse', 'store', 'house']
         : (this.mapId === 'park' ? ['house', 'store', 'house'] : ['house', 'house', 'store', 'warehouse']);
-      let placedT4 = 0, tries = 0;
-      while (placedT4 < 76 && tries < 1200) {
+      let placedT4 = 0; tries = 0;
+      while (placedT4 < 210 && tries < 2800) {
         tries++;
-        const x = rand(-166, 166), z = rand(-166, 166);
-        if (Math.hypot(x, z) < 28 || this._isOnRoad(x, z, 7.5)) continue;
-        // Leave corner bait cluster centers open for Tier 1
-        if (corners.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < 22)) continue;
+        const x = rand(-H + 14, H - 14), z = rand(-H + 14, H - 14);
+        if (Math.hypot(x, z) < 34 || this._isOnRoad(x, z, 7.2)) continue;
+        if (corners.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < 30)) continue;
         const type = pick(t4Pool);
-        const r = rand(5.1, 6.8);
-        if (this._overlaps(x, z, r, 1.4)) continue;
+        const r = rand(5.0, 6.7);
+        if (this._overlaps(x, z, r, 1.2)) continue;
         this._spawnProp({ type, tier: 4, x, z, radius: r, height: rand(6, 9.5), score: randInt(42, 74), rotY: pick([0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) });
         placedT4++;
       }
 
-      // 6. Tier 3 Static Props (lush trees, kiosks, fountains, parked cars) (~105 props)
+      // 6. Tier 3 Static Props (~360 lush trees, kiosks, fountains, parked cars)
       const t3Pool = this.mapId === 'park'
         ? ['tree', 'tree', 'tree', 'tree', 'fountain', 'kiosk']
-        : ['tree', 'tree', 'tree', 'kiosk', 'car', 'fountain'];
+        : ['tree', 'tree', 'tree', 'kiosk', 'car', 'car', 'fountain'];
       let placedT3 = 0; tries = 0;
-      while (placedT3 < 105 && tries < 1400) {
+      while (placedT3 < 360 && tries < 3600) {
         tries++;
-        const x = rand(-168, 168), z = rand(-168, 168);
-        if (this._isOnRoad(x, z, 4.5)) continue;
-        if (corners.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < 18)) continue;
+        const x = rand(-H + 12, H - 12), z = rand(-H + 12, H - 12);
+        if (this._isOnRoad(x, z, 4.2)) continue;
+        if (corners.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < 22)) continue;
         const type = pick(t3Pool);
-        const r = type === 'fountain' ? 3.6 : (type === 'car' ? 2.95 : rand(2.8, 3.4));
-        if (this._overlaps(x, z, r, 1.0)) continue;
+        const r = type === 'fountain' ? 3.6 : (type === 'car' ? 2.95 : rand(2.75, 3.35));
+        if (this._overlaps(x, z, r, 0.85)) continue;
         this._spawnProp({
           type, tier: 3, x, z, radius: r,
           height: type === 'tree' ? 6.2 : 3.4,
@@ -996,33 +986,73 @@
         placedT3++;
       }
 
-      // 7. Tier 2 Rich Street & Block Fillers (~185 fences, bushes, scooters, signs, cafe tables)
+      // 7. Tier 2 Dense Block & Plaza Fillers (~640 bushes, cafe tables, scooters, fences, signs)
       const t2Pool = ['bush', 'cafe_table', 'scooter', 'fence', 'sign'];
       let placedT2 = 0; tries = 0;
-      while (placedT2 < 185 && tries < 2200) {
+      while (placedT2 < 640 && tries < 5600) {
         tries++;
-        const x = rand(-170, 170), z = rand(-170, 170);
-        if (this._isOnRoad(x, z, 2.2)) continue;
+        const x = rand(-H + 10, H - 10), z = rand(-H + 10, H - 10);
+        if (this._isOnRoad(x, z, 2.0)) continue;
         const type = t2Pool[placedT2 % t2Pool.length];
-        const r = rand(1.65, 2.2);
-        if (this._overlaps(x, z, r, 0.7)) continue;
+        const r = rand(1.6, 2.15);
+        if (this._overlaps(x, z, r, 0.55)) continue;
         this._spawnProp({ type, tier: 2, x, z, radius: r, height: type === 'sign' ? 3.4 : 2.1, score: randInt(4, 8), rotY: rand(0, Math.PI * 2) });
         placedT2++;
       }
 
-      // 8. Extra Tier 1 Plaza & Courtyard Life (~110 pedestrians, flowers, benches, cones, hydrants)
-      const t1Extra = ['pedestrian', 'flower', 'cone', 'bench', 'trashcan', 'hydrant'];
+      // 8. Extra Tier 1 Plaza, Park & Courtyard Life (~620 pedestrians, flowers, cones, benches, bins, hydrants)
+      const t1Extra = ['pedestrian', 'flower', 'cone', 'bench', 'trashcan', 'hydrant', 'mailbox'];
       let placedT1 = 0; tries = 0;
-      while (placedT1 < 110 && tries < 1600) {
+      while (placedT1 < 620 && tries < 5200) {
         tries++;
-        const x = rand(-172, 172), z = rand(-172, 172);
-        if (this._isOnRoad(x, z, 1.4)) continue;
+        const x = rand(-H + 8, H - 8), z = rand(-H + 8, H - 8);
+        if (this._isOnRoad(x, z, 1.3)) continue;
         const type = t1Extra[placedT1 % t1Extra.length];
-        const r = type === 'bench' ? 1.25 : rand(0.75, 1.15);
-        if (this._overlaps(x, z, r, 0.5)) continue;
+        const r = type === 'bench' ? 1.25 : rand(0.75, 1.1);
+        if (this._overlaps(x, z, r, 0.4)) continue;
         this._spawnProp({ type, tier: 1, x, z, radius: r, height: type === 'pedestrian' ? 1.8 : 1.3, score: randInt(1, 3), rotY: rand(0, Math.PI * 2) });
         placedT1++;
       }
+    }
+
+    spawnReplenishWave(count = 90, holes = []) {
+      const H = this.worldHalf - 12;
+      const activeHoles = Array.isArray(holes) ? holes.filter((h) => h && h.alive !== false) : [];
+      const t1 = ['pedestrian', 'cone', 'flower', 'bench', 'trashcan', 'hydrant', 'mailbox'];
+      const t2 = ['bush', 'cafe_table', 'scooter', 'fence', 'sign'];
+      const t3 = ['tree', 'car', 'kiosk', 'fountain'];
+      const t4 = ['house', 'store', 'warehouse'];
+      const spawned = [];
+      const maxTries = count * 8;
+
+      for (let t = 0; t < maxTries && spawned.length < count; t++) {
+        const roll = Math.random();
+        let tier, type, r, h, score, isCar = false;
+        if (roll < 0.45) {
+          tier = 1; type = pick(t1); r = type === 'bench' ? 1.25 : rand(0.75, 1.1); h = type === 'pedestrian' ? 1.8 : 1.3; score = randInt(1, 3);
+        } else if (roll < 0.73) {
+          tier = 2; type = pick(t2); r = rand(1.6, 2.15); h = type === 'sign' ? 3.4 : 2.1; score = randInt(4, 8);
+        } else if (roll < 0.92) {
+          tier = 3; type = pick(t3); r = type === 'fountain' ? 3.6 : (type === 'car' ? 2.95 : rand(2.75, 3.35)); h = type === 'tree' ? 6.2 : 3.4; score = randInt(12, 24); isCar = type === 'car';
+        } else {
+          tier = 4; type = pick(t4); r = rand(5.0, 6.6); h = rand(6, 9.5); score = randInt(42, 74);
+        }
+        const x = rand(-H, H), z = rand(-H, H);
+        if (this._isOnRoad(x, z, r + 1.2)) continue;
+        let nearHole = false;
+        for (let i = 0; i < activeHoles.length; i++) {
+          const hl = activeHoles[i];
+          const minD = (hl.radius || 2.5) + r + 8;
+          const dx = x - hl.x, dz = z - hl.z;
+          if (dx * dx + dz * dz < minD * minD) { nearHole = true; break; }
+        }
+        if (nearHole || this._overlaps(x, z, r, 0.5)) continue;
+        spawned.push(this._spawnProp({
+          type, tier, x, z, radius: r, height: h, score, isCar, spawnPop: 0.05,
+          rotY: tier >= 4 || isCar ? pick([0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) : rand(0, Math.PI * 2)
+        }));
+      }
+      return spawned;
     }
 
     // ---- Spatial Hash Grid ----
@@ -1108,6 +1138,14 @@
           } else {
             p.mesh.visible = true;
           }
+          if (p.spawnPop !== undefined && p.spawnPop < 1) {
+            p.spawnPop = Math.min(1, p.spawnPop + step / 0.45);
+            const s = p.spawnPop < 1 ? 1 - Math.pow(1 - p.spawnPop, 3) : 1;
+            p.mesh.scale.setScalar(Math.max(0.05, s));
+            if (p.spawnPop >= 1 && !p.isVehicle && p.type !== 'pedestrian') {
+              p.mesh.updateMatrix(); p.mesh.matrixAutoUpdate = false;
+            }
+          }
           if (p.type === 'pedestrian' && p.mesh.visible) {
             const phase = this._time * 6.0 + p._bobPhase;
             const swing = Math.sin(phase) * 0.42;
@@ -1119,6 +1157,7 @@
             }
           }
         } else {
+          if (!p.mesh.matrixAutoUpdate) p.mesh.matrixAutoUpdate = true;
           p.mesh.visible = true;
         }
       }
