@@ -66,7 +66,7 @@
     playEat(tier) {
       if (!enabled) return;
       const now = performance.now();
-      if (now - lastEatTime < 38) return;
+      if (now - lastEatTime < 45) return;
       lastEatTime = now;
       const t = Math.max(1, Math.min(5, tier || 1));
       const base = [520, 410, 300, 210, 145][t - 1];

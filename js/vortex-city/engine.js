@@ -10,7 +10,7 @@
   let rafId = 0, lastTs = 0, elapsed = 0;
   let matchTimer = 120, countdown = 0, lastCountdownInt = -1, lastUrgentSec = -1;
   let respawnTimer = 0, lastRespawnInt = -1, replenishTimer = 20;
-  let hudAccum = 0;
+  let hudAccum = 0, scorePopupAccum = 0, scorePopupTier = 1, scorePopupTimer = 0;
   let camX = 0, camZ = 0, camHeight = 36, shake = 0;
 
   // Battle Royale safe zone
@@ -41,6 +41,7 @@
     holes = [];
     player = null;
     fallingProps = [];
+    scorePopupAccum = 0; scorePopupTier = 1; scorePopupTimer = 0;
   }
 
   function disposeZone() {
@@ -150,8 +151,9 @@
           p.state = 'FALLING';
           p.targetHole = hole;
           p.fallProgress = 0;
+          p.fallX = p.x; p.fallZ = p.z;
+          p.fallRx = 0; p.fallRy = p.rotY || (p.mesh ? p.mesh.rotation.y : 0); p.fallRz = 0;
           if (p.mesh) p.mesh.matrixAutoUpdate = true;
-          if (typeof world.removeProp === 'function') world.removeProp(p);
           fallingProps.push(p);
         }
       }
@@ -159,24 +161,30 @@
   }
 
   function updateFallingProps(dt) {
+    const hasApply = !!(world && typeof world.applyPropTransform === 'function');
     for (let i = fallingProps.length - 1; i >= 0; i--) {
       const p = fallingProps[i];
       const h = p.targetHole;
-      p.fallProgress += dt * 3.4;
+      p.fallProgress += dt * 3.6;
       const t = Math.min(1, p.fallProgress);
-      if (p.mesh) {
-        const tx = h ? h.x : p.x, tz = h ? h.z : p.z;
-        p.mesh.position.x += (tx - p.mesh.position.x) * Math.min(1, dt * 14);
-        p.mesh.position.z += (tz - p.mesh.position.z) * Math.min(1, dt * 14);
-        p.mesh.position.y = (p.origY || 0) - t * ((p.height || 2) + 2.6);
-        p.mesh.rotation.x += dt * 5.5;
-        p.mesh.rotation.z += dt * 4.2;
-        const sc = Math.max(0.45, 1 - t * 0.45);
+      const tx = h ? h.x : p.x, tz = h ? h.z : p.z;
+      p.fallX += (tx - p.fallX) * Math.min(1, dt * 15);
+      p.fallZ += (tz - p.fallZ) * Math.min(1, dt * 15);
+      const fy = (p.origY || 0) - t * ((p.height || 2) + 2.6);
+      p.fallRx += dt * 5.8;
+      p.fallRz += dt * 4.4;
+      const sc = Math.max(0.35, (p.baseScale || 1) * (1 - t * 0.55));
+      if (hasApply) {
+        world.applyPropTransform(p, p.fallX, fy, p.fallZ, p.fallRx, p.fallRy, p.fallRz, sc);
+      } else if (p.mesh) {
+        p.mesh.position.set(p.fallX, fy, p.fallZ);
+        p.mesh.rotation.set(p.fallRx, p.fallRy, p.fallRz);
         p.mesh.scale.setScalar(sc);
       }
       if (t >= 1) {
         p.state = 'EATEN';
-        if (p.mesh) {
+        if (world && typeof world.removeProp === 'function') world.removeProp(p);
+        if (!p.isInstanced && p.mesh) {
           p.mesh.visible = false;
           if (p.mesh.parent) p.mesh.parent.remove(p.mesh);
         }
@@ -186,15 +194,15 @@
         }
         if (h && h.alive) {
           const res = h.addScore(p.score || 1, !!p.isCar);
-          h.spawnBurst(h.skin.rimColor, p.tier >= 3 ? 8 : 4);
+          if ((p.tier || 1) >= 2 || Math.random() < 0.35) h.spawnBurst(h.skin.rimColor, p.tier >= 3 ? 6 : 3);
           if (h.isPlayer) {
             if (VC.Audio) {
               VC.Audio.playEat(p.tier || 1);
-              VC.Audio.vibrate(p.tier >= 3 ? 28 : 10);
+              if ((p.tier || 1) >= 3) VC.Audio.vibrate(24);
             }
             if ((p.tier || 1) >= 3) shake = Math.max(shake, (p.tier || 3) * 0.22);
-            const sp = worldToScreen(h.x, 1.5, h.z);
-            emitFeedback({ type: 'score', text: '+' + (p.score || 1), tier: p.tier || 1, x: sp.x, y: sp.y });
+            scorePopupAccum += (p.score || 1);
+            if ((p.tier || 1) > scorePopupTier) scorePopupTier = p.tier || 1;
             if (res.leveledUp) {
               h.triggerSizeUp();
               if (VC.Audio) { VC.Audio.playSizeUp(); VC.Audio.vibrate(45); }
@@ -206,6 +214,14 @@
           }
         }
         fallingProps.splice(i, 1);
+      }
+    }
+    if (scorePopupAccum > 0 && player) {
+      scorePopupTimer += dt;
+      if (scorePopupTimer >= 0.085) {
+        const sp = worldToScreen(player.x, 1.5, player.z);
+        emitFeedback({ type: 'score', text: '+' + scorePopupAccum, tier: scorePopupTier, x: sp.x, y: sp.y });
+        scorePopupAccum = 0; scorePopupTier = 1; scorePopupTimer = 0;
       }
     }
   }
@@ -490,7 +506,7 @@
         if (replenishTimer <= 0) {
           replenishTimer = 20;
           if (world && typeof world.spawnReplenishWave === 'function') {
-            world.spawnReplenishWave(100, holes);
+            world.spawnReplenishWave(400, holes);
             emitFeedback({ type: 'replenish', text: '✨ Đồ vật mới xuất hiện!' });
             if (VC.Audio) VC.Audio.playTick(false);
           }

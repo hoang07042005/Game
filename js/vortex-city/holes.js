@@ -760,7 +760,8 @@
     }
 
     spawnBurst(colorHex, count) {
-      const n = Math.min(10, count || 5);
+      if (this.particles.length >= 16) return;
+      const n = Math.min(6, count || 4, 16 - this.particles.length);
       const geo = new THREE.BoxGeometry(0.26, 0.26, 0.26);
       const mat = new THREE.MeshBasicMaterial({ color: colorHex || this.skin.rimColor || '#ff5c7c', transparent: true, opacity: 0.95 });
       for (let i = 0; i < n; i++) {
@@ -877,7 +878,8 @@
         if (worldManager && typeof worldManager.queryNearby === 'function') {
           const nearby = worldManager.queryNearby(this.x, this.z, Math.max(26, this.radius * 5.0));
           const idealR = this.radius * 0.7;
-          for (let i = 0; i < nearby.length; i++) {
+          const limit = Math.min(nearby.length, 48);
+          for (let i = 0; i < limit; i++) {
             const p = nearby[i];
             if (p.state !== 'IDLE' || p.radius > this.radius * 0.85) continue;
             if (safeZone && safeZone.active && Math.hypot(p.x, p.z) > safeZone.radius - 4) continue;
