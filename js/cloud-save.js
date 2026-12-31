@@ -31,6 +31,13 @@
   };
   const makeLocalId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `loc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`);
 
+  const csScriptSrc = (typeof document !== "undefined" && document.currentScript && document.currentScript.src) || "";
+  const getHubLogoUrl = () => {
+    const src = csScriptSrc || (typeof document !== "undefined" ? (Array.from(document.scripts || []).find((s) => /cloud-save\.js/i.test(s.src || ""))?.src || "") : "");
+    if (src) { try { return new URL("../images/hub/logo-gamehub.svg", src).href; } catch {} }
+    return /\/pages\//i.test(String(window.location?.pathname || "")) ? "../images/hub/logo-gamehub.svg" : "images/hub/logo-gamehub.svg";
+  };
+
   let sb = null;
   let currentUser = null;
   let currentAccessToken = null;
@@ -420,7 +427,8 @@
         @keyframes csModalIn { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
         #csAuthModal .cs-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
         #csAuthModal .cs-brand { display:flex; align-items:center; gap:12px; }
-        #csAuthModal .cs-badge { width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg,#10b981 0%,#06b6d4 100%); display:flex; align-items:center; justify-content:center; color:#fff; flex-shrink:0; box-shadow:0 8px 20px rgba(16,185,129,0.28); }
+        #csAuthModal .cs-badge { width:44px; height:44px; border-radius:12px; overflow:hidden; flex-shrink:0; display:block; box-shadow:0 6px 16px rgba(15,23,42,0.12); }
+        #csAuthModal .cs-badge img { width:100%; height:100%; object-fit:cover; display:block; }
         #csAuthModal .cs-title { margin:0; font-size:18px; font-weight:800; letter-spacing:-0.02em; line-height:1.25; color:#0f172a; }
         html.dark #csAuthModal .cs-title { color:#f8fafc; }
         #csAuthModal .cs-sub { margin:3px 0 0; font-size:12.5px; color:#64748b; line-height:1.35; }
@@ -493,8 +501,8 @@
       <div class="cs-card">
         <div class="cs-head">
           <div class="cs-brand">
-            <div class="cs-badge" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="6"/></svg>
+            <div class="cs-badge">
+              <img src="${getHubLogoUrl()}" alt="GameHub" />
             </div>
             <div>
               <h2 id="csAuthTitle" class="cs-title">Đăng nhập GameHub</h2>

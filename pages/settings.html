@@ -21,8 +21,10 @@
     .pg-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
     .pg-pill { background: var(--play-green-soft); color: var(--play-green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
     .pg-main { max-width: 672px; margin: 0 auto; padding: 20px 16px 48px; }
-    .st-group { margin-top: 22px; border-top: 1px solid var(--play-border); }
+    .st-group { margin-top: 8px; }
+    .st-group:first-of-type { margin-top: 18px; border-top: 1px solid var(--play-border); }
     .st-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 4px; border-bottom: 1px solid var(--play-border); }
+    .st-group:has(+ .pw-card) .st-row:last-child { border-bottom: 0; }
     .st-title { font-size: 14px; font-weight: 700; }
     .st-sub { font-size: 12px; color: var(--play-muted); margin-top: 2px; line-height: 1.4; }
     .st-switch { width: 42px; height: 24px; border: 0; border-radius: 999px; background: var(--play-border); position: relative; padding: 0; cursor: pointer; flex-shrink: 0; transition: background-color 0.2s; }
@@ -170,6 +172,7 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/cloud-save.js?v=20261228c"></script>
   <script src="../js/ui-helpers.js"></script>
   <script>

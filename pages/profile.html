@@ -211,11 +211,7 @@
     .pf-alert-ok { background: var(--ok-bg); color: var(--ok-fg); }
     .pf-alert-warn { background: var(--warn-bg); color: var(--warn-fg); }
     .pf-alert-crit { background: var(--crit-bg); color: var(--crit-fg); }
-    /* Profile Tabs & Personal Info Form */
-    .pf-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--play-border); box-shadow: var(--card-shadow); }
-    .pf-tab { height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--play-muted); font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.15s ease, color 0.15s ease; }
-    .pf-tab:hover { color: var(--play-text); background: var(--play-surface); }
-    .pf-tab.is-active { background: var(--play-green-soft); color: var(--play-green); }
+    /* Personal Info Form */
     .pf-form-card { background: var(--card-bg); border: 1px solid var(--play-border); border-radius: 20px; box-shadow: var(--card-shadow); padding: 18px; }
     .pf-form-head { margin-bottom: 16px; }
     .pf-form-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.015em; }
@@ -258,11 +254,6 @@
   </header>
 
   <main class="pf-main view-fade">
-    <nav id="profileTabBar" class="pf-tabs" role="tablist" aria-label="Điều hướng hồ sơ">
-      <button id="tabOverviewBtn" type="button" class="pf-tab is-active" role="tab" aria-selected="true" aria-controls="profileMainView">Tổng quan</button>
-      <button id="tabPersonalBtn" type="button" class="pf-tab" role="tab" aria-selected="false" aria-controls="profilePersonalView">Thông tin cá nhân</button>
-    </nav>
-
     <div id="profileMainView">
     <!-- ==================== HERO ACCOUNT CARD ==================== -->
     <section class="pf-hero">
@@ -356,6 +347,17 @@
     <section class="pf-section">
       <div class="pf-section-label">Tùy chỉnh &amp; Đồng bộ</div>
       <div class="pf-card-group">
+        <button id="profilePersonalMenuBtn" type="button" class="pf-menu-row">
+          <span class="pf-row-icon pf-ic-blue" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </span>
+          <div class="pf-row-text">
+            <div class="pf-row-title">Thông tin cá nhân</div>
+            <div class="pf-row-sub">Xem và cập nhật hồ sơ của bạn</div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pf-chevron"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
         <button id="profileThemeBtn" type="button" class="pf-menu-row" aria-pressed="false">
           <span class="pf-row-icon pf-ic-indigo" aria-hidden="true">
             <svg id="profileThemeSvgSun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
@@ -503,8 +505,8 @@
     </section>
     </div>
 
-    <!-- ==================== PERSONAL INFO TAB VIEW ==================== -->
-    <section id="profilePersonalView" class="hidden view-fade" role="tabpanel" aria-labelledby="tabPersonalBtn">
+    <!-- ==================== PERSONAL INFO SUB-VIEW ==================== -->
+    <section id="profilePersonalView" class="hidden view-fade">
       <div id="personalGuestState" class="pf-form-card pf-guest-card">
         <div class="pf-avatar pf-avatar-guest" aria-hidden="true">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -1082,31 +1084,24 @@
         });
       });
     }
-    function setTabBarState(activeTab, visible = true) {
-      $("profileTabBar").classList.toggle("hidden", !visible);
-      const isPersonal = activeTab === "personal";
-      $("tabOverviewBtn").classList.toggle("is-active", !isPersonal);
-      $("tabOverviewBtn").setAttribute("aria-selected", String(!isPersonal));
-      $("tabPersonalBtn").classList.toggle("is-active", isPersonal);
-      $("tabPersonalBtn").setAttribute("aria-selected", String(isPersonal));
-    }
-    function setMainTab(tab, updateHash = true) {
-      const isPersonal = tab === "personal";
-      $("profileMainView").classList.toggle("hidden", isPersonal);
-      $("profilePersonalView").classList.toggle("hidden", !isPersonal);
+    function setPersonalView(open, updateHash = true) {
+      $("profileMainView").classList.toggle("hidden", open);
+      $("profilePersonalView").classList.toggle("hidden", !open);
       $("profileGamesView").classList.add("hidden");
       $("profilePlayedView").classList.add("hidden");
       $("profilePlayedDetailView").classList.add("hidden");
       $("profileAdminStatsView").classList.add("hidden");
-      setTabBarState(isPersonal ? "personal" : "overview", true);
-      if (isPersonal && currentUser && !currentProfileData && window.CloudSave?.getProfile) {
-        window.CloudSave.getProfile().then((p) => {
-          if (p) { currentProfileData = p; syncPersonalAuthUI(currentUser, p); }
-        }).catch(() => {});
+      if (open) {
+        if (currentUser && !currentProfileData && window.CloudSave?.getProfile) {
+          window.CloudSave.getProfile().then((p) => {
+            if (p) { currentProfileData = p; syncPersonalAuthUI(currentUser, p); }
+          }).catch(() => {});
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
       }
       if (updateHash) {
-        const target = isPersonal ? "#personal" : location.pathname + location.search;
-        if (isPersonal ? location.hash !== "#personal" : Boolean(location.hash)) history.pushState({}, "", target);
+        const target = open ? "#personal" : location.pathname + location.search;
+        if (open ? location.hash !== "#personal" : Boolean(location.hash)) history.pushState({}, "", target);
       }
     }
     function setGamesView(open, updateHash = true) {
@@ -1117,7 +1112,6 @@
       $("profilePlayedView").classList.add("hidden");
       $("profilePlayedDetailView").classList.add("hidden");
       $("profileAdminStatsView").classList.add("hidden");
-      setTabBarState("overview", !show);
       if (show) { renderGamesVisibility(); window.scrollTo({ top: 0, behavior: "instant" }); }
       if (updateHash) {
         const target = show ? "#games" : location.pathname + location.search;
@@ -1191,7 +1185,6 @@
       $("profilePlayedView").classList.toggle("hidden", !open);
       $("profilePlayedDetailView").classList.add("hidden");
       $("profileAdminStatsView").classList.add("hidden");
-      setTabBarState("overview", !open);
       if (open) { renderPlayedGames(); window.scrollTo({ top: 0, behavior: "instant" }); }
       if (updateHash) {
         const target = open ? "#played" : location.pathname + location.search;
@@ -1207,7 +1200,6 @@
       $("profilePlayedView").classList.add("hidden");
       $("profilePlayedDetailView").classList.remove("hidden");
       $("profileAdminStatsView").classList.add("hidden");
-      setTabBarState("overview", false);
       window.scrollTo({ top: 0, behavior: "instant" });
       if (updateHash) {
         const hash = `#played=${encodeURIComponent(gameId)}`;
@@ -1290,7 +1282,6 @@
       $("profilePlayedView").classList.add("hidden");
       $("profilePlayedDetailView").classList.add("hidden");
       $("profileAdminStatsView").classList.toggle("hidden", !show);
-      setTabBarState("overview", !show);
       if (show) { renderAdminStats(); loadAdminCloudCounts(); window.scrollTo({ top: 0, behavior: "instant" }); }
       if (updateHash) {
         const target = show ? "#admin-stats" : location.pathname + location.search;
@@ -1304,18 +1295,17 @@
       if (h === "#played") { setPlayedView(true, false); return; }
       if (h === "#games") { setGamesView(true, false); return; }
       if (h === "#admin-stats") { setAdminStatsView(true, false); return; }
-      if (h === "#personal") { setMainTab("personal", false); return; }
-      setMainTab("overview", false);
+      if (h === "#personal") { setPersonalView(true, false); return; }
+      setPersonalView(false, false);
     }
     $("profileHeaderBackBtn").addEventListener("click", (e) => {
       if (!$("profilePlayedDetailView").classList.contains("hidden")) { e.preventDefault(); setPlayedView(true, true); return; }
       if (!$("profileGamesView").classList.contains("hidden")) { e.preventDefault(); setGamesView(false, true); return; }
       if (!$("profilePlayedView").classList.contains("hidden")) { e.preventDefault(); setPlayedView(false, true); return; }
       if (!$("profileAdminStatsView").classList.contains("hidden")) { e.preventDefault(); setAdminStatsView(false, true); return; }
-      if (!$("profilePersonalView").classList.contains("hidden")) { e.preventDefault(); setMainTab("overview", true); return; }
+      if (!$("profilePersonalView").classList.contains("hidden")) { e.preventDefault(); setPersonalView(false, true); return; }
     });
-    $("tabOverviewBtn").addEventListener("click", () => setMainTab("overview", true));
-    $("tabPersonalBtn").addEventListener("click", () => setMainTab("personal", true));
+    $("profilePersonalMenuBtn").addEventListener("click", () => setPersonalView(true, true));
     $("profileGamesMenuBtn").addEventListener("click", () => setGamesView(true, true));
     $("profileGamesShowAllBtn").addEventListener("click", () => { window.GameVisibility?.resetHiddenGames?.(); renderGamesVisibility(); });
     $("profilePlayedMenuBtn").addEventListener("click", () => setPlayedView(true, true));
