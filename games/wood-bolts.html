@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Wood Nuts & Bolts Puzzle - Unscrew bolts, drop wooden planks with realistic 2D physics and ASMR audio." />
+  <link rel="icon" type="image/svg+xml" href="../images/hub/logo-wood-bolts.svg" />
+  <title>Wood Nuts &amp; Bolts Puzzle - GameHub</title>
+  <link rel="stylesheet" href="../styles/tailwind.css" />
+  <style>
+    :root {
+      --bg-outer: #231710;
+      --bg-panel: #382417;
+      --bg-accent: #d4a03d;
+      --text-main: #f7ebd9;
+      --text-muted: #cbb59b;
+      --btn-bg: #4d3221;
+      --btn-border: #785238;
+    }
+    body.skin-walnut {
+      --bg-outer: #16100c;
+      --bg-panel: #261b14;
+      --bg-accent: #c98e46;
+      --text-main: #f2e6d8;
+      --text-muted: #b09a82;
+      --btn-bg: #36251b;
+      --btn-border: #5c402f;
+    }
+    body.skin-cyberpunk {
+      --bg-outer: #090d1a;
+      --bg-panel: #111933;
+      --bg-accent: #00e5ff;
+      --text-main: #e6f7ff;
+      --text-muted: #7da2c4;
+      --btn-bg: #182347;
+      --btn-border: #2c4382;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--bg-panel), var(--bg-outer));
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #app {
+      width: 100%; height: 100dvh; max-width: 520px; margin: 0 auto;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 6px 10px 8px; position: relative;
+    }
+    #topHud {
+      height: 10%; min-height: 50px; max-height: 68px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(0, 0, 0, 0.28); border: 1px solid var(--btn-border);
+      border-radius: 14px; padding: 6px 10px; backdrop-filter: blur(6px);
+    }
+    .hud-btn {
+      height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px;
+      background: var(--btn-bg); border: 1px solid var(--btn-border);
+      color: var(--text-main); font-weight: 700; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; text-decoration: none; transition: transform 0.12s, filter 0.12s;
+    }
+    .hud-btn:active { transform: scale(0.94); }
+    .hud-btn:hover { filter: brightness(1.12); }
+    .hud-center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    .hud-badges { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
+    .badge-pill {
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+    }
+    .timer-wrap {
+      width: 100%; max-width: 170px; display: flex; align-items: center; gap: 6px;
+    }
+    .timer-bar-bg {
+      flex: 1; height: 8px; border-radius: 999px; background: rgba(0,0,0,0.45);
+      overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+    }
+    #hudTimerFill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, #4ade80, #22c55e);
+      border-radius: 999px; transition: width 0.25s linear, background-color 0.25s;
+    }
+    #hudTimerFill.danger { background: linear-gradient(90deg, #f87171, #ef4444); animation: pulseDanger 0.7s infinite alternate; }
+    @keyframes pulseDanger { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+    #hudTimerText { font-size: 12px; font-weight: 800; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+    #hudTimerText.danger { color: #f87171; }
+
+    #playfieldWrap {
+      flex: 1; height: 74%; min-height: 0; position: relative;
+      display: flex; align-items: center; justify-content: center; padding: 6px 0;
+    }
+    #gameCanvas {
+      display: block; max-width: 100%; max-height: 100%;
+      border-radius: 16px; touch-action: none; cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    #boosterBanner {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92); color: #fde68a;
+      border: 1px solid #f59e0b; border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 700;
+      display: none; align-items: center; gap: 10px; z-index: 20;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45); white-space: nowrap;
+    }
+    #boosterBanner.active { display: flex; }
+    #btnCancelBooster {
+      background: #ef4444; color: #fff; border: none; border-radius: 999px;
+      padding: 3px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    #tutorialHand {
+      position: absolute; pointer-events: none; z-index: 15; display: none;
+      font-size: 32px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+      transition: left 0.45s ease-in-out, top 0.45s ease-in-out, transform 0.2s;
+    }
+    #tutorialHand.active { display: block; animation: tutTap 1s infinite ease-in-out; }
+    @keyframes tutTap {
+      0%, 100% { transform: translate(-20%, -10%) scale(1); }
+      50% { transform: translate(-20%, -10%) scale(0.86); }
+    }
+
+    #boosterBar {
+      height: 16%; min-height: 70px; max-height: 92px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding: 6px; background: rgba(0,0,0,0.28); border: 1px solid var(--btn-border);
+      border-radius: 14px;
+    }
+    .booster-btn {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; border-radius: 12px; background: var(--btn-bg); border: 1px solid var(--btn-border);
+      color: var(--text-main); cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .booster-btn:active { transform: scale(0.94); }
+    .booster-btn.armed { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251,191,36,0.5); background: #6b451c; }
+    .booster-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .booster-icon { font-size: 20px; line-height: 1; }
+    .booster-label { font-size: 11px; font-weight: 700; }
+    .booster-count {
+      position: absolute; top: -5px; right: -4px; min-width: 20px; height: 20px;
+      border-radius: 999px; background: var(--bg-accent); color: #1a110a;
+      font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      padding: 0 5px; border: 2px solid var(--bg-outer);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(8, 6, 4, 0.78);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 390px; max-height: 88dvh; overflow-y: auto;
+      background: linear-gradient(165deg, var(--bg-panel), var(--bg-outer));
+      border: 2px solid var(--btn-border); border-radius: 20px;
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column; gap: 14px; text-align: center;
+    }
+    .primary-btn {
+      width: 100%; padding: 12px 16px; border-radius: 12px; border: none;
+      background: linear-gradient(180deg, #f5b942, #d48b1d); color: #1f1206;
+      font-size: 15px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 0 #995f0d; transition: transform 0.1s;
+    }
+    .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #995f0d; }
+    .secondary-btn {
+      width: 100%; padding: 10px 14px; border-radius: 12px;
+      background: var(--btn-bg); border: 1px solid var(--btn-border);
+      color: var(--text-main); font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .levels-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 52dvh; overflow-y: auto; padding: 2px;
+    }
+    .level-tile {
+      padding: 10px 6px; border-radius: 12px; background: var(--btn-bg);
+      border: 1px solid var(--btn-border); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .level-tile.locked { opacity: 0.42; cursor: not-allowed; }
+    .level-tile.completed { border-color: #4ade80; }
+    .diff-badge {
+      font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; text-transform: uppercase;
+    }
+    .diff-easy { background: #14532d; color: #86efac; }
+    .diff-medium { background: #713f12; color: #fde047; }
+    .diff-hard { background: #7c2d12; color: #fdba74; }
+    .diff-expert { background: #7f1d1d; color: #fca5a5; }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.08); font-size: 14px; font-weight: 700;
+    }
+    .skin-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .skin-btn {
+      padding: 8px 6px; border-radius: 10px; border: 2px solid var(--btn-border);
+      background: var(--btn-bg); color: var(--text-main); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .skin-btn.active { border-color: var(--bg-accent); box-shadow: 0 0 10px rgba(212,160,61,0.4); }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      #app { max-width: 780px; flex-direction: row; align-items: stretch; gap: 8px; padding: 6px; }
+      #topHud { width: 150px; height: 100%; max-height: none; flex-direction: column; justify-content: space-around; }
+      #playfieldWrap { height: 100%; flex: 1; padding: 0; }
+      #boosterBar { width: 92px; height: 100%; max-height: none; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body class="skin-oak">
+  <div id="app">
+    <header id="topHud">
+      <div class="flex items-center gap-1.5">
+        <a href="../index.html" class="hud-btn" title="Back to GameHub">← Hub</a>
+        <button id="btnPause" class="hud-btn" type="button" title="Settings &amp; Menu">⚙️</button>
+      </div>
+      <div class="hud-center">
+        <div class="hud-badges">
+          <span id="hudLevelBadge" class="badge-pill">LV. 1</span>
+          <span id="hudCoins" class="badge-pill">🪙 100</span>
+        </div>
+        <div class="timer-wrap">
+          <div class="timer-bar-bg"><div id="hudTimerFill"></div></div>
+          <span id="hudTimerText">01:30</span>
+        </div>
+      </div>
+      <button id="btnReplay" class="hud-btn" type="button" title="Restart Level">↻</button>
+    </header>
+
+    <main id="playfieldWrap">
+      <canvas id="gameCanvas" width="420" height="580"></canvas>
+      <div id="tutorialHand">👆</div>
+      <div id="boosterBanner">
+        <span id="boosterBannerText">Select target</span>
+        <button id="btnCancelBooster" type="button">Cancel</button>
+      </div>
+    </main>
+
+    <footer id="boosterBar">
+      <button id="btnUndo" class="booster-btn" type="button">
+        <span class="booster-icon">↩️</span>
+        <span class="booster-label">Undo</span>
+        <span id="countUndo" class="booster-count">5</span>
+      </button>
+      <button id="btnUnscrew" class="booster-btn" type="button">
+        <span class="booster-icon">🪛</span>
+        <span class="booster-label">Unscrew</span>
+        <span id="countUnscrew" class="booster-count">3</span>
+      </button>
+      <button id="btnDrill" class="booster-btn" type="button">
+        <span class="booster-icon">🔩</span>
+        <span class="booster-label">Drill</span>
+        <span id="countDrill" class="booster-count">2</span>
+      </button>
+      <button id="btnHammer" class="booster-btn" type="button">
+        <span class="booster-icon">🔨</span>
+        <span class="booster-label">Hammer</span>
+        <span id="countHammer" class="booster-count">2</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Main Menu Modal -->
+  <div id="menuModal" class="modal-backdrop open">
+    <div class="modal-card">
+      <div style="font-size: 38px; line-height: 1;">🔩🪵</div>
+      <h1 style="margin:0; font-size:22px; font-weight:900; letter-spacing:0.3px;">WOOD NUTS &amp; BOLTS</h1>
+      <p style="margin:0; font-size:13px; color:var(--text-muted);">Unscrew the bolts, drop every wooden plank!</p>
+      <div class="badge-pill" style="align-self:center; font-size:13px;">🪙 <span id="menuCoins">100</span> Coins</div>
+      <button id="btnPlayCurrent" class="primary-btn" type="button">PLAY - LEVEL 1</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnOpenLevels" class="secondary-btn" type="button">📋 Levels</button>
+        <button id="btnOpenSettings" class="secondary-btn" type="button">⚙️ Settings &amp; Skins</button>
+      </div>
+      <a href="../index.html" class="secondary-btn" style="text-decoration:none; display:block;">← Back to GameHub</a>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div id="levelsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <h2 style="margin:0; font-size:18px; font-weight:900;">SELECT LEVEL</h2>
+        <button id="btnCloseLevels" class="hud-btn" type="button">✕</button>
+      </div>
+      <div id="levelsGrid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div id="winModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size:40px;">🎉</div>
+      <h2 style="margin:0; font-size:22px; font-weight:900; color:#4ade80;">LEVEL COMPLETE!</h2>
+      <div class="flex justify-center gap-4" style="font-size:14px; font-weight:700;">
+        <span>⏱️ <span id="winTime">00:00</span></span>
+        <span>🪙 +<span id="winCoins">25</span></span>
+      </div>
+      <button id="btnNextLevel" class="primary-btn" type="button">NEXT LEVEL →</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnWinReplay" class="secondary-btn" type="button">↻ Replay</button>
+        <button id="btnWinMenu" class="secondary-btn" type="button">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lose Modal -->
+  <div id="loseModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size:40px;">💥</div>
+      <h2 style="margin:0; font-size:22px; font-weight:900; color:#f87171;">LEVEL FAILED</h2>
+      <p id="loseReason" style="margin:0; font-size:14px; color:var(--text-muted);">Out of time!</p>
+      <button id="btnContinueTime" class="primary-btn" type="button">⏱️ Continue +30s (30 🪙)</button>
+      <button id="btnContinueHole" class="secondary-btn" type="button">🔩 Continue +1 Hole (40 🪙)</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnLoseRetry" class="secondary-btn" type="button">↻ Retry</button>
+        <button id="btnLoseMenu" class="secondary-btn" type="button">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <h2 style="margin:0; font-size:18px; font-weight:900;">SETTINGS &amp; SKINS</h2>
+        <button id="btnCloseSettings" class="hud-btn" type="button">✕</button>
+      </div>
+      <div class="setting-row">
+        <span>🔊 Sound Effects (SFX)</span>
+        <button id="toggleSfx" class="hud-btn" type="button">ON</button>
+      </div>
+      <div class="setting-row">
+        <span>🎵 Ambient Wood BGM</span>
+        <button id="toggleBgm" class="hud-btn" type="button">OFF</button>
+      </div>
+      <div class="setting-row">
+        <span>📳 Haptic Vibration</span>
+        <button id="toggleHaptic" class="hud-btn" type="button">ON</button>
+      </div>
+      <div style="text-align:left; font-size:13px; font-weight:800;">🎨 Board Skin</div>
+      <div class="skin-group">
+        <button id="skinOak" class="skin-btn active" type="button">Oak</button>
+        <button id="skinWalnut" class="skin-btn" type="button">Walnut</button>
+        <button id="skinCyberpunk" class="skin-btn" type="button">Cyberpunk</button>
+      </div>
+      <button id="btnResetProgress" class="secondary-btn" type="button" style="color:#fca5a5; border-color:#7f1d1d;">🗑 Reset Progress</button>
+      <button id="btnSettingsMenu" class="secondary-btn" type="button">🏠 Back to Menu</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/cloud-save.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const BOARD_W = 420;
+    const BOARD_H = 580;
+    const LAYER_COLORS = ['#E6C29F', '#5C9E7D', '#D96B52', '#4F82B8', '#D4A03D'];
+    const SAVE_KEY = 'wood_bolts_save_v1';
+
+    const SKINS = {
+      oak: { boardBg: '#b8834f', boardBorder: '#7c5128', holeFill: '#2f1c0e', holeRing: '#6c4727', grain: 'rgba(90,50,15,0.16)', dropBg: 'rgba(20,12,6,0.35)' },
+      walnut: { boardBg: '#6e472b', boardBorder: '#3e2514', holeFill: '#1a0f08', holeRing: '#4e311d', grain: 'rgba(20,10,4,0.22)', dropBg: 'rgba(10,6,3,0.45)' },
+      cyberpunk: { boardBg: '#162040', boardBorder: '#00e5ff', holeFill: '#050814', holeRing: '#22d3ee', grain: 'rgba(0,229,255,0.12)', dropBg: 'rgba(4,8,20,0.55)' }
+    };
+
+    const { Engine, World, Bodies, Body, Composite, Constraint, Query, Events } = Matter;
+
+    // --- Persistence ---
+    let saveData = {
+      unlockedLevel: 1,
+      completedLevels: [],
+      coins: 120,
+      boosters: { undo: 5, unscrew: 3, drill: 2, hammer: 2 },
+      settings: { sfx: true, bgm: false, haptic: true, skin: 'oak' }
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          saveData = {
+            ...saveData,
+            ...parsed,
+            boosters: { ...saveData.boosters, ...(parsed.boosters || {}) },
+            settings: { ...saveData.settings, ...(parsed.settings || {}) }
+          };
+        }
+      } catch {}
+      applySkin(saveData.settings.skin);
+      updateMenuAndSettingsUI();
+    }
+
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+      updateMenuAndSettingsUI();
+    }
+
+    function applySkin(skin) {
+      document.body.classList.remove('skin-oak', 'skin-walnut', 'skin-cyberpunk');
+      document.body.classList.add('skin-' + (SKINS[skin] ? skin : 'oak'));
+    }
+
+    // --- Web Audio API ASMR ---
+    const AudioSys = (() => {
+      let ctx = null;
+      let bgmOsc = null;
+      let bgmGain = null;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.2, slideTo = null) {
+        if (!saveData.settings.sfx) return;
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur);
+      }
+
+      function noiseBurst(dur, filterFreq, vol = 0.18) {
+        if (!saveData.settings.sfx) return;
+        const c = ensureCtx();
+        if (!c) return;
+        const bufSize = Math.floor(c.sampleRate * dur);
+        const buf = c.createBuffer(1, bufSize, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const flt = c.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.value = filterFreq;
+        flt.Q.value = 1.6;
+        const g = c.createGain();
+        g.gain.value = vol;
+        src.connect(flt); flt.connect(g); g.connect(c.destination);
+        src.start();
+      }
+
+      return {
+        unlockAudio: () => ensureCtx(),
+        playSelect: () => { tone(520, 0.055, 'triangle', 0.16, 780); noiseBurst(0.03, 1800, 0.08); },
+        playScrew: () => { tone(360, 0.08, 'triangle', 0.2, 640); noiseBurst(0.05, 1400, 0.12); },
+        playUnscrew: () => { tone(620, 0.09, 'triangle', 0.18, 300); noiseBurst(0.05, 1200, 0.12); },
+        playWoodClack: (speed) => {
+          const vol = Math.min(0.32, Math.max(0.03, speed * 0.025));
+          noiseBurst(0.06, 480 + Math.min(500, speed * 30), vol);
+          tone(180 + Math.min(120, speed * 10), 0.05, 'sine', vol * 0.5, 90);
+        },
+        playDrop: () => { tone(240, 0.18, 'sine', 0.18, 85); noiseBurst(0.1, 380, 0.14); },
+        playInvalid: () => { tone(150, 0.14, 'sawtooth', 0.14, 110); },
+        playHammer: () => { noiseBurst(0.16, 300, 0.32); tone(120, 0.18, 'square', 0.2, 45); },
+        playDrill: () => { tone(260, 0.22, 'sawtooth', 0.12, 420); noiseBurst(0.22, 2200, 0.14); },
+        playUnlock: () => { tone(660, 0.12, 'sine', 0.2); setTimeout(() => tone(880, 0.18, 'sine', 0.2), 90); },
+        playWin: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 0.24, 'triangle', 0.2), i * 95));
+        },
+        playLose: () => {
+          [340, 280, 220, 165].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'sawtooth', 0.13), i * 110));
+        },
+        syncBgm: () => {
+          const c = ensureCtx();
+          if (!c) return;
+          if (saveData.settings.bgm) {
+            if (!bgmOsc) {
+              bgmOsc = c.createOscillator();
+              bgmGain = c.createGain();
+              bgmOsc.type = 'sine';
+              bgmOsc.frequency.value = 110;
+              bgmGain.gain.value = 0.025;
+              bgmOsc.connect(bgmGain); bgmGain.connect(c.destination);
+              bgmOsc.start();
+            }
+          } else if (bgmOsc) {
+            try { bgmOsc.stop(); } catch {}
+            bgmOsc = null; bgmGain = null;
+          }
+        }
+      };
+    })();
+
+    function triggerHaptic(ms = 12) {
+      if (saveData.settings.haptic && navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch {}
+      }
+    }
+
+    // --- 15+ Solvable Levels ---
+    // Board playable frame: x in [50..370], y in [65..415]
+    const LEVELS = [
+      {
+        id: 1, name: 'First Unscrew', difficulty: 'easy', timeLimit: 90,
+        boardHoles: [
+          { id: 'h1', x: 150, y: 180 },
+          { id: 'h2', x: 270, y: 180 },
+          { id: 'h3', x: 210, y: 290 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar2', layer: 0, x: 210, y: 180, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' }
+        ]
+      },
+      {
+        id: 2, name: 'Crossed Bars', difficulty: 'easy', timeLimit: 90,
+        boardHoles: [
+          { id: 'h1', x: 150, y: 150 },
+          { id: 'h2', x: 270, y: 150 },
+          { id: 'h3', x: 210, y: 210 },
+          { id: 'h4', x: 210, y: 330 },
+          { id: 'h5', x: 130, y: 280 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar2', layer: 0, x: 210, y: 150, angle: 0 },
+          { id: 'p2', shape: 'bar2', layer: 1, x: 210, y: 270, angle: Math.PI / 2 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' }
+        ]
+      },
+      {
+        id: 3, name: 'Triple Stack', difficulty: 'easy', timeLimit: 100,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 140 },
+          { id: 'h2', x: 280, y: 140 },
+          { id: 'h3', x: 140, y: 230 },
+          { id: 'h4', x: 280, y: 230 },
+          { id: 'h5', x: 210, y: 330 },
+          { id: 'h6', x: 110, y: 330 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar3', layer: 0, x: 210, y: 140, angle: 0 },
+          { id: 'p2', shape: 'bar3', layer: 1, x: 210, y: 230, angle: 0 },
+          { id: 'p3', shape: 'circle', layer: 2, x: 210, y: 330, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' },
+          { holeId: 'h5', type: 'normal' }
+        ]
+      },
+      {
+        id: 4, name: 'L-Corner', difficulty: 'easy', timeLimit: 110,
+        boardHoles: [
+          { id: 'h1', x: 150, y: 140 },
+          { id: 'h2', x: 150, y: 240 },
+          { id: 'h3', x: 250, y: 240 },
+          { id: 'h4', x: 270, y: 140 },
+          { id: 'h5', x: 210, y: 340 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'L', layer: 1, x: 183, y: 207, angle: 0 },
+          { id: 'p2', shape: 'bar2', layer: 0, x: 210, y: 140, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' }
+        ]
+      },
+      {
+        id: 5, name: 'T-Junction', difficulty: 'medium', timeLimit: 120,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 140 },
+          { id: 'h2', x: 210, y: 140 },
+          { id: 'h3', x: 280, y: 140 },
+          { id: 'h4', x: 210, y: 240 },
+          { id: 'h5', x: 140, y: 330 },
+          { id: 'h6', x: 280, y: 330 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'T', layer: 1, x: 210, y: 173, angle: 0 },
+          { id: 'p2', shape: 'bar3', layer: 0, x: 210, y: 330, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' },
+          { holeId: 'h5', type: 'normal' },
+          { holeId: 'h6', type: 'normal' }
+        ]
+      },
+      {
+        id: 6, name: 'Key & Padlock', difficulty: 'medium', timeLimit: 120,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 130 },
+          { id: 'h2', x: 280, y: 130 },
+          { id: 'h3', x: 140, y: 250 },
+          { id: 'h4', x: 280, y: 250 },
+          { id: 'h5', x: 210, y: 350 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar3', layer: 1, x: 210, y: 130, angle: 0, hasKey: true },
+          { id: 'p2', shape: 'bar3', layer: 0, x: 210, y: 250, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'locked' },
+          { holeId: 'h4', type: 'normal' }
+        ]
+      },
+      {
+        id: 7, name: 'U-Frame Gate', difficulty: 'medium', timeLimit: 120,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 130 },
+          { id: 'h2', x: 280, y: 130 },
+          { id: 'h3', x: 140, y: 240 },
+          { id: 'h4', x: 280, y: 240 },
+          { id: 'h5', x: 210, y: 340 },
+          { id: 'h6', x: 95, y: 340 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'U', layer: 1, x: 210, y: 203, angle: 0 },
+          { id: 'p2', shape: 'hex', layer: 0, x: 140, y: 240, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' }
+        ]
+      },
+      {
+        id: 8, name: 'Frozen Bolts', difficulty: 'medium', timeLimit: 130,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 130 },
+          { id: 'h2', x: 280, y: 130 },
+          { id: 'h3', x: 140, y: 230 },
+          { id: 'h4', x: 280, y: 230 },
+          { id: 'h5', x: 210, y: 330 },
+          { id: 'h6', x: 320, y: 330 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar3', layer: 2, x: 210, y: 130, angle: 0 },
+          { id: 'p2', shape: 'bar3', layer: 1, x: 210, y: 230, angle: 0 },
+          { id: 'p3', shape: 'circle', layer: 0, x: 210, y: 330, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'frozen', freezeCount: 2 },
+          { holeId: 'h4', type: 'normal' },
+          { holeId: 'h5', type: 'normal' }
+        ]
+      },
+      {
+        id: 9, name: 'Ticking Bomb', difficulty: 'medium', timeLimit: 120,
+        boardHoles: [
+          { id: 'h1', x: 150, y: 140 },
+          { id: 'h2', x: 270, y: 140 },
+          { id: 'h3', x: 150, y: 250 },
+          { id: 'h4', x: 270, y: 250 },
+          { id: 'h5', x: 210, y: 350 },
+          { id: 'h6', x: 100, y: 350 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar2', layer: 1, x: 210, y: 140, angle: 0 },
+          { id: 'p2', shape: 'bar2', layer: 0, x: 210, y: 250, angle: 0 },
+          { id: 'p3', shape: 'star', layer: 2, x: 210, y: 350, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'bomb', bombMoves: 3 },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' },
+          { holeId: 'h5', type: 'normal' }
+        ]
+      },
+      {
+        id: 10, name: 'Locked Socket', difficulty: 'hard', timeLimit: 130,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 140 },
+          { id: 'h2', x: 280, y: 140 },
+          { id: 'h3', x: 140, y: 240 },
+          { id: 'h4', x: 240, y: 240 },
+          { id: 'h5', x: 210, y: 350 },
+          { id: 'h6', x: 325, y: 350, lockedHole: true }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar3', layer: 2, x: 210, y: 140, angle: 0 },
+          { id: 'p2', shape: 'L', layer: 1, x: 173, y: 207, angle: 0 },
+          { id: 'p3', shape: 'hex', layer: 0, x: 240, y: 240, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' }
+        ]
+      },
+      {
+        id: 11, name: 'Four Layers', difficulty: 'hard', timeLimit: 140,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 130 },
+          { id: 'h2', x: 280, y: 130 },
+          { id: 'h3', x: 210, y: 205 },
+          { id: 'h4', x: 140, y: 280 },
+          { id: 'h5', x: 280, y: 280 },
+          { id: 'h6', x: 210, y: 365 },
+          { id: 'h7', x: 100, y: 365 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar3', layer: 0, x: 210, y: 130, angle: 0 },
+          { id: 'p2', shape: 'bar3', layer: 1, x: 210, y: 280, angle: 0 },
+          { id: 'p3', shape: 'bar3', layer: 2, x: 210, y: 205, angle: Math.PI / 2 },
+          { id: 'p4', shape: 'circle', layer: 3, x: 210, y: 365, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'normal' },
+          { holeId: 'h5', type: 'normal' },
+          { holeId: 'h6', type: 'normal' }
+        ]
+      },
+      {
+        id: 12, name: 'Ice & Key', difficulty: 'hard', timeLimit: 140,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 130 },
+          { id: 'h2', x: 280, y: 130 },
+          { id: 'h3', x: 140, y: 230 },
+          { id: 'h4', x: 280, y: 230 },
+          { id: 'h5', x: 140, y: 330 },
+          { id: 'h6', x: 280, y: 330 },
+          { id: 'h7', x: 210, y: 380 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar3', layer: 2, x: 210, y: 130, angle: 0, hasKey: true },
+          { id: 'p2', shape: 'T', layer: 1, x: 210, y: 263, angle: 0 },
+          { id: 'p3', shape: 'bar3', layer: 0, x: 210, y: 330, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'frozen', freezeCount: 2 },
+          { holeId: 'h4', type: 'normal' },
+          { holeId: 'h5', type: 'locked' },
+          { holeId: 'h6', type: 'normal' }
+        ]
+      },
+      {
+        id: 13, name: 'Star Frame', difficulty: 'hard', timeLimit: 150,
+        boardHoles: [
+          { id: 'h1', x: 140, y: 135 },
+          { id: 'h2', x: 280, y: 135 },
+          { id: 'h3', x: 140, y: 245 },
+          { id: 'h4', x: 280, y: 245 },
+          { id: 'h5', x: 210, y: 245 },
+          { id: 'h6', x: 150, y: 345 },
+          { id: 'h7', x: 270, y: 345 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'U', layer: 3, x: 210, y: 208, angle: 0 },
+          { id: 'p2', shape: 'star', layer: 2, x: 140, y: 245, angle: 0 },
+          { id: 'p3', shape: 'bar2', layer: 1, x: 210, y: 345, angle: 0 },
+          { id: 'p4', shape: 'hex', layer: 0, x: 280, y: 245, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'bomb', bombMoves: 4 },
+          { holeId: 'h6', type: 'normal' }
+        ]
+      },
+      {
+        id: 14, name: 'Pentagram Tower', difficulty: 'expert', timeLimit: 160,
+        boardHoles: [
+          { id: 'h1', x: 135, y: 120 },
+          { id: 'h2', x: 285, y: 120 },
+          { id: 'h3', x: 210, y: 195 },
+          { id: 'h4', x: 135, y: 270 },
+          { id: 'h5', x: 285, y: 270 },
+          { id: 'h6', x: 135, y: 360 },
+          { id: 'h7', x: 285, y: 360 },
+          { id: 'h8', x: 210, y: 360 }
+        ],
+        planks: [
+          { id: 'p1', shape: 'bar4', layer: 4, x: 210, y: 120, angle: 0, hasKey: true },
+          { id: 'p2', shape: 'L', layer: 3, x: 168, y: 237, angle: 0 },
+          { id: 'p3', shape: 'bar3', layer: 2, x: 210, y: 270, angle: 0 },
+          { id: 'p4', shape: 'bar3', layer: 1, x: 210, y: 360, angle: 0 },
+          { id: 'p5', shape: 'circle', layer: 0, x: 210, y: 195, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h2', type: 'normal' },
+          { holeId: 'h3', type: 'frozen', freezeCount: 2 },
+          { holeId: 'h4', type: 'normal' },
+          { holeId: 'h5', type: 'normal' },
+          { holeId: 'h6', type: 'locked' },
+          { holeId: 'h7', type: 'normal' }
+        ]
+      },
+      {
+        id: 15, name: 'Grandmaster Vault', difficulty: 'expert', timeLimit: 180,
+        boardHoles: [
+          { id: 'h1', x: 130, y: 120 },
+          { id: 'h2', x: 200, y: 120 },
+          { id: 'h3', x: 270, y: 120 },
+          { id: 'h4', x: 130, y: 220 },
+          { id: 'h5', x: 270, y: 220 },
+          { id: 'h6', x: 130, y: 330 },
+          { id: 'h7', x: 270, y: 330 },
+          { id: 'h8', x: 200, y: 380 },
+          { id: 'h9', x: 340, y: 380, lockedHole: true }
+        ],
+        planks: [
+          { id: 'p1', shape: 'T', layer: 4, x: 200, y: 153, angle: 0, hasKey: true },
+          { id: 'p2', shape: 'U', layer: 3, x: 200, y: 293, angle: 0 },
+          { id: 'p3', shape: 'bar3', layer: 2, x: 200, y: 220, angle: 0 },
+          { id: 'p4', shape: 'star', layer: 1, x: 270, y: 120, angle: 0 },
+          { id: 'p5', shape: 'hex', layer: 0, x: 200, y: 380, angle: 0 }
+        ],
+        initialBolts: [
+          { holeId: 'h1', type: 'normal' },
+          { holeId: 'h3', type: 'normal' },
+          { holeId: 'h4', type: 'bomb', bombMoves: 4 },
+          { holeId: 'h5', type: 'normal' },
+          { holeId: 'h6', type: 'frozen', freezeCount: 2 },
+          { holeId: 'h7', type: 'locked' },
+          { holeId: 'h8', type: 'normal' }
+        ]
+      }
+    ];
+
+    // --- Game State ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let engine = null;
+    let currentLevelIdx = 0;
+    let gameState = 'menu'; // menu | playing | paused | win | lose
+    let timeRemaining = 90;
+    let timeLimit = 90;
+    let lastTickMs = performance.now();
+    let timerAcc = 0;
+
+    let boardHoles = []; // { id, x, y, bolt: null | { id, type, freezeCount, bombMoves, anim... }, lockedHole: bool, ripple: 0 }
+    let planks = [];     // { id, shape, layer, color, body, holes:[{lx,ly}], drawFn, hasKey, removed }
+    let constraints = [];
+    let undoStack = [];
+    let particles = [];
+    let selectedHoleId = null;
+    let boltAnims = [];  // active move animations
+    let invalidFlash = { holeId: null, timer: 0 };
+    let activeBooster = null; // null | 'unscrew' | 'drill' | 'hammer'
+    let droppedPlanksCount = 0;
+    let normalBoltsMoved = 0;
+    let deadlockCheckTimer = 0;
+    let tutorialStep = 0;
+
+    // --- Plank Geometry & Compound Bodies ---
+    function createPlankEntity(def) {
+      const layer = def.layer % 5;
+      const filter = { category: 1 << layer, mask: 1 << layer, group: 0 };
+      const opts = { friction: 0.3, restitution: 0.12, frictionAir: 0.015, density: 0.002, collisionFilter: filter };
+
+      let parts = [];
+      let localHoles = [];
+      let drawShape = null;
+
+      const s = def.shape;
+      if (s === 'bar2' || s === 'bar3' || s === 'bar4') {
+        const count = s === 'bar2' ? 2 : s === 'bar3' ? 3 : 4;
+        const span = s === 'bar2' ? 120 : s === 'bar3' ? 140 : 160;
+        const h = 36;
+        const r = h / 2;
+        parts.push(Bodies.rectangle(0, 0, span, h, { ...opts, chamfer: { radius: r - 1 } }));
+        if (count === 2) localHoles = [{ lx: -60, ly: 0 }, { lx: 60, ly: 0 }];
+        else if (count === 3) localHoles = [{ lx: -70, ly: 0 }, { lx: 0, ly: 0 }, { lx: 70, ly: 0 }];
+        else localHoles = [{ lx: -75, ly: 0 }, { lx: -25, ly: 0 }, { lx: 25, ly: 0 }, { lx: 75, ly: 0 }];
+        drawShape = (c, ox, oy) => roundRectPath(c, -span / 2 - ox, -h / 2 - oy, span, h, r);
+      } else if (s === 'L') {
+        const t = 34;
+        // Vertical bar at x=-33, y=[-67..33], Horizontal bar at x=[-33..67], y=33
+        parts.push(Bodies.rectangle(-33, -17, t, 134, opts));
+        parts.push(Bodies.rectangle(17, 33, 134, t, opts));
+        localHoles = [{ lx: -33, ly: -67 }, { lx: -33, ly: 33 }, { lx: 67, ly: 33 }];
+        drawShape = (c, ox, oy) => {
+          c.beginPath();
+          c.moveTo(-50 - ox, -84 - oy);
+          c.lineTo(-16 - ox, -84 - oy);
+          c.lineTo(-16 - ox, 16 - oy);
+          c.lineTo(84 - ox, 16 - oy);
+          c.lineTo(84 - ox, 50 - oy);
+          c.lineTo(-50 - ox, 50 - oy);
+          c.closePath();
+        };
+      } else if (s === 'T') {
+        const t = 34;
+        parts.push(Bodies.rectangle(0, -33, 174, t, opts));
+        parts.push(Bodies.rectangle(0, 17, t, 134, opts));
+        localHoles = [{ lx: -70, ly: -33 }, { lx: 0, ly: -33 }, { lx: 70, ly: -33 }, { lx: 0, ly: 67 }];
+        drawShape = (c, ox, oy) => {
+          c.beginPath();
+          c.moveTo(-87 - ox, -50 - oy);
+          c.lineTo(87 - ox, -50 - oy);
+          c.lineTo(87 - ox, -16 - oy);
+          c.lineTo(17 - ox, -16 - oy);
+          c.lineTo(17 - ox, 84 - oy);
+          c.lineTo(-17 - ox, 84 - oy);
+          c.lineTo(-17 - ox, -16 - oy);
+          c.lineTo(-87 - ox, -16 - oy);
+          c.closePath();
+        };
+      } else if (s === 'U') {
+        const t = 30;
+        parts.push(Bodies.rectangle(-70, -18, t, 140, opts));
+        parts.push(Bodies.rectangle(70, -18, t, 140, opts));
+        parts.push(Bodies.rectangle(0, 37, 170, t, opts));
+        localHoles = [{ lx: -70, ly: -73 }, { lx: 70, ly: -73 }, { lx: -70, ly: 37 }, { lx: 70, ly: 37 }];
+        drawShape = (c, ox, oy) => {
+          c.beginPath();
+          c.moveTo(-85 - ox, -88 - oy);
+          c.lineTo(-55 - ox, -88 - oy);
+          c.lineTo(-55 - ox, 22 - oy);
+          c.lineTo(55 - ox, 22 - oy);
+          c.lineTo(55 - ox, -88 - oy);
+          c.lineTo(85 - ox, -88 - oy);
+          c.lineTo(85 - ox, 52 - oy);
+          c.lineTo(-85 - ox, 52 - oy);
+          c.closePath();
+        };
+      } else if (s === 'circle') {
+        const r = 46;
+        parts.push(Bodies.circle(0, 0, r, opts));
+        localHoles = [{ lx: 0, ly: 0 }, { lx: -24, ly: 0 }, { lx: 24, ly: 0 }];
+        drawShape = (c, ox, oy) => { c.beginPath(); c.arc(-ox, -oy, r, 0, Math.PI * 2); };
+      } else if (s === 'hex') {
+        const r = 48;
+        parts.push(Bodies.polygon(0, 0, 6, r, opts));
+        localHoles = [{ lx: 0, ly: 0 }, { lx: -22, ly: 0 }, { lx: 22, ly: 0 }];
+        drawShape = (c, ox, oy) => {
+          c.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i;
+            const px = Math.cos(a) * r - ox, py = Math.sin(a) * r - oy;
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.closePath();
+        };
+      } else { // star
+        const r = 48;
+        parts.push(Bodies.polygon(0, 0, 5, r, opts));
+        localHoles = [{ lx: 0, ly: 0 }, { lx: 0, ly: -20 }];
+        drawShape = (c, ox, oy) => {
+          c.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? r : r * 0.52;
+            const a = (Math.PI / 5) * i - Math.PI / 2;
+            const px = Math.cos(a) * rad - ox, py = Math.sin(a) * rad - oy;
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.closePath();
+        };
+      }
+
+      const body = Body.create({ parts, friction: 0.3, restitution: 0.12, frictionAir: 0.015, density: 0.002, collisionFilter: filter });
+      const comX = body.position.x;
+      const comY = body.position.y;
+      for (const h of localHoles) { h.lx -= comX; h.ly -= comY; }
+      const ang = def.angle || 0;
+      const cos = Math.cos(ang), sin = Math.sin(ang);
+      Body.setPosition(body, { x: def.x + comX * cos - comY * sin, y: def.y + comX * sin + comY * cos });
+      Body.setAngle(body, ang);
+
+      return {
+        id: def.id,
+        shape: s,
+        layer,
+        color: LAYER_COLORS[layer],
+        body,
+        comX,
+        comY,
+        holes: localHoles,
+        drawShape,
+        hasKey: Boolean(def.hasKey),
+        removed: false
+      };
+    }
+
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function getPlankHoleWorld(plank, h) {
+      const cos = Math.cos(plank.body.angle);
+      const sin = Math.sin(plank.body.angle);
+      return {
+        x: plank.body.position.x + h.lx * cos - h.ly * sin,
+        y: plank.body.position.y + h.lx * sin + h.ly * cos
+      };
+    }
+
+    function rebuildConstraints() {
+      for (const c of constraints) Composite.remove(engine.world, c);
+      constraints = [];
+      for (const bh of boardHoles) {
+        if (!bh.bolt) continue;
+        for (const p of planks) {
+          if (p.removed) continue;
+          for (const ph of p.holes) {
+            const w = getPlankHoleWorld(p, ph);
+            const dist = Math.hypot(w.x - bh.x, w.y - bh.y);
+            if (dist <= 6) {
+              const c = Constraint.create({
+                bodyA: p.body,
+                pointA: { x: bh.x - p.body.position.x, y: bh.y - p.body.position.y },
+                pointB: { x: bh.x, y: bh.y },
+                stiffness: 1,
+                length: 0
+              });
+              constraints.push(c);
+              Composite.add(engine.world, c);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // --- Hole Clearance Check ---
+    function canPlaceBoltAt(bh) {
+      if (bh.bolt || bh.lockedHole) return false;
+      const bodies = planks.filter(p => !p.removed).map(p => p.body);
+      const r = 10;
+      const pts = [{ x: bh.x, y: bh.y }];
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i;
+        pts.push({ x: bh.x + Math.cos(a) * r, y: bh.y + Math.sin(a) * r });
+      }
+      const hitPlanks = new Set();
+      for (const pt of pts) {
+        const found = Query.point(bodies, pt);
+        for (const b of found) {
+          const parent = b.parent || b;
+          const p = planks.find(pl => pl.body === parent);
+          if (p) hitPlanks.add(p);
+        }
+      }
+      for (const p of hitPlanks) {
+        let aligned = false;
+        for (const ph of p.holes) {
+          const w = getPlankHoleWorld(p, ph);
+          if (Math.hypot(w.x - bh.x, w.y - bh.y) <= 8) { aligned = true; break; }
+        }
+        if (!aligned) return false;
+      }
+      return true;
+    }
+
+    function snapOverlappingPlanksToHole(bh) {
+      for (const p of planks) {
+        if (p.removed) continue;
+        for (const ph of p.holes) {
+          const w = getPlankHoleWorld(p, ph);
+          if (Math.hypot(w.x - bh.x, w.y - bh.y) <= 8) {
+            const dx = bh.x - w.x;
+            const dy = bh.y - w.y;
+            Body.translate(p.body, { x: dx, y: dy });
+            break;
+          }
+        }
+      }
+    }
+
+    // --- Undo Snapshots ---
+    function saveUndoSnapshot() {
+      undoStack.push({
+        boardHoles: boardHoles.map(h => ({
+          id: h.id, x: h.x, y: h.y, lockedHole: h.lockedHole,
+          bolt: h.bolt ? { ...h.bolt } : null
+        })),
+        planks: planks.map(p => ({
+          id: p.id, x: p.body.position.x, y: p.body.position.y, angle: p.body.angle,
+          hasKey: p.hasKey, removed: p.removed
+        })),
+        droppedPlanksCount,
+        normalBoltsMoved
+      });
+      if (undoStack.length > 30) undoStack.shift();
+    }
+
+    function restoreUndo() {
+      if (undoStack.length === 0 || saveData.boosters.undo <= 0 || gameState !== 'playing') return;
+      saveData.boosters.undo--;
+      persistSave();
+      const snap = undoStack.pop();
+      boardHoles = snap.boardHoles.map(h => ({ ...h, ripple: 0 }));
+      for (const sp of snap.planks) {
+        const p = planks.find(pl => pl.id === sp.id);
+        if (!p) continue;
+        if (p.removed && !sp.removed) {
+          p.removed = false;
+          Composite.add(engine.world, p.body);
+        } else if (!p.removed && sp.removed) {
+          p.removed = true;
+          Composite.remove(engine.world, p.body);
+        }
+        Body.setPosition(p.body, { x: sp.x, y: sp.y });
+        Body.setAngle(p.body, sp.angle);
+        Body.setVelocity(p.body, { x: 0, y: 0 });
+        Body.setAngularVelocity(p.body, 0);
+        p.hasKey = sp.hasKey;
+      }
+      droppedPlanksCount = snap.droppedPlanksCount;
+      normalBoltsMoved = snap.normalBoltsMoved;
+      selectedHoleId = null;
+      rebuildConstraints();
+      AudioSys.playUnscrew();
+      updateBoosterUI();
+    }
+
+    // --- Level Loading ---
+    function startLevel(idx) {
+      currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      const lv = LEVELS[currentLevelIdx];
+      gameState = 'playing';
+      timeLimit = lv.timeLimit;
+      timeRemaining = lv.timeLimit;
+      timerAcc = 0;
+      selectedHoleId = null;
+      activeBooster = null;
+      undoStack = [];
+      particles = [];
+      boltAnims = [];
+      droppedPlanksCount = 0;
+      normalBoltsMoved = 0;
+      deadlockCheckTimer = 0;
+      tutorialStep = lv.id === 1 ? 1 : 0;
+
+      if (engine) { World.clear(engine.world, false); Engine.clear(engine); }
+      engine = Engine.create({ gravity: { x: 0, y: 1.15 } });
+
+      Events.on(engine, 'collisionStart', (ev) => {
+        for (const pair of ev.pairs) {
+          const speed = Math.hypot(
+            pair.bodyA.velocity.x - pair.bodyB.velocity.x,
+            pair.bodyA.velocity.y - pair.bodyB.velocity.y
+          );
+          if (speed > 1.2) AudioSys.playWoodClack(speed);
+        }
+      });
+
+      boardHoles = lv.boardHoles.map(h => ({
+        id: h.id, x: h.x, y: h.y, lockedHole: Boolean(h.lockedHole), bolt: null, ripple: 0
+      }));
+      for (const ib of lv.initialBolts) {
+        const bh = boardHoles.find(h => h.id === ib.holeId);
+        if (bh) {
+          bh.bolt = {
+            id: 'b_' + ib.holeId,
+            type: ib.type || 'normal',
+            freezeCount: ib.freezeCount || 0,
+            bombMoves: ib.bombMoves || 0
+          };
+        }
+      }
+
+      planks = lv.planks.map(createPlankEntity);
+      for (const p of planks) Composite.add(engine.world, p.body);
+      constraints = [];
+      rebuildConstraints();
+
+      closeAllModals();
+      updateHudUI();
+      updateBoosterUI();
+      updateBoosterBanner();
+      updateTutorialHand();
+    }
+
+    // --- Bolt & Booster Actions ---
+    function isBoltMovable(bolt) {
+      if (!bolt) return false;
+      if (bolt.type === 'locked') return false;
+      if (bolt.type === 'frozen' && bolt.freezeCount > 0) return false;
+      return true;
+    }
+
+    function unlockLockedBolts() {
+      let unlockedAny = false;
+      for (const bh of boardHoles) {
+        if (bh.bolt && bh.bolt.type === 'locked') {
+          bh.bolt.type = 'normal';
+          unlockedAny = true;
+          spawnParticles(bh.x, bh.y, '#fbbf24', 14);
+        }
+      }
+      if (unlockedAny) AudioSys.playUnlock();
+    }
+
+    function progressSpecialBolts(fromDrop) {
+      for (const bh of boardHoles) {
+        if (!bh.bolt) continue;
+        if (bh.bolt.type === 'frozen' && bh.bolt.freezeCount > 0) {
+          bh.bolt.freezeCount--;
+          if (bh.bolt.freezeCount <= 0) {
+            bh.bolt.type = 'normal';
+            spawnParticles(bh.x, bh.y, '#7dd3fc', 10);
+            AudioSys.playUnlock();
+          }
+        }
+        if (!fromDrop && bh.bolt.type === 'bomb' && bh.bolt.bombMoves > 0) {
+          bh.bolt.bombMoves--;
+          if (bh.bolt.bombMoves <= 0) {
+            triggerLose('A Bomb Bolt exploded!');
+            return;
+          }
+        }
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1 + Math.random() * 3.5;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 1, color, size: 2 + Math.random() * 3 });
+      }
+    }
+
+    function handleBoardTap(vx, vy) {
+      if (gameState !== 'playing') return;
+      AudioSys.unlockAudio();
+
+      if (activeBooster === 'drill') {
+        if (vx < 45 || vx > BOARD_W - 45 || vy < 55 || vy > 435) {
+          AudioSys.playInvalid(); return;
+        }
+        // If tapped on a locked hole, unlock it! Otherwise create new hole
+        const lockedTarget = boardHoles.find(h => h.lockedHole && Math.hypot(h.x - vx, h.y - vy) < 22);
+        saveUndoSnapshot();
+        if (lockedTarget) {
+          lockedTarget.lockedHole = false;
+          spawnParticles(lockedTarget.x, lockedTarget.y, '#38bdf8', 14);
+        } else {
+          boardHoles.push({ id: 'drill_' + Date.now(), x: vx, y: vy, lockedHole: false, bolt: null, ripple: 1 });
+          spawnParticles(vx, vy, '#e2e8f0', 14);
+        }
+        saveData.boosters.drill--;
+        activeBooster = null;
+        AudioSys.playDrill();
+        triggerHaptic(18);
+        persistSave();
+        updateBoosterUI();
+        updateBoosterBanner();
+        return;
+      }
+
+      if (activeBooster === 'hammer') {
+        const bodies = planks.filter(p => !p.removed).map(p => p.body);
+        const hits = Query.point(bodies, { x: vx, y: vy });
+        if (hits.length > 0) {
+          const parent = hits[0].parent || hits[0];
+          const targetPlank = planks.filter(p => !p.removed && p.body === parent).sort((a, b) => b.layer - a.layer)[0] || planks.find(p => p.body === parent);
+          if (targetPlank) {
+            saveUndoSnapshot();
+            targetPlank.removed = true;
+            Composite.remove(engine.world, targetPlank.body);
+            if (targetPlank.hasKey) unlockLockedBolts();
+            rebuildConstraints();
+            spawnParticles(targetPlank.body.position.x, targetPlank.body.position.y, targetPlank.color, 22);
+            saveData.boosters.hammer--;
+            activeBooster = null;
+            AudioSys.playHammer();
+            triggerHaptic(25);
+            persistSave();
+            updateBoosterUI();
+            updateBoosterBanner();
+            checkWinCondition();
+            return;
+          }
+        }
+        AudioSys.playInvalid();
+        return;
+      }
+
+      // Find nearest board hole
+      let tappedHole = null;
+      let bestDist = 26;
+      for (const bh of boardHoles) {
+        const d = Math.hypot(bh.x - vx, bh.y - vy);
+        if (d < bestDist) { bestDist = d; tappedHole = bh; }
+      }
+      if (!tappedHole) { selectedHoleId = null; return; }
+
+      if (activeBooster === 'unscrew') {
+        if (tappedHole.bolt) {
+          saveUndoSnapshot();
+          spawnParticles(tappedHole.x, tappedHole.y, '#e2e8f0', 12);
+          tappedHole.bolt = null;
+          rebuildConstraints();
+          saveData.boosters.unscrew--;
+          activeBooster = null;
+          AudioSys.playUnscrew();
+          triggerHaptic(16);
+          persistSave();
+          updateBoosterUI();
+          updateBoosterBanner();
+          deadlockCheckTimer = 0.6;
+          return;
+        }
+        AudioSys.playInvalid();
+        return;
+      }
+
+      // Normal bolt interaction
+      if (tappedHole.bolt) {
+        if (selectedHoleId === tappedHole.id) {
+          selectedHoleId = null;
+          return;
+        }
+        if (!isBoltMovable(tappedHole.bolt)) {
+          invalidFlash = { holeId: tappedHole.id, timer: 0.35 };
+          AudioSys.playInvalid();
+          triggerHaptic(20);
+          return;
+        }
+        selectedHoleId = tappedHole.id;
+        AudioSys.playSelect();
+        triggerHaptic(8);
+        if (tutorialStep === 1) { tutorialStep = 2; updateTutorialHand(); }
+        return;
+      }
+
+      // Tapped empty hole while a bolt is selected
+      if (selectedHoleId) {
+        const srcHole = boardHoles.find(h => h.id === selectedHoleId);
+        if (!srcHole || !srcHole.bolt) { selectedHoleId = null; return; }
+
+        if (!canPlaceBoltAt(tappedHole)) {
+          invalidFlash = { holeId: tappedHole.id, timer: 0.35 };
+          AudioSys.playInvalid();
+          triggerHaptic(20);
+          return;
+        }
+
+        saveUndoSnapshot();
+        const movedBolt = srcHole.bolt;
+        if (movedBolt.type === 'bomb') movedBolt.type = 'normal'; // Moving a bomb bolt defuses it!
+        srcHole.bolt = null;
+        selectedHoleId = null;
+        snapOverlappingPlanksToHole(tappedHole);
+        tappedHole.bolt = movedBolt;
+        tappedHole.ripple = 1;
+        boltAnims.push({ x0: srcHole.x, y0: srcHole.y, x1: tappedHole.x, y1: tappedHole.y, t: 0, dur: 0.2, bolt: movedBolt });
+        rebuildConstraints();
+        spawnParticles(tappedHole.x, tappedHole.y, '#e6c29f', 8);
+        AudioSys.playScrew();
+        triggerHaptic(10);
+        normalBoltsMoved++;
+        progressSpecialBolts(false);
+        deadlockCheckTimer = 0.65;
+        if (tutorialStep === 2) { tutorialStep = 0; updateTutorialHand(); }
+      }
+    }
+
+    // --- Win / Lose / Deadlock ---
+    function checkWinCondition() {
+      if (gameState !== 'playing') return;
+      if (planks.every(p => p.removed)) {
+        gameState = 'win';
+        const lv = LEVELS[currentLevelIdx];
+        const reward = 20 + currentLevelIdx * 3;
+        saveData.coins += reward;
+        if (!saveData.completedLevels.includes(lv.id)) saveData.completedLevels.push(lv.id);
+        if (lv.id >= saveData.unlockedLevel && lv.id < LEVELS.length) saveData.unlockedLevel = lv.id + 1;
+        persistSave();
+        AudioSys.playWin();
+        for (let i = 0; i < 40; i++) spawnParticles(BOARD_W * Math.random(), BOARD_H * 0.4, LAYER_COLORS[i % 5], 1);
+        document.getElementById('winTime').textContent = formatTime(timeLimit - timeRemaining);
+        document.getElementById('winCoins').textContent = String(reward);
+        document.getElementById('winModal').classList.add('open');
+      }
+    }
+
+    function checkDeadlock() {
+      if (gameState !== 'playing' || boltAnims.length > 0) return;
+      const movableBolts = boardHoles.filter(h => h.bolt && isBoltMovable(h.bolt));
+      const validEmptyHoles = boardHoles.filter(h => !h.bolt && !h.lockedHole && canPlaceBoltAt(h));
+      if (movableBolts.length === 0 || validEmptyHoles.length === 0) {
+        triggerLose('No valid moves remaining (Deadlock)!');
+      }
+    }
+
+    function triggerLose(reason) {
+      if (gameState !== 'playing') return;
+      gameState = 'lose';
+      AudioSys.playLose();
+      document.getElementById('loseReason').textContent = reason;
+      document.getElementById('loseModal').classList.add('open');
+    }
+
+    // --- Rendering ---
+    function drawBoard() {
+      const skin = SKINS[saveData.settings.skin] || SKINS.oak;
+      ctx.clearRect(0, 0, BOARD_W, BOARD_H);
+
+      // Drop zone background
+      ctx.fillStyle = skin.dropBg;
+      roundRectPath(ctx, 18, 452, BOARD_W - 36, 114, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.font = 'bold 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('DROP ZONE', BOARD_W / 2, 515);
+
+      // Wooden Board Frame
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = skin.boardBg;
+      roundRectPath(ctx, 20, 26, BOARD_W - 40, 416, 18);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = skin.boardBorder;
+      ctx.lineWidth = 5;
+      roundRectPath(ctx, 20, 26, BOARD_W - 40, 416, 18);
+      ctx.stroke();
+
+      // Subtle wood grain on board
+      ctx.save();
+      roundRectPath(ctx, 22, 28, BOARD_W - 44, 412, 16);
+      ctx.clip();
+      ctx.strokeStyle = skin.grain;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 12; i++) {
+        const y = 42 + i * 34;
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.bezierCurveTo(140, y - 8, 280, y + 8, BOARD_W - 20, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Board Holes (inset + thread rings)
+      for (const bh of boardHoles) {
+        const isInvalid = invalidFlash.holeId === bh.id && invalidFlash.timer > 0;
+        const shakeX = isInvalid ? Math.sin(invalidFlash.timer * 65) * 4 : 0;
+
+        if (bh.ripple > 0) {
+          ctx.beginPath();
+          ctx.arc(bh.x, bh.y, 13 + (1 - bh.ripple) * 18, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255,255,255,${bh.ripple * 0.5})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.translate(bh.x + shakeX, bh.y);
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fillStyle = isInvalid ? '#7f1d1d' : skin.holeFill;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isInvalid ? '#ef4444' : skin.holeRing;
+        ctx.stroke();
+
+        // Thread ring
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (bh.lockedHole) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '12px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🔒', 0, 1);
+        }
+        ctx.restore();
+      }
+
+      // Planks drawn bottom-to-top by layer (0..4)
+      const sortedPlanks = planks.filter(p => !p.removed).sort((a, b) => a.layer - b.layer);
+      for (const p of sortedPlanks) {
+        ctx.save();
+        ctx.translate(p.body.position.x, p.body.position.y);
+        ctx.rotate(p.body.angle);
+
+        ctx.shadowColor = 'rgba(0,0,0,0.38)';
+        ctx.shadowBlur = 4 + p.layer * 3;
+        ctx.shadowOffsetY = 2 + p.layer * 2.5;
+
+        p.drawShape(ctx, p.comX, p.comY);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        // Wood grain & bevel inside plank
+        ctx.save();
+        p.drawShape(ctx, p.comX, p.comY);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 1.2;
+        for (let g = -60; g <= 60; g += 14) {
+          ctx.beginPath();
+          ctx.moveTo(-100, g);
+          ctx.bezierCurveTo(-30, g - 5, 30, g + 5, 100, g);
+          ctx.stroke();
+        }
+        // Top highlight & bottom bevel
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        // Outer crisp edge
+        p.drawShape(ctx, p.comX, p.comY);
+        ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Plank holes
+        for (const h of p.holes) {
+          ctx.beginPath();
+          ctx.arc(h.lx, h.ly, 9.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#2a1a0e';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        if (p.hasKey) {
+          ctx.font = '16px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🔑', 0, 0);
+        }
+        ctx.restore();
+      }
+
+      // Bolts
+      for (const bh of boardHoles) {
+        if (!bh.bolt) continue;
+        const moving = boltAnims.find(a => a.bolt === bh.bolt);
+        if (moving) continue;
+        const isSel = selectedHoleId === bh.id;
+        const isInvalid = invalidFlash.holeId === bh.id && invalidFlash.timer > 0;
+        const shakeX = isInvalid ? Math.sin(invalidFlash.timer * 65) * 4 : 0;
+        drawBolt(bh.x + shakeX, bh.y + (isSel ? -6 : 0), bh.bolt, isSel ? 1.25 : 1, isSel ? Math.PI : 0, isSel);
+      }
+
+      for (const anim of boltAnims) {
+        const p = Math.min(1, anim.t / anim.dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const x = anim.x0 + (anim.x1 - anim.x0) * ease;
+        const y = anim.y0 + (anim.y1 - anim.y0) * ease - Math.sin(p * Math.PI) * 18;
+        drawBolt(x, y, anim.bolt, 1.15, ease * Math.PI * 2, true);
+      }
+
+      // Particles
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawBolt(x, y, bolt, scale, angle, glow) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      if (glow) {
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 14;
+      } else {
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+      }
+
+      // Metallic bolt head
+      const grad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 12);
+      grad.addColorStop(0, '#f8fafc');
+      grad.addColorStop(0.55, '#94a3b8');
+      grad.addColorStop(1, '#475569');
+      ctx.beginPath();
+      ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Screw slot
+      ctx.save();
+      ctx.rotate(angle + 0.4);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      if (bolt.type === 'locked') {
+        ctx.font = '12px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔒', 0, 0);
+      } else if (bolt.type === 'frozen') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(bolt.freezeCount), 0, 0);
+      } else if (bolt.type === 'bomb') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.72)';
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💣' + bolt.bombMoves, 0, 0);
+      }
+      ctx.restore();
+    }
+
+    // --- Main Loop ---
+    function loop(now) {
+      const dt = Math.min(0.033, (now - lastTickMs) / 1000);
+      lastTickMs = now;
+
+      if (gameState === 'playing' && engine) {
+        Engine.update(engine, 1000 / 60);
+
+        timerAcc += dt;
+        if (timerAcc >= 1) {
+          timerAcc -= 1;
+          timeRemaining = Math.max(0, timeRemaining - 1);
+          updateTimerUI();
+          if (timeRemaining <= 0) triggerLose("Time's up!");
+        }
+
+        // Remove fallen planks
+        let droppedNow = false;
+        for (const p of planks) {
+          if (!p.removed && p.body.position.y > BOARD_H + 150) {
+            p.removed = true;
+            Composite.remove(engine.world, p.body);
+            droppedPlanksCount++;
+            droppedNow = true;
+            AudioSys.playDrop();
+            if (p.hasKey) unlockLockedBolts();
+            progressSpecialBolts(true);
+          }
+        }
+        if (droppedNow) checkWinCondition();
+
+        if (deadlockCheckTimer > 0) {
+          deadlockCheckTimer -= dt;
+          if (deadlockCheckTimer <= 0) checkDeadlock();
+        }
+      }
+
+      if (invalidFlash.timer > 0) invalidFlash.timer = Math.max(0, invalidFlash.timer - dt);
+      for (const bh of boardHoles) if (bh.ripple > 0) bh.ripple = Math.max(0, bh.ripple - dt * 2.5);
+      for (let i = boltAnims.length - 1; i >= 0; i--) {
+        boltAnims[i].t += dt;
+        if (boltAnims[i].t >= boltAnims[i].dur) boltAnims.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life -= dt * 1.8;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      drawBoard();
+      requestAnimationFrame(loop);
+    }
+
+    // --- UI & Canvas Sizing ---
+    function resizeCanvas() {
+      const wrap = document.getElementById('playfieldWrap');
+      const availW = Math.max(200, wrap.clientWidth - 8);
+      const availH = Math.max(240, wrap.clientHeight - 12);
+      const scale = Math.min(availW / BOARD_W, availH / BOARD_H);
+      const cssW = Math.floor(BOARD_W * scale);
+      const cssH = Math.floor(BOARD_H * scale);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.width = Math.floor(BOARD_W * dpr);
+      canvas.height = Math.floor(BOARD_H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateTutorialHand();
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function updateTimerUI() {
+      const txt = document.getElementById('hudTimerText');
+      const fill = document.getElementById('hudTimerFill');
+      txt.textContent = formatTime(timeRemaining);
+      const pct = timeLimit > 0 ? Math.max(0, (timeRemaining / timeLimit) * 100) : 0;
+      fill.style.width = pct + '%';
+      const danger = timeRemaining < 15;
+      txt.classList.toggle('danger', danger);
+      fill.classList.toggle('danger', danger);
+    }
+
+    function updateHudUI() {
+      const lv = LEVELS[currentLevelIdx];
+      document.getElementById('hudLevelBadge').textContent = 'LV. ' + lv.id;
+      document.getElementById('hudCoins').textContent = '🪙 ' + saveData.coins;
+      updateTimerUI();
+    }
+
+    function updateBoosterUI() {
+      document.getElementById('countUndo').textContent = String(saveData.boosters.undo);
+      document.getElementById('countUnscrew').textContent = String(saveData.boosters.unscrew);
+      document.getElementById('countDrill').textContent = String(saveData.boosters.drill);
+      document.getElementById('countHammer').textContent = String(saveData.boosters.hammer);
+      document.getElementById('btnUndo').disabled = saveData.boosters.undo <= 0 || undoStack.length === 0;
+      document.getElementById('btnUnscrew').disabled = saveData.boosters.unscrew <= 0;
+      document.getElementById('btnDrill').disabled = saveData.boosters.drill <= 0;
+      document.getElementById('btnHammer').disabled = saveData.boosters.hammer <= 0;
+      document.getElementById('btnUnscrew').classList.toggle('armed', activeBooster === 'unscrew');
+      document.getElementById('btnDrill').classList.toggle('armed', activeBooster === 'drill');
+      document.getElementById('btnHammer').classList.toggle('armed', activeBooster === 'hammer');
+    }
+
+    function updateBoosterBanner() {
+      const banner = document.getElementById('boosterBanner');
+      const txt = document.getElementById('boosterBannerText');
+      if (!activeBooster) { banner.classList.remove('active'); return; }
+      banner.classList.add('active');
+      if (activeBooster === 'unscrew') txt.textContent = 'Tap any bolt to remove it';
+      else if (activeBooster === 'drill') txt.textContent = 'Tap board to drill a new hole';
+      else if (activeBooster === 'hammer') txt.textContent = 'Tap any wooden plank to smash it';
+    }
+
+    function updateTutorialHand() {
+      const hand = document.getElementById('tutorialHand');
+      if (tutorialStep === 0 || gameState !== 'playing') { hand.classList.remove('active'); return; }
+      const target = tutorialStep === 1 ? boardHoles[0] : boardHoles[2];
+      if (!target) { hand.classList.remove('active'); return; }
+      const rect = canvas.getBoundingClientRect();
+      const wrapRect = document.getElementById('playfieldWrap').getBoundingClientRect();
+      const sx = rect.width / BOARD_W;
+      const sy = rect.height / BOARD_H;
+      hand.style.left = (rect.left - wrapRect.left + target.x * sx) + 'px';
+      hand.style.top = (rect.top - wrapRect.top + target.y * sy + 10) + 'px';
+      hand.classList.add('active');
+    }
+
+    function updateMenuAndSettingsUI() {
+      document.getElementById('menuCoins').textContent = String(saveData.coins);
+      document.getElementById('hudCoins').textContent = '🪙 ' + saveData.coins;
+      document.getElementById('btnPlayCurrent').textContent = 'PLAY - LEVEL ' + saveData.unlockedLevel;
+      document.getElementById('toggleSfx').textContent = saveData.settings.sfx ? 'ON' : 'OFF';
+      document.getElementById('toggleBgm').textContent = saveData.settings.bgm ? 'ON' : 'OFF';
+      document.getElementById('toggleHaptic').textContent = saveData.settings.haptic ? 'ON' : 'OFF';
+      document.getElementById('skinOak').classList.toggle('active', saveData.settings.skin === 'oak');
+      document.getElementById('skinWalnut').classList.toggle('active', saveData.settings.skin === 'walnut');
+      document.getElementById('skinCyberpunk').classList.toggle('active', saveData.settings.skin === 'cyberpunk');
+    }
+
+    function renderLevelsGrid() {
+      const grid = document.getElementById('levelsGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < LEVELS.length; i++) {
+        const lv = LEVELS[i];
+        const unlocked = lv.id <= saveData.unlockedLevel;
+        const done = saveData.completedLevels.includes(lv.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'level-tile' + (unlocked ? '' : ' locked') + (done ? ' completed' : '');
+        btn.innerHTML = `<span style="font-size:15px;font-weight:900;">${unlocked ? lv.id : '🔒'}</span><span class="diff-badge diff-${lv.difficulty}">${lv.difficulty}</span>`;
+        if (unlocked) btn.addEventListener('click', () => startLevel(i));
+        grid.appendChild(btn);
+      }
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    // --- Event Listeners ---
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const vx = ((e.clientX - rect.left) / rect.width) * BOARD_W;
+      const vy = ((e.clientY - rect.top) / rect.height) * BOARD_H;
+      handleBoardTap(vx, vy);
+    });
+
+    document.getElementById('btnPlayCurrent').addEventListener('click', () => {
+      AudioSys.unlockAudio();
+      startLevel(saveData.unlockedLevel - 1);
+    });
+    document.getElementById('btnOpenLevels').addEventListener('click', () => {
+      renderLevelsGrid();
+      closeAllModals();
+      document.getElementById('levelsModal').classList.add('open');
+    });
+    document.getElementById('btnCloseLevels').addEventListener('click', () => {
+      closeAllModals();
+      document.getElementById('menuModal').classList.add('open');
+    });
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      closeAllModals();
+      document.getElementById('settingsModal').classList.add('open');
+    });
+    document.getElementById('btnPause').addEventListener('click', () => {
+      if (gameState === 'playing') gameState = 'paused';
+      document.getElementById('settingsModal').classList.add('open');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      closeAllModals();
+      if (gameState === 'paused') gameState = 'playing';
+      else if (gameState === 'menu') document.getElementById('menuModal').classList.add('open');
+    });
+    document.getElementById('btnSettingsMenu').addEventListener('click', () => {
+      gameState = 'menu';
+      closeAllModals();
+      document.getElementById('menuModal').classList.add('open');
+    });
+    document.getElementById('btnReplay').addEventListener('click', () => startLevel(currentLevelIdx));
+    document.getElementById('btnNextLevel').addEventListener('click', () => startLevel(Math.min(LEVELS.length - 1, currentLevelIdx + 1)));
+    document.getElementById('btnWinReplay').addEventListener('click', () => startLevel(currentLevelIdx));
+    document.getElementById('btnWinMenu').addEventListener('click', () => { gameState = 'menu'; closeAllModals(); document.getElementById('menuModal').classList.add('open'); });
+    document.getElementById('btnLoseRetry').addEventListener('click', () => startLevel(currentLevelIdx));
+    document.getElementById('btnLoseMenu').addEventListener('click', () => { gameState = 'menu'; closeAllModals(); document.getElementById('menuModal').classList.add('open'); });
+
+    document.getElementById('btnContinueTime').addEventListener('click', () => {
+      if (saveData.coins < 30) { AudioSys.playInvalid(); return; }
+      saveData.coins -= 30;
+      timeRemaining += 30;
+      gameState = 'playing';
+      persistSave();
+      updateHudUI();
+      closeAllModals();
+    });
+    document.getElementById('btnContinueHole').addEventListener('click', () => {
+      if (saveData.coins < 40) { AudioSys.playInvalid(); return; }
+      saveData.coins -= 40;
+      const locked = boardHoles.find(h => h.lockedHole);
+      if (locked) locked.lockedHole = false;
+      else boardHoles.push({ id: 'cont_' + Date.now(), x: 70 + Math.random() * 280, y: 380, lockedHole: false, bolt: null, ripple: 1 });
+      gameState = 'playing';
+      persistSave();
+      updateHudUI();
+      closeAllModals();
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', restoreUndo);
+    document.getElementById('btnUnscrew').addEventListener('click', () => {
+      if (saveData.boosters.unscrew <= 0) return;
+      activeBooster = activeBooster === 'unscrew' ? null : 'unscrew';
+      updateBoosterUI(); updateBoosterBanner();
+    });
+    document.getElementById('btnDrill').addEventListener('click', () => {
+      if (saveData.boosters.drill <= 0) return;
+      activeBooster = activeBooster === 'drill' ? null : 'drill';
+      updateBoosterUI(); updateBoosterBanner();
+    });
+    document.getElementById('btnHammer').addEventListener('click', () => {
+      if (saveData.boosters.hammer <= 0) return;
+      activeBooster = activeBooster === 'hammer' ? null : 'hammer';
+      updateBoosterUI(); updateBoosterBanner();
+    });
+    document.getElementById('btnCancelBooster').addEventListener('click', () => {
+      activeBooster = null;
+      updateBoosterUI(); updateBoosterBanner();
+    });
+
+    document.getElementById('toggleSfx').addEventListener('click', () => {
+      saveData.settings.sfx = !saveData.settings.sfx; persistSave();
+    });
+    document.getElementById('toggleBgm').addEventListener('click', () => {
+      saveData.settings.bgm = !saveData.settings.bgm; persistSave(); AudioSys.syncBgm();
+    });
+    document.getElementById('toggleHaptic').addEventListener('click', () => {
+      saveData.settings.haptic = !saveData.settings.haptic; persistSave();
+    });
+    ['oak', 'walnut', 'cyberpunk'].forEach((s) => {
+      const id = 'skin' + s.charAt(0).toUpperCase() + s.slice(1);
+      document.getElementById(id).addEventListener('click', () => {
+        saveData.settings.skin = s; applySkin(s); persistSave();
+      });
+    });
+    document.getElementById('btnResetProgress').addEventListener('click', () => {
+      localStorage.removeItem(SAVE_KEY);
+      saveData.unlockedLevel = 1; saveData.completedLevels = []; saveData.coins = 120;
+      saveData.boosters = { undo: 5, unscrew: 3, drill: 2, hammer: 2 };
+      persistSave();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    loadSave();
+    resizeCanvas();
+    requestAnimationFrame(loop);
+
+    if (window.CloudSave) {
+      CloudSave.init({
+        gameId: 'wood-bolts',
+        storageKeys: [SAVE_KEY],
+        getProgressScore: (keys) => {
+          try { const d = JSON.parse(keys[SAVE_KEY] || '{}'); return (d.unlockedLevel || 1) * 1000 + (d.completedLevels || []).length; } catch { return 0; }
+        },
+        onCloudLoaded: () => loadSave()
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
