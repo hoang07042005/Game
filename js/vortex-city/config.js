@@ -1,0 +1,149 @@
+(function (global) {
+  'use strict';
+  const VC = (global.VortexCity = global.VortexCity || {});
+  const STORAGE_KEY = 'vortex_city_3d_v1';
+
+  const MODES = {
+    classic: { id: 'classic', name: 'Cổ Điển', desc: '2 phút nuốt càng nhiều càng tốt, tự hồi sinh khi bị nuốt', duration: 120, respawn: true, shrinkingZone: false, goalClear: false },
+    royale: { id: 'royale', name: 'Sinh Tồn', desc: 'Vòng bo thu hẹp, loại bỏ đối thủ để trở thành người cuối cùng', duration: 0, respawn: false, shrinkingZone: true, goalClear: false },
+    solo: { id: 'solo', name: 'Dọn Sạch', desc: '2 phút dọn sạch 100% thành phố một mình', duration: 120, respawn: true, shrinkingZone: false, goalClear: true }
+  };
+
+  const MAPS = {
+    city: { id: 'city', name: 'Thành Phố', desc: 'Đô thị rực rỡ nắng vàng', sky: 0x74c7ff, fog: 0xaad8ff, fogNear: 95, fogFar: 285, ground: 0x66bb6a, road: 0x3b404c, sidewalk: 0xd8dce3, grass: 0x57b85c, sunColor: 0xfff7e6, sunIntensity: 1.05, hemiSky: 0x99dcff, hemiGround: 0x4b7042, accent: 0x22c55e },
+    park: { id: 'park', name: 'Công Viên', desc: 'Vườn cây xanh mát & quảng trường', sky: 0x8be2ff, fog: 0xbef0ff, fogNear: 95, fogFar: 275, ground: 0x4caf50, road: 0x7d7468, sidewalk: 0xe9e2d0, grass: 0x43a047, sunColor: 0xfffbe8, sunIntensity: 1.0, hemiSky: 0xb2f0ff, hemiGround: 0x386636, accent: 0x10b981 },
+    industrial: { id: 'industrial', name: 'Khu Công Nghiệp', desc: 'Nhà máy & bến cảng hoàng hôn', sky: 0xff9e68, fog: 0xffbe88, fogNear: 85, fogFar: 265, ground: 0x6a6e75, road: 0x2e3138, sidewalk: 0xa8aeb8, grass: 0x6b7c59, sunColor: 0xffb36b, sunIntensity: 1.15, hemiSky: 0xffcfa3, hemiGround: 0x423d3a, accent: 0xf97316 }
+  };
+
+  const LEVELS = [
+    { level: 1, minScore: 0, label: 'Hố Nhỏ', radiusBonus: 0 },
+    { level: 2, minScore: 25, label: 'Hố Phố', radiusBonus: 0.6 },
+    { level: 3, minScore: 70, label: 'Xoáy Lớn', radiusBonus: 1.3 },
+    { level: 4, minScore: 150, label: 'Hố Đô Thị', radiusBonus: 2.2 },
+    { level: 5, minScore: 300, label: 'Cơn Lốc', radiusBonus: 3.4 },
+    { level: 6, minScore: 550, label: 'Siêu Xoáy', radiusBonus: 4.9 },
+    { level: 7, minScore: 950, label: 'Hố Đen', radiusBonus: 6.8 },
+    { level: 8, minScore: 1600, label: 'Chúa Tể', radiusBonus: 9.2 }
+  ];
+
+  const SKINS = [
+    { id: 'ruby-red', name: 'Ruby Red', category: 'neon', price: 0, unlockType: 'free', unlockReq: 0, unlockText: 'Miễn phí', coreColor: '#120308', rimColor: '#ff2e55', glowColor: '#ff5c7c', accentColor: '#ff9eb1', style: 'neon' },
+    { id: 'cyan-pulse', name: 'Cyan Pulse', category: 'neon', price: 150, unlockType: 'coins', unlockReq: 150, unlockText: '150 Xu', coreColor: '#02131c', rimColor: '#00e5ff', glowColor: '#4df3ff', accentColor: '#b3fcff', style: 'pulse' },
+    { id: 'void-purple', name: 'Void Purple', category: 'neon', price: 250, unlockType: 'coins', unlockReq: 250, unlockText: '250 Xu', coreColor: '#0c031a', rimColor: '#a855f7', glowColor: '#c084fc', accentColor: '#e9d5ff', style: 'vortex' },
+    { id: 'solar-gold', name: 'Solar Gold', category: 'neon', price: 300, unlockType: 'coins', unlockReq: 300, unlockText: '300 Xu', coreColor: '#1a1002', rimColor: '#facc15', glowColor: '#fde047', accentColor: '#fef08a', style: 'solar' },
+    { id: 'accretion-blackhole', name: 'Accretion Blackhole', category: 'scifi', price: 500, unlockType: 'coins', unlockReq: 500, unlockText: '500 Xu', coreColor: '#000000', rimColor: '#ff7b00', glowColor: '#ffb703', accentColor: '#ffffff', style: 'blackhole' },
+    { id: 'quantum-portal', name: 'Quantum Portal', category: 'scifi', price: 750, unlockType: 'coins', unlockReq: 750, unlockText: '750 Xu', coreColor: '#021614', rimColor: '#14f195', glowColor: '#00d2ff', accentColor: '#9945ff', style: 'portal' },
+    { id: 'nebula-galaxy', name: 'Nebula Galaxy', category: 'scifi', price: 1000, unlockType: 'coins', unlockReq: 1000, unlockText: '1000 Xu', coreColor: '#09031f', rimColor: '#ec4899', glowColor: '#6366f1', accentColor: '#38bdf8', style: 'galaxy' },
+    { id: 'magma-rift', name: 'Magma Rift', category: 'elemental', price: 1500, unlockType: 'coins', unlockReq: 1500, unlockText: '1500 Xu', coreColor: '#1a0500', rimColor: '#ff4500', glowColor: '#ff8c00', accentColor: '#ffe066', style: 'magma' },
+    { id: 'frost-core', name: 'Frost Core', category: 'elemental', price: 0, unlockType: 'wins', unlockReq: 3, unlockText: 'Thắng 3 trận', coreColor: '#031524', rimColor: '#38bdf8', glowColor: '#bae6fd', accentColor: '#ffffff', style: 'frost' },
+    { id: 'storm-bolt', name: 'Storm Bolt', category: 'elemental', price: 1500, unlockType: 'coins', unlockReq: 1500, unlockText: '1500 Xu', coreColor: '#080b1f', rimColor: '#60a5fa', glowColor: '#facc15', accentColor: '#e0f2fe', style: 'storm' },
+    { id: 'monster-jaws', name: 'Monster Jaws', category: 'fun', price: 0, unlockType: 'cars', unlockReq: 100, unlockText: 'Nuốt 100 xe', coreColor: '#1c040b', rimColor: '#ef4444', glowColor: '#f43f5e', accentColor: '#fffbeb', style: 'jaws' },
+    { id: 'glazed-donut', name: 'Glazed Donut', category: 'fun', price: 600, unlockType: 'coins', unlockReq: 600, unlockText: '600 Xu', coreColor: '#26140c', rimColor: '#f472b6', glowColor: '#fbcfe8', accentColor: '#fde047', style: 'donut' },
+    { id: 'royal-gold', name: 'Royal Gold', category: 'fun', price: 0, unlockType: 'royale_win', unlockReq: 1, unlockText: 'Thắng 1 trận Sinh Tồn', coreColor: '#1c1203', rimColor: '#f59e0b', glowColor: '#fef08a', accentColor: '#ef4444', style: 'royal' }
+  ];
+
+  const BOT_NAMES = [
+    'Xoáy Thần', 'Hố Đen 99', 'Nuốt Chửng', 'Bão Tố', 'Vua Phố', 'Lốc Xoáy', 'Siêu Hút', 'Cơn Lốc',
+    'ApexVoid', 'NovaSwirl', 'TurboHole', 'MegaChomp', 'PixelVortex', 'CyberSink', 'GigaPit', 'OrbitX'
+  ];
+
+  const DEFAULT_SAVE = {
+    coins: 0, bestScore: 0, wins: 0, totalEaten: 0, carsEaten: 0, royaleWins: 0,
+    unlockedSkins: ['ruby-red'], selectedSkin: 'ruby-red', playerName: 'Player', sound: true, vibrate: true
+  };
+
+  function getSkinById(id) { return SKINS.find((s) => s.id === id) || SKINS[0]; }
+
+  function getLevelForScore(score) {
+    let cur = LEVELS[0];
+    for (let i = 1; i < LEVELS.length; i++) {
+      if (score >= LEVELS[i].minScore) cur = LEVELS[i];
+      else break;
+    }
+    return cur;
+  }
+
+  function meetsAchievement(skin, data) {
+    if (skin.unlockType === 'wins') return (data.wins || 0) >= skin.unlockReq;
+    if (skin.unlockType === 'cars') return (data.carsEaten || 0) >= skin.unlockReq;
+    if (skin.unlockType === 'royale_win') return (data.royaleWins || 0) >= skin.unlockReq;
+    return skin.unlockType === 'free';
+  }
+
+  const Storage = {
+    key: STORAGE_KEY,
+    load() {
+      try {
+        const raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        const data = Object.assign({}, DEFAULT_SAVE, parsed);
+        if (!Array.isArray(data.unlockedSkins) || !data.unlockedSkins.length) data.unlockedSkins = ['ruby-red'];
+        if (!data.unlockedSkins.includes('ruby-red')) data.unlockedSkins.unshift('ruby-red');
+        if (!data.unlockedSkins.includes(data.selectedSkin)) data.selectedSkin = 'ruby-red';
+        return data;
+      } catch (_) {
+        return Object.assign({}, DEFAULT_SAVE, { unlockedSkins: ['ruby-red'] });
+      }
+    },
+    save(data) {
+      try { if (global.localStorage) global.localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+      return data;
+    },
+    unlockSkin(id) {
+      const skin = SKINS.find((s) => s.id === id);
+      const data = this.load();
+      if (!skin) return { ok: false, reason: 'not_found', data };
+      if (data.unlockedSkins.includes(id)) return { ok: true, reason: 'already_unlocked', data };
+      if (skin.unlockType === 'coins') {
+        if (data.coins < skin.price) return { ok: false, reason: 'insufficient_coins', data };
+        data.coins -= skin.price;
+      } else if (!meetsAchievement(skin, data)) {
+        return { ok: false, reason: 'locked_achievement', data };
+      }
+      data.unlockedSkins.push(id);
+      this.save(data);
+      return { ok: true, reason: 'unlocked', data };
+    },
+    selectSkin(id) {
+      const data = this.load();
+      if (data.unlockedSkins.includes(id)) {
+        data.selectedSkin = id;
+        this.save(data);
+      }
+      return data;
+    },
+    recordMatch(stats) {
+      const s = stats || {};
+      const data = this.load();
+      const score = Math.max(0, Math.floor(s.score || 0));
+      const coinsEarned = Math.max(0, Math.floor(s.coinsEarned || 0));
+      const eatenCount = Math.max(0, Math.floor(s.eatenCount || 0));
+      const carsEaten = Math.max(0, Math.floor(s.carsEaten || 0));
+      const isWin = Boolean(s.isWin || s.rank === 1);
+      data.coins += coinsEarned;
+      if (score > data.bestScore) data.bestScore = score;
+      if (isWin) data.wins += 1;
+      if (isWin && s.mode === 'royale') data.royaleWins += 1;
+      data.totalEaten += eatenCount;
+      data.carsEaten += carsEaten;
+      const newlyUnlocked = [];
+      for (let i = 0; i < SKINS.length; i++) {
+        const sk = SKINS[i];
+        if (sk.unlockType !== 'coins' && !data.unlockedSkins.includes(sk.id) && meetsAchievement(sk, data)) {
+          data.unlockedSkins.push(sk.id);
+          newlyUnlocked.push(sk.id);
+        }
+      }
+      this.save(data);
+      data.newlyUnlocked = newlyUnlocked;
+      return data;
+    }
+  };
+
+  VC.Config = {
+    WORLD_SIZE: 400, WORLD_HALF: 200, GRID_CELL_SIZE: 20,
+    MODES, MAPS, LEVELS, SKINS, BOT_NAMES, Storage,
+    getSkinById, getLevelForScore
+  };
+  VC.Storage = Storage;
+})(typeof window !== 'undefined' ? window : globalThis);

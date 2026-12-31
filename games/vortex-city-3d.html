@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Vortex City 3D - Điều khiển hố đen 3D nuốt trọn thành phố, đối đầu bot thông minh trong 3 chế độ Cổ Điển, Sinh Tồn và Dọn Sạch.">
+  <title>Vortex City 3D — GameHub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f172a' stroke='%2300b8ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23000' stroke='%2338bdf8' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/vortex-city.css">
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Vortex City 3D Arena"></canvas>
+
+  <!-- ==================== MENU OVERLAY ==================== -->
+  <section id="menu-overlay" aria-label="Menu chính">
+    <header class="menu-topbar">
+      <a href="../index.html" class="btn-3d btn-hub" id="btn-back-hub">← Trang Chủ</a>
+      <div class="topbar-right">
+        <div class="coin-pill" title="Số Coin hiện có">
+          <span class="coin-icon">★</span>
+          <span id="coin-balance">0</span>
+        </div>
+        <button type="button" class="icon-toggle" id="btn-sound" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">🔊</button>
+        <button type="button" class="icon-toggle" id="btn-vibrate" title="Bật/Tắt rung" aria-label="Bật/Tắt rung">📳</button>
+      </div>
+    </header>
+
+    <main class="menu-grid">
+      <!-- Left Column: Modes & Maps -->
+      <div class="menu-col">
+        <div class="arcade-card section-card">
+          <div class="section-title">🎮 Chế Độ Chơi</div>
+          <div class="selector-list" id="mode-list">
+            <button type="button" class="choice-card active" data-mode="classic">
+              <span class="choice-icon">⏱️</span>
+              <span class="choice-meta">
+                <span class="choice-name">Cổ Điển 2:00</span>
+                <span class="choice-desc">Đua điểm cao nhất, hồi sinh sau 3s</span>
+              </span>
+            </button>
+            <button type="button" class="choice-card" data-mode="royale">
+              <span class="choice-icon">🔥</span>
+              <span class="choice-meta">
+                <span class="choice-name">Sinh Tồn (BR)</span>
+                <span class="choice-desc">Vòng bo thu hẹp, sống sót cuối cùng</span>
+              </span>
+            </button>
+            <button type="button" class="choice-card" data-mode="solo">
+              <span class="choice-icon">🧹</span>
+              <span class="choice-meta">
+                <span class="choice-name">Dọn Sạch (Solo)</span>
+                <span class="choice-desc">Một mình nuốt sạch 100% thành phố</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="arcade-card section-card">
+          <div class="section-title">🗺️ Bản Đồ 3D</div>
+          <div class="selector-row" id="map-list">
+            <button type="button" class="choice-card map-card active" data-map="city">
+              <span class="map-swatch city">🏙️</span>
+              <span class="choice-name">Thành Phố</span>
+            </button>
+            <button type="button" class="choice-card map-card" data-map="park">
+              <span class="map-swatch park">🌳</span>
+              <span class="choice-name">Công Viên</span>
+            </button>
+            <button type="button" class="choice-card map-card" data-map="industrial">
+              <span class="map-swatch industrial">🏭</span>
+              <span class="choice-name">Khu CN</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Column: Logo, Skin Preview, Name & Play -->
+      <div class="menu-col menu-center">
+        <div class="logo-wrap">
+          <h1 class="game-logo">VORTEX CITY <span class="logo-3d-tag">3D</span></h1>
+        </div>
+
+        <div class="skin-podium">
+          <div class="skin-ring-frame" id="btn-preview-skin" title="Mở Kho Skin">
+            <canvas id="menu-skin-preview" width="160" height="160"></canvas>
+          </div>
+          <span class="skin-name-pill" id="menu-skin-name">Ruby Red</span>
+        </div>
+
+        <div class="play-stack">
+          <div class="name-input-wrap">
+            <span>👤</span>
+            <input type="text" id="player-name-input" maxlength="14" placeholder="Nhập tên của bạn..." value="Player" autocomplete="off">
+          </div>
+          <button type="button" class="btn-3d btn-play" id="btn-play">▶ CHƠI NGAY</button>
+        </div>
+      </div>
+
+      <!-- Right Column: Skin Shop & Stats -->
+      <div class="menu-col">
+        <button type="button" class="btn-3d btn-shop" id="btn-open-shop">
+          <span>🎨 KHO SKIN</span>
+          <span class="badge-count" id="skin-count-badge">1/12</span>
+        </button>
+
+        <div class="arcade-card section-card">
+          <div class="section-title">🏆 Thành Tích Cá Nhân</div>
+          <div class="stats-grid">
+            <div class="stat-row">
+              <span class="stat-label">⭐ Điểm cao nhất</span>
+              <span class="stat-value" id="stat-best-score">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">👑 Tổng trận thắng</span>
+              <span class="stat-value" id="stat-wins">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">🌀 Vật thể đã nuốt</span>
+              <span class="stat-value" id="stat-total-eaten">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== SKIN SHOP MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="skin-shop-modal" role="dialog" aria-modal="true" aria-label="Kho Skin">
+    <div class="arcade-card shop-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">🎨 KHO SKIN HỐ ĐEN</h2>
+        <div class="topbar-right">
+          <div class="coin-pill">
+            <span class="coin-icon">★</span>
+            <span id="shop-coin-balance">0</span>
+          </div>
+          <button type="button" class="btn-close" id="btn-close-shop" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+
+      <div class="shop-tabs" id="shop-tabs">
+        <button type="button" class="shop-tab active" data-cat="neon">Cơ bản (Neon)</button>
+        <button type="button" class="shop-tab" data-cat="scifi">Vũ trụ (Sci-Fi)</button>
+        <button type="button" class="shop-tab" data-cat="elemental">Nguyên tố</button>
+        <button type="button" class="shop-tab" data-cat="fun">Vui nhộn</button>
+      </div>
+
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-GAME HUD ==================== -->
+  <section id="game-hud" class="hidden" aria-label="Thông số trận đấu">
+    <div class="hud-top-left">
+      <div class="minimap-shell">
+        <canvas id="minimap-canvas" width="128" height="128"></canvas>
+      </div>
+      <div class="level-panel">
+        <div class="level-row">
+          <span class="level-badge" id="hud-level">Lv 1</span>
+          <span id="hud-score-text">0</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="hud-xp-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-top-center">
+      <div class="timer-pill" id="hud-timer-box">02:00</div>
+      <div class="sub-pill hidden" id="hud-sub-pill">0%</div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-actions">
+        <button type="button" class="btn-hud-exit" id="btn-exit-match" title="Về sảnh chính" aria-label="Về sảnh chính">✕</button>
+      </div>
+      <div class="leaderboard-card" id="hud-leaderboard-card">
+        <div class="lb-title">🏆 Bảng Xếp Hạng</div>
+        <div class="lb-list" id="hud-leaderboard"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="feedback-layer" aria-live="polite"></div>
+  <div id="countdown-banner" class="hidden">3</div>
+
+  <!-- Touch Floating Joystick -->
+  <div id="touch-joystick" class="hidden">
+    <div id="touch-knob"></div>
+  </div>
+
+  <!-- ==================== RESPAWN OVERLAY ==================== -->
+  <div id="respawn-overlay" class="hidden" aria-live="assertive">
+    <div class="arcade-card respawn-card">
+      <div class="respawn-ring-wrap">
+        <svg viewBox="0 0 100 100" width="104" height="104">
+          <circle class="respawn-ring-bg" cx="50" cy="50" r="44"></circle>
+          <circle class="respawn-ring-fg" id="respawn-ring-progress" cx="50" cy="50" r="44"></circle>
+        </svg>
+        <span id="respawn-seconds">3</span>
+      </div>
+      <div class="respawn-text">Bị nuốt! Đang hồi sinh an toàn...</div>
+      <div class="respawn-sub">Giữ lại 75% kích thước & điểm số</div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME OVER MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="gameover-modal" role="dialog" aria-modal="true" aria-label="Kết quả trận đấu">
+    <div class="arcade-card gameover-card">
+      <div class="go-rank-badge" id="go-rank-badge">#1 QUÁN QUÂN!</div>
+      <div class="go-new-best hidden" id="go-new-best">✨ KỶ LỤC MỚI!</div>
+      <div class="go-stats">
+        <div class="go-stat-box">
+          <span class="go-stat-val" id="go-eaten">0</span>
+          <span class="go-stat-lbl">Đã nuốt</span>
+        </div>
+        <div class="go-stat-box">
+          <span class="go-stat-val" id="go-max-level">Lv 1</span>
+          <span class="go-stat-lbl">Cấp tối đa</span>
+        </div>
+        <div class="go-stat-box coins">
+          <span class="go-stat-val" id="go-coins">+0</span>
+          <span class="go-stat-lbl">Thưởng Coin</span>
+        </div>
+      </div>
+      <div class="go-actions">
+        <button type="button" class="btn-3d btn-play" id="btn-play-again">↻ Chơi lại ngay</button>
+        <button type="button" class="btn-3d btn-blue" id="btn-go-menu">🏠 Về sảnh / Đổi Skin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Load Order -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="../js/vortex-city/config.js"></script>
+  <script src="../js/vortex-city/audio.js"></script>
+  <script src="../js/vortex-city/world.js"></script>
+  <script src="../js/vortex-city/holes.js"></script>
+  <script src="../js/vortex-city/engine.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const VC = window.VortexCity || {};
+    const Config = VC.Config;
+    const Holes = VC.Holes;
+    const Engine = VC.Engine;
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $('game-canvas');
+    const menuOverlay = $('menu-overlay');
+    const shopModal = $('skin-shop-modal');
+    const gameHud = $('game-hud');
+    const respawnOverlay = $('respawn-overlay');
+    const gameoverModal = $('gameover-modal');
+    const feedbackLayer = $('feedback-layer');
+    const countdownBanner = $('countdown-banner');
+    const minimapCanvas = $('minimap-canvas');
+    const minimapCtx = minimapCanvas.getContext('2d');
+    const menuPreviewCanvas = $('menu-skin-preview');
+    const touchJoystick = $('touch-joystick');
+    const touchKnob = $('touch-knob');
+
+    let selectedMode = 'classic';
+    let selectedMap = 'city';
+    let activeShopCategory = 'neon';
+    let shopPreviewCanvases = [];
+    let currentState = 'MENU';
+    let countdownTimer = null;
+    let preMatchBestScore = 0;
+    let saveData = Config && Config.Storage ? Config.Storage.load() : {
+      coins: 0, bestScore: 0, wins: 0, totalEaten: 0, carsEaten: 0, royaleWins: 0,
+      unlockedSkins: ['ruby-red'], selectedSkin: 'ruby-red', playerName: 'Player', sound: true, vibrate: true
+    };
+
+    const getSkins = () => (Config && Array.isArray(Config.SKINS)) ? Config.SKINS : [];
+    const getSkinById = (id) => getSkins().find((s) => s.id === id) || getSkins()[0] || null;
+
+    function refreshSaveData() {
+      if (Config && Config.Storage) saveData = Config.Storage.load();
+    }
+
+    function checkAutoUnlocks() {
+      if (!Config || !Config.Storage) return;
+      let changed = false;
+      for (const skin of getSkins()) {
+        if (saveData.unlockedSkins.includes(skin.id)) continue;
+        if (skin.unlockType === 'wins' && (saveData.wins || 0) >= (skin.unlockReq || 0)) {
+          Config.Storage.unlockSkin(skin.id); changed = true;
+        } else if (skin.unlockType === 'cars' && (saveData.carsEaten || 0) >= (skin.unlockReq || 0)) {
+          Config.Storage.unlockSkin(skin.id); changed = true;
+        } else if (skin.unlockType === 'royale_win' && (saveData.royaleWins || 0) >= (skin.unlockReq || 0)) {
+          Config.Storage.unlockSkin(skin.id); changed = true;
+        }
+      }
+      if (changed) refreshSaveData();
+    }
+
+    function syncMenuUI() {
+      refreshSaveData();
+      checkAutoUnlocks();
+      const totalSkins = getSkins().length || 12;
+      $('coin-balance').textContent = (saveData.coins || 0).toLocaleString('vi-VN');
+      $('shop-coin-balance').textContent = (saveData.coins || 0).toLocaleString('vi-VN');
+      $('stat-best-score').textContent = (saveData.bestScore || 0).toLocaleString('vi-VN');
+      $('stat-wins').textContent = (saveData.wins || 0).toLocaleString('vi-VN');
+      $('stat-total-eaten').textContent = (saveData.totalEaten || 0).toLocaleString('vi-VN');
+      $('skin-count-badge').textContent = `${(saveData.unlockedSkins || []).length}/${totalSkins}`;
+      $('player-name-input').value = saveData.playerName || 'Player';
+
+      const skin = getSkinById(saveData.selectedSkin);
+      $('menu-skin-name').textContent = skin ? skin.name : 'Ruby Red';
+
+      const soundOn = saveData.sound !== false;
+      const vibOn = saveData.vibrate !== false;
+      $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+      $('btn-sound').classList.toggle('is-off', !soundOn);
+      $('btn-vibrate').textContent = vibOn ? '📳' : '📴';
+      $('btn-vibrate').classList.toggle('is-off', !vibOn);
+    }
+
+    function getAchievementProgress(skin) {
+      if (skin.unlockType === 'wins') return { cur: saveData.wins || 0, req: skin.unlockReq || 3, label: `Thắng ${saveData.wins || 0}/${skin.unlockReq || 3} trận` };
+      if (skin.unlockType === 'cars') return { cur: saveData.carsEaten || 0, req: skin.unlockReq || 100, label: `Nuốt ${saveData.carsEaten || 0}/${skin.unlockReq || 100} xe` };
+      if (skin.unlockType === 'royale_win') return { cur: saveData.royaleWins || 0, req: skin.unlockReq || 1, label: `Thắng ${saveData.royaleWins || 0}/${skin.unlockReq || 1} Sinh Tồn` };
+      return null;
+    }
+
+    function renderShopGrid() {
+      const grid = $('shop-grid');
+      grid.innerHTML = '';
+      shopPreviewCanvases = [];
+      const skins = getSkins().filter((s) => s.category === activeShopCategory);
+
+      for (const skin of skins) {
+        const isUnlocked = (saveData.unlockedSkins || []).includes(skin.id);
+        const isSelected = saveData.selectedSkin === skin.id;
+        const card = document.createElement('div');
+        card.className = 'skin-card' + (isSelected ? ' selected' : '');
+
+        const preview = document.createElement('canvas');
+        preview.width = 96; preview.height = 96;
+        shopPreviewCanvases.push({ canvas: preview, skin });
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'skin-card-name';
+        nameEl.textContent = skin.name;
+
+        const reqEl = document.createElement('div');
+        reqEl.className = 'skin-card-req';
+        const prog = getAchievementProgress(skin);
+        if (isUnlocked) reqEl.textContent = isSelected ? 'Đang trang bị' : 'Đã sở hữu';
+        else if (prog) reqEl.textContent = skin.unlockText || prog.label;
+        else reqEl.textContent = skin.price ? `★ ${skin.price.toLocaleString('vi-VN')} Coin` : 'Miễn phí';
+
+        card.append(preview, nameEl, reqEl);
+
+        if (isSelected) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn-3d btn-mint'; btn.textContent = '✓ Đang dùng'; btn.disabled = true;
+          card.appendChild(btn);
+        } else if (isUnlocked) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn-3d btn-blue'; btn.textContent = 'Trang bị';
+          btn.addEventListener('click', () => {
+            if (Config && Config.Storage) Config.Storage.selectSkin(skin.id);
+            if (Engine && Engine.setSkin) Engine.setSkin(skin.id);
+            syncMenuUI(); renderShopGrid();
+          });
+          card.appendChild(btn);
+        } else if (prog) {
+          const lock = document.createElement('div');
+          lock.className = 'skin-locked-pill'; lock.textContent = `🔒 ${prog.label}`;
+          card.appendChild(lock);
+        } else {
+          const price = skin.price || 0;
+          const canBuy = (saveData.coins || 0) >= price;
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn-3d btn-gold';
+          btn.textContent = `Mua ${price.toLocaleString('vi-VN')} Coin`;
+          btn.disabled = !canBuy;
+          btn.addEventListener('click', () => {
+            refreshSaveData();
+            if ((saveData.coins || 0) < price) return;
+            saveData.coins -= price;
+            if (!saveData.unlockedSkins.includes(skin.id)) saveData.unlockedSkins.push(skin.id);
+            saveData.selectedSkin = skin.id;
+            if (Config && Config.Storage) Config.Storage.save(saveData);
+            if (Engine && Engine.setSkin) Engine.setSkin(skin.id);
+            syncMenuUI(); renderShopGrid();
+          });
+          card.appendChild(btn);
+        }
+        grid.appendChild(card);
+      }
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function drawMinimap(data) {
+      const ctx = minimapCtx;
+      const w = minimapCanvas.width, h = minimapCanvas.height, r = w / 2;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(r, r, r - 1, 0, Math.PI * 2); ctx.clip();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle radar grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(r, h); ctx.moveTo(0, r); ctx.lineTo(w, r); ctx.stroke();
+
+      const worldHalf = (data && data.worldHalf) || (Config && Config.WORLD_HALF) || 200;
+      const toMap = (val) => r + (val / worldHalf) * (r - 8);
+
+      // BR safe zone ring
+      const safeR = (data && data.safeZone && data.safeZone.active) ? data.safeZone.radius : (data && data.safeZoneRadius);
+      if (typeof safeR === 'number' && safeR > 0) {
+        const zr = (safeR / worldHalf) * (r - 8);
+        ctx.strokeStyle = '#ff4d4f'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(r, r, Math.max(2, zr), 0, Math.PI * 2); ctx.stroke();
+      }
+
+      const holes = (data && Array.isArray(data.holes)) ? data.holes : [];
+      const player = holes.find((item) => item.isPlayer);
+      const playerR = player ? player.radius : 2.2;
+
+      for (const item of holes) {
+        if (item.alive === false) continue;
+        const mx = toMap(item.x), my = toMap(item.z);
+        if (item.isPlayer) continue;
+        const dotR = Math.max(2.6, Math.min(6, (item.radius || 2.5) * 0.35));
+        ctx.fillStyle = item.radius >= playerR * 1.15 ? '#ff4d4f' : (playerR >= item.radius * 1.15 ? '#22c55e' : '#facc15');
+        ctx.beginPath(); ctx.arc(mx, my, dotR, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (player && player.alive !== false) {
+        const px = toMap(player.x), py = toMap(player.z);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#00b8ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function updateLeaderboard(list, playerRow) {
+      const card = $('hud-leaderboard-card');
+      const container = $('hud-leaderboard');
+      if (!Array.isArray(list) || list.length <= 1) {
+        card.classList.toggle('hidden', selectedMode === 'solo');
+        if (selectedMode === 'solo') return;
+      } else {
+        card.classList.remove('hidden');
+      }
+
+      const top5 = list.slice(0, 5);
+      const playerEntry = playerRow || list.find((e) => e.isPlayer);
+      const playerInTop5 = top5.some((e) => e.isPlayer);
+      const rows = playerInTop5 || !playerEntry ? top5 : [...top5, { ...playerEntry, isPlayer: true, pinned: true }];
+
+      container.innerHTML = '';
+      for (const row of rows) {
+        const div = document.createElement('div');
+        div.className = 'lb-row' + (row.isPlayer ? ' is-player' : '') + (row.pinned ? ' pinned' : '');
+        const rankSpan = document.createElement('span');
+        rankSpan.className = 'lb-rank'; rankSpan.textContent = `#${row.rank}`;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'lb-name'; nameSpan.textContent = row.name || 'Bot';
+        const scoreSpan = document.createElement('span');
+        scoreSpan.className = 'lb-score'; scoreSpan.textContent = Math.floor(row.score || 0);
+        div.append(rankSpan, nameSpan, scoreSpan);
+        container.appendChild(div);
+      }
+    }
+
+    function spawnFeedback(item) {
+      if (!item || !item.text) return;
+      if (item.type === 'countdown') {
+        countdownBanner.textContent = item.text;
+        countdownBanner.className = item.text === 'GO!' ? 'go' : '';
+        countdownBanner.classList.remove('hidden');
+        void countdownBanner.offsetWidth;
+        clearTimeout(countdownTimer);
+        countdownTimer = setTimeout(() => countdownBanner.classList.add('hidden'), item.text === 'GO!' ? 750 : 920);
+        return;
+      }
+      const el = document.createElement('div');
+      const type = item.type || 'score';
+      el.className = `float-popup ${type}`;
+      el.textContent = item.text;
+      if (type === 'score') {
+        el.style.left = `${44 + Math.random() * 12}%`;
+        el.style.top = `${42 + Math.random() * 8}%`;
+      }
+      feedbackLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function setUIState(state) {
+      currentState = state;
+      menuOverlay.classList.toggle('hidden', state !== 'MENU');
+      gameHud.classList.toggle('hidden', state !== 'PLAYING' && state !== 'RESPAWNING');
+      respawnOverlay.classList.toggle('hidden', state !== 'RESPAWNING');
+      gameoverModal.classList.toggle('hidden', state !== 'GAME_OVER');
+      if (state !== 'MENU') shopModal.classList.add('hidden');
+      if (state !== 'PLAYING') {
+        countdownBanner.classList.add('hidden');
+        touchJoystick.classList.add('hidden');
+      }
+      if (state === 'MENU') syncMenuUI();
+    }
+
+    // ==================== EVENT WIRING ====================
+    $('mode-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mode]');
+      if (!btn) return;
+      selectedMode = btn.dataset.mode;
+      $('mode-list').querySelectorAll('.choice-card').forEach((c) => c.classList.toggle('active', c === btn));
+      if (Engine && Engine.setMode) Engine.setMode(selectedMode);
+    });
+
+    $('map-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-map]');
+      if (!btn) return;
+      selectedMap = btn.dataset.map;
+      $('map-list').querySelectorAll('.choice-card').forEach((c) => c.classList.toggle('active', c === btn));
+      if (Engine && Engine.setMap) Engine.setMap(selectedMap);
+    });
+
+    $('player-name-input').addEventListener('input', (e) => {
+      const val = e.target.value.trim() || 'Player';
+      saveData.playerName = val;
+      if (Config && Config.Storage) Config.Storage.save(saveData);
+      if (Engine && Engine.setPlayerName) Engine.setPlayerName(val);
+    });
+
+    $('btn-sound').addEventListener('click', () => {
+      saveData.sound = saveData.sound === false;
+      if (Config && Config.Storage) Config.Storage.save(saveData);
+      if (Engine && Engine.setSound) Engine.setSound(saveData.sound);
+      syncMenuUI();
+    });
+
+    $('btn-vibrate').addEventListener('click', () => {
+      saveData.vibrate = saveData.vibrate === false;
+      if (Config && Config.Storage) Config.Storage.save(saveData);
+      if (Engine && Engine.setVibrate) Engine.setVibrate(saveData.vibrate);
+      syncMenuUI();
+    });
+
+    const openShop = () => { syncMenuUI(); renderShopGrid(); shopModal.classList.remove('hidden'); };
+    $('btn-open-shop').addEventListener('click', openShop);
+    $('btn-preview-skin').addEventListener('click', openShop);
+    $('btn-close-shop').addEventListener('click', () => shopModal.classList.add('hidden'));
+    shopModal.addEventListener('click', (e) => { if (e.target === shopModal) shopModal.classList.add('hidden'); });
+
+    $('shop-tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-cat]');
+      if (!tab) return;
+      activeShopCategory = tab.dataset.cat;
+      $('shop-tabs').querySelectorAll('.shop-tab').forEach((t) => t.classList.toggle('active', t === tab));
+      renderShopGrid();
+    });
+
+    const startGame = () => {
+      refreshSaveData();
+      preMatchBestScore = saveData.bestScore || 0;
+      const name = $('player-name-input').value.trim() || 'Player';
+      saveData.playerName = name;
+      if (Config && Config.Storage) Config.Storage.save(saveData);
+      if (Engine) {
+        if (Engine.setPlayerName) Engine.setPlayerName(name);
+        if (Engine.setMode) Engine.setMode(selectedMode);
+        if (Engine.setMap) Engine.setMap(selectedMap);
+        if (Engine.setSkin) Engine.setSkin(saveData.selectedSkin);
+        if (Engine.startMatch) Engine.startMatch({ mode: selectedMode, map: selectedMap, skin: saveData.selectedSkin, skinId: saveData.selectedSkin, playerName: name });
+      }
+    };
+
+    $('btn-play').addEventListener('click', startGame);
+    $('btn-play-again').addEventListener('click', startGame);
+    $('btn-go-menu').addEventListener('click', () => {
+      if (Engine && Engine.returnToMenu) Engine.returnToMenu();
+      else setUIState('MENU');
+    });
+    $('btn-exit-match').addEventListener('click', () => {
+      if (Engine && Engine.returnToMenu) Engine.returnToMenu();
+      else setUIState('MENU');
+    });
+
+    // Touch Floating Joystick Visual Feedback
+    let joyTouchId = null, joyOriginX = 0, joyOriginY = 0;
+    const JOY_MAX = 42;
+    canvas.addEventListener('touchstart', (e) => {
+      if (currentState !== 'PLAYING' || joyTouchId !== null || !e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier; joyOriginX = t.clientX; joyOriginY = t.clientY;
+      touchJoystick.style.left = `${joyOriginX}px`;
+      touchJoystick.style.top = `${joyOriginY}px`;
+      touchKnob.style.transform = 'translate(0px, 0px)';
+      touchJoystick.classList.remove('hidden');
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (joyTouchId === null) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier !== joyTouchId) continue;
+        let dx = t.clientX - joyOriginX, dy = t.clientY - joyOriginY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > JOY_MAX) { dx = (dx / dist) * JOY_MAX; dy = (dy / dist) * JOY_MAX; }
+        touchKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+    }, { passive: true });
+
+    const endJoystick = (e) => {
+      if (joyTouchId === null) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) { joyTouchId = null; touchJoystick.classList.add('hidden'); }
+      }
+    };
+    window.addEventListener('touchend', endJoystick, { passive: true });
+    window.addEventListener('touchcancel', endJoystick, { passive: true });
+
+    // ==================== SKIN PREVIEW ANIMATION LOOP ====================
+    function animatePreviews(now) {
+      const t = now * 0.001;
+      if (Holes && Holes.drawSkinPreview2D) {
+        if (currentState === 'MENU') {
+          const curSkin = getSkinById(saveData.selectedSkin);
+          if (curSkin) Holes.drawSkinPreview2D(menuPreviewCanvas, curSkin, t);
+        }
+        if (!shopModal.classList.contains('hidden')) {
+          for (const item of shopPreviewCanvases) Holes.drawSkinPreview2D(item.canvas, item.skin, t);
+        }
+      }
+      requestAnimationFrame(animatePreviews);
+    }
+
+    // ==================== ENGINE INIT ====================
+    syncMenuUI();
+    if (Engine && Engine.init) {
+      Engine.init(canvas, {
+        onStateChange(state) { setUIState(state); },
+        onHudUpdate(hud) {
+          if (!hud) return;
+          // Level & XP
+          const lvl = hud.level || 1;
+          $('hud-level').textContent = `Lv ${lvl}`;
+          $('hud-score-text').textContent = `${Math.floor(hud.score || 0)} đ`;
+          const xpPct = hud.xpPercent != null ? hud.xpPercent : (hud.levelProgress || 0) * 100;
+          $('hud-xp-fill').style.width = `${Math.max(0, Math.min(100, xpPct))}%`;
+
+          // Top-Center Timer / BR / Solo
+          const timerBox = $('hud-timer-box');
+          const subPill = $('hud-sub-pill');
+          const mode = hud.mode || selectedMode;
+          const mapData = hud.minimap || (Engine.getMinimapData ? Engine.getMinimapData() : null);
+          const outsideZone = !!hud.outsideZone || Boolean(
+            mapData && mapData.safeZone && mapData.safeZone.active && mapData.player &&
+            Math.hypot(mapData.player.x, mapData.player.z) > mapData.safeZone.radius
+          );
+          if (mode === 'royale') {
+            timerBox.textContent = `👥 Còn ${hud.aliveCount || 1}/${hud.totalCount || 10}`;
+            timerBox.classList.toggle('urgent', outsideZone);
+            subPill.classList.toggle('hidden', !outsideZone);
+            if (outsideZone) subPill.textContent = '⚠ NGOÀI VÒNG BO!';
+          } else if (mode === 'solo') {
+            const left = hud.timeLeft != null ? hud.timeLeft : 120;
+            timerBox.textContent = formatTime(left);
+            timerBox.classList.toggle('urgent', left <= 15 && left > 0);
+            subPill.classList.remove('hidden');
+            subPill.textContent = `🧹 ${Math.round(hud.clearPercent || 0)}% Đã dọn`;
+          } else {
+            const left = hud.timeLeft != null ? hud.timeLeft : 120;
+            timerBox.textContent = formatTime(left);
+            timerBox.classList.toggle('urgent', left <= 15 && left > 0);
+            subPill.classList.add('hidden');
+          }
+
+          // Leaderboard
+          if (hud.leaderboard) updateLeaderboard(hud.leaderboard, hud.playerRow);
+
+          // Minimap
+          if (mapData) drawMinimap(mapData);
+
+          // Sync floating touch joystick from engine if provided
+          if (hud.joystick && joyTouchId === null) {
+            if (hud.joystick.active) {
+              touchJoystick.style.left = `${hud.joystick.startX}px`;
+              touchJoystick.style.top = `${hud.joystick.startY}px`;
+              let dx = hud.joystick.curX - hud.joystick.startX, dy = hud.joystick.curY - hud.joystick.startY;
+              const d = Math.hypot(dx, dy);
+              if (d > JOY_MAX) { dx = (dx / d) * JOY_MAX; dy = (dy / d) * JOY_MAX; }
+              touchKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+              touchJoystick.classList.remove('hidden');
+            } else {
+              touchJoystick.classList.add('hidden');
+            }
+          }
+        },
+        onFeedback(item) { spawnFeedback(item); },
+        onRespawnTick(sec) {
+          const clamped = Math.max(0, sec || 0);
+          $('respawn-seconds').textContent = Math.ceil(clamped);
+          const circ = 276.46;
+          $('respawn-ring-progress').style.strokeDashoffset = `${circ * (1 - clamped / 3)}`;
+        },
+        onGameOver(summary) {
+          if (!summary) return;
+          const isWin = !!summary.isWin || summary.rank === 1;
+          const badge = $('go-rank-badge');
+          badge.classList.toggle('win', isWin);
+          if (summary.mode === 'solo') {
+            badge.textContent = summary.clearPercent >= 100 ? '🏆 DỌN SẠCH 100%!' : `🧹 ĐÃ DỌN ${Math.round(summary.clearPercent || 0)}%`;
+          } else {
+            badge.textContent = isWin ? '👑 #1 QUÁN QUÂN!' : `HẠNG #${summary.rank || '-'}`;
+          }
+          const isNewBest = !!summary.isNewBest || ((summary.score || 0) > preMatchBestScore && (summary.score || 0) > 0);
+          $('go-new-best').classList.toggle('hidden', !isNewBest);
+          $('go-eaten').textContent = (summary.eatenCount || 0).toLocaleString('vi-VN');
+          $('go-max-level').textContent = `Lv ${summary.maxLevel || 1}`;
+          $('go-coins').textContent = `+${(summary.coinsEarned || 0).toLocaleString('vi-VN')}`;
+          syncMenuUI();
+        }
+      });
+      if (Engine.setSound) Engine.setSound(saveData.sound !== false);
+      if (Engine.setVibrate) Engine.setVibrate(saveData.vibrate !== false);
+      if (Engine.setSkin) Engine.setSkin(saveData.selectedSkin);
+      if (Engine.setPlayerName) Engine.setPlayerName(saveData.playerName || 'Player');
+    }
+    requestAnimationFrame(animatePreviews);
+  })();
+  </script>
+</body>
+</html>

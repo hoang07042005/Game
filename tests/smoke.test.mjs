@@ -79,16 +79,17 @@ const GAME_FILES = [
   'games/deep-miner.html',
   'games/quiz-arena.html',
   'games/slither-io.html',
+  'games/vortex-city-3d.html',
 ];
 
-test('index.html: all 16 game entries, pages/room.html, URLs, tags, and counts are valid', () => {
+test('index.html: all 17 game entries, pages/room.html, URLs, tags, and counts are valid', () => {
   const html = readHtml('index.html');
   for (const target of GAME_FILES) {
     assert.ok(html.includes(`url: "${target}"`), `index.html missing game URL: ${target}`);
     assert.ok(fs.existsSync(path.join(ROOT, target)), `Missing target HTML file: ${target}`);
   }
   assert.ok(html.includes('pages/room.html'), 'index.html should reference pages/room.html');
-  assert.ok(html.includes('16 trò chơi'), 'index.html should display 16 trò chơi');
+  assert.ok(html.includes('17 trò chơi'), 'index.html should display 17 trò chơi');
   assert.ok(html.includes('5.000+ Màn Chơi'), 'index.html should display 5.000+ Màn Chơi');
   assert.ok(html.includes('2.000 màn chơi'), 'index.html should describe Arrow Escape with 2.000 màn chơi');
   assert.ok(!html.includes('ta\\u0309i xu\\u00f4\\u0301ng.webp'), 'index.html should not reference accented Vietnamese image path');
@@ -226,10 +227,10 @@ test('index.html & pages/profile.html: profile nav, hidden widget, and gated adm
   assert.match(profileHtml, /<a\b[^>]*id="profileHealthItem"[^>]*href="game-health\.html"[^>]*class="[^"]*\bhidden\b[^"]*"/, 'pages/profile.html #profileHealthItem must start hidden and link to game-health.html');
 });
 
-test('js/game-health.js: 16 matching games, computeHealth, summarize, and probeAll', async () => {
+test('js/game-health.js: 17 matching games, computeHealth, summarize, and probeAll', async () => {
   const gh = require(path.join(ROOT, 'js/game-health.js'));
   const indexIds = [...readHtml('index.html').matchAll(/^\s*id:\s*"([a-z0-9-]+)",/gm)].map(m => m[1]);
-  assert.equal(gh.GAMES.length, 16, 'Expected 16 games in GameHealth.GAMES');
+  assert.equal(gh.GAMES.length, 17, 'Expected 17 games in GameHealth.GAMES');
   assert.deepEqual(gh.GAMES.map(g => g.id), indexIds, 'GameHealth.GAMES IDs must match index.html');
 
   const healthy = gh.computeHealth({ statusCode: 200, httpOk: true, latencyMs: 50, sizeKB: 80, iconOk: true, hasCloudSave: true, hasResponsiveViewport: true, plays: 500, online: 2, ratingAvg: 4.8, ratingCount: 10, statsAvailable: true });
